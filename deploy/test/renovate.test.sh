@@ -11,8 +11,9 @@
 #              deploy/calls, as the "LiveKit server" group keeps them; and the binary's PR carries
 #              the note to update its checksums and docs by hand; and vitest and
 #              @vitest/coverage-v8 have one version in every package.json (two copies in one run
-#              broke a client test, PR #84, 2026-11-23). Uses Node to apply the
-#              regexes exactly as written. Plain checks, no framework.
+#              broke a client test, PR #84, 2026-11-23); and engines.node is the supported range,
+#              which Renovate neither pins nor bumps. Uses Node to apply the regexes exactly as
+#              written. Plain checks, no framework.
 #              Run: bash deploy/test/renovate.test.sh; CI runs it. Exit code 1 on any failure.
 # ============================================================
 
@@ -90,6 +91,23 @@ const vitestPins = ['package.json', 'client/package.json', 'server/package.json'
 check(
   vitestPins.length >= 2 && new Set(vitestPins).size === 1,
   `vitest and @vitest/coverage-v8 have one version (${[...new Set(vitestPins)].join(', ')})`
+);
+// engines.node states what the site supports, a range. "rangeStrategy: pin" turned it into one
+// version nothing runs (the "Pin dependencies" PR, 2026-11-23); Node itself moves in the
+// Dockerfile and the CI.
+const supported = '^22 || ^24';
+const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+const locked = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages[''];
+check(manifest.engines?.node === supported, `package.json engines.node is "${supported}"`);
+check(locked.engines?.node === supported, `package-lock.json engines.node is "${supported}"`);
+check(
+  config.packageRules.some(
+    (r) =>
+      r.enabled === false &&
+      r.matchDepTypes?.includes('engines') &&
+      r.matchPackageNames?.includes('node')
+  ),
+  'Renovate leaves engines.node alone'
 );
 
 console.log(failures ? `${failures} failed` : 'all passed');
