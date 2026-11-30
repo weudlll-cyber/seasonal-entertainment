@@ -27,6 +27,12 @@
       "prBodyNotes": [
         "Update the SHA-256 checksums from the release's checksums.txt and the docs before merging."
       ]
+    },
+    {
+      "description": "package.json engines.node is the range the site supports, never pinned or bumped by Renovate; Node itself moves through the Dockerfile's image and the CI (decided 2026-11-30).",
+      "matchDepTypes": ["engines"],
+      "matchPackageNames": ["node"],
+      "enabled": false
     }
   ],
   "customManagers": [
