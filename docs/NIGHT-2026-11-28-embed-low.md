@@ -9,8 +9,10 @@ Description: The report sheet of the task "a low layout for the embedded chat an
 
 # 2026-11-28: the low chat and call for the 100 px docked strip
 
-Branch `feat/embed-low` from `master` (`f8f2cdf`), draft PR #92. **Not merged: the owner looks
-first.** Nothing goes to the server.
+Branch `feat/embed-low` from `master` (`f8f2cdf`), PR #92. **Approved for merging on
+2026-11-30:** the owner looked at the strip test page on `420f758` (the low chat with the focus
+ring whole and "Open the chat page", the low call row) and approved the merge. Nothing goes to
+the server in this task.
 
 ## Done
 
@@ -57,7 +59,7 @@ Yes to all seven proposals; everything above the new heights is as before.
 
 ## Open
 
-- The owner's second look; after the yes, merge #92.
+- Deployment to the server, a separate step on the owner's word.
 - The kit and the games: nothing to change for the low forms; they size the frames.
 
 ## Checks
