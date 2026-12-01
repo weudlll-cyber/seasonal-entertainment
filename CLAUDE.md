@@ -22,6 +22,9 @@ These rules apply to every change in this repository, by people and by agents.
 - Adapts and extends the tests. Every test must be able to fail: break the behaviour once on
   purpose, see the test go red, restore.
 - `npm run verify` must be green before a change is called done.
+- Before a task's first push, and after every red security job, run `npm audit --audit-level=high`
+  locally and fix what it reports in the same push (K132 of seasonal-kit v0.44.1, decided
+  2026-12-01).
 
 ## Git
 
