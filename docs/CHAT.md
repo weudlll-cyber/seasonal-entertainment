@@ -24,6 +24,7 @@ import { ChatPanel } from '../chat/index.js';
 | `unlisted`               | boolean                 | `false`          | `room` may be an unlisted room (a call's chat): asked for by name        |
 | `roomNote`               | string                  | `null`           | a host's line about its room, shown until the reader picks another       |
 | `files`                  | boolean                 | `true`           | offer members "Attach file"; `false` where uploads are refused           |
+| `voice`                  | boolean                 | `true`           | offer members the microphone; `false`: voice messages are played only    |
 | `guestPrompt`            | React node              | `null`           | shown to a guest instead of the composer (e.g. a login offer)            |
 | `emptyText`              | string                  | `null`           | said inside the list once loaded with no message (an ended call)         |
 | `readOnlyNote`           | string                  | `null`           | the host's words where the reader cannot write, for the general line     |
@@ -490,6 +491,73 @@ mediaItemId?, preview? }, nonce, recipientPublicKey, senderPrivateKey)`, a fresh
     seen here, it shows "<name>'s security key changed — verify the safety number again" and
     the verified mark is removed. Sending is never blocked. The notices in the message list
     where the key changed carry the same words.
+
+## Voice messages
+
+Decided 2026-12-02: members (not guests) can record and send voice messages, in rooms and in
+direct messages; admins can switch them off, rooms and direct messages separately, like files;
+in the embedded chat (a game's low strip and every other embed) they can be played, not recorded;
+retention, deletion with the account and backups are those of the other chat files. A recording
+is never lost and reaching a limit is never an error (decided 2026-12-02). There is no second
+upload system: a room's recording is a room upload, a direct message's an encrypted file.
+
+- **Recording** (`client/src/chat/`: `VoiceButton.jsx`, `VoiceDraftPanel.jsx`, `voiceDraft.js`,
+  `voiceRules.js`): a 44 px microphone button, named "Record a voice message", beside "Attach
+  file". It asks for the microphone, records with `MediaRecorder` at 32 kbit/s (about 4 KB a
+  second; Safari ignores the number) in `audio/webm;codecs=opus`, else `audio/mp4`, and shows a
+  running timer with the time left, **Stop** and **Cancel**. After Stop the recording is played
+  in the player, then **Send voice message** or **Discard**; Send sends the message with the
+  text in the field. A refused or missing microphone says so beside the button and nothing else
+  changes. Not offered to guests, where the browser has no recorder or no secure page, while the
+  setting is off, or while the message already has an attachment (a message has one).
+- **Limits** (settings below): while recording, the time left shows next to the timer. One
+  minute before the longest length, and at 90 % of the largest file, a warning appears (visible
+  and in a polite live region for screen readers) and the recording goes on. At the longest
+  length, or when the size comes within a margin of the file limit (64 KiB and three of the
+  recorder's one-second pieces, `stopBytes`; the file is always accepted), the recording stops
+  by itself and lands exactly as after Stop, ready to play, send or discard, with a note that the
+  maximum was reached. It is never discarded or refused for its length or size.
+- **Never lost**: the recording lives in `voiceDraft.js`, outside React, one draft per room or
+  conversation. Closing the drawer or changing room mid-recording stops it whole and keeps it;
+  coming back shows it. A failed send (network, quota, server) keeps it in the composer with the
+  reason and a **Retry**; an upload that arrived is not made twice (after two failed deliveries
+  it is uploaded afresh, since a pending upload expires). It goes only when the member chooses
+  **Discard** or **Cancel**, or sends it. While any recording is unsent, leaving the page (reload,
+  closing the tab) asks first (`beforeunload`).
+- **Sending**: a room's recording is `POST /api/chat/uploads?voice=1&seconds=N` (raw body), then
+  sent like any attachment. The server takes only a WebM or MP4 container (by its first bytes;
+  `processVoice`), only with `voice=1`, while "Voice messages in rooms" is on (independent of
+  "File uploads in rooms"), keeps it as it is (no re-encoding) as kind `voice` with its length
+  (`chat_uploads.duration_s`), and refuses a claimed length over the setting plus 2 seconds
+  (`voice_too_long`; `voiceClaim.js`, the same setting the recorder stops at, so the two cannot
+  disagree), a file over the largest file (413) and the daily quota (429). A direct message's
+  recording is encrypted in the browser like any file (`POST /api/chat/direct/:id/files` with
+  `?voice=1&seconds=N`): the server cannot see that it is audio, so the switch "Voice messages in
+  direct messages" and the length check hold for whoever says `voice=1`, and the file limits for
+  every file; the length, name and type travel again inside the encrypted message
+  (`file.seconds`).
+- **Playing** (`VoicePlayer.jsx`): a play / pause button, a position slider (arrow keys skip) and
+  "position / length", all 44 px, one message playing at a time. The length is the recorder's (a
+  WebM recording carries none). A room's file plays from `GET /api/chat/files/:id/audio` (range
+  requests answered, so it can be skipped through; the usual access rule; sandboxed;
+  `no-store`); a direct message's from an object URL of the decrypted bytes, and only when those
+  bytes are a WebM or MP4 container (`audioType`), whatever the sender stated; otherwise it is
+  the usual download. A recording the browser cannot play says so and offers a download. In the
+  embedded chat the low strip's row says "[voice message]" and has a play button only (44 px
+  wide, as high as the row); the other embeds play in full. On another site the audio address is
+  a short-lived link like an image's (`useFileLinks`). Notices (the home page's community box)
+  say "[voice message]".
+- **Moderation**: a room's voice message is a room attachment: members report it from its "…"
+  menu, moderators play it (also while hidden, like other files) and use **Remove file**. A
+  direct message's is reported through the existing path: the reporter's browser decrypts it and
+  uploads its copy, which moderators download (audited).
+- **Settings** (docs/SETTINGS.md): "Voice messages in rooms", "Voice messages in direct
+  messages" (both default on) and "Longest voice message" (default 20 minutes, 1 to 60); the
+  per-file limit (10 MB) and the daily quota (50 MB with the other uploads) are the existing
+  ones. The recorder reads them from the session's public settings.
+- **Tests**: `client/src/chat/voiceRecording.test.jsx` (recording, the limits, retry, leaving),
+  `voicePlaying.test.jsx`, `voiceDirect.test.jsx`, `client/src/embed/embedChatLow.test.jsx`,
+  `server/test/voiceMessages.test.js`.
 
 ## @mentions
 

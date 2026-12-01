@@ -6,7 +6,8 @@
 //              three messages as plain one-line rows, a channel picker instead of the tabs that
 //              switches rooms and says so to the game, "Open the chat page" in the input's row
 //              for members and guests, private messages as a link to the chat page, and the
-//              usual form again once the frame grows. The sizes themselves are
+//              usual form again once the frame grows; a voice message is played from its row
+//              ("[voice message]" and a play button), and the embedded chat records none. The sizes themselves are
 //              measured in a real browser (client/e2e/embedLow.spec.js).
 // ============================================================
 
@@ -15,6 +16,7 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from '../app/App.jsx';
 import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeRecorder } from '../test/fakeRecorder.js';
 import { GUEST, NO_KEY, mockApi, signedIn } from '../test/mockApi.js';
 import { LOW_CHAT_QUERY } from './useLowFrame.js';
 
@@ -205,4 +207,26 @@ it('is the usual chat again once the frame is high enough', async () => {
   await waitFor(() => expect(rows()).toHaveLength(4));
   // The same field: what was written stays.
   expect(screen.getByRole('textbox', { name: 'Message' }).value).toBe('half written');
+});
+
+it('plays a voice message from its row, with no slider, and records none', async () => {
+  installFakeRecorder(); // a browser that could record: the embedded chat still offers no microphone
+  const voice = { id: 31, kind: 'voice', name: 'Voice message', bytes: 4000, seconds: 12 };
+  mockApi({
+    ...answers(signedIn(MIA)),
+    'GET /chat/rooms/general/messages': list(message(1, { body: '', file: voice })),
+  });
+  renderEmbed();
+  await picker();
+  await waitFor(() => expect(rows()).toHaveLength(1));
+  expect(within(rows()[0]).getByText('[voice message]')).toBeInTheDocument();
+  expect(within(rows()[0]).getByRole('button', { name: 'Play voice message' })).toBeInTheDocument();
+  expect(screen.queryByRole('slider')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Record a voice message' })).toBeNull();
+  // The usual form, once the frame grows: played in full there, still not recorded.
+  setLow(false);
+  expect(
+    await screen.findByRole('slider', { name: 'Position in the voice message' })
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Record a voice message' })).toBeNull();
 });

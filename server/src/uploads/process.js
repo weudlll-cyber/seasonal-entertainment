@@ -9,13 +9,20 @@
 //              comments) dropped, animation kept, plus a thumbnail for the chat. PDFs are stored as
 //              they are (served only as a download). Names on disk are generated; the original file
 //              name survives only as cleaned-up display text. A profile picture takes the same
-//              way with images only (types; profiles/routes.js).
+//              way with images only (types; profiles/routes.js). A voice message is a recording
+//              stored as it is (processVoice).
 // ============================================================
 
 import path from 'node:path';
 import sharp from 'sharp';
 import { saveMediaFile } from '../media/files.js';
-import { FILE_TYPES, ImageRejected, checkImage, sniffFileType } from '../media/imageCheck.js';
+import {
+  AUDIO_TYPES,
+  FILE_TYPES,
+  ImageRejected,
+  checkImage,
+  sniffFileType,
+} from '../media/imageCheck.js';
 
 const UPLOAD_TYPES = ['jpeg', 'png', 'webp', 'gif', 'pdf'];
 export const IMAGE_TYPES = ['jpeg', 'png', 'webp', 'gif'];
@@ -61,6 +68,26 @@ async function storeImage(buffer, type, config) {
     thumbFile: saveMediaFile(config, thumb, ext, SUBFOLDER),
     width: full.info.width,
     height: full.info.pageHeight ?? full.info.height,
+  };
+}
+
+// A voice message (decided 2026-12-02): what the member's browser recorded, WebM or MP4 by its
+// container, stored as it is (re-encoding would cost the server a codec and add nothing; the
+// recorder writes no personal metadata). Its display name is fixed: the browser names nothing.
+// maxBytes: the file limit (settings/derived.js). Returns the row to store; throws ImageRejected.
+export function processVoice(buffer, config, { maxBytes }) {
+  const type = Buffer.isBuffer(buffer) ? sniffFileType(buffer) : null;
+  if (!type || !AUDIO_TYPES[type]) throw new ImageRejected('This is not a voice recording.');
+  if (buffer.length > maxBytes) {
+    throw new ImageRejected(`The file is larger than ${Math.round(maxBytes / 1024 / 1024)} MB.`);
+  }
+  const { mime, ext } = AUDIO_TYPES[type];
+  return {
+    kind: 'voice',
+    name: 'Voice message',
+    mime,
+    bytes: buffer.length,
+    file: saveMediaFile(config, buffer, ext, SUBFOLDER),
   };
 }
 

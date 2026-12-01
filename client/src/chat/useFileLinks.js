@@ -17,9 +17,9 @@ import { embedImages, embedToken } from '../embed/embedAuth.js';
 // Only a room upload, served by this site's file route, has links; a direct message's file is
 // a local object URL of the decrypted bytes and needs none.
 const fromFileRoute = (file) =>
-  String(file.thumbUrl ?? file.downloadUrl ?? '').startsWith('/api/chat/files/');
+  String(file.thumbUrl ?? file.downloadUrl ?? file.audioUrl ?? '').startsWith('/api/chat/files/');
 
-// file: { id, thumbUrl?, url?, downloadUrl?, removed? } as a message or an upload carries it.
+// file: { id, thumbUrl?, url?, downloadUrl?, audioUrl?, removed? } as a message or an upload carries it.
 // Returns the file with the addresses to use, or null while its links are on their way.
 export function useFileLinks(file) {
   const linked = Boolean(embedToken()) && embedImages() && !file.removed && fromFileRoute(file);

@@ -11,9 +11,12 @@ import { DirectPanel } from '../chat/index.js';
 import { useKeys } from '../keys/KeyContext.jsx';
 import UnlockPanel from '../keys/UnlockPanel.jsx';
 
-export default function DirectTab({ variant }) {
+// voice: false where voice messages are only played, not recorded (the embedded chat).
+export default function DirectTab({ variant, voice = true }) {
   const keys = useKeys();
   if (keys.status === 'loading') return <p>Checking…</p>;
   if (keys.status !== 'unlocked') return <UnlockPanel />;
-  return <DirectPanel keyId={keys.keyId} privateKey={keys.privateKey} variant={variant} />;
+  return (
+    <DirectPanel keyId={keys.keyId} privateKey={keys.privateKey} variant={variant} voice={voice} />
+  );
 }

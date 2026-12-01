@@ -65,7 +65,8 @@ function ConversationList() {
 }
 
 // keyId, privateKey: the signed-in member's unlocked key (the host's key state, keys/).
-export default function DirectPanel({ keyId, privateKey, variant = 'full' }) {
+// voice: false where voice messages are only played, not recorded (the embedded chat).
+export default function DirectPanel({ keyId, privateKey, variant = 'full', voice = true }) {
   const { user } = useSession();
   const partner = useDirectPartner();
   return (
@@ -73,7 +74,13 @@ export default function DirectPanel({ keyId, privateKey, variant = 'full' }) {
       <ChatVariant.Provider value={variant}>
         <ConnectionLimitNotice />
         {partner ? (
-          <DirectConversation partner={partner} me={user} keyId={keyId} privateKey={privateKey} />
+          <DirectConversation
+            partner={partner}
+            me={user}
+            keyId={keyId}
+            privateKey={privateKey}
+            voice={voice}
+          />
         ) : (
           <>
             <MemberSearch />

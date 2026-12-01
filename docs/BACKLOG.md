@@ -106,6 +106,11 @@ entry waits for.
 
 ## PART TWO — closed
 
+- **Voice messages in chat rooms and direct messages** — built on `feat/voice-messages` (decided
+  2026-12-02; docs/CHAT.md, "Voice messages"): members record and send them, rooms and direct
+  messages switched separately, a site setting for the longest length (default 20 minutes), played
+  but not recorded in the embedded chat; a recording is never lost and a limit never an error.
+
 - **The call view's unit test "says ready, connects only on Listen" could fail** — closed by
   `feat/embed-low` (2026-11-28): it read the `live` message as soon as **Leave** showed, but an
   effect sends it after that; it now waits for the message. Seen failing once in a local run of

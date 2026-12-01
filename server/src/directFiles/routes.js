@@ -5,7 +5,8 @@
 // Description: Files in direct messages (docs/CHAT.md, "Files in direct messages"). The sender's
 //              browser encrypts the file (shared/crypto.js, encryptFile) and uploads only the
 //              ciphertext: POST /api/chat/direct/:id/files (raw body), while the "Files in direct
-//              messages" setting is on. The room uploads' limits (site settings,
+//              messages" setting is on (a voice message, "?voice=1&seconds=N": while "Voice
+//              messages in direct messages" is on). The room uploads' limits (site settings,
 //              settings/derived.js) apply: per-file size (plus the encryption's few bytes), the
 //              daily quota counted together with room uploads, the upload rate limit. The server
 //              cannot see the content, so it makes no thumbnails and checks no types. GET
@@ -28,6 +29,7 @@ import { saveMediaFile } from '../media/files.js';
 import { uploadLimits } from '../settings/derived.js';
 import { getSetting } from '../settings/store.js';
 import { bytesUploadedSince } from '../uploads/store.js';
+import { voiceClaim } from '../uploads/voiceClaim.js';
 import {
   DIRECT_FOLDER,
   REPORT_FOLDER,
@@ -67,8 +69,16 @@ export function directFileRoutes(db, config) {
   // Built per request: the size limit is a setting (limitOf reads it at the request).
   const raw = (limitOf) => (req, res, next) => rawBody(limitOf())(req, res, next);
   const maxBytes = () => uploadLimits(db).maxBytes;
-  const filesOn = (_req, res, next) =>
-    getSetting(db, 'chat.directFiles')
+  // A voice message has its own switch (decided 2026-12-02). The server sees only ciphertext,
+  // so "?voice=1&seconds=N" is the sender's word: the switch and the length setting hold for
+  // whoever says it, and the file limits hold for every file (voiceClaim.js).
+  const filesOn = (req, res, next) => {
+    if (req.query.voice === '1') {
+      return getSetting(db, 'chat.voiceDirect')
+        ? next()
+        : sendError(res, 403, 'voice_off', 'Voice messages are switched off at the moment.');
+    }
+    return getSetting(db, 'chat.directFiles')
       ? next()
       : sendError(
           res,
@@ -76,6 +86,7 @@ export function directFileRoutes(db, config) {
           'files_off',
           'Files in direct messages are switched off at the moment.'
         );
+  };
   const fileId = (req) => Number.parseInt(req.params.fileId, 10);
 
   // One daily quota for room and direct uploads.
@@ -97,6 +108,10 @@ export function directFileRoutes(db, config) {
     (req, res) => {
       if (!Buffer.isBuffer(req.body) || req.body.length < 24 + 17) {
         return sendError(res, 400, 'invalid_file', 'This is not an encrypted file.');
+      }
+      const voice = voiceClaim(db, req.query);
+      if (voice?.error) {
+        return sendError(res, voice.error.status, voice.error.code, voice.error.message);
       }
       if (overQuota(req.user.id, req.body.length)) {
         const mb = Math.round(uploadLimits(db).dailyBytes / 1024 / 1024);

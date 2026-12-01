@@ -24,6 +24,7 @@ export const CHAT_SETTINGS = {
   // file in memory while it checks and re-encodes it (more would need streaming first).
   'chat.uploadMaxMb': {
     type: 'integer',
+    public: true, // the recorder stops before a voice message would pass it
     label: 'Largest file',
     help: 'One upload, in rooms and in direct messages.',
     unit: 'MB',
@@ -71,6 +72,34 @@ export const CHAT_SETTINGS = {
     label: 'Files in direct messages',
     help: 'Encrypted files between two members.',
     default: PUBLIC_SETTING_DEFAULTS['chat.directFiles'],
+  },
+  // Voice messages (decided 2026-12-02): rooms and direct messages are switched separately, like
+  // files; they share the upload limits above.
+  'chat.voiceRooms': {
+    type: 'boolean',
+    public: true, // the composer hides the microphone when off
+    label: 'Voice messages in rooms',
+    help: 'Members record and send voice messages in rooms; playing stays possible when off.',
+    default: PUBLIC_SETTING_DEFAULTS['chat.voiceRooms'],
+  },
+  'chat.voiceDirect': {
+    type: 'boolean',
+    public: true, // the direct-message composer hides the microphone when off
+    label: 'Voice messages in direct messages',
+    help: 'Encrypted voice messages between two members; playing stays possible when off.',
+    default: PUBLIC_SETTING_DEFAULTS['chat.voiceDirect'],
+  },
+  // At least 1 minute, or nothing could be said; at most 60, since a recording must also fit the
+  // largest file (a speech recording is about 4 KB a second, so 10 MB is some 40 minutes).
+  'chat.voiceMaxMinutes': {
+    type: 'integer',
+    public: true, // the recorder stops there
+    label: 'Longest voice message',
+    help: 'A recording stops by itself at this length and is kept whole, ready to send.',
+    unit: 'minutes',
+    default: PUBLIC_SETTING_DEFAULTS['chat.voiceMaxMinutes'],
+    min: 1,
+    max: 60,
   },
   // At least 1, or a member could not connect at all; at most 100, since each open connection
   // holds memory and a socket on the server.
