@@ -4,7 +4,7 @@ Website for games, community and everything around Seasonal Tokens.
 
 ## Run it
 
-Needs Node 22 or newer (Node 24 LTS recommended).
+Needs Node 22.22 or newer in 22, or Node 24 (Node 24 LTS recommended).
 
 ```sh
 npm install

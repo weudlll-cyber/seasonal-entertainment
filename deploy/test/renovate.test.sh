@@ -94,8 +94,8 @@ check(
 );
 // engines.node states what the site supports, a range. "rangeStrategy: pin" turned it into one
 // version nothing runs (the "Pin dependencies" PR, 2026-11-23); Node itself moves in the
-// Dockerfile and the CI.
-const supported = '^22 || ^24';
+// Dockerfile and the CI. 22.22.0 is the lowest Node 22 react-router supports (2026-12-01).
+const supported = '>=22.22.0 <23 || ^24';
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
 const locked = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages[''];
 check(manifest.engines?.node === supported, `package.json engines.node is "${supported}"`);

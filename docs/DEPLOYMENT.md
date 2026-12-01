@@ -404,6 +404,10 @@ game's installer writes its own route file and never edits this site's files.
   also with `--update` (not with `--yes`); `BINGO=yes|no`, `MINI_GAMES=yes|no`, `RACE=yes|no`
   and `CASES=yes|no` in an answers file. An unattended run never asks and keeps what was remembered (no when nothing was).
 
+- **The order**: a game's own installer stops before it changes anything when this site was not
+  prepared for that game. So first this installer with the game's flag (for example `--bingo`),
+  answered yes, then the game's installer (seen on 2026-12-01 with Bingo).
+
 - **An install from before Mini Games** (`BINGO` remembered, no `MINI_GAMES`): `--update` on a
   terminal asks the Mini Games question once; an unattended one keeps Bingo as it was and
   remembers Mini Games as no. Nothing else to do. An install from before the race (no `RACE`)
@@ -627,7 +631,8 @@ Nothing reaches the server by itself: every update PR needs the owner's approval
   updated from LiveKit's release (the download is checked against them). The PR's text says so
   (`prBodyNotes`, decided 2026-11-23): update the checksums from the release's `checksums.txt`
   and the docs naming the version (`docs/CALLS.md`) before merging.
-- **`engines.node`** in `package.json` is the supported range, `^22 || ^24`, and Renovate never
+- **`engines.node`** in `package.json` is the supported range, `>=22.22.0 <23 || ^24` (22.22.0 is the lowest Node 22 that
+  react-router supports; narrowed 2026-12-01), and Renovate never
   pins or bumps it (decided 2026-11-30, after the first pinning PR had set it to one version the
   site does not run). Node itself is updated through the Dockerfile's image and the CI.
 - `deploy/test/renovate.test.sh` (CI) checks that the configuration still finds those pins and
@@ -806,28 +811,37 @@ and file mode 600, both owned by `seasonal-backup`).
 
 ```powershell
 sftp -i "$HOME\.ssh\seasonal-backup" seasonal-backup@example.org     # "yes", then: ls /backups, bye
-& "$HOME\SeasonalBackupTools\Get-SeasonalBackups.ps1" -Server example.org -KeyFile "$HOME\.ssh\seasonal-backup"
+& "$HOME\SeasonalBackupTools\Get-SeasonalBackups.ps1" -Server example.org -KeyFile "$HOME\.ssh\seasonal-backup" -LocalDir "$HOME\SeasonalBackups\website"
 ```
 
-It fetches every backup the PC does not have yet, into `$HOME\SeasonalBackups`. It keeps the
-newest 30 there (`-Keep`) and logs each run to `download.log`. Run before the server's first
+**The folder standard** (decided 2026-12-01, shared with the games): every Seasonal product keeps
+its backups on the PC in one folder per product under one parent, `C:\Users\<you>\SeasonalBackups\`
+(`~/SeasonalBackups/` on Linux and macOS). This site's is `website\`; the games' are named after
+the game. Each pull keeps the 30 newest backups and writes its own `download.log` in its
+subfolder. The scripts' default is still the parent folder, so every command and task here
+passes the subfolder (`-LocalDir`, `--local-dir`). Backups an earlier version of these steps put
+directly into `SeasonalBackups\` (the `.tar.age` files, `recordings\` and `download.log`) are
+moved into `website\` by hand once; until then the first pull fetches them again.
+
+It fetches every backup the PC does not have yet, into `$HOME\SeasonalBackups\website`. It keeps
+the newest 30 there (`-Keep`) and logs each run to `download.log`. Run before the server's first
 night, it finds none yet: it logs "server has 0 backups, 0 new" and succeeds.
 
-**5. The daily task** (09:00; "run as soon as possible after a missed start" covers a PC that was
-off):
+**5. The daily task** (09:00, the first of the daily tasks: the games follow at 09:05, 09:10 and
+so on; "run as soon as possible after a missed start" covers a PC that was off):
 
 ```powershell
 $script = "$HOME\SeasonalBackupTools\Get-SeasonalBackups.ps1"
 $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument (
   "-NoProfile -ExecutionPolicy Bypass -File `"$script`" -Server example.org " +
-  "-KeyFile `"$HOME\.ssh\seasonal-backup`"")
+  "-KeyFile `"$HOME\.ssh\seasonal-backup`" -LocalDir `"$HOME\SeasonalBackups\website`"")
 $trigger = New-ScheduledTaskTrigger -Daily -At 09:00
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
 Register-ScheduledTask -TaskName 'Seasonal backups' -Action $action -Trigger $trigger -Settings $settings
 ```
 
 Check with `Get-ScheduledTaskInfo -TaskName 'Seasonal backups'` (`LastTaskResult` 0 = fine) and
-`Get-Content "$HOME\SeasonalBackups\download.log" -Tail 10`.
+`Get-Content "$HOME\SeasonalBackups\website\download.log" -Tail 10`.
 
 #### Linux and macOS
 
@@ -867,16 +881,18 @@ cat ~/.ssh/seasonal-backup.pub
 mkdir -p ~/SeasonalBackupTools
 install -m 755 deploy/pc/get-seasonal-backups.sh ~/SeasonalBackupTools/
 sftp -i ~/.ssh/seasonal-backup seasonal-backup@example.org     # "yes", then: ls /backups, bye
-~/SeasonalBackupTools/get-seasonal-backups.sh --server example.org --key-file ~/.ssh/seasonal-backup
+~/SeasonalBackupTools/get-seasonal-backups.sh --server example.org --key-file ~/.ssh/seasonal-backup --local-dir ~/SeasonalBackups/website
 ```
 
-It fetches into `~/SeasonalBackups` (`--local-dir`), keeps the newest 30 (`--keep`) and logs to
-`~/SeasonalBackups/download.log` (`--log-file`).
+It fetches into `~/SeasonalBackups/website` (`--local-dir`; the folder standard shared with the
+games is under the Windows steps above, and backups already in `~/SeasonalBackups/` are moved
+into `website/` by hand once), keeps the newest 30 (`--keep`) and logs to
+`~/SeasonalBackups/website/download.log` (`--log-file`).
 
 **4. Check that one decrypts** (the list ends with the database):
 
 ```sh
-newest="$(ls ~/SeasonalBackups/*.tar.age | tail -n 1)"
+newest="$(ls ~/SeasonalBackups/website/*.tar.age | tail -n 1)"
 age -d -i ~/SeasonalBackupKey/backup-key.txt "$newest" | tar -tf - | grep '/seasonal.db$'
 ```
 
@@ -893,7 +909,7 @@ chmod 600 ~/SeasonalSecrets/secret-encryption-key ~/SeasonalSecrets/recovery-cod
 **6. The daily run.** On **Linux**, with cron (`crontab -e`, one line):
 
 ```sh
-0 9 * * * $HOME/SeasonalBackupTools/get-seasonal-backups.sh --server example.org --key-file $HOME/.ssh/seasonal-backup >/dev/null 2>&1
+0 9 * * * $HOME/SeasonalBackupTools/get-seasonal-backups.sh --server example.org --key-file $HOME/.ssh/seasonal-backup --local-dir $HOME/SeasonalBackups/website >/dev/null 2>&1
 ```
 
 cron skips a run while the PC is off; the next run fetches everything missed (the server keeps
@@ -912,6 +928,7 @@ Save this as `~/Library/LaunchAgents/seasonal-backups.plist`, with your home fol
     <string>/Users/you/SeasonalBackupTools/get-seasonal-backups.sh</string>
     <string>--server</string><string>example.org</string>
     <string>--key-file</string><string>/Users/you/.ssh/seasonal-backup</string>
+    <string>--local-dir</string><string>/Users/you/SeasonalBackups/website</string>
   </array>
   <key>StartCalendarInterval</key>
   <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
@@ -924,7 +941,7 @@ launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/seasonal-backups.plist
 ```
 
 (cron works on macOS too, with the Linux line.) Check with
-`tail -n 10 ~/SeasonalBackups/download.log`: each run ends with `done`, or with `RUN FAILED` and
+`tail -n 10 ~/SeasonalBackups/website/download.log`: each run ends with `done`, or with `RUN FAILED` and
 the reason.
 
 ### Restoring
@@ -932,14 +949,14 @@ the reason.
 From a backup on the PC (only the PC can open them):
 
 ```powershell
-age -d -i "$HOME\SeasonalBackupKey\backup-key.txt" -o "$HOME\restore.tar" "$HOME\SeasonalBackups\<time>.tar.age"
+age -d -i "$HOME\SeasonalBackupKey\backup-key.txt" -o "$HOME\restore.tar" "$HOME\SeasonalBackups\website\<time>.tar.age"
 scp "$HOME\restore.tar" root@example.org:/var/backups/seasonal/restore.tar
 ```
 
 On Linux or macOS:
 
 ```sh
-age -d -i ~/SeasonalBackupKey/backup-key.txt -o ~/restore.tar ~/SeasonalBackups/<time>.tar.age
+age -d -i ~/SeasonalBackupKey/backup-key.txt -o ~/restore.tar ~/SeasonalBackups/website/<time>.tar.age
 scp ~/restore.tar root@example.org:/var/backups/seasonal/restore.tar
 ```
 
@@ -948,7 +965,7 @@ The recordings come from their own backups: decrypt each into one folder and cop
 
 ```powershell
 New-Item -ItemType Directory "$HOME\restore-recordings" | Out-Null
-Get-ChildItem "$HOME\SeasonalBackups\recordings\*.age" | ForEach-Object {
+Get-ChildItem "$HOME\SeasonalBackups\website\recordings\*.age" | ForEach-Object {
   age -d -i "$HOME\SeasonalBackupKey\backup-key.txt" -o "$HOME\restore-recordings\$($_.BaseName)" $_.FullName }
 scp -r "$HOME\restore-recordings" root@example.org:/var/backups/seasonal/restore-recordings
 ```
@@ -1100,8 +1117,10 @@ The scenarios:
   an earlier installer left the first server: the second install must remove exactly those two
   and say so. Every run is on a terminal without `--yes`: the first install must ask the
   CoinGecko key (answered empty), the later runs must not (`run-installer.exp` fails if they
-  do). The Discord login's client id is answered empty the same way. The "KEEP SAFE" note must show on the first install only, each run takes one backup ("the
-  first one" only the first time). With backups set up, the checkout tracks a bare "origin"
+  do). The Discord login's client id is answered empty the same way. The "KEEP SAFE" note must show when a run makes a 2FA key (the first install, or the
+  `--update` that adds `RECOVERY_CODE_KEY`; on purpose, `KEY_NOTE` in `install.sh`, checked by
+  `deploy/test/recovery-key.test.sh`) and on no re-run or `--update` that finds both keys, each
+  run takes one backup ("the first one" only the first time). With backups set up, the checkout tracks a bare "origin"
   repository inside the server; after the re-run origin gets a newer commit. `--update` must
   first refuse while a tracked file is modified (same commit, site not restarted), then take
   exactly one backup, keep the secrets and the remembered answers, move the checkout to the new
