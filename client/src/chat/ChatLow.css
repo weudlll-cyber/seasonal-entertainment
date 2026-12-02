@@ -76,18 +76,6 @@
   text-overflow: ellipsis;
 }
 
-/* A voice message plays from its row: the button is 44 px wide but only as high as the row (a
-   fixed line, so that a count of lines is a height; docs/CHAT.md, "Voice messages"). */
-.se-chat.se-chat--low .chat-voice {
-  flex: none;
-}
-
-.se-chat.se-chat--low .chat-voice__button {
-  width: 44px;
-  height: 1.125rem;
-  border-radius: 0.5625rem;
-}
-
 .se-chat.se-chat--low .chat-composer {
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 2px;

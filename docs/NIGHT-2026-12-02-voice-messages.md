@@ -70,9 +70,8 @@ with a download link.
   browser. Test on a real Mac or iPhone: record in Chrome and play in Safari, record in Safari and
   play in Chrome and Firefox. If a format fails somewhere, the choices are the download link
   (built), or a conversion on the server (not built, as asked).
-- The 18 px low strip: a voice message there has its play button 44 px wide but only as high as
-  the row (18 px), since the strip's rows are fixed lines. A taller row would break "a count of
-  lines is a height".
+- Safari and iPhone only remain (above). The two other known defects were fixed before the
+  owner's look, see "Fixed before the look".
 
 ## Choices made at forks (the option that keeps today's behaviour)
 
@@ -83,9 +82,37 @@ with a download link.
 - The server cannot see that an encrypted file is a recording: for direct messages the sender's
   `voice=1` decides which switch and which length check counts; the file limits hold for every
   file.
-- The server does not check that a WebM or MP4 holds no video track; it checks the container,
-  the size, the length claim and the access rule. A video uploaded as a "voice message" plays in
-  an audio element and counts against the same quota.
+- (Changed, see "Fixed before the look": the server now also refuses a WebM or MP4 with a video
+  track.)
+
+## Fixed before the look (task of 2026-12-02, three known defects)
+
+- **CodeQL "type confusion through parameter tampering" (code-scanning 9 and 15):**
+  `processVoice` used `buffer.length` where the value comes from the request. The guard was
+  inside a ternary, which CodeQL does not take as a guard. Now: `POST /api/chat/uploads` answers
+  400 (`invalid_file`, "No file sent.") unless the body is a Buffer, before the quota reads its
+  length; `processVoice` and `processUpload` throw first when the value is not a Buffer; the
+  library upload (`media/adminRoutes.js`) answers 400 likewise before `req.body.length`. The
+  direct-message routes already returned early on `Buffer.isBuffer`. The alerts are not
+  dismissed; whether they close shows on the next code-scanning run.
+- **Low strip play button:** 44 x 24 px at least (it was 44 x 18): the rows stay fixed lines
+  (so the 90 px strip still shows the field and two messages whole at 16 and 32 px root font);
+  the button stands centred and reaches 3 px over its row (`ChatLowVoice.css`, split out of
+  `ChatLow.css`). A first try, taller rows with redrawn container thresholds, was dropped: it
+  moved the 90 px strip at 16 px into the beside-the-field layout, where the field is 14 px
+  wide. `embedLow.spec.js` has a test with a real recording (fake device) at 16 and 32 px; seen
+  red with the old height.
+- **Video as a voice message:** `media/trackCheck.js` reads the container's track list (WebM:
+  Segment, Tracks, TrackType; MP4: moov, trak, hdlr; no dependency, no media data) and the voice
+  route refuses any file with a video track, "This is not a voice recording." as for any other
+  refused file. `server/test/voiceTracks.test.js`: audio WebM and MP4 pass, video and
+  audio-plus-video are refused, the live recorder's unknown-size Segment, a truncated index;
+  seen red with the check off. A file whose index cannot be read finds no video track (the
+  other checks still hold).
+- The test member `stripspeaker` joined `client/e2e/members.js` (the strip test records from
+  the full chat). The throw-away members `voicea` and `voiceb` of the owner's look were added by
+  hand to the development database (scratch script, outside the repository) and are removed on
+  the owner's word, with their messages and uploads; tests never write that database (K127).
 
 ## Reused
 

@@ -526,7 +526,9 @@ upload system: a room's recording is a room upload, a direct message's an encryp
   closing the tab) asks first (`beforeunload`).
 - **Sending**: a room's recording is `POST /api/chat/uploads?voice=1&seconds=N` (raw body), then
   sent like any attachment. The server takes only a WebM or MP4 container (by its first bytes;
-  `processVoice`), only with `voice=1`, while "Voice messages in rooms" is on (independent of
+  `processVoice`) with no video track (its track list is read, `media/trackCheck.js`; a video
+  sent as a voice message is refused with "This is not a voice recording."), only with
+  `voice=1`, while "Voice messages in rooms" is on (independent of
   "File uploads in rooms"), keeps it as it is (no re-encoding) as kind `voice` with its length
   (`chat_uploads.duration_s`), and refuses a claimed length over the setting plus 2 seconds
   (`voice_too_long`; `voiceClaim.js`, the same setting the recorder stops at, so the two cannot
@@ -544,7 +546,9 @@ upload system: a room's recording is a room upload, a direct message's an encryp
   bytes are a WebM or MP4 container (`audioType`), whatever the sender stated; otherwise it is
   the usual download. A recording the browser cannot play says so and offers a download. In the
   embedded chat the low strip's row says "[voice message]" and has a play button only (44 px
-  wide, as high as the row); the other embeds play in full. On another site the audio address is
+  wide, at least 24 px high, as high as the row where it is higher; in the 90 px strip the
+  button stands centred and reaches 3 px over its row, `ChatLowVoice.css`, since the rows are
+  fixed lines); the other embeds play in full. On another site the audio address is
   a short-lived link like an image's (`useFileLinks`). The page's Content-Security-Policy allows
   audio from this origin and from `blob:` (`media-src`, `securityHeaders.js`; found by the browser
   test: the unit tests and the development server know no policy). Notices (the home page's

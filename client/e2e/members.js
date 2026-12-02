@@ -62,6 +62,7 @@ const MEMBERS = [
   'eventsmember',
   'sharedmember',
   'stripmember',
+  'stripspeaker',
   'voicespeaker',
   'voicelistener',
 ];

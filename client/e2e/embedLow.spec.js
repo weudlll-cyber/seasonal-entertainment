@@ -26,7 +26,11 @@ import { DEV_PROXY_URL } from './ports.js';
 // the run's local LiveKit needs.
 test.use({
   launchOptions: {
-    args: ['--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'],
+    args: [
+      '--use-fake-ui-for-media-stream',
+      '--use-fake-device-for-media-stream',
+      '--autoplay-policy=no-user-gesture-required',
+    ],
   },
 });
 
@@ -146,6 +150,62 @@ test('the input’s focus ring shows whole in the low chat, at both fonts and wi
         .toEqual({ drawn: true, inside: true });
       await whole(field, 44);
     }
+  }
+});
+
+// A room of its own: a voice message stays in its room, and the other tests' rows are text.
+test('a voice message in the low chat has a play button of 24 px or more, the layout stays whole', async ({
+  browser,
+  baseURL,
+}) => {
+  const admin = await newRequest.newContext({
+    baseURL,
+    storageState: ADMIN_STATE,
+    extraHTTPHeaders: { Origin: baseURL },
+  });
+  await admin.post('/api/admin/chat/rooms', {
+    data: {
+      slug: 'voicestrip',
+      name: 'Voice strip',
+      readAccess: 'members',
+      writeAccess: 'members',
+    },
+  });
+  await admin.dispose();
+
+  const { page } = await memberPage(browser, 'stripmember');
+  for (const body of ['older text', 'newer text']) {
+    const sent = await page.request.post('/api/chat/rooms/voicestrip/messages', {
+      data: { body },
+      headers: { Origin: baseURL },
+    });
+    expect(sent.status()).toBe(201);
+  }
+  // A real recording (Chromium's fake audio device), sent from the full chat by another member.
+  const speaker = (await memberPage(browser, 'stripspeaker')).page;
+  await speaker.goto('/chat?room=voicestrip');
+  await speaker.getByRole('button', { name: 'Record a voice message' }).click();
+  const recording = speaker.getByRole('group', { name: 'Recording a voice message' });
+  await expect(recording.getByText('0:01')).toBeVisible();
+  await recording.getByRole('button', { name: 'Stop' }).click();
+  await speaker.getByRole('button', { name: 'Send voice message' }).click();
+  await expect(speaker.getByRole('group', { name: 'Voice message', exact: true })).toBeVisible();
+
+  await page.goto('/games/test-game/');
+  const chat = await frameOf(page, '/embed/chat?room=voicestrip', {
+    width: '267px',
+    height: '90px',
+    border: '0',
+  });
+  const rows = chat.getByRole('list', { name: /^Messages in / }).getByRole('listitem');
+  for (const size of ['16px', '32px']) {
+    await rootFont(chat, size);
+    await whole(chat.getByRole('button', { name: 'Play voice message' }), 24);
+    await whole(chat.getByRole('textbox', { name: 'Message' }), 44);
+    await expect.poll(() => rows.filter({ visible: true }).count()).toBeGreaterThanOrEqual(2);
+    for (const row of await rows.filter({ visible: true }).all()) await whole(row);
+    expect(await noScroll(chat)).toBe(true);
+    expect(await findings(chat)).toEqual([]);
   }
 });
 

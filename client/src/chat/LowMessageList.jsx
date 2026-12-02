@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: The messages of a low chat panel (ChatPanel with low; the 100 px strip of a game):
 //              the newest three, one line each — author, Guest or staff badge, text, cut with an
-//              ellipsis and whole in the tooltip; an attachment or poll without text is named; a voice message also has its play button.
+//              ellipsis and whole in the tooltip; an attachment or poll without text is named; a
+//              voice message also has its play button (ChatLowVoice.css: at least 24 px high).
 //              ChatLow.css shows two or three of them, by the room there is. Plain text only: no
 //              links, name menus or "…" menu, which have no room here. Showing the newest moves
 //              the read marker, as MessageList does.
@@ -16,6 +17,7 @@ import { STAFF_BADGES } from './staffBadges.js';
 import VoicePlayer from './VoicePlayer.jsx';
 import { useFileLinks } from './useFileLinks.js';
 import './ChatLow.css';
+import './ChatLowVoice.css';
 
 const SHOWN = 3;
 const KINDS = { sticker: 'Sticker', gif: 'GIF' };
