@@ -100,6 +100,11 @@ export function uploadRoutes(db, config, hub, embedOrigins) {
   }
 
   router.post('/uploads', allow('member'), uploadsOn, perMember, rawFile, async (req, res) => {
+    // Only a Buffer is a file: with no body the parser leaves an object, and nothing below may
+    // take its length or pass it on.
+    if (!Buffer.isBuffer(req.body)) {
+      return sendError(res, 400, 'invalid_file', 'No file sent.');
+    }
     const since = new Date(Date.now() - DAY_MS).toISOString();
     const { maxBytes, dailyBytes } = uploadLimits(db);
     if (bytesUploadedSince(db, req.user.id, since) + req.body.length > dailyBytes) {
