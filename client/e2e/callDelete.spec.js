@@ -6,7 +6,8 @@
 //              admin creates a planned call on /calls, starts it (which opens its page,
 //              docs/CALLS.md, "Calls on the site"), ends it back on /calls, then deletes it there
 //              after the confirmation, which names it; the "Recent" list no longer shows it, and
-//              its page says it does not exist.
+//              its page says it does not exist (or, should another call have taken the freed id,
+//              does not show the deleted call).
 // ============================================================
 
 import { expect, test } from '@playwright/test';
@@ -45,6 +46,15 @@ test('an admin creates, starts, ends and deletes a call; "Recent" no longer show
   expect(asked[0]).toContain(`"${title}"`);
   expect(asked[0]).toContain('Its chat and its recordings are deleted too');
 
+  // The page has loaded once it says "No such call." or shows a call. A deleted call's id is
+  // free again, and another spec running at the same time may have made a call with it by now
+  // (seen on CI, 2026-12-02): the deleted call itself must be gone either way, never shown.
   await page.goto(href);
-  await expect(page.getByText('No such call.')).toBeVisible();
+  await expect(
+    page
+      .getByText('No such call.')
+      .or(page.getByRole('heading', { level: 1 }))
+      .first()
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: title })).toHaveCount(0);
 });
