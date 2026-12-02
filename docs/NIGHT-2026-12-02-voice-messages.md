@@ -93,8 +93,12 @@ with a download link.
   400 (`invalid_file`, "No file sent.") unless the body is a Buffer, before the quota reads its
   length; `processVoice` and `processUpload` throw first when the value is not a Buffer; the
   library upload (`media/adminRoutes.js`) answers 400 likewise before `req.body.length`. The
-  direct-message routes already returned early on `Buffer.isBuffer`. The alerts are not
-  dismissed; whether they close shows on the next code-scanning run.
+  direct-message routes already returned early on `Buffer.isBuffer`. The first push (only
+  `Buffer.isBuffer`) left the code-scanning check red: CodeQL does not take it as a guard. The
+  second spells out `typeof x === 'string' || Array.isArray(x) || !Buffer.isBuffer(x)` at every
+  place a request's file is first used (the two upload routes, `processVoice`, `processUpload`,
+  `checkImage`, the icon check, the library upload, the direct-message file routes), and the
+  code-scanning check went green. The alerts were not dismissed.
 - **Low strip play button:** 44 x 24 px at least (it was 44 x 18): the rows stay fixed lines
   (so the 90 px strip still shows the field and two messages whole at 16 and 32 px root font);
   the button stands centred and reaches 3 px over its row (`ChatLowVoice.css`, split out of
