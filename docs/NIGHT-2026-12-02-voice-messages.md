@@ -108,4 +108,7 @@ printed long lists. Neither changed any result.
 
 ## Line counts
 
-Counted on the branch against `master` at the end; see the PR.
+The branch against `master` (`f38fd0c`): 60 files, 2,784 lines added and 77 removed, counting
+the tests, the browser tests and the documents. The longest new source files: `voiceDraft.js`
+235 lines, `VoicePlayer.jsx` 112, `VoiceDraftPanel.jsx` 83; the longest tests:
+`voiceLimits.test.jsx` and `server/test/voiceMessages.test.js` (about 260 each).
