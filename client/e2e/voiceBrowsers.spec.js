@@ -24,15 +24,18 @@ test.skip(!process.env.SE_VOICE_BROWSERS, 'cross-browser check: set SE_VOICE_BRO
 const SECONDS = 10;
 const TWENTY_MINUTES = 20 * 60;
 // A fake device in each: Chromium by flags, Firefox by preferences, WebKit has its own mock.
+// permissions: only Chromium has a microphone permission to grant; the others answer through the fake.
 const BROWSERS = {
   chromium: {
     launcher: chromium,
+    permissions: ['microphone'],
     options: {
       args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
     },
   },
   firefox: {
     launcher: firefox,
+    permissions: [],
     options: {
       firefoxUserPrefs: {
         'media.navigator.streams.fake': true,
@@ -40,12 +43,18 @@ const BROWSERS = {
       },
     },
   },
-  webkit: { launcher: webkit, options: {} },
+  webkit: { launcher: webkit, permissions: [], options: {} },
 };
 
 // In the page: records SECONDS with the app's own container choice and bitrate; returns what
 // the recorder said it made and the bytes (base64).
 const record = async (seconds) => {
+  // Playwright's WebKit build for Windows has no microphone API: said, not failed.
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+    return {
+      unavailable: `this browser has no ${navigator.mediaDevices?.getUserMedia ? 'MediaRecorder' : 'getUserMedia'}`,
+    };
+  }
   const rules = await import('/src/chat/voiceRules.js');
   const mimeType = rules.recorderMime();
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -109,10 +118,10 @@ test('each browser records a container the server takes, and plays the others', 
   const pages = {};
   const launched = [];
   try {
-    for (const [name, { launcher, options }] of Object.entries(BROWSERS)) {
+    for (const [name, { launcher, options, permissions }] of Object.entries(BROWSERS)) {
       const browser = await launcher.launch(options);
       launched.push(browser);
-      const context = await browser.newContext({ permissions: ['microphone'] });
+      const context = await browser.newContext({ permissions });
       pages[name] = await context.newPage();
       // The dev server's origin: a secure context (127.0.0.1), and the app's own source.
       await pages[name].goto(DEV_PROXY_URL);
@@ -122,6 +131,10 @@ test('each browser records a container the server takes, and plays the others', 
     }
     const results = {};
     for (const [name, made] of Object.entries(recordings)) {
+      if (made.unavailable) {
+        results[name] = { cannotRecord: made.unavailable, playedBy: {} };
+        continue;
+      }
       // The size of a long recording from the shortened run: the header is no part of the rate.
       const rate = made.size / SECONDS;
       results[name] = {
@@ -138,6 +151,7 @@ test('each browser records a container the server takes, and plays the others', 
     }
     for (const player of Object.keys(BROWSERS)) {
       for (const [from, made] of Object.entries(recordings)) {
+        if (made.unavailable) continue;
         results[from].playedBy[player] = await pages[player].evaluate(play, {
           base64: made.base64,
           type: made.made,
@@ -149,6 +163,7 @@ test('each browser records a container the server takes, and plays the others', 
     console.log(JSON.stringify(results, null, 2));
 
     for (const [name, result] of Object.entries(results)) {
+      if (result.cannotRecord) continue; // reported in the file, not asserted (WebKit on Windows)
       expect(['webm', 'mp4'], `${name} records a container the server takes`).toContain(
         result.container
       );

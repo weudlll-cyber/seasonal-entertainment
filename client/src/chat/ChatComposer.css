@@ -137,6 +137,29 @@
   }
 }
 
+/* The microphone is an icon with its name below 600px, where Attach file, Poll and Send would
+   otherwise need a second line (composerNarrow.spec.js). */
+@media (max-width: 599.98px) {
+  .se-chat--full .chat-composer .chat-button--voice {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .se-chat--full .chat-composer .chat-button--voice .icon {
+    display: inline-block;
+  }
+
+  .se-chat--full .chat-composer .chat-button--voice .chat-button__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* --- compact: one row ------------------------------------------------------------------ */
 .se-chat--compact .chat-composer {
   position: relative;

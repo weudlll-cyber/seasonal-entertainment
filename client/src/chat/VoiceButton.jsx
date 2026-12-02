@@ -27,6 +27,8 @@ export default function VoiceButton({ scope, blocked = false }) {
         icon="mic"
         text="Record a voice message"
         secondary
+        className="chat-button--voice"
+        title="Record a voice message"
         disabled={blocked || state.status !== 'idle'}
         onClick={() => draft.start(voiceLimits(settings))}
       />

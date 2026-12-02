@@ -60,7 +60,7 @@ async function expectPlaying(player) {
 }
 
 test('a member records in a room and another plays it, live', async ({ browser }) => {
-  const sender = await memberPage(browser, 'voicesender');
+  const sender = await memberPage(browser, 'voicespeaker');
   const listener = await memberPage(browser, 'voicelistener');
   await sender.page.goto('/chat');
   await listener.page.goto('/chat');
@@ -86,7 +86,8 @@ test('a member records in a room and another plays it, live', async ({ browser }
   expect(fetched.status()).toBe(200);
   expect(fetched.headers()['content-type']).toMatch(/^audio\/webm/);
   expect((await fetched.body()).subarray(0, 4)).toEqual(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
-  await expect(player.getByText(/^0:00 \/ 0:0[2-3]$/)).toBeVisible();
+  // The recorder's own length (a WebM file carries none): a few seconds, as long as the test took.
+  await expect(player.getByText(/^0:00 \/ 0:0\d$/)).toBeVisible();
   await expectPlaying(player);
   expect(await findings(listener.page, '.chat-message')).toEqual([]);
 });
@@ -94,13 +95,13 @@ test('a member records in a room and another plays it, live', async ({ browser }
 test('a direct message carries the recording encrypted, and it plays at the other end', async ({
   browser,
 }) => {
-  const sender = await memberPage(browser, 'voicesender');
+  const sender = await memberPage(browser, 'voicespeaker');
   const listener = await memberPage(browser, 'voicelistener');
   // The listener writes in General so that the sender has a name to click (as direct.spec.js).
   await listener.page.goto('/chat');
   const hello = `hello from voicelistener ${Date.now()}`;
   await listener.page.getByLabel('Message', { exact: true }).fill(hello);
-  await listener.page.getByRole('button', { name: 'Send' }).click();
+  await listener.page.getByRole('button', { name: 'Send', exact: true }).click();
   await listener.page.getByRole('tab', { name: 'Direct' }).click();
 
   await sender.page.goto('/chat');
@@ -130,9 +131,9 @@ test('a direct message carries the recording encrypted, and it plays at the othe
   for (const bytes of stored)
     expect(bytes.subarray(0, 4)).not.toEqual(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
 
-  await listener.page.getByRole('button', { name: /^voicesender/ }).click();
+  await listener.page.getByRole('button', { name: /^voicespeaker/ }).click();
   const heard = listener.page
-    .getByRole('list', { name: 'Private messages with voicesender' })
+    .getByRole('list', { name: 'Private messages with voicespeaker' })
     .getByRole('group', { name: 'Voice message' });
   await expect(heard).toBeVisible();
   await expectPlaying(heard);

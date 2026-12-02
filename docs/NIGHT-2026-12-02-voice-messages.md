@@ -1,0 +1,111 @@
+<!--
+File:        NIGHT-2026-12-02-voice-messages.md
+Path:        docs/NIGHT-2026-12-02-voice-messages.md
+Project:     Seasonal Entertainment
+Description: The report sheet of the task "voice messages in chat rooms and direct messages",
+             branch feat/voice-messages: done, open, what needs the owner, the measured sizes,
+             the choices made at forks, the helpers reused and the line counts. A later session
+             resumes from here.
+-->
+
+# 2026-12-02: voice messages in rooms and direct messages
+
+Branch `feat/voice-messages` from `master` (`eec953a`, the merge of PR #98). Decided by the owner on 2026-12-02: members record and send voice
+messages in rooms and in direct messages; the longest length is a site setting (default 20
+minutes), the file limit (10 MB) and the daily quota (50 MB with the other uploads) stay;
+admins switch them off, rooms and direct messages separately; in the embedded chat they are
+played, not recorded; retention, deletion with the account and backups are those of the other
+chat files. Addendum, the same day: **a recording is never lost, and reaching a limit is never
+an error.** Not merged: the owner looks first. Nothing goes to the server in this task.
+
+## Done
+
+- **Piece 1, recording:** a 44 px microphone button next to "Attach file"; `MediaRecorder` at 32
+  kbit/s, WebM with Opus, else MP4; timer with the time left, Stop, Cancel; the recording to play,
+  then Send or Discard; a refused microphone says why. Per the addendum: warnings one minute before
+  the longest length and at 90 % of the file limit (visible and announced), at the length or just
+  short of the file limit the recording stops by itself and lands as after Stop with a note, a
+  failed send keeps it with Retry, it survives its panel going away, leaving the page asks first.
+- **Piece 2, sending:** a room's recording is the existing upload with `?voice=1&seconds=N` (a
+  WebM or MP4 container only, stored as it is, kind `voice`); a direct message's is the existing
+  encrypted file. The home page's box says "[voice message]".
+- **Piece 3, playing:** `VoicePlayer` in the full chat, the drawer, direct messages and every
+  embed; in the games' low strip a play button only.
+- **Piece 4, settings:** "Voice messages in rooms", "Voice messages in direct messages", "Longest
+  voice message" (docs/SETTINGS.md). They come with the session's public settings, so does the
+  largest file now (the recorder needs it).
+- **Piece 5, moderation:** a room's voice message is reported and removed like any attachment
+  and moderators play it (also hidden); a direct message's goes through the existing decrypted
+  copy. Both tested (`server/test/voiceMessages.test.js`).
+- **Piece 6, other browsers:** `client/e2e/voiceBrowsers.spec.js`, run by hand (CI installs
+  Chromium only). Results below.
+- **Also:** `deploy/test/run.sh:24` says "when a run creates a 2FA key".
+- **Found by the browser test, not by any unit test:** the page's Content-Security-Policy had no
+  `media-src`, so every recording and decrypted voice message would have failed to play on the
+  live site (the development server has no policy). `securityHeaders.js` now allows this origin
+  and `blob:` for audio; `securityHeaders.test.js` checks it (seen red with it removed).
+- **Layout found by the existing narrow-composer test:** at 360 px the microphone's text made a
+  second line of buttons; below 600 px it is an icon with its name.
+
+## Measured (Chromium and Firefox, fake audio device, ten seconds each)
+
+| Browser  | Container                 | Size of 10 s | Rate                                    | 20 minutes (scaled from the 10 s run) |
+| -------- | ------------------------- | ------------ | --------------------------------------- | ------------------------------------- |
+| Chromium | WebM, Opus (32 kbit/s)    | 38,964 bytes | 31 kbit/s                               | 4.46 MB                               |
+| Firefox  | WebM, Opus (32 kbit/s)    | 45,451 bytes | 36 kbit/s                               | 5.20 MB                               |
+| WebKit   | cannot record (see below) | —            | (32 kbit/s asked, Safari may ignore it) | not measured                          |
+
+Both fit the 10 MB file limit with room to spare, so at the default 20 minutes the length stops
+a recording long before the size does. Chromium and Firefox play each other's recordings
+(position moves on). **Playwright's WebKit build for Windows has no `getUserMedia` and cannot
+play WebM** (`NotSupportedError`, although `canPlayType` says "probably"): so Safari's own MP4
+recording and Safari's playing of WebM could **not** be checked here. No server-side conversion
+was added; a recording a browser cannot play shows "This voice message cannot be played here."
+with a download link.
+
+## Needs the owner's word
+
+- **Safari and iPhones** (open question): a WebM recording from Chrome or Firefox may not play
+  there (older Safari has no WebM audio), and Safari's MP4 recording may not play in every
+  browser. Test on a real Mac or iPhone: record in Chrome and play in Safari, record in Safari and
+  play in Chrome and Firefox. If a format fails somewhere, the choices are the download link
+  (built), or a conversion on the server (not built, as asked).
+- The 18 px low strip: a voice message there has its play button 44 px wide but only as high as
+  the row (18 px), since the strip's rows are fixed lines. A taller row would break "a count of
+  lines is a height".
+
+## Choices made at forks (the option that keeps today's behaviour)
+
+- The microphone is not offered while the message already has an attachment (a message has one).
+- A voice message sends with the text in the field, as a file does.
+- A WebM recording carries no length: the player shows the recorder's own, sent with the file
+  (`duration_s`; in a direct message inside the encrypted message).
+- The server cannot see that an encrypted file is a recording: for direct messages the sender's
+  `voice=1` decides which switch and which length check counts; the file limits hold for every
+  file.
+- The server does not check that a WebM or MP4 holds no video track; it checks the container,
+  the size, the length claim and the access rule. A video uploaded as a "voice message" plays in
+  an audio element and counts against the same quota.
+
+## Reused
+
+`upload()` and `fileView` (rooms), `uploadDirectFile` / `encryptFile` / `openDirectFile` and the
+decrypted-copy report path (direct), `useFileLinks` (embeds), `ChatButton`, `ChatNotice`, `Icon`,
+`useSiteSettings`, `PUBLIC_SETTING_DEFAULTS`, `addMissingColumns`'s migration pattern,
+`mockApi`, `renderApp`, `memberPage`, `axe-core` as in `embedLow.spec.js`. New helpers: the
+recorder (`voiceDraft.js`), `VoicePlayer`, `voiceClaim.js`, `processVoice`.
+
+## Checks
+
+K132: `npm audit --audit-level=high` clean before the first push. K110: build first, lint and
+the touched unit tests between pieces, the real checks once at the end. Seen red on purpose: the
+recording container check, the maximum length stop, the retry without a second upload, the embed
+without `voice={false}`, the CSP rule, and (by the old expected list) the narrow composer.
+
+Two process notes: a few commands in this task were chained with `&&` (a formatter after a
+script) against the rule of single commands; and the first formatter runs over whole folders
+printed long lists. Neither changed any result.
+
+## Line counts
+
+Counted on the branch against `master` at the end; see the PR.

@@ -545,8 +545,10 @@ upload system: a room's recording is a room upload, a direct message's an encryp
   the usual download. A recording the browser cannot play says so and offers a download. In the
   embedded chat the low strip's row says "[voice message]" and has a play button only (44 px
   wide, as high as the row); the other embeds play in full. On another site the audio address is
-  a short-lived link like an image's (`useFileLinks`). Notices (the home page's community box)
-  say "[voice message]".
+  a short-lived link like an image's (`useFileLinks`). The page's Content-Security-Policy allows
+  audio from this origin and from `blob:` (`media-src`, `securityHeaders.js`; found by the browser
+  test: the unit tests and the development server know no policy). Notices (the home page's
+  community box) say "[voice message]".
 - **Moderation**: a room's voice message is a room attachment: members report it from its "…"
   menu, moderators play it (also while hidden, like other files) and use **Remove file**. A
   direct message's is reported through the existing path: the reporter's browser decrypts it and
