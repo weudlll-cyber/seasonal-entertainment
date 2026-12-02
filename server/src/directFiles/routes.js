@@ -106,7 +106,12 @@ export function directFileRoutes(db, config) {
     perMember,
     raw(() => maxBytes() + STREAM_OVERHEAD(maxBytes())),
     (req, res) => {
-      if (!Buffer.isBuffer(req.body) || req.body.length < 24 + 17) {
+      if (
+        typeof req.body === 'string' ||
+        Array.isArray(req.body) ||
+        !Buffer.isBuffer(req.body) ||
+        req.body.length < 24 + 17
+      ) {
         return sendError(res, 400, 'invalid_file', 'This is not an encrypted file.');
       }
       const voice = voiceClaim(db, req.query);
@@ -160,7 +165,13 @@ export function directFileRoutes(db, config) {
       });
       const name = String(req.query.name ?? '').slice(0, NAME_MAX);
       const original = shared && fileOfMessage(db, messageId);
-      if (!original || !name || !Buffer.isBuffer(req.body)) {
+      if (
+        !original ||
+        !name ||
+        typeof req.body === 'string' ||
+        Array.isArray(req.body) ||
+        !Buffer.isBuffer(req.body)
+      ) {
         return sendError(res, 404, 'not_found', 'No such shared message with a file.');
       }
       if (reporterSharedFile(db, req.user.id, messageId)) {

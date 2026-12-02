@@ -78,7 +78,10 @@ async function storeImage(buffer, type, config) {
 // maxBytes: the file limit (settings/derived.js). Returns the row to store; throws ImageRejected.
 export function processVoice(buffer, config, { maxBytes }) {
   // First, before any use: the value comes from the request, so it may be a string or an array.
-  if (!Buffer.isBuffer(buffer)) throw new ImageRejected('This is not a voice recording.');
+  // The three tests are one rule (only a Buffer is a file); the first two are spelled out because
+  // the code scanner (CodeQL, type confusion) knows them as guards and not Buffer.isBuffer.
+  if (typeof buffer === 'string' || Array.isArray(buffer) || !Buffer.isBuffer(buffer))
+    throw new ImageRejected('This is not a voice recording.');
   const type = sniffFileType(buffer);
   // Audio only: a video sent as a voice message is refused with the same words (media/trackCheck.js).
   if (!type || !AUDIO_TYPES[type] || hasVideoTrack(buffer, type)) {
@@ -108,7 +111,8 @@ export async function processUpload(
 ) {
   const { nameMax } = config.uploads;
   // First, before any use: the value comes from the request (a string or an array is no file).
-  if (!Buffer.isBuffer(buffer)) throw new ImageRejected(ALLOWED[types.join()]);
+  if (typeof buffer === 'string' || Array.isArray(buffer) || !Buffer.isBuffer(buffer))
+    throw new ImageRejected(ALLOWED[types.join()]);
   const type = sniffFileType(buffer);
   if (!type || !types.includes(type)) throw new ImageRejected(ALLOWED[types.join()]);
   if (buffer.length > maxBytes) {

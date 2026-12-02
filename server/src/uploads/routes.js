@@ -102,7 +102,7 @@ export function uploadRoutes(db, config, hub, embedOrigins) {
   router.post('/uploads', allow('member'), uploadsOn, perMember, rawFile, async (req, res) => {
     // Only a Buffer is a file: with no body the parser leaves an object, and nothing below may
     // take its length or pass it on.
-    if (!Buffer.isBuffer(req.body)) {
+    if (typeof req.body === 'string' || Array.isArray(req.body) || !Buffer.isBuffer(req.body)) {
       return sendError(res, 400, 'invalid_file', 'No file sent.');
     }
     const since = new Date(Date.now() - DAY_MS).toISOString();

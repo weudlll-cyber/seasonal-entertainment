@@ -67,7 +67,13 @@ export function libraryRules(config, kind) {
 // Returns { type, mime, ext, width, height, animated }; throws ImageRejected with a message
 // fit for the person uploading.
 export async function checkImage(buffer, rules) {
-  if (!Buffer.isBuffer(buffer) || buffer.length === 0) throw new ImageRejected('No file sent.');
+  if (
+    typeof buffer === 'string' ||
+    Array.isArray(buffer) ||
+    !Buffer.isBuffer(buffer) ||
+    buffer.length === 0
+  )
+    throw new ImageRejected('No file sent.');
   if (buffer.length > rules.maxBytes) {
     throw new ImageRejected(`The file is larger than ${Math.round(rules.maxBytes / 1024)} KB.`);
   }
