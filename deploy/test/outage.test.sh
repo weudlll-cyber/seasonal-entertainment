@@ -87,6 +87,7 @@ ASK_OUTAGE_MAIL=no
 
 # The watchdog: its settings (no secret) and its timer, with this checkout's paths.
 CALLS_DOMAIN=calls.se.test
+# shellcheck disable=SC2034 # read by install_watchdog through the game list (indirect)
 BINGO=yes MINI_GAMES=no RACE=no CASES=yes
 printf 'SMTP_PASSWORD=%s\n' "$password" >"$OUTAGE_SMTP_FILE"
 out="$(install_watchdog /var/lib/docker/volumes/seasonal-site_site-data/_data 2>&1)"
@@ -120,6 +121,7 @@ else
   bad "watched games: $envs"
 fi
 CALLS_DOMAIN=''
+# shellcheck disable=SC2034 # likewise
 BINGO=no CASES=no
 install_watchdog /data >/dev/null 2>&1
 if grep -q '^WATCH_CALLS_URL=$' "$WATCHDOG_ENV_FILE" && grep -q '^WATCH_RESOLVE=se.test:443:127.0.0.1$' "$WATCHDOG_ENV_FILE"; then

@@ -65,7 +65,7 @@ write_outage_smtp() {
 # The watchdog's settings (no secret in them) and its timer, every 2 minutes. alert_dir: the
 # site's data folder as the host sees it (the volume's mount point).
 install_watchdog() {
-  local alert_dir="$1" calls_url='' games='' entry slug key name
+  local alert_dir="$1" calls_url='' games='' entry slug key
   local resolve="$SITE_DOMAIN:443:127.0.0.1"
   if [[ -n "${CALLS_DOMAIN:-}" ]]; then
     calls_url="https://$CALLS_DOMAIN/"
@@ -74,7 +74,7 @@ install_watchdog() {
   # Every embedded game answered yes (games.sh), and only those: a game turned to no is not
   # asked again, and nothing about it stays in the watchdog's state.
   for entry in "${EMBEDDED_GAMES[@]}"; do
-    read -r slug key name <<<"$entry"
+    read -r slug key _ <<<"$entry"
     [[ "${!key:-no}" == yes ]] || continue
     games="${games:+$games }$slug=https://$SITE_DOMAIN$(game_health_path "$slug")"
   done
