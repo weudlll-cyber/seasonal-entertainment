@@ -210,7 +210,10 @@ entry waits for.
   then one "back up" e-mail. The recipient is Admin → Settings → Alerts (with "Send a test e-mail"),
   the mail account (e.g. Gmail with a Google app password) an optional installer question into a
   root-only file, kept on `--update` (docs/DEPLOYMENT.md, "An e-mail when the site is down"). A
-  whole-server outage needs a monitor outside the server.
+  whole-server outage needs a monitor outside the server. Extended 2026-12-02 (`feat/watchdog-games`;
+  decided 2026-11-25): it also asks every embedded game switched on at its health address (Bingo
+  at `/games/bingo/api/public/open-rounds`, another game at its start page; docs/GAME-INTEGRATION.md,
+  "A game's health address"), by the same two-failures rule, naming each part that failed.
 - **An ended call's chat column without a blank box** — closed by `night/2026-11-13` (PR #70, merged
   2026-11-14 as 1fac68e; piece 1; seen 2026-11-13 as an empty white box with only its title): the
   column says "This call's chat is closed." and, without messages, "No messages in this call."

@@ -60,6 +60,17 @@ ask_games() {
   done
 }
 
+# The address on the site the outage watchdog asks to know a game is up (docs/GAME-INTEGRATION.md,
+# "A game's health address"; decided 2026-11-25): where the game documents a public listing of
+# its own server, that (Bingo's open-rounds); otherwise its start page, which the route proxies
+# to the game's server too.
+game_health_path() {
+  case "$1" in
+    bingo) echo /games/bingo/api/public/open-rounds ;;
+    *) echo "/games/$1/" ;;
+  esac
+}
+
 # The slugs of the games answered yes, comma-separated (empty: none).
 games_on() {
   local entry slug key name on=()

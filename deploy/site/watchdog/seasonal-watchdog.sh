@@ -6,23 +6,29 @@
 # Description: The outage watchdog on the host (docs/DEPLOYMENT.md, "An e-mail when the site is
 #              down"; decided 2026-11-14), run every 2 minutes by seasonal-watchdog.timer,
 #              outside the site's container, so it works while the site is down. It checks the
-#              site's /api/health and, where calls are set up, the call service; after 2 failed
-#              checks in a row it sends one "down" e-mail, and once both answer again one "back
-#              up" e-mail, nothing in between. It also sends the admin page's "Send a test
-#              e-mail" and writes back how that went. The recipient comes from a file the site
-#              writes (server/src/alerts/outageFiles.js), the mail account from the root-only
-#              file the installer writes; the password goes to curl on its standard input,
-#              never on a command line, and is never printed. Only bash and curl (its SMTP
-#              support). Settings, all from the environment (the timer's unit sets them):
-#              WATCH_SITE_URL, WATCH_CALLS_URL (empty: no call service), WATCH_RESOLVE (curl
-#              --resolve entries, so the public names are asked on this host), WATCH_ALERT_DIR
-#              (the site's data folder), WATCH_STATE_DIR, WATCH_SMTP_FILE, WATCH_SITE_NAME.
+#              site's /api/health, where calls are set up the call service, and each embedded
+#              game switched on (its health address, docs/GAME-INTEGRATION.md; decided
+#              2026-11-25); after 2 failed checks in a row it sends one "down" e-mail naming
+#              every part that failed, and once all answer again one "back up" e-mail, nothing
+#              in between. It also sends the admin page's "Send a test e-mail" and writes back
+#              how that went. The recipient comes from a file the site writes
+#              (server/src/alerts/outageFiles.js), the mail account from the root-only file the
+#              installer writes; the password goes to curl on its standard input, never on a
+#              command line, and is never printed. Only bash and curl (its SMTP support).
+#              Settings, all from the environment (the timer's unit sets them): WATCH_SITE_URL,
+#              WATCH_CALLS_URL (empty: no call service), WATCH_GAMES (slug=address pairs,
+#              empty: no game), WATCH_RESOLVE (curl --resolve entries, so the public names are
+#              asked on this host), WATCH_ALERT_DIR (the site's data folder), WATCH_STATE_DIR,
+#              WATCH_SMTP_FILE, WATCH_SITE_NAME.
 # ============================================================
 
 set -u
 
 : "${WATCH_SITE_URL:?WATCH_SITE_URL is needed}" "${WATCH_ALERT_DIR:?WATCH_ALERT_DIR is needed}"
 WATCH_CALLS_URL="${WATCH_CALLS_URL:-}"
+# The embedded games switched on, as "slug=address" pairs. A game switched off is simply not in
+# the list: nothing about it is kept in the state, so there is nothing to clear.
+WATCH_GAMES="${WATCH_GAMES:-}"
 WATCH_STATE_DIR="${WATCH_STATE_DIR:-/var/lib/seasonal-watchdog}"
 WATCH_SMTP_FILE="${WATCH_SMTP_FILE:-/etc/seasonal/outage-smtp}"
 WATCH_SITE_NAME="${WATCH_SITE_NAME:-the site}"
@@ -108,9 +114,27 @@ check_site() {
   curl -fsS --max-time "$WATCH_TIMEOUT" "${resolve[@]}" "$WATCH_SITE_URL" 2>/dev/null |
     grep -q '"ok":true'
 }
-check_calls() {
-  [[ -z "$WATCH_CALLS_URL" ]] ||
-    curl -fsS --max-time "$WATCH_TIMEOUT" "${resolve[@]}" -o /dev/null "$WATCH_CALLS_URL" 2>/dev/null
+# Any answer under 400 counts (a start page may redirect); nothing is followed or kept.
+check_url() { curl -fsS --max-time "$WATCH_TIMEOUT" "${resolve[@]}" -o /dev/null "$1" 2>/dev/null; }
+check_calls() { [[ -z "$WATCH_CALLS_URL" ]] || check_url "$WATCH_CALLS_URL"; }
+
+game_label() {
+  case "$1" in
+    bingo) echo Bingo ;;
+    mini-games) echo "Mini Games" ;;
+    race) echo Race ;;
+    cases) echo Cases ;;
+    *) echo "$1" ;;
+  esac
+}
+
+# "a", "a and b", "a, b and c"
+join_names() {
+  local out="$1" i
+  shift
+  while (($# > 1)); do out="$out, $1" && shift; done
+  for i in "$@"; do out="$out and $i"; done
+  printf '%s' "$out"
 }
 
 # "Send a test e-mail" on the admin page: the newest request, once; the outcome back to the site.
@@ -140,12 +164,17 @@ down="$(kv "$STATE" down)"
 tested="$(kv "$STATE" tested)"
 fails="${fails:-0}" down="${down:-0}"
 
+failed=()
+check_site || failed+=('the site')
+check_calls || failed+=('the call service')
+for entry in $WATCH_GAMES; do
+  check_url "${entry#*=}" || failed+=("$(game_label "${entry%%=*}")")
+done
 failing=''
-check_site || failing='the site'
-check_calls || failing="${failing:+$failing and }the call service"
+((${#failed[@]} == 0)) || failing="$(join_names "${failed[@]}")"
 if [[ -z "$failing" ]]; then
   if [[ "$down" == 1 ]] && notify "Back up: $WATCH_SITE_NAME" \
-    "$WATCH_SITE_NAME and its call service answer again ($(now))."; then
+    "Everything watched answers again: the site${WATCH_CALLS_URL:+, the call service}${WATCH_GAMES:+ and the embedded games} ($(now))."; then
     down=0
   fi
   fails=0
