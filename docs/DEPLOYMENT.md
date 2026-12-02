@@ -496,18 +496,27 @@ it on (docs/CALLS.md, "Push when a call starts"; decided 2026-11-10). Nothing to
 
 ### An e-mail when the site is down
 
-Built on `night/2026-11-14`, not merged yet (decided 2026-11-14). A watchdog on the server
-sends one e-mail when the site or the call service stops answering, and one when both answer
-again:
+Decided 2026-11-14, running on the live server. A watchdog on the server sends one e-mail when
+the site, the call service or an embedded game stops answering, and one when everything it
+watches answers again:
 
 - **The watchdog** (`deploy/site/watchdog/seasonal-watchdog.sh`) runs on the host, every 2
   minutes (`seasonal-watchdog.timer`, installed and enabled by every installer run, removed by
   `--uninstall`), not in a container and not tied to Docker, so it also works while the site or
-  Docker is down. It asks `https://<site>/api/health` and, with calls set up,
-  `https://<calls domain>/`, both through this server's own web server (`curl --resolve` to
-  127.0.0.1; DNS is not asked). After **2 failed checks in a row** (2 to 4 minutes: a restart
-  or one slow answer sends nothing) it sends one "Down" e-mail naming what failed; once both
-  answer again, one "Back up" e-mail; nothing in between. A mail that cannot be sent is tried
+  Docker is down. It asks `https://<site>/api/health`, with calls set up
+  `https://<calls domain>/`, and **every embedded game answered yes** (`BINGO`, `MINI_GAMES`,
+  `RACE`, `CASES` in the installer's state; decided 2026-11-25) at its health address, all
+  through this server's own web server (`curl --resolve` to 127.0.0.1; DNS is not asked; any
+  answer under 400 counts, a timeout is 10 seconds). Bingo is asked at
+  `/games/bingo/api/public/open-rounds` (its public listing, served by the game itself); a game
+  without a documented address, at its start page `/games/<slug>/` (`game_health_path` in
+  `deploy/install/lib/games.sh`; the contract: docs/GAME-INTEGRATION.md). The installer lists
+  the games in `/etc/seasonal/watchdog.env` (`WATCH_GAMES`), so a game turned to no is no longer
+  asked after the next installer run or `--update`, and nothing of it stays in the state. After
+  **2 failed checks in a row** (2 to 4 minutes: a restart or one slow answer sends nothing) it
+  sends one "Down" e-mail naming every part that failed ("the site, Bingo and Cases did not
+  answer…"); once everything it watches answers again, one "Back up" e-mail; nothing in
+  between. A mail that cannot be sent is tried
   again on the next run. Its state is in `/var/lib/seasonal-watchdog/` (root, 700); its log is
   the journal (`journalctl -u seasonal-watchdog.service`), never with the password.
 - **The recipient**: Admin → Settings → **Alerts → "Outage alert address"** (one address;
