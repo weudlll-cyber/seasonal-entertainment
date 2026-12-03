@@ -26,7 +26,13 @@ export default [
 
   // Node: server, root scripts and tool configs.
   {
-    files: ['server/**/*.js', 'scripts/**/*.mjs', '*.config.js', 'client/vite.config.js'],
+    files: [
+      'server/**/*.js',
+      'scripts/**/*.mjs',
+      '.claude/hooks/*.mjs',
+      '*.config.js',
+      'client/vite.config.js',
+    ],
     languageOptions: { globals: globals.node },
   },
 

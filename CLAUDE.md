@@ -42,6 +42,22 @@ These rules apply to every change in this repository, by people and by agents.
   reads) stay. Run git and gh steps as single simple commands, not chained with `;`, `&&` or
   pipes into other tools, so each one matches the allow list on its own.
 
+## Command guard
+
+The command rules above are enforced by a Claude Code PreToolUse hook, not only by this text
+(decided 2026-12-03): `.claude/hooks/command-guard.mjs`, registered in `.claude/settings.json`
+for the Bash, PowerShell, Agent and Task tools. It blocks (exit code 2, a one-line reason):
+
+- more than one command per call: `&&`, `||`, `;`, a pipe `|` or a second command line outside
+  quotes (a heredoc is fine when it is the only command; operators inside quotes are fine);
+- `git worktree` (any subcommand) and an Agent/Task call with `isolation: "worktree"`;
+- `git push` with `--force`, `-f`, `--force-with-lease` or a `+refspec`, and `git filter-branch`,
+  `git filter-repo`, `git replace`;
+- a command whose quotes or heredoc do not balance (it cannot be checked, so it fails closed).
+
+A running session loads hooks at start: restart the Claude Code chat once after pulling this.
+The tests are `server/test/commandGuard.test.js` and run with `npm test --workspace server`.
+
 ## Decisions
 
 - Never quote the owner in the repository. State decisions as facts with a date, for example
