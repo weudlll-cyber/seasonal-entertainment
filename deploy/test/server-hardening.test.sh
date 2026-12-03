@@ -16,7 +16,11 @@
 #              so no root is needed; as root, both folders' rules are also tried for real
 #              (backups: uid 1000 writes and reads, another uid cannot list; recordings: the egress
 #              user, uid 1001 group 0, writes, the site's uid 1000 reads and deletes, another uid
-#              cannot write). Plain checks, no framework.
+#              cannot write); the automatic security updates (lib/auto-updates.sh): the two apt files
+#              written exactly (20auto-upgrades, 51-auto-reboot at 04:30), identical ones left
+#              alone, a differing one replaced with one line saying so, unattended-upgrades
+#              installed only when missing, no Allowed-Origins or Docker line, nothing else run,
+#              the --status lines, a system without apt skipped. Plain checks, no framework.
 #              Run: bash deploy/test/server-hardening.test.sh; CI runs it. Exit code 1 on any
 #              failure.
 # ============================================================
@@ -42,6 +46,8 @@ source "$LIB/bot-admin.sh"
 source "$LIB/games.sh"
 # shellcheck source=SCRIPTDIR/../install/lib/services.sh
 source "$LIB/services.sh"
+# shellcheck source=SCRIPTDIR/../install/lib/auto-updates.sh
+source "$LIB/auto-updates.sh"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -164,6 +170,53 @@ if [[ "$EUID" == 0 ]] && command -v setpriv >/dev/null; then
 else
   echo "skip the recordings folder for real (needs root and setpriv)"
 fi
+
+# --- Automatic security updates and the 04:30 reboot ---
+APT_CONF_DIR="$work/apt.conf.d" REBOOT_REQUIRED_FILE="$work/reboot-required"
+calls="$work/auto-calls"
+: >"$calls"
+apt_update_once() { echo update >>"$calls"; }
+apt_install() { echo "install $*" >>"$calls"; }
+systemctl() { echo "systemctl $*" >>"$calls"; }
+apt-get() { :; } # present, never run
+dpkg() { return 1; } # unattended-upgrades missing
+out="$(setup_auto_updates)"
+if [[ "$(cat "$APT_CONF_DIR/51-auto-reboot")" == "$(printf '%s\n' \
+  'Unattended-Upgrade::Automatic-Reboot "true";' \
+  'Unattended-Upgrade::Automatic-Reboot-WithUsers "true";' \
+  'Unattended-Upgrade::Automatic-Reboot-Time "04:30";')" ]]; then ok '51-auto-reboot: exactly the three settings'; else bad "51-auto-reboot: $(cat "$APT_CONF_DIR/51-auto-reboot")"; fi
+if [[ "$(cat "$APT_CONF_DIR/20auto-upgrades")" == "$(printf '%s\n' 'APT::Periodic::Update-Package-Lists "1";' 'APT::Periodic::Unattended-Upgrade "1";')" ]]; then ok '20auto-upgrades: daily lists and upgrades'; else bad '20auto-upgrades'; fi
+if grep -qx 'install unattended-upgrades' "$calls" && grep -q 'systemctl enable --now apt-daily.timer apt-daily-upgrade.timer' "$calls"; then ok 'unattended-upgrades installed when missing; its timers enabled'; else bad "calls: $(paste -sd ';' "$calls")"; fi
+if [[ "$out" != *differed* && "$out" == *'reboot they need at 04:30'* ]]; then ok 'a first run says what is set, no replacement line'; else bad "first run: $out"; fi
+if ! grep -rqiE 'Allowed-Origins|docker|release' "$APT_CONF_DIR"; then ok 'no Allowed-Origins, Docker or release-upgrade setting written'; else bad 'an origin setting was written'; fi
+if ! grep -qE 'apt-get|apt upgrade|reboot|do-release' "$calls"; then ok 'no upgrade, reboot or release upgrade is run'; else bad "ran: $(paste -sd ';' "$calls")"; fi
+
+# Identical files are left alone (not even touched); installed already: no apt run.
+: >"$calls"
+touch -d '2020-01-01' "$APT_CONF_DIR/51-auto-reboot"
+dpkg() { return 0; }
+out="$(setup_auto_updates)"
+if [[ "$out" != *differed* && "$(command stat -c %Y "$APT_CONF_DIR/51-auto-reboot")" == "$(date -d 2020-01-01 +%s)" ]] && ! grep -qE 'update|^install' "$calls"; then ok 'a second run leaves identical files alone and installs nothing'; else bad "second run: $out"; fi
+
+# A differing file is replaced, in one line.
+printf '%s\n' 'Unattended-Upgrade::Automatic-Reboot "false";' >"$APT_CONF_DIR/51-auto-reboot"
+out="$(setup_auto_updates)"
+if [[ "$(grep -c differed <<<"$out")" == 1 && "$out" == *"51-auto-reboot differed and is replaced"* && "$(grep -c . "$APT_CONF_DIR/51-auto-reboot")" == 3 ]]; then ok 'a differing 51-auto-reboot is replaced, one line says so'; else bad "replace: $out"; fi
+
+# --status: the reboot, with package names only, and the configuration.
+out="$(auto_updates_status)"
+if [[ "$out" == *'Reboot pending: no'* && "$out" == *'Automatic reboot at 04:30: configured'* ]]; then ok '--status: no reboot pending, automatic reboot configured'; else bad "status: $out"; fi
+echo '*** System restart required ***' >"$REBOOT_REQUIRED_FILE"
+printf '%s\n' libc6 linux-image-6.8.0 libc6 >"$REBOOT_REQUIRED_FILE.pkgs"
+out="$(auto_updates_status)"
+if [[ "$out" == *'Reboot pending: yes (libc6 linux-image-6.8.0)'* ]]; then ok '--status: a pending reboot names its packages once, names only'; else bad "pending: $out"; fi
+rm "$APT_CONF_DIR/51-auto-reboot"
+if [[ "$(auto_updates_status)" == *'Automatic reboot at 04:30: NOT configured'* ]]; then ok '--status: says when the automatic reboot is not configured'; else bad 'status without the file'; fi
+
+# A system without apt: one line, nothing else.
+out="$(unset -f apt-get; PATH=/nonexistent setup_auto_updates)"
+if [[ "$out" == '[install] automatic updates: skipped (this system has no apt)' ]]; then ok 'a system without apt is skipped with one line'; else bad "no apt: $out"; fi
+unset -f apt_update_once apt_install systemctl dpkg
 
 [[ "$failures" -eq 0 ]] || { echo "$failures failed"; exit 1; }
 echo 'all passed'

@@ -157,6 +157,12 @@ case "$check" in
     printf '  %s\n' "${out//$'\n'/$'\n'  }"
     [[ "$out" == *'health: {'* && "$out" == *'mode: '"$1"* ]] || fail status "unexpected --status"
     pass "--status shows mode $1 and a healthy site"
+    # Automatic security updates (lib/auto-updates.sh): both lines, and the files as written.
+    [[ "$out" == *'Reboot pending: '* && "$out" == *'Automatic reboot at 04:30: configured'* ]] ||
+      fail status "--status lacks the reboot lines"
+    grep -qx 'Unattended-Upgrade::Automatic-Reboot-Time "04:30";' /etc/apt/apt.conf.d/51-auto-reboot ||
+      fail status "51-auto-reboot is not as set"
+    pass "automatic security updates: 04:30 reboot configured, shown by --status"
     ;;
   uninstalled)
     [[ -z "$(docker ps -q --filter 'name=^seasonal-')" ]] || fail uninstalled "containers still run"

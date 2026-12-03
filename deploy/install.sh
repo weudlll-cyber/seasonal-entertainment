@@ -10,7 +10,8 @@
 #              Caddy on an empty server or works beside an nginx already there, installs Docker
 #              if missing, makes every secret on the server, builds and starts the site (and the
 #              call service with recording, if chosen), creates the first admin and sets up the
-#              encrypted backups. Re-running keeps secrets, data and answers. --update (a backup, or
+#              encrypted backups, and turns on automatic security updates with a reboot at 04:30 when
+#              they need one (lib/auto-updates.sh). Re-running keeps secrets, data and answers. --update (a backup, or
 #              a local copy without backups, then the newest commit of origin's default branch), --commit <ref>, --coingecko
 #              (ask the CoinGecko key again), --discord (ask about the Discord login again),
 #              --bot-admin (ask about the event bot's admin page again; nginx mode), --bingo,
@@ -57,6 +58,8 @@ source "$LIB/games.sh"
 source "$LIB/push.sh"
 # shellcheck source=install/lib/outage.sh
 source "$LIB/outage.sh"
+# shellcheck source=install/lib/auto-updates.sh
+source "$LIB/auto-updates.sh"
 
 # Any command failing where no step expected it still stops with a message and the rollback.
 trap 'die "unexpected failure (line $LINENO: $BASH_COMMAND)"' ERR
@@ -271,6 +274,7 @@ install_all() {
   take_snapshot
   ensure_base_tools
   ensure_docker
+  setup_auto_updates
   [[ "$MODE" == caddy ]] || local_port_free "$SITE_LOCAL_PORT" ||
     docker ps --format '{{.Names}}' | grep -qx seasonal-site-site-1 ||
     die "port $SITE_LOCAL_PORT is taken on this server; the site needs it on 127.0.0.1"

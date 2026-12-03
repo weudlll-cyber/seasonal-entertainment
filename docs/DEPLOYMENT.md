@@ -548,6 +548,30 @@ watches answers again:
   request and its answer are times in two small files.
 - Tests: `bash deploy/test/push.test.sh` (CI too).
 
+### Automatic security updates and reboot
+
+Decided 2026-12-03 (`deploy/install/lib/auto-updates.sh`; set up by hand on the server the same
+day, now by the installer on every install, re-run and `--update`):
+
+- **What is set**: `unattended-upgrades` is installed when missing and enabled
+  (`/etc/apt/apt.conf.d/20auto-upgrades`: package lists and upgrades daily), so security
+  updates install by themselves every night. `/etc/apt/apt.conf.d/51-auto-reboot` makes a
+  reboot such an update needs happen at **04:30** (`Automatic-Reboot`, `-WithUsers` and
+  `-Time "04:30"`, nothing else), after the backups at 03:30 and 03:33. An identical file is left
+  alone; a differing one is replaced and the run says so in one line. The distribution's own
+  `Allowed-Origins` stay as they are.
+- **What stays manual**: Docker updates and release upgrades (`do-release-upgrade`). Docker's
+  repository is not added to the automatic origins, because a Docker update restarts every
+  container (the site, the call service, a running call), and a release upgrade changes the
+  whole system; both are planned steps with the owner. The installer itself never runs
+  `apt upgrade`, a reboot or `do-release-upgrade`.
+- **`--status`** shows `Reboot pending: yes (<packages>)` or `no` (from
+  `/var/run/reboot-required` and its `.pkgs` file, names only) and whether the 04:30 reboot is
+  configured. A system without apt skips all of this with one line.
+- `--uninstall` leaves these files: they belong to the server, not to the site.
+- Tests: `deploy/test/server-hardening.test.sh` (CI too: the two files, idempotence, the
+  `--status` lines) and `deploy/test/checks.sh` (the Docker run).
+
 ### What you still do yourself
 
 - **DNS records** (see "Requirements").
@@ -694,7 +718,7 @@ restart `npm start` without building again.
 ## Status, uninstall, rollback
 
 ```sh
-sudo ./deploy/install.sh --status       # mode, names, commit, containers, health, certificates, timers, backups
+sudo ./deploy/install.sh --status       # mode, names, commit, containers, health, certificates, timers, reboot pending, backups
 sudo ./deploy/install.sh --uninstall    # removes what the installer added
 sudo ./deploy/install.sh --uninstall --purge-data   # also deletes the site's data (type the site name to confirm)
 sudo ./deploy/install.sh --rollback /var/backups/seasonal-install/<time>
@@ -1382,7 +1406,7 @@ systemctl start seasonal-backup.service && ls /var/backups/seasonal
 | File                                                                       | What                                                                                                                                                                                                                             |
 | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `deploy/install.sh`                                                        | the one-command installer (entry: options, the install flow)                                                                                                                                                                     |
-| `deploy/install/lib/`                                                      | its parts: prompts, long steps and state, detection, packages, configuration, nginx and its answer for unknown names, the event bot's admin page, firewall, services, snapshot/status/uninstall, `--update`                      |
+| `deploy/install/lib/`                                                      | its parts: prompts, long steps and state, detection, packages, configuration, nginx and its answer for unknown names, the event bot's admin page, firewall, services, automatic security updates, snapshot/status/uninstall, `--update`                      |
 | `deploy/install/answers.example`                                           | the answers file for unattended runs                                                                                                                                                                                             |
 | `deploy/install/certbot-hook.sh`, `deploy/install/caddy/www.caddy`         | nginx mode: hands renewed certificates on; Caddy mode: the www redirect                                                                                                                                                          |
 | `deploy/test/`                                                             | the installer's end-to-end tests (`run.sh`, `checks.sh`, `checks-bot-admin.sh`, `stub-bot.py`; systemd Ubuntu containers, Pebble, test DNS)                                                                                      |
