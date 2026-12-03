@@ -3,8 +3,9 @@
    Path:        client/src/calls/callOpenGames.css
    Project:     Seasonal Entertainment
    Description: The call page's "Games with sign-up open" box (OpenGamesBox.jsx): an auto row of
-                the main column under the listeners. It never takes the stage's or the chat's
-                room: its height is capped and a longer list scrolls inside it. Tokens only.
+                the main column under the listeners. On a wide, tall window its height is capped
+                and a longer list scrolls inside it; on a narrow or low one it hangs below the
+                column and takes none of the stage's height. Tokens only.
    ============================================================ */
 
 .open-games {
@@ -50,20 +51,42 @@
   flex: none;
 }
 
-/* A short window (a phone held upright with the bar and listeners already filling it): one line,
-   the heading kept for screen readers, so the stage keeps what room it has. */
-@media (max-height: 640px) {
-  .open-games {
-    max-height: 2.75rem;
-    padding: 0.25rem var(--space-1);
+/* The collapsible form (a window 640px high or less, Disclosure.jsx): the box itself never
+   scrolls, its opened list does. The title is the box's heading, so its size follows it. */
+.open-games--collapsible {
+  max-height: none;
+  padding-block: 0;
+  overflow: visible;
+}
+
+.open-games--collapsible .disclosure__heading {
+  font-size: 0.9375rem;
+}
+
+.open-games--collapsible .disclosure__panel {
+  max-height: 7rem;
+  overflow-y: auto;
+}
+
+/* Where the page is narrow (one column) or low, the stage has little height, and the box never
+   takes any of it (decided 2026-12-03): the slot is out of the column's grid (no row, no gap) and
+   hangs below it, and the column scrolls to it. Wide and tall windows keep the box in the flow. */
+.open-games-slot {
+  display: contents;
+}
+
+@media (max-height: 640px), (max-width: 999.98px) {
+  .call-page__main:has(.open-games-slot) {
+    position: relative;
+    overflow-y: auto;
   }
 
-  .open-games__heading {
+  .open-games-slot {
+    display: block;
     position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    top: 100%;
+    right: 0;
+    left: 0;
+    padding-top: 0.5rem;
   }
 }

@@ -379,7 +379,7 @@ chat (read-only after the end).
 
 A live call shared with the games (`sharedWithGames`) shows a box "Games with sign-up open" under
 the listeners (decided 2026-12-03). It is placed at `client/src/pages/CallPage.jsx:255` and built
-in `client/src/calls/OpenGamesBox.jsx:18`: one row per game with an open round, in the games
+in `client/src/calls/OpenGamesBox.jsx:25`: one row per game with an open round, in the games
 page's order — the game's name, the round's line and **Join** (`OpenRoundLine` and `JoinLink` of
 `client/src/games/OpenRoundHint.jsx`, as on the games page), the data from `GET /api/games`
 (docs/OPEN-ROUNDS.md).
@@ -392,11 +392,14 @@ page's order — the game's name, the round's line and **Join** (`OpenRoundLine`
 - **Fresh**: loaded when the call becomes eligible, again every 60 s (`useOpenGames.js:17`) while
   it stays so, and at once when the share switch on this page changes; the timer stops when the
   call is not eligible or the page is left. A failed load keeps the last list.
-- **Room**: an auto row of the main column (`client/src/calls/callOpenGames.css`), capped at 7rem
-  and scrolling inside, so the stage and the chat keep their room; in a window under 640px high
-  a one-line strip (the heading stays for screen readers). Looked at 1920x950 to 320x568: at
-  320x568 the stage is only 57px high even without the box (the bar and the listeners fill the
-  page), and the box takes the rest — known limit, not changed.
+- **Room** (`client/src/calls/callOpenGames.css`): on a wide, tall window an auto row of the main
+  column, capped at 7rem and scrolling inside. On a window 640px high or less it is one collapsed
+  line "Games with sign-up open (N)" (N = games listed), the account page's `Disclosure`
+  (`components/Disclosure.jsx`: button with `aria-expanded`), opened and closed by a click; the
+  choice is not kept (decided 2026-12-03). On those windows and on a narrow one (under 1000px,
+  one column) the box takes no height from the stage: it hangs below the main column, which
+  scrolls to it. Stage heights, master against this branch: 320x568 133 / 133, 390x844 459 / 459,
+  1024x600 348 / 348; 1280x720 496 / 406 and 1920x950 726 / 636 (the box in the flow, as before).
 - **Tests**: `client/src/calls/openGamesBox.test.jsx`.
 
 **Screen sharing with sound**: Share screen first shows "use headphones, so the call does not
