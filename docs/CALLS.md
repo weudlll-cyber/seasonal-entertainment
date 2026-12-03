@@ -375,6 +375,30 @@ chat (read-only after the end).
   vertical tab with how many messages arrived meanwhile (`useNewMessageCount`); this browser
   remembers the choice (`se.callChat.collapsed`). On narrow screens a drawer over the page.
 
+### Games with sign-up open
+
+A live call shared with the games (`sharedWithGames`) shows a box "Games with sign-up open" under
+the listeners (decided 2026-12-03). It is placed at `client/src/pages/CallPage.jsx:255` and built
+in `client/src/calls/OpenGamesBox.jsx:18`: one row per game with an open round, in the games
+page's order — the game's name, the round's line and **Join** (`OpenRoundLine` and `JoinLink` of
+`client/src/games/OpenRoundHint.jsx`, as on the games page), the data from `GET /api/games`
+(docs/OPEN-ROUNDS.md).
+
+- **Not rendered at all** (no heading, no empty box) for a call that is not shared, ended or
+  planned, or while no game has an open round.
+- **Join opens the game in the same tab** (no `target`): the shared call keeps playing in the
+  game's call slot (Bingo has it, with "Back to the call": `apps/web/src/shell/DockedChat.tsx:13`
+  and `sharedCall.test.tsx:87` of seasonal-bingo-royale).
+- **Fresh**: loaded when the call becomes eligible, again every 60 s (`useOpenGames.js:17`) while
+  it stays so, and at once when the share switch on this page changes; the timer stops when the
+  call is not eligible or the page is left. A failed load keeps the last list.
+- **Room**: an auto row of the main column (`client/src/calls/callOpenGames.css`), capped at 7rem
+  and scrolling inside, so the stage and the chat keep their room; in a window under 640px high
+  a one-line strip (the heading stays for screen readers). Looked at 1920x950 to 320x568: at
+  320x568 the stage is only 57px high even without the box (the bar and the listeners fill the
+  page), and the box takes the rest — known limit, not changed.
+- **Tests**: `client/src/calls/openGamesBox.test.jsx`.
+
 **Screen sharing with sound**: Share screen first shows "use headphones, so the call does not
 hear itself (echo)"; Share now asks the browser for the screen with its sound
 (`getDisplayMedia` audio, system audio included where supported, the presenter's own playback

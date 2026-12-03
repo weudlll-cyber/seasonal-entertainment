@@ -1,0 +1,69 @@
+/* ============================================================
+   File:        callOpenGames.css
+   Path:        client/src/calls/callOpenGames.css
+   Project:     Seasonal Entertainment
+   Description: The call page's "Games with sign-up open" box (OpenGamesBox.jsx): an auto row of
+                the main column under the listeners. It never takes the stage's or the chat's
+                room: its height is capped and a longer list scrolls inside it. Tokens only.
+   ============================================================ */
+
+.open-games {
+  max-height: 7rem;
+  padding: var(--space-1);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.open-games__heading {
+  margin: 0 0 0.25rem;
+  font-size: 0.9375rem;
+}
+
+.open-games__list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The name and the round's line share the room; Join stays at the right, whole. */
+.open-games__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.open-games__item .open-round {
+  flex: 1;
+  min-width: 0;
+}
+
+.open-games__name {
+  flex: none;
+}
+
+.open-games__item .button {
+  flex: none;
+}
+
+/* A short window (a phone held upright with the bar and listeners already filling it): one line,
+   the heading kept for screen readers, so the stage keeps what room it has. */
+@media (max-height: 640px) {
+  .open-games {
+    max-height: 2.75rem;
+    padding: 0.25rem var(--space-1);
+  }
+
+  .open-games__heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
