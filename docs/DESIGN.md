@@ -385,7 +385,10 @@ the controller; Events: the balls; Chat: the people; Calls: the play button.
   a pill above the name. A season image never sits on its own season's colour (the band takes the
   next season in the turn: winter, spring, summer, autumn); the Seasonal Tokens logo, which holds
   all four, sits on the neutral surface (`--color-surface-2`) so every quarter stays visible
-  (`client/src/games/gameBand.js`, decided 2026-11-04).
+  (`client/src/games/gameBand.js`, decided 2026-11-04). A "Coming soon" card (here and in the
+  home page's featured game) shows its pill to everyone and, for a signed-in tester, host or admin
+  of that game, an "Open" button to the game's path in the same tab (decided 2026-12-03;
+  `client/src/games/OpenComingSoon.jsx`); nothing else on a card changes.
 - **Events**: each day a card; each event has a bar in the season colours in turn beside its
   time.
 - **Calls**: an empty list shows a card in the page's style instead of "None." ("No call is

@@ -3,8 +3,9 @@
 // Path:        client/src/admin/UserRow.jsx
 // Project:     Seasonal Entertainment
 // Description: One row of the admin users list. Every control calls its own admin route; one
-//              box per embedded game says whether this account may host it (decided 2026-11-09;
-//              an admin may host every game, so theirs are ticked and fixed);
+//              box per embedded game says whether this account may host it (decided 2026-11-09)
+//              and one whether it may test it (2026-12-03; an admin may do both for every game,
+//              so theirs are ticked and fixed);
 //              a refusal (e.g. "the last admin cannot be removed") is shown in the row. A
 //              password reset checks the shared password rules and the repeated password
 //              (RepeatPasswordField.jsx) here and sends only a new salt and auth key derived from
@@ -17,6 +18,29 @@ import { ROLES, validatePassword } from '@seasonal-entertainment/shared/accountR
 import { api } from '../api/http.js';
 import { RepeatPasswordField, useRepeatPassword } from '../components/RepeatPasswordField.jsx';
 import { keysForNewPassword } from '../session/credentials.js';
+
+// One cell of per-game grants, "May host" or "May test": one box per game, one game per line:
+// the box and its name side by side (form-check, the site's checkbox with text), the whole line
+// the 44px target. An admin may do both for every game, so theirs are ticked and fixed.
+// route: the admin route of the grant; granted: the slugs an admin granted this account.
+function GameBoxes({ what, route, granted, user, games, label, change }) {
+  return (
+    <td className="admin-host-games">
+      {games.map((game) => (
+        <label key={game.slug} className="form-check">
+          <input
+            type="checkbox"
+            aria-label={label(`May ${what} ${game.name}`)}
+            checked={user.role === 'admin' || granted.includes(game.slug)}
+            disabled={user.role === 'admin'}
+            onChange={(e) => change(route, { game: game.slug, value: e.target.checked })}
+          />
+          <span>{game.name}</span>
+        </label>
+      ))}
+    </td>
+  );
+}
 
 // games: [{ slug, name }] of every embedded game (GET /api/admin/users).
 export default function UserRow({ user, games, onChanged }) {
@@ -92,22 +116,18 @@ export default function UserRow({ user, games, onChanged }) {
           ))}
         </select>
       </td>
-      <td className="admin-host-games">
-        {games.map((game) => (
-          // One game per line: the box and its name side by side (form-check, the site's
-          // checkbox with text; table-check centres a lone box), the whole line the 44px target.
-          <label key={game.slug} className="form-check">
-            <input
-              type="checkbox"
-              aria-label={label(`May host ${game.name}`)}
-              checked={user.role === 'admin' || user.hostGames.includes(game.slug)}
-              disabled={user.role === 'admin'}
-              onChange={(e) => change('game-host', { game: game.slug, value: e.target.checked })}
-            />
-            <span>{game.name}</span>
-          </label>
-        ))}
-      </td>
+      <GameBoxes
+        what="host"
+        route="game-host"
+        granted={user.hostGames}
+        {...{ user, games, label, change }}
+      />
+      <GameBoxes
+        what="test"
+        route="game-tester"
+        granted={user.testGames}
+        {...{ user, games, label, change }}
+      />
       <td>
         <label className="table-check">
           <input

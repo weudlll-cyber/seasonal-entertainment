@@ -9,7 +9,7 @@ from the race game's `docs/AUTH.md` are marked _(race game)_.
 - **Roles:** `member`, `organiser`, `admin`, in that order. A guest is anyone not signed in;
   guests have no account and no stored role.
 - **Hosting a game** is granted by admins per embedded game (decided 2026-11-09; "Embedded
-  games" below); admins may host every game.
+  games" below); admins may host and test every game.
 - **Two ways in** (decided 2026-11-02): Discord, the primary one (an account made with it has no
   email and no password until it sets one; "Discord" below), and username and password.
 - **Registration is open to everyone** (decided 2026-10-16; admins can close it with the
@@ -882,6 +882,12 @@ Decisions, the same for every game (taken for Bingo on the dates given, for Mini
   (`users.can_start_games`, 2026-11-04) became a grant for every game for each account that had
   it, then went (`migrateAccounts`); nobody gained or lost a right. Every account in good
   standing counts as confirmed for a game's leaderboard (2026-11-04);
+- who may test a game is decided the same way (2026-12-03): an admin always, a member only for
+  the games an admin granted them (Admin → Users, a "May test" box beside "May host"; audited
+  `user.game_tester`; `user_game_testers`, gone with the account; one mechanism with hosting,
+  `server/src/accounts/gameHosts.js`). While a game's card is "Coming soon" only its testers,
+  hosts and admins may enter it; test rounds can run in any game (docs/GAME-INTEGRATION.md, "Test
+  rounds");
 - guests may watch matches and see the leaderboard without signing in; playing needs an account
   (2026-11-04);
 - a member's Discord steps show in the game as on this site (2026-11-04);
@@ -915,7 +921,12 @@ afterwards.
   | `X-Acting-User-Roles`          | `member`, `organiser` or `admin`                                 |
   | `X-Acting-User-Email-Verified` | `true` (decision 2026-11-04; the name is the game's)             |
   | `X-Acting-User-Can-Host`       | `true` for an admin, or a member granted this game; else `false` |
+  | `X-Acting-User-Can-Test`       | `true` for an admin, or a tester granted this game; else `false` |
   | `X-Acting-User-Steps`          | base64url of compact JSON: the account's Discord steps           |
+
+  Both forms of the answer, the member's and the guest's, also carry `X-Game-Testers-Only`: `true`
+  while the card of this game (path `/games/<slug>`) is "Coming soon", else `false`
+  (`server/src/games/testers.js`; docs/GAME-INTEGRATION.md, "Test rounds").
 
   The username is sent as it is: usernames are ASCII only (`USERNAME_PATTERN`,
   `shared/accountRules.js`). Should names ever allow other characters, they must be sent as
@@ -956,7 +967,7 @@ lower it). A new account gets one more than the highest of both and of the users
 the account's id, the kind and the time, nothing else, for 365 days
 (`server/src/accounts/accountChanges.js`): `deleted` (an account's deletion, `deletion.js`),
 `locked` and `unlocked` (an admin's lock, `setLocked`), `rights` (a role change, `setRole`, or
-the hosting of one game, `setGameHost`, or a password change or an admin's password reset, so
+the hosting or testing of one game, `setGameHost` and `setGameTester`, or a password change or an admin's password reset, so
 that whoever knew the old password is signed out of the games too: decided 2026-11-09; not the
 first password of an account made with Discord, which had none to know), each only when the
 value really changes.

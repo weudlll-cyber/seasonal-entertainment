@@ -3,7 +3,7 @@
 // Path:        client/src/admin/adminPages.test.jsx
 // Project:     Seasonal Entertainment
 // Description: Guards the admin area screens: who can open them, the users list and its
-//              controls (one hosting box per embedded game, named as the game; a refusal shown in
+//              controls (one hosting and one testing box per embedded game, named as the game; a refusal shown in
 //              the row, and a password reset that checks
 //              the password rules and sends only a new salt and auth key, and a deletion only
 //              after the admin confirms it), and the audit log.
@@ -25,6 +25,7 @@ const bert = {
   email: 'bert@example.org',
   role: 'member',
   hostGames: ['mini-games'],
+  testGames: ['race'],
   locked: false,
 };
 // The embedded games, as GET /api/admin/users lists them.
@@ -78,13 +79,51 @@ describe('users page', () => {
       false,
       false,
     ]);
-    expect(screen.getByText('Seasonal Bingo Royale')).toBeInTheDocument();
+    // The game's name beside both of its boxes: "May host" and "May test".
+    expect(screen.getAllByText('Seasonal Bingo Royale')).toHaveLength(2);
     fireEvent.click(bingo);
     expect(await screen.findByText('Saved.')).toBeInTheDocument();
     expect(calls.find((c) => c.key === 'POST /admin/users/2/game-host').body).toEqual({
       game: 'bingo',
       value: true,
     });
+  });
+
+  it('one testing box per game next to hosting: its own route, an admin ticked and fixed', async () => {
+    const calls = mockApi(answers({ 'POST /admin/users/2/game-tester': { body: { ok: true } } }));
+    renderAt('/admin/users');
+    expect(await screen.findByRole('columnheader', { name: 'May test' })).toBeInTheDocument();
+    const boxes = ['Bingo Royale', 'Mini Games', 'Race', 'Cases'].map((name) =>
+      screen.getByLabelText(`May test Seasonal ${name} for bert`)
+    );
+    expect(boxes.map((box) => box.checked)).toEqual([false, false, true, false]);
+    fireEvent.click(boxes[1]);
+    expect(await screen.findByText('Saved.')).toBeInTheDocument();
+    expect(calls.find((c) => c.key === 'POST /admin/users/2/game-tester').body).toEqual({
+      game: 'mini-games',
+      value: true,
+    });
+  });
+
+  it('an admin row has every box of both kinds ticked and fixed', async () => {
+    mockApi(
+      answers({
+        'GET /admin/users?q=': {
+          body: {
+            ok: true,
+            games: GAMES,
+            users: [
+              { ...bert, id: 3, username: 'cora', role: 'admin', hostGames: [], testGames: [] },
+            ],
+          },
+        },
+      })
+    );
+    renderAt('/admin/users');
+    for (const what of ['host', 'test']) {
+      const box = await screen.findByLabelText(`May ${what} Seasonal Race for cora`);
+      expect([box.checked, box.disabled]).toEqual([true, true]);
+    }
   });
 
   it('lists users and changes a role', async () => {

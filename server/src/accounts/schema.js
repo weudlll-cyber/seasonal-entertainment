@@ -61,6 +61,8 @@ CREATE TABLE IF NOT EXISTS users (
 // user_game_hosts:  the embedded games a member may host (gameHosts.js; admins always may):
 //                   one row per account and game slug of games/embedded.js, gone with the
 //                   account.
+// user_game_testers: the same for who may test a game (decided 2026-12-03; gameHosts.js): enter
+//                   it while its card says "Coming soon" and run test rounds; admins always may.
 export const ACCOUNT_IDS_SCHEMA = `
 CREATE TABLE IF NOT EXISTS account_ids (
   key  TEXT    PRIMARY KEY CHECK (key = 'issued'),
@@ -73,6 +75,11 @@ CREATE TABLE IF NOT EXISTS account_changes (
   changed_at TEXT    NOT NULL
 );
 CREATE TABLE IF NOT EXISTS user_game_hosts (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  game    TEXT    NOT NULL,
+  PRIMARY KEY (user_id, game)
+);
+CREATE TABLE IF NOT EXISTS user_game_testers (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   game    TEXT    NOT NULL,
   PRIMARY KEY (user_id, game)

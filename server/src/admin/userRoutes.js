@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: /api/admin/users (admins only): list/search (with the embedded games, whose
 //              hosting is granted per account: accounts/gameHosts.js), change role, grant/revoke
-//              hosting one game (audited user.game_host with the game), lock/unlock, reset password (a new salt and auth key derived in
+//              hosting one game (audited user.game_host with the game) and testing one game
+//              (user.game_tester, the same way), lock/unlock, reset password (a new salt and auth key derived in
 //              the admin's browser, docs/AUTH.md; noted for the games as "rights"), delete an account (accounts/deletion.js;
 //              never the last admin, never the admin's own: that is the account page's, with
 //              the password). Each change writes exactly one audit entry; a password reset
@@ -17,7 +18,7 @@ import { ROLES } from '@seasonal-entertainment/shared/accountRules.js';
 import { authKeyField, saltField } from '../accounts/credentials.js';
 import { deleteAccount } from '../accounts/deletion.js';
 import { hashPassword } from '../accounts/passwords.js';
-import { isGame, setGameHost } from '../accounts/gameHosts.js';
+import { isGame, setGameHost, setGameTester } from '../accounts/gameHosts.js';
 import { LastAdminError, listUsers, setLocked, setRole } from '../accounts/userAdmin.js';
 import { EMBEDDED_GAMES } from '../games/embedded.js';
 import { noteAccountChange } from '../accounts/accountChanges.js';
@@ -68,7 +69,8 @@ export function adminUserRoutes(
 
   router.get('/', allow('admin'), (req, res) => {
     const search = typeof req.query.q === 'string' ? req.query.q.slice(0, 100) : '';
-    // games: every game of the allowlist, for one hosting box each (named as the game is).
+    // games: every game of the allowlist, for one hosting and one testing box each (named as
+    // the game is).
     const games = Object.entries(EMBEDDED_GAMES).map(([slug, game]) => ({ slug, name: game.name }));
     res.json({ ok: true, games, users: listUsers(db, { search }) });
   });
@@ -85,22 +87,35 @@ export function adminUserRoutes(
     res.json({ ok: true });
   });
 
-  // One game's hosting for one account; a change ends the member's game sessions ("rights").
-  router.post('/:id/game-host', allow('admin'), loadTarget, (req, res) => {
+  // One game's hosting or testing for one account (one handler, two grants); a change ends the
+  // member's game sessions ("rights").
+  const gameGrant = (action, set) => (req, res) => {
     const input = validBody(req, res, {
       game: (v) => (isGame(v) ? null : 'Pick one of the embedded games.'),
       value: isBoolean('value'),
     });
     if (!input) return;
-    const changed = setGameHost(db, req.target, input.game, input.value);
+    const changed = set(db, req.target, input.game, input.value);
     audit(
       req,
-      'user.game_host',
+      action,
       { game: input.game, value: changed ? !input.value : input.value },
       { game: input.game, value: input.value }
     );
     res.json({ ok: true });
-  });
+  };
+  router.post(
+    '/:id/game-host',
+    allow('admin'),
+    loadTarget,
+    gameGrant('user.game_host', setGameHost)
+  );
+  router.post(
+    '/:id/game-tester',
+    allow('admin'),
+    loadTarget,
+    gameGrant('user.game_tester', setGameTester)
+  );
 
   router.post('/:id/lock', allow('admin'), loadTarget, (req, res) => {
     const input = validBody(req, res, { locked: isBoolean('locked') });

@@ -6,7 +6,10 @@
 //              2026-11-21; docs/GAME-INTEGRATION.md, "Season feed"): the token in season, since
 //              when it leads, and the halving days from 30 days ago to two years ahead. Every
 //              value comes from the season clock (shared/seasonClock.js); nothing is computed
-//              here a second time. No login; caches may keep an answer for 60 seconds.
+//              here a second time. No login; caches may keep an answer for 60 seconds. Also
+//              testersOnly (games/testers.js; docs/GAME-INTEGRATION.md, "Test rounds"): per
+//              embedded game, whether its card says "Coming soon" now — what a game reads for
+//              guests, who carry no header of the site's.
 // ============================================================
 
 import express from 'express';
@@ -15,6 +18,7 @@ import {
   inSeasonSince,
   seasonClock,
 } from '@seasonal-entertainment/shared/seasonClock.js';
+import { testersOnlyBySlug } from '../games/testers.js';
 import { allow } from '../http/access.js';
 
 const DAY = 24 * 60 * 60;
@@ -35,11 +39,12 @@ export function seasonFeed(time) {
   };
 }
 
-export function seasonRoutes() {
+// db: for testersOnly, the one thing in the feed that is not the clock's.
+export function seasonRoutes(db) {
   const router = express.Router();
   router.get('/season', allow('public'), (_req, res) => {
     res.set('Cache-Control', 'public, max-age=60');
-    res.json(seasonFeed(Math.floor(Date.now() / 1000)));
+    res.json({ ...seasonFeed(Math.floor(Date.now() / 1000)), testersOnly: testersOnlyBySlug(db) });
   });
   return router;
 }
