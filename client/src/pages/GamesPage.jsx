@@ -7,7 +7,9 @@
 //              when the signed-in user changes, so member-only games appear after login. SE style:
 //              the Games header with the controller quarter, cards with a coloured image band
 //              (bandColour). A game with an open sign-up shows "Sign-up open" with its soonest
-//              start and Join (games/OpenRoundHint.jsx), for everyone; the others nothing.
+//              start and Join (games/OpenRoundHint.jsx), for everyone; the others nothing. A
+//              "Coming soon" card shows its badge to everyone and an "Open" link to the game's
+//              testers, hosts and admins (games/OpenComingSoon.jsx).
 // ============================================================
 
 import { useEffect, useState } from 'react';
@@ -16,6 +18,7 @@ import { GAME_STATUS_LABELS } from '@seasonal-entertainment/shared/gameRules.js'
 import { api } from '../api/http.js';
 import { FormMessage } from '../components/FormField.jsx';
 import PageHeader from '../brand/PageHeader.jsx';
+import OpenComingSoon from '../games/OpenComingSoon.jsx';
 import { JoinLink, OpenRoundLine } from '../games/OpenRoundHint.jsx';
 import { bandColour } from '../games/gameBand.js';
 import { GAME_IMAGE_FILES } from '../games/gameImages.js';
@@ -69,6 +72,8 @@ export default function GamesPage() {
                   Play {game.name}
                 </Link>
               )}
+              {/* Coming soon: the badge for everyone, this link for its testers, hosts, admins. */}
+              <OpenComingSoon game={game} />
             </div>
           </li>
         ))}

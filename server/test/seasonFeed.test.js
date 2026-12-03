@@ -5,7 +5,8 @@
 // Description: Guards the public season feed GET /api/public/season (season/routes.js;
 //              docs/GAME-INTEGRATION.md, "Season feed"): no login, cacheable for 60 seconds,
 //              the shape the games read, the season on both sides of a halving, and the halving
-//              days from 30 days ago to two years ahead, oldest first.
+//              days from 30 days ago to two years ahead, oldest first; and testersOnly, the
+//              "Coming soon" flag per embedded game that guests' games read.
 // ============================================================
 
 import { halvingsUntil } from '@seasonal-entertainment/shared/seasonClock.js';
@@ -36,6 +37,25 @@ describe('GET /api/public/season', () => {
       expect(h.day).toMatch(/^\d{4}-\d\d-\d\d$/);
       expect(h.token).toMatch(/^(SPRING|SUMMER|AUTUMN|WINTER)$/);
     }
+  });
+
+  it('testersOnly: per embedded game, true while its card is "Coming soon" (guests read it)', async () => {
+    t = makeTestApp();
+    const read = async () => (await t.client().get('/api/public/season')).body.testersOnly;
+    t.db.prepare('DELETE FROM games').run();
+    expect(await read()).toEqual({ bingo: false, 'mini-games': false, race: false, cases: false });
+    const card = (path, status) =>
+      t.db
+        .prepare(
+          "INSERT INTO games (name, image, status, path, visibility) VALUES ('Card', 'seasonal-tokens', ?, ?, 'organisers')"
+        )
+        .run(status, path);
+    // Even a card guests cannot see counts: the game is coming soon whoever sees the card.
+    card('/games/race', 'coming_soon');
+    card('/games/cases', 'available');
+    expect(await read()).toEqual({ bingo: false, 'mini-games': false, race: true, cases: false });
+    t.db.prepare("UPDATE games SET status = 'available' WHERE path = '/games/race'").run();
+    expect((await read()).race).toBe(false);
   });
 });
 

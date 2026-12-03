@@ -2,15 +2,15 @@
 // File:        userAdmin.js
 // Path:        server/src/accounts/userAdmin.js
 // Project:     Seasonal Entertainment
-// Description: Admin-side changes to accounts: list/search (with the games each may host,
-//              gameHosts.js), role, lock (which also ends its web push, push/store.js).
+// Description: Admin-side changes to accounts: list/search (with the games each may host and
+//              test, gameHosts.js), role, lock (which also ends its web push, push/store.js).
 //              The last active admin can be neither demoted nor locked, nor deleted
 //              (deletion.js): enforced here, in the data layer, so no route can bypass it (as
 //              in the race game).
 // ============================================================
 
 import { noteAccountChange } from './accountChanges.js';
-import { grantedGamesByUser } from './gameHosts.js';
+import { grantedGamesByUser, grantedTestGamesByUser } from './gameHosts.js';
 import { escapeLike } from '../db/like.js';
 import { removeUserSubscriptions } from '../push/store.js';
 
@@ -26,10 +26,12 @@ const LIST_COLUMNS = `id, username, email, role, locked,
     AS twoFactorEnabled`;
 
 // Search matches username or email, case-insensitively; results in username order.
-// hostGames: the game slugs an admin granted (admins may host every game anyway).
+// hostGames, testGames: the game slugs an admin granted (admins may host and test every game
+// anyway).
 export function listUsers(db, { search = '', limit = 200 } = {}) {
   const pattern = `%${escapeLike(search)}%`;
   const hosts = grantedGamesByUser(db);
+  const testers = grantedTestGamesByUser(db);
   return db
     .prepare(
       `SELECT ${LIST_COLUMNS} FROM users
@@ -40,6 +42,7 @@ export function listUsers(db, { search = '', limit = 200 } = {}) {
     .map((u) => ({
       ...u,
       hostGames: hosts.get(u.id) ?? [],
+      testGames: testers.get(u.id) ?? [],
       locked: u.locked === 1,
       twoFactorEnabled: u.twoFactorEnabled === 1,
     }));

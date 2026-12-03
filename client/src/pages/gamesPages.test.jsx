@@ -3,7 +3,8 @@
 // Path:        client/src/pages/gamesPages.test.jsx
 // Project:     Seasonal Entertainment
 // Description: Guards the games screens: cards show their status and only available games
-//              get a Play link, each card gets its band colour; a card with an open sign-up shows
+//              get a Play link (a "Coming soon" one an Open link only where the server says the
+//              viewer may open it), each card gets its band colour; a card with an open sign-up shows
 //              it (the soonest start, Join), others nothing; in development the fake game's Join
 //              and Play lead to the local placeholder page; the admin form sends the chosen
 //              fields, the sign-up status URL among them.
@@ -80,6 +81,35 @@ describe('games page', () => {
     expect(band('Seasonal Race')).toContain('game-card__band--neutral');
     expect(band('Quiz')).toContain('game-card__band--summer');
     expect(band('Duel')).toContain('game-card__band--summer');
+  });
+});
+
+describe('"Coming soon" cards and their Open link', () => {
+  const soon = (id, name, canOpen) => ({
+    id,
+    name,
+    description: name,
+    image: 'spring',
+    status: 'coming_soon',
+    path: `/games/${name.toLowerCase()}`,
+    visibility: 'everyone',
+    canOpen,
+  });
+
+  it('everyone sees the badge; only a card the server marks canOpen gets "Open", in this tab', async () => {
+    mockApi({
+      ...signedIn({ id: 5, username: 'tess', role: 'member' }),
+      'GET /games': { body: { ok: true, games: [soon(1, 'Race', true), soon(2, 'Cases', false)] } },
+    });
+    renderAt('/games');
+    await screen.findByRole('heading', { name: 'Race' });
+    for (const name of ['Race', 'Cases']) {
+      expect(within(card(name)).getByText('Coming soon')).toBeInTheDocument();
+    }
+    const open = within(card('Race')).getByRole('link', { name: 'Open Race' });
+    expect(open).toHaveAttribute('href', '/games/race');
+    expect(open).not.toHaveAttribute('target');
+    expect(within(card('Cases')).queryByRole('link')).toBeNull();
   });
 });
 

@@ -43,6 +43,33 @@ describe('visibility and status', () => {
   });
 });
 
+describe('the "Open" link of a "Coming soon" card (canOpen; games/testers.js)', () => {
+  it('is for a tester or host of that game and for admins, never for guests or others', async () => {
+    t = makeTestApp();
+    const { agent: admin } = await makeStaff(t, 'ada', 'admin');
+    await admin.post('/api/admin/games').send(game('Race', 'everyone', 'coming_soon'));
+    await admin.post('/api/admin/games').send(game('Quiz', 'everyone', 'coming_soon'));
+    await admin.post('/api/admin/games').send(game('Cases', 'everyone', 'available'));
+    const { agent: plain } = await registerUser(t, 'mia');
+    const { agent: tester, user: tess } = await registerUser(t, 'tess');
+    const { agent: host, user: hal } = await registerUser(t, 'hal');
+    t.db
+      .prepare('INSERT INTO user_game_testers (user_id, game) VALUES (?, ?)')
+      .run(tess.id, 'race');
+    t.db.prepare('INSERT INTO user_game_hosts (user_id, game) VALUES (?, ?)').run(hal.id, 'race');
+    const canOpen = async (agent) =>
+      Object.fromEntries(
+        (await agent.get('/api/games')).body.games.map((g) => [g.name, g.canOpen])
+      );
+    // Quiz is no embedded game: only an admin opens it. Cases is available: no link at all.
+    expect(await canOpen(t.client())).toEqual({ Race: false, Quiz: false, Cases: false });
+    expect(await canOpen(plain)).toEqual({ Race: false, Quiz: false, Cases: false });
+    expect(await canOpen(tester)).toEqual({ Race: true, Quiz: false, Cases: false });
+    expect(await canOpen(host)).toEqual({ Race: true, Quiz: false, Cases: false });
+    expect(await canOpen(admin)).toEqual({ Race: true, Quiz: true, Cases: false });
+  });
+});
+
 describe('editor', () => {
   it('is for admins only', async () => {
     t = makeTestApp();

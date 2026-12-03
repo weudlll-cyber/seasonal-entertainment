@@ -24,6 +24,7 @@ describe('access', () => {
     ['post', '/api/admin/users/1/role'],
     ['post', '/api/admin/users/1/lock'],
     ['post', '/api/admin/users/1/game-host'],
+    ['post', '/api/admin/users/1/game-tester'],
     ['post', '/api/admin/users/1/password'],
   ];
 
@@ -61,7 +62,7 @@ describe('user changes', () => {
     expect(found.body.users[0]).not.toHaveProperty('passwordHash');
   });
 
-  it('changes role, hosting a game and lock, one audit entry each with before/after', async () => {
+  it('changes role, hosting and testing a game and lock, one audit entry each with before/after', async () => {
     t = makeTestApp();
     const { agent } = await makeStaff(t, 'ada', 'admin');
     const { user: bert } = await registerUser(t, 'bert');
@@ -91,14 +92,29 @@ describe('user changes', () => {
     expect((await host('bingo', 'yes')).status).toBe(400);
     expect(auditCount()).toBe(2);
 
-    expect((await agent.post(`${base}/lock`).send({ locked: true })).status).toBe(200);
+    // Testing a game: its own route and audit action, the same shape and the same checks.
+    const tester = (game, value) => agent.post(`${base}/game-tester`).send({ game, value });
+    expect((await tester('race', true)).status).toBe(200);
     expect(auditCount()).toBe(3);
+    expect(lastAudit()).toMatchObject({
+      action: 'user.game_tester',
+      target_id: String(bert.id),
+      before: '{"game":"race","value":false}',
+      after: '{"game":"race","value":true}',
+    });
+    expect((await tester('chess', true)).status).toBe(400);
+    expect((await tester('race', 'yes')).status).toBe(400);
+    expect(auditCount()).toBe(3);
+
+    expect((await agent.post(`${base}/lock`).send({ locked: true })).status).toBe(200);
+    expect(auditCount()).toBe(4);
     expect(lastAudit().action).toBe('user.lock');
 
     const answer = (await agent.get('/api/admin/users?q=bert')).body;
     expect(answer.users[0]).toMatchObject({
       role: 'organiser',
       hostGames: ['bingo'],
+      testGames: ['race'],
       locked: true,
     });
     // One box per game of the allowlist, named as the game.

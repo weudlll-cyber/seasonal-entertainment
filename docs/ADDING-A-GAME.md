@@ -119,7 +119,9 @@ allowlist.
   The card is presentation only; the routes follow `GAMES_EMBEDDED`.
 
 - **Who may host**, Admin → Users: one "May host <name>" box per member and game (audited
-  `user.game_host`). Admins always may.
+  `user.game_host`). Admins always may. Likewise **who may test**: a "May test <name>" box
+  (audited `user.game_tester`), for the game's "Coming soon" phase and its test rounds
+  (GAME-INTEGRATION.md, "Test rounds").
 - **The chat embed**: a game under `/games/<slug>/` on this site's own domain needs no entry
   (`frame-ancestors 'self'`). Only a game on another origin, or a local one for a test, goes on
   Admin → Embedding (EMBED.md, "Approving a site").

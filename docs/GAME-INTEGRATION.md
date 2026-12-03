@@ -112,6 +112,7 @@ the game's own session. A 204 alone is not a sign-in: only the member headers ar
 
 - **`X-Acting-User-Can-Host`** answers for the game asking (**built**: hosting is granted per
   game by an admin; admins always may). A grant for one game is no grant for another.
+- **`X-Acting-User-Can-Test`** and **`X-Game-Testers-Only`**: see "Test rounds" in section 4.
 - **`X-Acting-User-Steps`**: required, validate the decoded structure, bound its size, and never
   treat an icon as arbitrary HTML or an unrestricted external URL; invalid optional steps must
   not grant rights.
@@ -198,6 +199,55 @@ a game offline longer cannot assume a complete history. Decided 2026-11-09: no s
 polling suffices; a normal website logout ends only the website session, and "sign out
 everywhere" or per-device logout are not planned.
 
+### Test rounds
+
+**Built** (decided 2026-12-03; the kit's side is seasonal-kit v0.50.0, K139, HANDBOOK "Test
+rounds"): testers are granted per game by an admin, like "May host" (Admin → Users, one "May
+test" box per member and game; audited `user.game_tester`; a change is noted as `rights`); admins always count as testers. While a game's card is **Coming soon** only
+its testers, hosts and admins may enter the game; everyone else sees "Coming soon". Test rounds
+can run in any game, also while it is public. The games' side (the test flag, the filters, the
+deletes) is each game's own work; the website serves two signals:
+
+- **`X-Acting-User-Can-Test: true | false`**, with the other member headers on the sign-in
+  answer (section 2): `true` for a tester of the game asking and for every admin. A grant for one
+  game is no grant for another, and hosting is not testing (a host without a testing grant gets
+  `false`).
+- **`X-Game-Testers-Only: true | false`**: `true` while the card of this game, the card whose
+  path is `/games/<slug>` (one trailing slash counts), has the status `coming_soon`, whoever may
+  see the card; no card at all is `false`.
+
+**How this differs from "on every request"** (the kit expects `X-Game-Testers-Only` on every
+request, guests included). The game routes are proxied straight to the game, so the website
+never sees them and cannot add a header to each. The website delivers it two ways instead:
+
+1. **At sign-in**: `GET /api/games/<slug>/authorize` (section 2) carries `X-Game-Testers-Only` on
+   **both** answers, the member's and the guest's (`X-Acting-Guest: true`). The game gets it
+   only when it asks, so it is as old as the game's own session or its last ask.
+2. **For guests and for a current value**: a public, cacheable read, the season feed
+   (section 6, "Season feed"): `GET https://<site domain>/api/public/season` (no login,
+   `Cache-Control: public, max-age=60`) has a field `testersOnly`, an object from every game
+   slug to a boolean, a flag within version 1:
+
+   ```jsonc
+   {
+     "v": 1,
+     "inSeason": {},
+     "halvingDays": [],
+     "testersOnly": { "bingo": false, "mini-games": false, "race": true, "cases": false },
+   }
+   ```
+
+   A game reads `testersOnly[<its slug>]` server to server, at most once a minute, and treats a
+   failed or missing read as its last answer (a game that never had one: as `false`, public).
+   A change of a card's status therefore reaches a game within about 60 seconds, not at once.
+
+A kit stand-in that wants the header on each request can read the feed's field instead, or ask
+`authorize` itself; the website will not forward the header on game routes.
+
+A card of a "Coming soon" game shows its badge to everyone and, for a signed-in tester, host or
+admin of that game, an **Open** link to the game's path in the same tab (`GET /api/games`:
+`canOpen` per card; `server/src/games/testers.js`, `client/src/games/OpenComingSoon.jsx`).
+
 ## 5. The website chat inside a game
 
 The embed (its URL, the game's room and its defaults, framing, postMessage messages and the
@@ -267,6 +317,7 @@ comes from the site's season clock (`shared/seasonClock.js`), the one the home b
   "v": 1,
   "inSeason": { "season": "autumn", "token": "AUTUMN", "since": "2026-03-05T22:32:17Z" },
   "halvingDays": [{ "day": "2026-12-04", "token": "AUTUMN" }],
+  "testersOnly": { "bingo": false, "mini-games": false, "race": true, "cases": false },
 }
 ```
 
@@ -276,6 +327,8 @@ comes from the site's season clock (`shared/seasonClock.js`), the one the home b
   changed which token pays most.
 - `halvingDays` lists every halving from 30 days ago to two years ahead, oldest first, as UTC
   dates with the token that halves.
+- `testersOnly` (added 2026-12-03): per embedded game slug, `true` while its card says "Coming
+  soon" ("Test rounds", section 4).
 - A new field may be added within version 1; a game ignores fields it does not know. A changed
   meaning gets `v: 2`.
 

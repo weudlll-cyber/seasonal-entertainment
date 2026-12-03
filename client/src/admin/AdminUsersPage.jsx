@@ -3,7 +3,7 @@
 // Path:        client/src/admin/AdminUsersPage.jsx
 // Project:     Seasonal Entertainment
 // Description: Admin users list with search; each row changes role, which embedded games the
-//              account may host (one box per game),
+//              account may host and which it may test (one box per game each),
 //              lock and password, or deletes the account (UserRow). The list reloads after every
 //              change.
 // ============================================================
@@ -15,7 +15,7 @@ import UserRow from './UserRow.jsx';
 
 export default function AdminUsersPage() {
   const [search, setSearch] = useState('');
-  // GET /api/admin/users: { users, games } (games: one hosting box each).
+  // GET /api/admin/users: { users, games } (games: one hosting and one testing box each).
   const [list, setList] = useState(null);
   const [error, setError] = useState(null);
   const [version, setVersion] = useState(0); // bumped after a change to reload the list
@@ -49,6 +49,7 @@ export default function AdminUsersPage() {
                 <th>User</th>
                 <th>Role</th>
                 <th>May host</th>
+                <th>May test</th>
                 <th>Locked</th>
                 <th>Password</th>
                 <th>Account</th>
