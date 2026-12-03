@@ -375,6 +375,33 @@ chat (read-only after the end).
   vertical tab with how many messages arrived meanwhile (`useNewMessageCount`); this browser
   remembers the choice (`se.callChat.collapsed`). On narrow screens a drawer over the page.
 
+### Games with sign-up open
+
+A live call shared with the games (`sharedWithGames`) shows a box "Games with sign-up open" under
+the listeners (decided 2026-12-03). It is placed at `client/src/pages/CallPage.jsx:255` and built
+in `client/src/calls/OpenGamesBox.jsx:25`: one row per game with an open round, in the games
+page's order — the game's name, the round's line and **Join** (`OpenRoundLine` and `JoinLink` of
+`client/src/games/OpenRoundHint.jsx`, as on the games page), the data from `GET /api/games`
+(docs/OPEN-ROUNDS.md).
+
+- **Not rendered at all** (no heading, no empty box) for a call that is not shared, ended or
+  planned, or while no game has an open round.
+- **Join opens the game in the same tab** (no `target`): the shared call keeps playing in the
+  game's call slot (Bingo has it, with "Back to the call": `apps/web/src/shell/DockedChat.tsx:13`
+  and `sharedCall.test.tsx:87` of seasonal-bingo-royale).
+- **Fresh**: loaded when the call becomes eligible, again every 60 s (`useOpenGames.js:17`) while
+  it stays so, and at once when the share switch on this page changes; the timer stops when the
+  call is not eligible or the page is left. A failed load keeps the last list.
+- **Room** (`client/src/calls/callOpenGames.css`): on a wide, tall window an auto row of the main
+  column, capped at 7rem and scrolling inside. On a window 640px high or less it is one collapsed
+  line "Games with sign-up open (N)" (N = games listed), the account page's `Disclosure`
+  (`components/Disclosure.jsx`: button with `aria-expanded`), opened and closed by a click; the
+  choice is not kept (decided 2026-12-03). On those windows and on a narrow one (under 1000px,
+  one column) the box takes no height from the stage: it hangs below the main column, which
+  scrolls to it. Stage heights, master against this branch: 320x568 133 / 133, 390x844 459 / 459,
+  1024x600 348 / 348; 1280x720 496 / 406 and 1920x950 726 / 636 (the box in the flow, as before).
+- **Tests**: `client/src/calls/openGamesBox.test.jsx`.
+
 **Screen sharing with sound**: Share screen first shows "use headphones, so the call does not
 hear itself (echo)"; Share now asks the browser for the screen with its sound
 (`getDisplayMedia` audio, system audio included where supported, the presenter's own playback

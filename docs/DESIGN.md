@@ -546,6 +546,11 @@ header). The site's chat button is not shown on a call page.
   expanded: "Find a listener" (`.search-input`, `client/src/styles/forms.css`) and the list,
   capped at 12rem and scrolling inside. Every inner list on the call page scrolls with
   `overflow: auto` — a scrollbar only when its content overflows, never `overflow: scroll`.
+- **Games with sign-up open** (decided 2026-12-03, docs/CALLS.md): a bordered card under the
+  listeners, only on a live call shared with the games and only while a game has an open round;
+  a row per game (name, the open-round line, **Join**), capped at 7rem and scrolling inside.
+  In a window 640px high or less one collapsed line "(N)" (the account page's Disclosure), and on
+  a low or narrow window it hangs below the stage, never taking its height.
 
 **Chat message menu**: a message's actions sit behind a "…" button at its top right (shown on
 hover and keyboard focus, always on touch screens), opening a small menu (`chat/MenuButton.jsx`,
