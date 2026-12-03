@@ -8,15 +8,15 @@
 //              when the call is not shared, not live, or no game has an open round; Join has no
 //              target (same tab); asked again every minute while shown, at once when the share
 //              switch changes, and no more once the call stops being eligible or the page is left.
-//              In a window 640 px high or less it is one collapsed line with the game count
-//              (aria-expanded), opened and closed by a click; otherwise open at once.
+//              In a window under 1000 px wide it is one collapsed line with the game count
+//              (aria-expanded), opened and closed by a click; on a wider one, low or not, open at once.
 // ============================================================
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { api } from '../api/http.js';
 import OpenGamesBox from './OpenGamesBox.jsx';
-import { LOW_WINDOW_QUERY } from './useLowWindow.js';
+import { NARROW_WINDOW_QUERY } from './useNarrowWindow.js';
 import { REFRESH_MS } from './useOpenGames.js';
 
 vi.mock('../api/http.js', () => ({ api: vi.fn() }));
@@ -68,17 +68,18 @@ it('Join leads to the round in the same tab: no target attribute', async () => {
   expect(join.hasAttribute('target')).toBe(false);
 });
 
-// A window 640 px high or less (useLowWindow.js): matchMedia answers the height query.
-const lowWindow = () =>
+// matchMedia answers the narrow query (useNarrowWindow.js) with `narrow`, and any other query
+// (a height one, say) with its opposite: a wide window can be as low as it likes.
+const windowOf = (narrow) =>
   vi.stubGlobal('matchMedia', (query) => ({
-    matches: query === LOW_WINDOW_QUERY,
+    matches: query === NARROW_WINDOW_QUERY ? narrow : !narrow,
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},
   }));
 
-it('in a very low window it is one collapsed line with the count, opened and closed by a click', async () => {
-  lowWindow();
+it('in a narrow window it is one collapsed line with the count, opened and closed by a click', async () => {
+  windowOf(true);
   render(<OpenGamesBox call={LIVE_SHARED} version={0} />);
   await settle();
   const line = screen.getByRole('button', { name: 'Games with sign-up open (2)' });
@@ -93,13 +94,8 @@ it('in a very low window it is one collapsed line with the count, opened and clo
   expect(screen.queryAllByRole('listitem')).toHaveLength(0);
 });
 
-it('in a window of usual height the list is open at once, with no button', async () => {
-  vi.stubGlobal('matchMedia', (query) => ({
-    matches: false,
-    media: query,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
+it('in a wide window, however low, the list is open at once, with no button', async () => {
+  windowOf(false);
   render(<OpenGamesBox call={LIVE_SHARED} version={0} />);
   await settle();
   expect(screen.queryByRole('button')).toBeNull();

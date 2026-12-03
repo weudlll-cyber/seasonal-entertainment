@@ -7,15 +7,16 @@
 //              and Join, both from games/OpenRoundHint.jsx). Rendered only for a live call shared
 //              with the games and only while a game has an open round: otherwise nothing, not even
 //              the heading. Join opens the game in this tab, so the shared call keeps playing in the
-//              game's call slot. A long list scrolls inside the box (callOpenGames.css). In a very
-//              low window (useLowWindow.js) it is one collapsed line, "Games with sign-up open (N)",
-//              the account page's Disclosure: a click opens and closes it, the choice is not kept.
+//              game's call slot. A long list scrolls inside the box (callOpenGames.css). In a narrow
+//              window (useNarrowWindow.js) it is one collapsed line, "Games with sign-up open (N)",
+//              the account page's Disclosure: a click opens and closes it, the choice is not kept;
+//              on every wider window it is always open, whatever the window's height.
 // ============================================================
 
 import { useState } from 'react';
 import Disclosure from '../components/Disclosure.jsx';
 import { JoinLink, OpenRoundLine } from '../games/OpenRoundHint.jsx';
-import { useLowWindow } from './useLowWindow.js';
+import { useNarrowWindow } from './useNarrowWindow.js';
 import { useOpenGames } from './useOpenGames.js';
 import './callOpenGames.css';
 
@@ -24,7 +25,7 @@ const TITLE = 'Games with sign-up open';
 // call: GET /api/calls/:id's call; version: bumped when the share switch changed.
 export default function OpenGamesBox({ call, version }) {
   const games = useOpenGames(call.status === 'live' && call.sharedWithGames, version);
-  const low = useLowWindow();
+  const narrow = useNarrowWindow();
   const [open, setOpen] = useState(false);
   if (!games.length) return null;
   const list = (
@@ -38,10 +39,10 @@ export default function OpenGamesBox({ call, version }) {
       ))}
     </ul>
   );
-  // The slot keeps the box out of the stage's height where the page is narrow or low (the css).
+  // The slot keeps the box out of the stage's height where the page is narrow (the css).
   return (
     <div className="open-games-slot">
-      {low ? (
+      {narrow ? (
         <Disclosure
           id="open-games"
           className="open-games open-games--collapsible"
