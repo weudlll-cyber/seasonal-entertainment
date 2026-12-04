@@ -77,5 +77,18 @@
       "Read(**/.env.example?*)"
     ],
     "defaultMode": "default"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/command-guard.mjs\""
+          }
+        ]
+      }
+    ]
   }
 }

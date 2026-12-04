@@ -21,6 +21,7 @@ import { formatWhen } from '../app/dates.js';
 import { EMBLEM, QUARTERS, SEASON_ICONS } from '../brand/brand.js';
 import NotAdvice from '../components/NotAdvice.jsx';
 import { featuredOrder, useRotation } from '../games/featuredRotation.js';
+import OpenComingSoon from '../games/OpenComingSoon.jsx';
 import { JoinLink, OpenRoundLine } from '../games/OpenRoundHint.jsx';
 import { formatChange, formatUsd, TOKENS } from '../prices/priceFormat.js';
 import './priceTiles.css';
@@ -54,7 +55,8 @@ function FeaturedGame({ game, timeZone }) {
 }
 
 // "Join" (the primary button, with an open sign-up) and "Play" beside it (then the secondary
-// one); a game not available has neither ("All games" is in the box's head).
+// one); a game not available has neither ("All games" is in the box's head), except that a
+// "Coming soon" one has "Open" for its testers, hosts and admins (games/OpenComingSoon.jsx).
 function FeaturedActions({ game }) {
   const open = game.openRounds?.length > 0;
   return (
@@ -72,6 +74,7 @@ function FeaturedActions({ game }) {
           Play
         </Link>
       )}
+      <OpenComingSoon game={game} />
     </>
   );
 }

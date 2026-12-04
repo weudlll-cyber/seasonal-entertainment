@@ -11,7 +11,9 @@
 #              An empty server answer means no e-mails, remembered as OUTAGE_MAIL=none and not
 #              asked again; --outage-mail asks again. The watchdog itself
 #              (deploy/site/watchdog/seasonal-watchdog.sh) is installed with its systemd timer
-#              on every run, so the admin page's address works once an account is set up.
+#              on every run, so the admin page's address works once an account is set up. Its
+#              settings also list every embedded game answered yes (WATCH_GAMES, with the health
+#              address games.sh gives it), so the watchdog asks those too.
 # ============================================================
 
 OUTAGE_SMTP_FILE="${OUTAGE_SMTP_FILE:-/etc/seasonal/outage-smtp}"
@@ -63,18 +65,26 @@ write_outage_smtp() {
 # The watchdog's settings (no secret in them) and its timer, every 2 minutes. alert_dir: the
 # site's data folder as the host sees it (the volume's mount point).
 install_watchdog() {
-  local alert_dir="$1" calls_url=''
+  local alert_dir="$1" calls_url='' games='' entry slug key
   local resolve="$SITE_DOMAIN:443:127.0.0.1"
   if [[ -n "${CALLS_DOMAIN:-}" ]]; then
     calls_url="https://$CALLS_DOMAIN/"
     resolve="$resolve $CALLS_DOMAIN:443:127.0.0.1"
   fi
+  # Every embedded game answered yes (games.sh), and only those: a game turned to no is not
+  # asked again, and nothing about it stays in the watchdog's state.
+  for entry in "${EMBEDDED_GAMES[@]}"; do
+    read -r slug key _ <<<"$entry"
+    [[ "${!key:-no}" == yes ]] || continue
+    games="${games:+$games }$slug=https://$SITE_DOMAIN$(game_health_path "$slug")"
+  done
   install -d -m 755 "$(dirname "$WATCHDOG_ENV_FILE")"
   {
     echo "# Written by deploy/install.sh: do not edit; run the installer again instead."
     echo "WATCH_SITE_NAME=$SITE_DOMAIN"
     echo "WATCH_SITE_URL=https://$SITE_DOMAIN/api/health"
     echo "WATCH_CALLS_URL=$calls_url"
+    echo "WATCH_GAMES=$games"
     echo "WATCH_RESOLVE=$resolve"
     echo "WATCH_ALERT_DIR=$alert_dir"
     echo "WATCH_SMTP_FILE=$OUTAGE_SMTP_FILE"

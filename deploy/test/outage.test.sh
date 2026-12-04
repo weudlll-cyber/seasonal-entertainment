@@ -9,7 +9,8 @@
 #              600, the password never printed; a later run and --update keep the file without
 #              asking; no server: no file; --outage-mail asks again; the watchdog's settings
 #              file (no password in it) and its timer are installed and enabled, with this
-#              checkout's paths. systemctl is a stand-in that notes its calls. Plain checks, no
+#              checkout's paths, and the embedded games answered yes (only those) with their health
+#              addresses. systemctl is a stand-in that notes its calls. Plain checks, no
 #              framework; no root needed. Run: bash deploy/test/outage.test.sh; CI runs it. Exit
 #              code 1 on any failure.
 # ============================================================
@@ -22,6 +23,8 @@ LIB="$ROOT/deploy/install/lib"
 source "$LIB/common.sh"
 # shellcheck source=SCRIPTDIR/../install/lib/config.sh
 source "$LIB/config.sh"
+# shellcheck source=SCRIPTDIR/../install/lib/games.sh
+source "$LIB/games.sh"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -84,6 +87,8 @@ ASK_OUTAGE_MAIL=no
 
 # The watchdog: its settings (no secret) and its timer, with this checkout's paths.
 CALLS_DOMAIN=calls.se.test
+# shellcheck disable=SC2034 # read by install_watchdog through the game list (indirect)
+BINGO=yes MINI_GAMES=yes RACE=no CASES=yes
 printf 'SMTP_PASSWORD=%s\n' "$password" >"$OUTAGE_SMTP_FILE"
 out="$(install_watchdog /var/lib/docker/volumes/seasonal-site_site-data/_data 2>&1)"
 envs="$(cat "$WATCHDOG_ENV_FILE")"
@@ -110,13 +115,21 @@ if grep -q '^OnUnitActiveSec=2min$' "$SYSTEMD_DIR/seasonal-watchdog.timer" 2>/de
 else
   bad 'timer not installed or not enabled'
 fi
+if [[ "$envs" == *'WATCH_GAMES=bingo=https://se.test/games/bingo/api/public/open-rounds mini-games=https://se.test/games/mini-games/readyz cases=https://se.test/games/cases/'* && "$envs" != *race* ]]; then
+  ok 'the games answered yes are watched at their health addresses, the others are not'
+else
+  bad "watched games: $envs"
+fi
 CALLS_DOMAIN=''
+# shellcheck disable=SC2034 # likewise
+BINGO=no MINI_GAMES=no CASES=no
 install_watchdog /data >/dev/null 2>&1
 if grep -q '^WATCH_CALLS_URL=$' "$WATCHDOG_ENV_FILE" && grep -q '^WATCH_RESOLVE=se.test:443:127.0.0.1$' "$WATCHDOG_ENV_FILE"; then
   ok 'without calls the call service is not checked'
 else
   bad 'calls checked without calls'
 fi
+if grep -q '^WATCH_GAMES=$' "$WATCHDOG_ENV_FILE"; then ok 'a game turned to no is no longer listed'; else bad "games after no: $(grep WATCH_GAMES "$WATCHDOG_ENV_FILE")"; fi
 
 [[ "$failures" -eq 0 ]] || { echo "$failures failed"; exit 1; }
 echo 'all passed'

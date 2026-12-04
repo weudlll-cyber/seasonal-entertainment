@@ -1,0 +1,93 @@
+/* ============================================================
+   File:        callOpenGames.css
+   Path:        client/src/calls/callOpenGames.css
+   Project:     Seasonal Entertainment
+   Description: The call page's "Games with sign-up open" box (OpenGamesBox.jsx): an auto row of
+                the main column under the listeners. On a wide window its height is capped and a
+                longer list scrolls inside it; on a narrow one it hangs below the column and
+                takes none of the stage's height. Tokens only.
+   ============================================================ */
+
+.open-games {
+  max-height: 7rem;
+  padding: var(--space-1);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.open-games__heading {
+  margin: 0 0 0.25rem;
+  font-size: 0.9375rem;
+}
+
+.open-games__list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The name and the round's line share the room; Join stays at the right, whole. */
+.open-games__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.open-games__item .open-round {
+  flex: 1;
+  min-width: 0;
+}
+
+.open-games__name {
+  flex: none;
+}
+
+.open-games__item .button {
+  flex: none;
+}
+
+/* The collapsible form (a window under 1000px wide, Disclosure.jsx): the box itself never
+   scrolls, its opened list does. The title is the box's heading, so its size follows it. */
+.open-games--collapsible {
+  max-height: none;
+  padding-block: 0;
+  overflow: visible;
+}
+
+.open-games--collapsible .disclosure__heading {
+  font-size: 0.9375rem;
+}
+
+.open-games--collapsible .disclosure__panel {
+  max-height: 7rem;
+  overflow-y: auto;
+}
+
+/* Where the page is narrow (one column), the stage has little height, and the box never takes
+   any of it (decided 2026-12-03): the slot is out of the column's grid (no row, no gap) and
+   hangs below it, and the column scrolls to it. Every wider window, however low, keeps the box
+   open in the flow. */
+.open-games-slot {
+  display: contents;
+}
+
+@media (max-width: 999.98px) {
+  .call-page__main:has(.open-games-slot) {
+    position: relative;
+    overflow-y: auto;
+  }
+
+  .open-games-slot {
+    display: block;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    padding-top: 0.5rem;
+  }
+}

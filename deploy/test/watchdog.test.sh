@@ -7,7 +7,10 @@
 #              docs/DEPLOYMENT.md, "An e-mail when the site is down") against a stand-in mail
 #              server (fake-smtp.py): nothing while all answers; one failed check sends nothing,
 #              the second one "down" e-mail, later ones none; one "back up" e-mail when both
-#              answer again; the call service alone counts too; no address: nothing sent; a
+#              answer again; the call service alone counts too; an embedded game answered yes is
+#              asked as well (one that stops answering: one "down" naming it after two runs, one
+#              failed answer nothing, "back up" when it answers, several named together); one
+#              answered no is not asked and leaves nothing in the state; no address: nothing sent; a
 #              mail server that fails is tried again on the next run; the admin page's test
 #              e-mail goes out once per request with its outcome written back; the password
 #              reaches the mail server and never the output. The checked addresses are file://
@@ -60,7 +63,7 @@ start_smtp() {
 stop_smtp() { kill "$smtp_pid" 2>/dev/null; wait "$smtp_pid" 2>/dev/null; smtp_pid=''; }
 
 run() {
-  WATCH_SITE_URL="$(file_url "$site")" WATCH_CALLS_URL="$(file_url "$calls")" \
+  WATCH_SITE_URL="$(file_url "$site")" WATCH_CALLS_URL="$(file_url "$calls")" WATCH_GAMES="${games:-}" \
     WATCH_ALERT_DIR="$work/alerts" WATCH_STATE_DIR="$work/state" WATCH_SMTP_FILE="$smtp_file" \
     WATCH_SITE_NAME=se.test WATCH_TIMEOUT=5 bash "$WATCHDOG" 2>&1 | tee -a "$work/output"
 }
@@ -148,6 +151,65 @@ if [[ "$(cat "$work/alerts/outage-test-result")" == 'failed 2026-11-14T20:05:00.
   ok 'without an address the test says why it failed'
 else
   bad "no-address test: $(cat "$work/alerts/outage-test-result")"
+fi
+
+# The embedded games: asked like the site (file:// stand-ins for their health addresses).
+echo 'admin@example.org' >"$work/alerts/outage-alert-address"
+up
+run >/dev/null
+bingo="$work/health/bingo.json" cases="$work/health/cases.html"
+echo '{"rounds":[]}' >"$bingo" && echo OK >"$cases"
+games="bingo=$(file_url "$bingo") cases=$(file_url "$cases")"
+before="$(mails)"
+run >/dev/null
+if [[ "$(mails)" == "$before" ]]; then ok 'games answering: nothing sent'; else bad 'a mail while the games answer'; fi
+
+rm "$bingo"
+run >/dev/null
+echo '{"rounds":[]}' >"$bingo"
+run >/dev/null
+if [[ "$(mails)" == "$before" ]]; then ok 'one failed game answer sends nothing'; else bad 'a mail after one failed game check'; fi
+rm "$bingo"
+run >/dev/null
+run >/dev/null
+if [[ "$(mails)" == $((before + 1)) ]] && newest | grep -q '^Subject: Down: se.test' &&
+  newest | grep -q 'Bingo did not answer 2 checks' && ! newest | grep -q 'the site'; then
+  ok 'a game that stops answering: one down e-mail naming it after two runs'
+else
+  bad "game down: $(mails) mails"
+fi
+run >/dev/null
+if [[ "$(mails)" == $((before + 1)) ]]; then ok 'no repeats while the game stays down'; else bad 'repeated game mail'; fi
+echo '{"rounds":[]}' >"$bingo"
+run >/dev/null
+if [[ "$(mails)" == $((before + 2)) ]] && newest | grep -q '^Subject: Back up: se.test'; then ok 'back up once the game answers'; else bad 'game back up'; fi
+run >/dev/null
+if [[ "$(mails)" == $((before + 2)) ]]; then ok 'nothing more once the game is up'; else bad 'mail after game back up'; fi
+
+rm "$site" "$bingo" "$cases"
+run >/dev/null
+run >/dev/null
+if [[ "$(mails)" == $((before + 3)) ]] && newest | grep -q 'the site, Bingo and Cases did not answer 2 checks'; then
+  ok 'the e-mail names every part that failed'
+else
+  bad "names: $(newest | grep -i 'did not answer')"
+fi
+up
+echo '{"rounds":[]}' >"$bingo" && echo OK >"$cases"
+run >/dev/null
+
+# A game turned to no is not asked, and nothing of it stays in the state.
+games="cases=$(file_url "$cases")"
+before="$(mails)"
+rm "$cases"
+run >/dev/null
+games=''
+run >/dev/null
+run >/dev/null
+if [[ "$(mails)" == "$before" && "$(cat "$work/state/state")" == *'fails=0'* ]] && ! grep -qiE 'bingo|cases' "$work/state/state"; then
+  ok 'a game answered no is not asked; its failed check is cleared from the state'
+else
+  bad "a game answered no: $(mails) mails, state: $(cat "$work/state/state")"
 fi
 
 [[ "$failures" -eq 0 ]] || { echo "$failures failed"; exit 1; }

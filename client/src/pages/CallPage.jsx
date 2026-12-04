@@ -18,7 +18,8 @@
 //              (RecordingConsent); the recordings are listed with a player (CallRecordings);
 //              the call's polls under the stage, started here by organisers and admins
 //              (CallPolls; docs/POLLS.md). A call shared with the games says so; organisers and
-//              admins share and unshare a planned or live one here (ShareSwitch).
+//              admins share and unshare a planned or live one here (ShareSwitch). A live one also
+//              lists the games with an open sign-up under the listeners (OpenGamesBox).
 //              Admins delete an ended call here ("Delete call", calls/deleteCall.js), and land on
 //              the calls list. Sent here by starting a call (calls/callIntent.js), it joins once
 //              by itself through the same join as the button, or shows why the start failed; a
@@ -40,6 +41,7 @@ import { RECORDING_FAILED, recordingLabel } from '../calls/recordingLabel.js';
 import CallStage from '../calls/CallStage.jsx';
 import { confirmAndDeleteCall } from '../calls/deleteCall.js';
 import LiveBadge from '../calls/LiveBadge.jsx';
+import OpenGamesBox from '../calls/OpenGamesBox.jsx';
 import RecordingConsent from '../calls/RecordingConsent.jsx';
 import ShareSwitch from '../calls/ShareSwitch.jsx';
 import { useCallRoom } from '../calls/useCallRoom.js';
@@ -248,6 +250,9 @@ export default function CallPage() {
             <CallRecordings callId={id} canManage={answer.canManage} version={version} />
           </div>
         )}
+        {/* Under the listeners (or, before joining, under the join area): only a live call
+            shared with the games, only while a game has an open round. */}
+        <OpenGamesBox call={info} version={version} />
         {/* Under the stage (an auto row of the main column; the stage keeps the rest). */}
         <CallPolls
           callId={Number(id)}

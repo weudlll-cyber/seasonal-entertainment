@@ -15,7 +15,8 @@
 //                site's Origin (the CSRF rule, http/csrf.js), an unknown or missing one is
 //                refused (403, fail closed). Then always 204: a signed-in account in good
 //                standing gets the X-Acting-User-* headers (memberHeaders); anyone else, guests
-//                watching included (decided 2026-11-04), X-Acting-Guest: true alone. Never 401,
+//                watching included (decided 2026-11-04), X-Acting-Guest: true alone. Both also
+//                carry X-Game-Testers-Only (testers.js; decided 2026-12-03). Never 401,
 //                never audited. Any other method on the route itself: 405.
 //              - GET /api/games/<slug>/account-changes?since=<cursor>: the account changes the
 //                games must act on (accounts/accountChanges.js; one feed, each game with its own
@@ -33,7 +34,8 @@ import { isStateChanging, originRefusal } from '../http/csrf.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
 import { tokenMatches } from '../http/tokenMatches.js';
-import { mayHost } from '../accounts/gameHosts.js';
+import { mayHost, mayTest } from '../accounts/gameHosts.js';
+import { testersOnly } from './testers.js';
 
 // Methods that only read.
 const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -43,7 +45,8 @@ const base64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64
 
 // The headers of a signed-in account in good standing: its never-reused id
 // (accounts/accountIds.js), name, role, whether it may host matches of `game` (the slug asking:
-// an admin's grant for that game, admins always; accounts/gameHosts.js, decided 2026-11-09), and
+// an admin's grant for that game, admins always; accounts/gameHosts.js, decided 2026-11-09),
+// whether it may test that game (the same way, 2026-12-03), and
 // its Discord steps as this site shows them: the highest per ladder, at most three, each icon a
 // public site address or null (decided 2026-11-04). urlOf: the chat handle's media address
 // (chat.images.url), as the account page uses it.
@@ -56,6 +59,8 @@ export function memberHeaders(db, user, urlOf, game) {
     // 2026-11-04); the header's name is the game's.
     'X-Acting-User-Email-Verified': 'true',
     'X-Acting-User-Can-Host': String(mayHost(db, user, game)),
+    // Testers of this game and every admin (decided 2026-12-03; testers.js).
+    'X-Acting-User-Can-Test': String(mayTest(db, user, game)),
     'X-Acting-User-Steps': base64url(shownSteps(stepsOfUser(db, user.id), urlOf)),
   };
 }
@@ -102,6 +107,8 @@ export function embeddedGameRoutes(db, config, urlOf) {
     res.set(
       member ? memberHeaders(db, req.user, urlOf, req.params.game) : { 'X-Acting-Guest': 'true' }
     );
+    // Guests too: the game refuses a "Coming soon" game to anyone but its testers (testers.js).
+    res.set('X-Game-Testers-Only', String(testersOnly(db, req.params.game)));
     res.status(204).end();
   });
 

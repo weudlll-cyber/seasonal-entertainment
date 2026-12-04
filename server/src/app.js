@@ -181,7 +181,7 @@ export function createApp({
   api.use('/admin/audit', adminAuditRoutes(db));
   api.use('/info', infoRoutes(db));
   // The season in play and the halving days, for the games (season/routes.js).
-  api.use('/public', seasonRoutes());
+  api.use('/public', seasonRoutes(db));
   api.use('/admin/info', adminInfoRoutes(db));
   const bots = botRoutes(config, chat.images, botImageNetwork);
   api.use('/prices', bots.prices);

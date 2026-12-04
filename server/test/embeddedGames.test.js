@@ -6,9 +6,10 @@
 //              games/embedded.js; docs/AUTH.md, "Embedded games"), for Bingo, Mini Games, the
 //              race and Cases alike: GET /api/games/<slug>/authorize answers 204 with exactly the
 //              X-Acting-User-* headers for a member, organiser and admin in good standing (id,
-//              name, role, email verified, may host, Discord steps as base64url JSON with public
-//              icon addresses) and X-Acting-Guest alone for anyone else (signed out, locked,
-//              required 2FA missing); a state-changing original method needs this site's Origin,
+//              name, role, email verified, may host, may test, Discord steps as base64url JSON with
+//              public icon addresses) and X-Acting-Guest alone for anyone else (signed out,
+//              locked, required 2FA missing); X-Game-Testers-Only on every answer, true while the
+//              game's card is "Coming soon" (games/testers.js); a state-changing original method needs this site's Origin,
 //              an unknown one is refused, other methods on the route itself 405. Each game only
 //              while switched on, an unknown slug never; GAMES_EMBEDDED and the Bingo-only
 //              GAMES_BINGO_EMBEDDED=1 read as the list of switched-on games.
@@ -57,8 +58,64 @@ describe.each(GAMES)('GET /api/games/%s/authorize', (game) => {
       'x-acting-user-roles': 'member',
       'x-acting-user-email-verified': 'true',
       'x-acting-user-can-host': 'false',
+      'x-acting-user-can-test': 'false',
       'x-acting-user-steps': Buffer.from('[]').toString('base64url'),
     });
+  });
+
+  it('testers: a grant for this game and every admin get X-Acting-User-Can-Test; a plain member and a host do not', async () => {
+    withGames();
+    const { agent: ada } = await makeStaff(t, 'ada', 'admin');
+    const { agent: mia, user } = await registerUser(t, 'mia');
+    const { agent: hal, user: hostUser } = await registerUser(t, 'hal');
+    const canTest = async (agent, game = slug) =>
+      (await authorize(agent, 'GET', undefined, game)).headers['x-acting-user-can-test'];
+    expect(await canTest(ada)).toBe('true');
+    expect(await canTest(mia)).toBe('false');
+    // Hosting is its own grant: it does not make a tester (the kit asks for both separately).
+    t.db
+      .prepare('INSERT INTO user_game_hosts (user_id, game) VALUES (?, ?)')
+      .run(hostUser.id, slug);
+    expect(await canTest(hal)).toBe('false');
+    // A grant for the other game is not one for this game.
+    const other = GAMES.find((g) => g !== slug);
+    const grant = (game) =>
+      t.db
+        .prepare('INSERT INTO user_game_testers (user_id, game) VALUES (?, ?)')
+        .run(user.id, game);
+    grant(other);
+    expect(await canTest(mia)).toBe('false');
+    expect(await canTest(mia, other)).toBe('true');
+    grant(slug);
+    expect(await canTest(mia)).toBe('true');
+  });
+
+  it('X-Game-Testers-Only follows the status of the game card, for guests and members alike', async () => {
+    withGames();
+    const { agent: mia } = await registerUser(t, 'mia');
+    const card = (status, path = `/games/${slug}`) =>
+      t.db
+        .prepare(
+          `INSERT INTO games (name, image, status, path, visibility) VALUES ('Card', 'seasonal-tokens', ?, ?, 'everyone')`
+        )
+        .run(status, path);
+    const flag = async (agent) => (await authorize(agent)).headers['x-game-testers-only'];
+    // The seeded Race card may exist; clear every card so each case is the one under test.
+    t.db.prepare('DELETE FROM games').run();
+    expect(await flag(t.client())).toBe('false'); // no card at all
+    card('coming_soon', '/games/other-game'); // another path: not this game's card
+    expect(await flag(t.client())).toBe('false');
+    t.db.prepare('DELETE FROM games').run();
+    card('coming_soon');
+    expect(await flag(t.client())).toBe('true');
+    expect(await flag(mia)).toBe('true');
+    t.db.prepare("UPDATE games SET status = 'maintenance'").run();
+    expect(await flag(t.client())).toBe('false');
+    t.db.prepare("UPDATE games SET status = 'available'").run();
+    expect(await flag(mia)).toBe('false');
+    // One trailing slash is the same card.
+    t.db.prepare("UPDATE games SET status = 'coming_soon', path = ?").run(`/games/${slug}/`);
+    expect(await flag(t.client())).toBe('true');
   });
 
   it('organiser and admin carry their role; admins, and members granted this game, may host', async () => {

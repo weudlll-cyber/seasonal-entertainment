@@ -385,7 +385,10 @@ the controller; Events: the balls; Chat: the people; Calls: the play button.
   a pill above the name. A season image never sits on its own season's colour (the band takes the
   next season in the turn: winter, spring, summer, autumn); the Seasonal Tokens logo, which holds
   all four, sits on the neutral surface (`--color-surface-2`) so every quarter stays visible
-  (`client/src/games/gameBand.js`, decided 2026-11-04).
+  (`client/src/games/gameBand.js`, decided 2026-11-04). A "Coming soon" card (here and in the
+  home page's featured game) shows its pill to everyone and, for a signed-in tester, host or admin
+  of that game, an "Open" button to the game's path in the same tab (decided 2026-12-03;
+  `client/src/games/OpenComingSoon.jsx`); nothing else on a card changes.
 - **Events**: each day a card; each event has a bar in the season colours in turn beside its
   time.
 - **Calls**: an empty list shows a card in the page's style instead of "None." ("No call is
@@ -546,6 +549,11 @@ header). The site's chat button is not shown on a call page.
   expanded: "Find a listener" (`.search-input`, `client/src/styles/forms.css`) and the list,
   capped at 12rem and scrolling inside. Every inner list on the call page scrolls with
   `overflow: auto` — a scrollbar only when its content overflows, never `overflow: scroll`.
+- **Games with sign-up open** (decided 2026-12-03, docs/CALLS.md): a bordered card under the
+  listeners, only on a live call shared with the games and only while a game has an open round;
+  a row per game (name, the open-round line, **Join**), capped at 7rem and scrolling inside.
+  Always open on every window 1000px wide or more, however low; on a narrow window one collapsed
+  line "(N)" (the account page's Disclosure) hanging below the stage, never taking its height.
 
 **Chat message menu**: a message's actions sit behind a "…" button at its top right (shown on
 hover and keyboard focus, always on touch screens), opening a small menu (`chat/MenuButton.jsx`,

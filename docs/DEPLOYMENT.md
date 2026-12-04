@@ -496,18 +496,29 @@ it on (docs/CALLS.md, "Push when a call starts"; decided 2026-11-10). Nothing to
 
 ### An e-mail when the site is down
 
-Built on `night/2026-11-14`, not merged yet (decided 2026-11-14). A watchdog on the server
-sends one e-mail when the site or the call service stops answering, and one when both answer
-again:
+Decided 2026-11-14, running on the live server. A watchdog on the server sends one e-mail when
+the site, the call service or an embedded game stops answering, and one when everything it
+watches answers again:
 
 - **The watchdog** (`deploy/site/watchdog/seasonal-watchdog.sh`) runs on the host, every 2
   minutes (`seasonal-watchdog.timer`, installed and enabled by every installer run, removed by
   `--uninstall`), not in a container and not tied to Docker, so it also works while the site or
-  Docker is down. It asks `https://<site>/api/health` and, with calls set up,
-  `https://<calls domain>/`, both through this server's own web server (`curl --resolve` to
-  127.0.0.1; DNS is not asked). After **2 failed checks in a row** (2 to 4 minutes: a restart
-  or one slow answer sends nothing) it sends one "Down" e-mail naming what failed; once both
-  answer again, one "Back up" e-mail; nothing in between. A mail that cannot be sent is tried
+  Docker is down. It asks `https://<site>/api/health`, with calls set up
+  `https://<calls domain>/`, and **every embedded game answered yes** (`BINGO`, `MINI_GAMES`,
+  `RACE`, `CASES` in the installer's state; decided 2026-11-25) at its health address, all
+  through this server's own web server (`curl --resolve` to 127.0.0.1; DNS is not asked; any
+  answer under 400 counts, a timeout is 10 seconds). Bingo is asked at
+  `/games/bingo/api/public/open-rounds` (its public listing, served by the game itself), Mini
+  Games at `/games/mini-games/readyz` (public, 200 while its database answers, 503 otherwise;
+  decided 2026-12-04); a game without a documented address, at its start page `/games/<slug>/`
+  (`game_health_path` in
+  `deploy/install/lib/games.sh`; the contract: docs/GAME-INTEGRATION.md). The installer lists
+  the games in `/etc/seasonal/watchdog.env` (`WATCH_GAMES`), so a game turned to no is no longer
+  asked after the next installer run or `--update`, and nothing of it stays in the state. After
+  **2 failed checks in a row** (2 to 4 minutes: a restart or one slow answer sends nothing) it
+  sends one "Down" e-mail naming every part that failed ("the site, Bingo and Cases did not
+  answer…"); once everything it watches answers again, one "Back up" e-mail; nothing in
+  between. A mail that cannot be sent is tried
   again on the next run. Its state is in `/var/lib/seasonal-watchdog/` (root, 700); its log is
   the journal (`journalctl -u seasonal-watchdog.service`), never with the password.
 - **The recipient**: Admin → Settings → **Alerts → "Outage alert address"** (one address;
@@ -538,6 +549,30 @@ again:
 - Nothing about members is stored for this: the address is the admins' own setting, the test
   request and its answer are times in two small files.
 - Tests: `bash deploy/test/push.test.sh` (CI too).
+
+### Automatic security updates and reboot
+
+Decided 2026-12-03 (`deploy/install/lib/auto-updates.sh`; set up by hand on the server the same
+day, now by the installer on every install, re-run and `--update`):
+
+- **What is set**: `unattended-upgrades` is installed when missing and enabled
+  (`/etc/apt/apt.conf.d/20auto-upgrades`: package lists and upgrades daily), so security
+  updates install by themselves every night. `/etc/apt/apt.conf.d/51-auto-reboot` makes a
+  reboot such an update needs happen at **04:30** (`Automatic-Reboot`, `-WithUsers` and
+  `-Time "04:30"`, nothing else), after the backups at 03:30 and 03:33. An identical file is left
+  alone; a differing one is replaced and the run says so in one line. The distribution's own
+  `Allowed-Origins` stay as they are.
+- **What stays manual**: Docker updates and release upgrades (`do-release-upgrade`). Docker's
+  repository is not added to the automatic origins, because a Docker update restarts every
+  container (the site, the call service, a running call), and a release upgrade changes the
+  whole system; both are planned steps with the owner. The installer itself never runs
+  `apt upgrade`, a reboot or `do-release-upgrade`.
+- **`--status`** shows `Reboot pending: yes (<packages>)` or `no` (from
+  `/var/run/reboot-required` and its `.pkgs` file, names only) and whether the 04:30 reboot is
+  configured. A system without apt skips all of this with one line.
+- `--uninstall` leaves these files: they belong to the server, not to the site.
+- Tests: `deploy/test/server-hardening.test.sh` (CI too: the two files, idempotence, the
+  `--status` lines) and `deploy/test/checks.sh` (the Docker run).
 
 ### What you still do yourself
 
@@ -685,7 +720,7 @@ restart `npm start` without building again.
 ## Status, uninstall, rollback
 
 ```sh
-sudo ./deploy/install.sh --status       # mode, names, commit, containers, health, certificates, timers, backups
+sudo ./deploy/install.sh --status       # mode, names, commit, containers, health, certificates, timers, reboot pending, backups
 sudo ./deploy/install.sh --uninstall    # removes what the installer added
 sudo ./deploy/install.sh --uninstall --purge-data   # also deletes the site's data (type the site name to confirm)
 sudo ./deploy/install.sh --rollback /var/backups/seasonal-install/<time>
@@ -1370,24 +1405,24 @@ systemctl start seasonal-backup.service && ls /var/backups/seasonal
 
 ## Files
 
-| File                                                                       | What                                                                                                                                                                                                                             |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `deploy/install.sh`                                                        | the one-command installer (entry: options, the install flow)                                                                                                                                                                     |
-| `deploy/install/lib/`                                                      | its parts: prompts, long steps and state, detection, packages, configuration, nginx and its answer for unknown names, the event bot's admin page, firewall, services, snapshot/status/uninstall, `--update`                      |
-| `deploy/install/answers.example`                                           | the answers file for unattended runs                                                                                                                                                                                             |
-| `deploy/install/certbot-hook.sh`, `deploy/install/caddy/www.caddy`         | nginx mode: hands renewed certificates on; Caddy mode: the www redirect                                                                                                                                                          |
-| `deploy/test/`                                                             | the installer's end-to-end tests (`run.sh`, `checks.sh`, `checks-bot-admin.sh`, `stub-bot.py`; systemd Ubuntu containers, Pebble, test DNS)                                                                                      |
-| `deploy/site/Dockerfile`                                                   | the image: multi-stage, production build, non-root `node` user, base image pinned by digest                                                                                                                                      |
-| `deploy/site/docker-compose.yml`                                           | site + Caddy; volumes for the database and media, backups on the host                                                                                                                                                            |
-| `deploy/site/Caddyfile`, `caddy/calls.caddy`                               | HTTPS for both domains; wss to LiveKit                                                                                                                                                                                           |
-| `deploy/site/.env.example`                                                 | compose settings (domains, ACME email and CA, commit, sites folder)                                                                                                                                                              |
-| `deploy/site/calls-cert.sh`                                                | Caddy mode: Caddy's calls certificate → LiveKit's TURN                                                                                                                                                                           |
-| `deploy/site/systemd/`                                                     | the backup and certificate timers                                                                                                                                                                                                |
-| `deploy/calls/`                                                            | the call service (docs/CALLS.md); `Caddyfile` for its own server                                                                                                                                                                 |
-| `deploy/calls/docker-compose.recording.yml`                                | optional: call recording (egress and Redis)                                                                                                                                                                                      |
-| `scripts/backup.mjs`, `scripts/restore.mjs`, `scripts/bootstrap-admin.mjs` | operations, inside the site container                                                                                                                                                                                            |
-| `deploy/pc/`                                                               | the PC side of the backups: Windows `Get-SeasonalBackups.ps1` (the daily task), `SeasonalBackups.psm1`, `SeasonalBackups.Tests.ps1`; Linux and macOS `get-seasonal-backups.sh` (cron or launchd), `get-seasonal-backups.test.sh` |
-| `.dockerignore`                                                            | keeps data, secrets and build output out of the image                                                                                                                                                                            |
+| File                                                                       | What                                                                                                                                                                                                                                    |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deploy/install.sh`                                                        | the one-command installer (entry: options, the install flow)                                                                                                                                                                            |
+| `deploy/install/lib/`                                                      | its parts: prompts, long steps and state, detection, packages, configuration, nginx and its answer for unknown names, the event bot's admin page, firewall, services, automatic security updates, snapshot/status/uninstall, `--update` |
+| `deploy/install/answers.example`                                           | the answers file for unattended runs                                                                                                                                                                                                    |
+| `deploy/install/certbot-hook.sh`, `deploy/install/caddy/www.caddy`         | nginx mode: hands renewed certificates on; Caddy mode: the www redirect                                                                                                                                                                 |
+| `deploy/test/`                                                             | the installer's end-to-end tests (`run.sh`, `checks.sh`, `checks-bot-admin.sh`, `stub-bot.py`; systemd Ubuntu containers, Pebble, test DNS)                                                                                             |
+| `deploy/site/Dockerfile`                                                   | the image: multi-stage, production build, non-root `node` user, base image pinned by digest                                                                                                                                             |
+| `deploy/site/docker-compose.yml`                                           | site + Caddy; volumes for the database and media, backups on the host                                                                                                                                                                   |
+| `deploy/site/Caddyfile`, `caddy/calls.caddy`                               | HTTPS for both domains; wss to LiveKit                                                                                                                                                                                                  |
+| `deploy/site/.env.example`                                                 | compose settings (domains, ACME email and CA, commit, sites folder)                                                                                                                                                                     |
+| `deploy/site/calls-cert.sh`                                                | Caddy mode: Caddy's calls certificate → LiveKit's TURN                                                                                                                                                                                  |
+| `deploy/site/systemd/`                                                     | the backup and certificate timers                                                                                                                                                                                                       |
+| `deploy/calls/`                                                            | the call service (docs/CALLS.md); `Caddyfile` for its own server                                                                                                                                                                        |
+| `deploy/calls/docker-compose.recording.yml`                                | optional: call recording (egress and Redis)                                                                                                                                                                                             |
+| `scripts/backup.mjs`, `scripts/restore.mjs`, `scripts/bootstrap-admin.mjs` | operations, inside the site container                                                                                                                                                                                                   |
+| `deploy/pc/`                                                               | the PC side of the backups: Windows `Get-SeasonalBackups.ps1` (the daily task), `SeasonalBackups.psm1`, `SeasonalBackups.Tests.ps1`; Linux and macOS `get-seasonal-backups.sh` (cron or launchd), `get-seasonal-backups.test.sh`        |
+| `.dockerignore`                                                            | keeps data, secrets and build output out of the image                                                                                                                                                                                   |
 
 CI (`.github/workflows/ci.yml`, job "deployment files") builds the image (no push) and starts it
 in production mode against `/api/health`. It validates both compose projects and all Caddyfiles

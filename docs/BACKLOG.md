@@ -34,14 +34,15 @@ entry waits for.
   own repository.
 
 - **The shared call in the games' slots** — the site's `/embed/call/shared` is built and merged
-  (2026-11-27; docs/GAME-INTEGRATION.md, section 9, "The shared call"). Waiting for the games'
-  kit to build the slot and "Back to the call", and for each game to switch it on, each in its
-  own repository. The slot shows only while the shared call is live (decided 2026-11-27).
+  (2026-11-27; docs/GAME-INTEGRATION.md, section 9, "The shared call"). Bingo has the slot and
+  "Back to the call" on its master (seasonal-bingo-royale, read only:
+  `apps/web/src/shell/DockedChat.tsx:13`, `apps/web/src/shell/sharedCall.test.tsx:87`). Still
+  waiting for Mini Games, the race and Cases to build the slot and "Back to the call", and for
+  each game to switch it on, each in its own repository. The slot shows only while the shared
+  call is live (decided 2026-11-27).
 
 ### Proposals not decided
 
-- **A "Games with sign-up open" list on the call page** — not decided
-  (docs/concepts/shared-call.md, section 5).
 - **Group roles from Telegram** — steps or rooms tied to Telegram groups are not built (Telegram
   login is not planned, decided 2026-11-02).
 - **Race-game connection** — the website's part is done (PR #64, 2026-11-11: the slug `race`,
@@ -110,6 +111,10 @@ entry waits for.
   2026-12-02; docs/CHAT.md, "Voice messages"): members record and send them, rooms and direct
   messages switched separately, a site setting for the longest length (default 20 minutes), played
   but not recorded in the embedded chat; a recording is never lost and a limit never an error.
+- **A "Games with sign-up open" list on the call page** — closed by `feat/call-open-games`
+  (decided 2026-12-03). The box shows only on the page of a live call shared with the games, only
+  while a game has an open round, and Join opens the game in the same tab, so the shared call
+  keeps playing in the game's call slot (docs/CALLS.md, "Games with sign-up open").
 
 - **The call view's unit test "says ready, connects only on Listen" could fail** — closed by
   `feat/embed-low` (2026-11-28): it read the `live` message as soon as **Leave** showed, but an
@@ -215,7 +220,11 @@ entry waits for.
   then one "back up" e-mail. The recipient is Admin → Settings → Alerts (with "Send a test e-mail"),
   the mail account (e.g. Gmail with a Google app password) an optional installer question into a
   root-only file, kept on `--update` (docs/DEPLOYMENT.md, "An e-mail when the site is down"). A
-  whole-server outage needs a monitor outside the server.
+  whole-server outage needs a monitor outside the server. Extended 2026-12-02 (`feat/watchdog-games`;
+  decided 2026-11-25): it also asks every embedded game switched on at its health address (Bingo
+  at `/games/bingo/api/public/open-rounds`, another game at its start page; docs/GAME-INTEGRATION.md,
+  "A game's health address"), by the same two-failures rule, naming each part that failed. Mini
+  Games is asked at its own `/games/mini-games/readyz` since 2026-12-04 (`fix/mini-games-health`).
 - **An ended call's chat column without a blank box** — closed by `night/2026-11-13` (PR #70, merged
   2026-11-14 as 1fac68e; piece 1; seen 2026-11-13 as an empty white box with only its title): the
   column says "This call's chat is closed." and, without messages, "No messages in this call."

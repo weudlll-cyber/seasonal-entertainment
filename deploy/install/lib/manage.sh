@@ -7,7 +7,8 @@
 #              run changes anything (/var/backups/seasonal-install/<time>/: the nginx folder, the
 #              ufw rules, the installer's state and the commit; never the event bot's token)
 #              and --rollback to it (the bot's token include following the nginx files);
-#              --status; --uninstall, which removes only what the installer added (its nginx
+#              --status (also: a reboot pending, the 04:30 automatic reboot; auto-updates.sh);
+#              --uninstall, which removes only what the installer added (its nginx
 #              files, also under their names before 2026-11-01, the bot's token include, the
 #              containers, its ufw rules, timers, the certbot hook) and keeps data, secrets and
 #              certificates; --purge-data, which also
@@ -87,6 +88,7 @@ status() {
     certbot certificates 2>/dev/null | awk '/Certificate Name: seasonal-/ { n = $3 } n && /Expiry Date/ { sub(/.*Expiry Date: */, ""); print "[install] certificate " n ": " $0; n = "" }'
   fi
   systemctl list-timers --all --no-legend 'seasonal-*' 2>/dev/null | awk '{ print "[install] timer " $NF ": next " $1 " " $2 " " $3 }'
+  auto_updates_status
   [[ -f "$UFW_ADDED" ]] && say "firewall rules added by the installer: $(paste -sd ';' "$UFW_ADDED" | sed 's/;/; /g')"
   say "backups: $(newest_backup "$BACKUP_HOST_DIR") ($(backup_count "$BACKUP_HOST_DIR") kept)"
   [[ "$ADMIN_DONE" == yes ]] || say "the first admin is not created yet: sudo $INSTALL_DIR/deploy/install.sh --admin"

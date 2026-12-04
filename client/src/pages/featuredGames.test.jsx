@@ -202,6 +202,20 @@ it('"All games" once in the head: for an available game, an unavailable one, whi
   expect(within(box()).queryByRole('link', { name: /^Play/ })).toBeNull();
 });
 
+it('a "Coming soon" game: the badge for all, "Open" only when the server says canOpen', () => {
+  const soon = (canOpen) => ({ ...game(1, 'Race'), status: 'coming_soon', canOpen });
+  const { unmount } = show([soon(false)]);
+  expect(within(box()).getByText('Coming soon')).toBeInTheDocument();
+  expect(within(box()).queryByRole('link', { name: /^Open/ })).toBeNull();
+  unmount();
+  show([soon(true)]);
+  expect(within(box()).getByText('Coming soon')).toBeInTheDocument();
+  expect(within(box()).getByRole('link', { name: 'Open Race' })).toHaveAttribute(
+    'href',
+    '/games/g1'
+  );
+});
+
 it('one game: no rotation and no controls', () => {
   show([game(1, 'Race')]);
   wait(3 * ROTATE_MS);
