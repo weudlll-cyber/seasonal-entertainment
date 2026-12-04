@@ -11,6 +11,11 @@
 export const PUBLIC_SETTING_DEFAULTS = {
   'chat.uploads': true,
   'chat.directFiles': true,
+  // The recorder needs the file limit and the voice rules (docs/CHAT.md, "Voice messages").
+  'chat.uploadMaxMb': 10,
+  'chat.voiceRooms': true,
+  'chat.voiceDirect': true,
+  'chat.voiceMaxMinutes': 20,
   'accounts.registrationOpen': true,
   'home.seasonClock': true,
   'home.startHere': true,

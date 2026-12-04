@@ -7,7 +7,7 @@
 //              short text, time), kept live through the chat module's public useRoomGlimpse; "Open
 //              the chat" in its head row. When the newest message is more than 24 hours old, only
 //              the count and the button (decided 2026-10-21). Text only: an attachment shows as
-//              [image], [GIF] or [file].
+//              [image], [GIF], [voice message] or [file].
 // ============================================================
 
 import { Link } from 'react-router';
@@ -18,10 +18,12 @@ import { Wash } from './homeCards.jsx';
 const DAY_MS = 24 * 60 * 60_000;
 const SHORT = 80; // characters of a message's text
 
-// An attachment as a word: stickers and pictures [image], GIFs [GIF], other files [file].
+// An attachment as a word: stickers and pictures [image], GIFs [GIF], voice messages
+// [voice message], other files [file].
 function attachmentWord(message) {
   if (message.kind === 'gif') return '[GIF]';
   if (message.kind === 'sticker' || message.file?.kind === 'image') return '[image]';
+  if (message.file?.kind === 'voice') return '[voice message]';
   return message.file ? '[file]' : '';
 }
 

@@ -57,6 +57,10 @@ const PATHS = {
   paperclip:
     'M16.5 7.5 9 15a2 2 0 0 0 2.8 2.8l7.4-7.4a4 4 0 0 0-5.6-5.6L6.2 12.2a6 6 0 0 0 8.5 8.5l5.8-5.8',
   send: 'M4 12 20 4l-6 16-3-7ZM11 13l9-9',
+  // Voice messages: play, pause and stop.
+  play: 'M8 5.5v13l10.5-6.5Z',
+  pause: 'M8.5 5.5v13M15.5 5.5v13',
+  stop: 'M6.5 6.5h11v11h-11Z',
 };
 
 // filled: fills the shape too (a favourite's star); data-icon names it for tests and styles.

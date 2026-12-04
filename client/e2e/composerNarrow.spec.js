@@ -124,7 +124,7 @@ test("a room's composer with the Poll button fits a phone", async ({ browser }) 
   await expect(
     page.getByRole('list', { name: 'Messages in General' }).getByText(lines[3])
   ).toBeAttached();
-  await expectFits(page, ['Emoji, stickers, GIFs', 'Attach file', 'Poll', 'Send']);
+  await expectFits(page, ['Emoji, stickers, GIFs', 'Attach file', 'Voice message', 'Poll', 'Send']);
 
   // The picker opens as wide as the message field, not as narrow as its button.
   await page.setViewportSize({ width: 360, height: 740 });
@@ -162,5 +162,5 @@ test("a direct message's composer fits a phone", async ({ browser }) => {
   ).toBeVisible();
   // The conversation's composer comes once its keys are ready.
   await expect(sender.page.getByLabel('Message', { exact: true })).toBeVisible();
-  await expectFits(sender.page, ['Emoji, stickers, GIFs', 'Attach file', 'Send']);
+  await expectFits(sender.page, ['Emoji, stickers, GIFs', 'Attach file', 'Voice message', 'Send']);
 });

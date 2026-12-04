@@ -27,6 +27,7 @@ import ReportDirectDialog from './ReportDirectDialog.jsx';
 import SafetyNumberDialog from './SafetyNumberDialog.jsx';
 import { showDirect } from './directView.js';
 import { uploadDirectFile } from './directFile.js';
+import { voiceFile } from './voiceUpload.js';
 import { itemsById, useMediaLibrary } from './mediaLibrary.js';
 import PreviewCard from './PreviewCard.jsx';
 import { useDirectLinkPreview } from './useDirectLinkPreview.js';
@@ -59,8 +60,9 @@ function withKeyNotices(messages, currentKeyId) {
   return rows;
 }
 
-// partner: { id, username }; me: the signed-in account; keyId, privateKey: their key.
-export default function DirectConversation({ partner, me, keyId, privateKey }) {
+// partner: { id, username }; me: the signed-in account; keyId, privateKey: their key; voice:
+// false where voice messages are only played, not recorded (the embedded chat).
+export default function DirectConversation({ partner, me, keyId, privateKey, voice = true }) {
   const settings = useSiteSettings();
   const conversation = useDirectConversation(partner.id, keyId, privateKey);
   const { data, messages } = conversation;
@@ -80,6 +82,14 @@ export default function DirectConversation({ partner, me, keyId, privateKey }) {
   const uploads = useRef(new Map());
   async function uploadFile(file) {
     const done = await uploadDirectFile(partner.id, file);
+    uploads.current.set(done.id, done);
+    return done;
+  }
+
+  // A recording goes the same encrypted way as a file, saying that it is a voice message (its
+  // length travels inside the message, never in the clear).
+  async function uploadVoice(blob, seconds) {
+    const done = await uploadDirectFile(partner.id, voiceFile(blob), seconds);
     uploads.current.set(done.id, done);
     return done;
   }
@@ -194,6 +204,11 @@ export default function DirectConversation({ partner, me, keyId, privateKey }) {
           user={me}
           files={settings['chat.directFiles']}
           uploadFile={uploadFile}
+          voice={
+            voice && settings['chat.voiceDirect']
+              ? { scope: `direct:${partner.id}`, upload: uploadVoice }
+              : null
+          }
           accept=""
           onDraft={setDraft}
           above={
@@ -218,9 +233,14 @@ export default function DirectConversation({ partner, me, keyId, privateKey }) {
               ...(attachment?.itemId && { mediaItemId: attachment.itemId }),
               // The file's key, name and type travel only inside the encrypted message.
               ...(attachment?.uploadId && {
-                file: (({ id, key, name, type, bytes }) => ({ id, key, name, type, bytes }))(
-                  uploads.current.get(attachment.uploadId)
-                ),
+                file: (({ id, key, name, type, bytes, seconds }) => ({
+                  id,
+                  key,
+                  name,
+                  type,
+                  bytes,
+                  ...(seconds && { seconds }),
+                }))(uploads.current.get(attachment.uploadId)),
               }),
               // The card travels inside the encrypted message, as the writer saw it.
               ...(card && { preview: card }),

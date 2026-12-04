@@ -107,6 +107,10 @@ entry waits for.
 
 ## PART TWO — closed
 
+- **Voice messages in chat rooms and direct messages** — built on `feat/voice-messages` (decided
+  2026-12-02; docs/CHAT.md, "Voice messages"): members record and send them, rooms and direct
+  messages switched separately, a site setting for the longest length (default 20 minutes), played
+  but not recorded in the embedded chat; a recording is never lost and a limit never an error.
 - **A "Games with sign-up open" list on the call page** — closed by `feat/call-open-games`
   (decided 2026-12-03). The box shows only on the page of a live call shared with the games, only
   while a game has an open round, and Join opens the game in the same tab, so the shared call

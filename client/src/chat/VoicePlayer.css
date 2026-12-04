@@ -1,0 +1,125 @@
+/* ============================================================
+   File:        VoicePlayer.css
+   Path:        client/src/chat/VoicePlayer.css
+   Project:     Seasonal Entertainment
+   Description: The voice message player (VoicePlayer.jsx) and the recording row of the composer
+                (VoiceDraftPanel.jsx): every control at least 44 px, the position slider taking
+                the width that is left, the warnings in the composer's own colours.
+   ============================================================ */
+
+.se-chat .chat-voice {
+  display: flex;
+  align-items: center;
+  gap: var(--chat-space-1);
+  max-width: 24rem;
+}
+
+.se-chat .chat-voice audio {
+  display: none;
+}
+
+.se-chat .chat-voice__button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--chat-border-strong);
+  border-radius: 50%;
+  background: var(--chat-bg);
+  color: var(--chat-text);
+  cursor: pointer;
+}
+
+.se-chat .chat-voice__position {
+  flex: 1 1 6rem;
+  min-width: 4rem;
+  height: 44px;
+  margin: 0;
+}
+
+.se-chat .chat-voice__time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The recording row above the field: status line, then the buttons. */
+.se-chat .chat-voice-draft {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--chat-border-strong);
+  border-radius: var(--chat-radius);
+}
+
+.se-chat .chat-voice-draft__line,
+.se-chat .chat-voice-draft__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--chat-space-1);
+}
+
+.se-chat .chat-voice-draft__timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--chat-strong);
+}
+
+.se-chat .chat-voice-draft .chat-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* The recording dot, still while the member prefers no motion. */
+.se-chat .chat-voice-draft__dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: currentcolor;
+  animation: chat-voice-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes chat-voice-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-chat .chat-voice-draft__dot {
+    animation: none;
+  }
+}
+
+/* The level bar beside the time: the text colour on the field's background, so it keeps the
+   site's own contrast in both themes (the accent blue would be too faint on white). It takes
+   what is left of the line, at least 4rem; on a narrow panel it wraps to its own line instead
+   of pushing the timer out. The bar moves by JS, no CSS transition, so a member who prefers no
+   motion gets steps (VoiceDraftPanel.jsx) and nothing animates here. */
+.se-chat .chat-voice-draft__meter {
+  flex: 1 1 4rem;
+  min-width: 4rem;
+  max-width: 12rem;
+  height: 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--chat-border-strong);
+  border-radius: 0.25rem;
+  background: var(--chat-bg);
+}
+
+.se-chat .chat-voice-draft__level {
+  display: block;
+  height: 100%;
+  background: var(--chat-text);
+}
+
+.se-chat .chat-voice-draft__hint {
+  margin: 0;
+}
+
+/* The compact variants show the buttons' icons only, like the rest of the composer. */
+.se-chat--full .chat-composer .chat-voice-draft .chat-button .icon {
+  display: inline-block;
+}

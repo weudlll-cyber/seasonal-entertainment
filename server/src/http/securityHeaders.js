@@ -26,13 +26,17 @@ import helmet from 'helmet';
 // The built client uses only same-origin files: scripts and styles from /assets, images
 // from /assets, data: URLs (the 2FA QR code) or blob: URLs (a direct message's picture, which
 // the browser decrypts and shows from memory: client/src/chat/DirectFile.jsx), and API/WebSocket
-// calls to this origin. blob: only for images: a blob made by this page's own code.
+// calls to this origin. blob: only for images and audio: a blob made by this page's own code
+// (a direct message's picture or voice message, the recording just made, before it is sent).
 const CSP_BASE = {
   defaultSrc: ["'self'"],
   // 'wasm-unsafe-eval' allows compiling WebAssembly only; JavaScript eval stays forbidden.
   scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
   styleSrc: ["'self'"],
   imgSrc: ["'self'", 'data:', 'blob:'],
+  // Voice messages: a room's from /api/chat/files/<id>/audio, a direct message's and the recording
+  // before sending from blob: URLs.
+  mediaSrc: ["'self'", 'blob:'],
   fontSrc: ["'self'"],
   connectSrc: ["'self'"],
   objectSrc: ["'none'"],

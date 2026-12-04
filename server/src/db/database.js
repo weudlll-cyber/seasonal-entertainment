@@ -27,7 +27,7 @@ import { PUSH_SCHEMA, migratePush } from '../push/schema.js';
 import { PROFILES_SCHEMA, migrateProfiles } from '../profiles/schema.js';
 import { REFERENCE_SCHEMA } from '../reference/schema.js';
 import { SETTINGS_SCHEMA } from '../settings/schema.js';
-import { UPLOAD_SCHEMA } from '../uploads/schema.js';
+import { UPLOAD_SCHEMA, migrateUploads } from '../uploads/schema.js';
 import { migrateTwoFactor, TWO_FACTOR_SCHEMA } from '../twofa/schema.js';
 
 // Order matters only for foreign keys: an area's tables come after those it references.
@@ -68,6 +68,7 @@ export function openDatabase(databasePath) {
   // Columns added after a table was first created (CREATE IF NOT EXISTS skips them).
   migrateAccounts(db);
   migrateChat(db);
+  migrateUploads(db);
   migrateCalls(db);
   migratePolls(db);
   migrateGames(db);

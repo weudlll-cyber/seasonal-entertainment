@@ -1,0 +1,34 @@
+/* ============================================================
+   File:        ChatLowVoice.css
+   Path:        client/src/chat/ChatLowVoice.css
+   Project:     Seasonal Entertainment
+   Description: A voice message in the low form of the compact chat (ChatLow.css). Its play
+                button is 44 px wide and at least 24 px high (the dense-list minimum, decided
+                2026-12-02), or as high as the row where the row is higher (a large root font).
+                The rows stay fixed lines, so "a count of lines is a height" and the field with
+                two messages whole still fit the 90 px strip: a button higher than its row
+                stands centred and reaches a few px over the row above and below, where only
+                the space between two lines of text is (nothing else to hit lies there). The
+                lines' own clipping is therefore relaxed for the voice row and for the list.
+   ============================================================ */
+
+/* The row would cut the button; its text clips itself (ChatLow.css, the message's own cell). */
+.se-chat.se-chat--low .chat-low-message:has(.chat-voice) {
+  overflow: visible;
+}
+
+/* Nor may the list: every other row clips itself, and the panel around it cuts the rest. */
+.se-chat.se-chat--low .chat-low-messages:has(.chat-voice) {
+  overflow: visible;
+}
+
+.se-chat.se-chat--low .chat-voice {
+  flex: none;
+  height: 100%;
+}
+
+.se-chat.se-chat--low .chat-voice__button {
+  width: 44px;
+  height: max(100%, 24px);
+  border-radius: 12px;
+}
