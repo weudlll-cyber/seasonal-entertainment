@@ -594,6 +594,13 @@ shared UI kit builds its slot against these five points:
 4. `visible: false` means no picture is drawn and no video is received.
 5. Every other message stays as this section has it (`source: 'seasonal-call'`).
 
+**A team-only call** (CALLS.md, "Team-only calls"; decided 2026-12-04) may be shared too. The
+website enforces who sees it, not the game: `GET /api/public/shared-call` answers
+`{ v: 1, call: null }` to everyone but organisers and admins (guests included), so for them the
+view posts no `ready` and the slot stays hidden; for the team it names the call as ever. While
+the shared call is team-only that answer is `Cache-Control: private`, not `public`. When an
+organiser opens the call to everyone, everyone gets it from then on. A game needs no change.
+
 A sign-in change is noticed as the view notices one anywhere: a sign-out when the tab comes
 back or a request is refused, a sign-in when the frame is loaded again (the games' sign-in
 leaves the page and returns).

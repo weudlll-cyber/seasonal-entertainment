@@ -51,6 +51,7 @@ import {
   createUnlistedRoom,
   findRoom,
   findRoomBySlug,
+  openRoomToEveryone,
 } from './store.js';
 import { findUserById } from '../accounts/userStore.js';
 import { sendError } from '../http/errors.js';
@@ -207,6 +208,7 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
       findBySlug: (slug) => findRoomBySlug(db, slug),
       createUnlisted: (room) => createUnlistedRoom(db, room),
       close: (id) => closeRoom(db, id),
+      openToEveryone: (id, guestWritable) => openRoomToEveryone(db, id, guestWritable),
       // A whole room, deleted with its area's thing (a call: calls/deleteCall.js): remove() in
       // the caller's transaction, afterRemove() with its answer once that committed.
       remove: (id) => deleteRoomData(db, id),

@@ -18,7 +18,9 @@
 //              (RecordingConsent); the recordings are listed with a player (CallRecordings);
 //              the call's polls under the stage, started here by organisers and admins
 //              (CallPolls; docs/POLLS.md). A call shared with the games says so; organisers and
-//              admins share and unshare a planned or live one here (ShareSwitch). A live one also
+//              admins share and unshare a planned or live one here (ShareSwitch). A team-only
+//              call (seen by the team alone) wears the "Team only" badge, with "Open to
+//              everyone" for organisers and admins (TeamOnly.jsx). A live one also
 //              lists the games with an open sign-up under the listeners (OpenGamesBox).
 //              Admins delete an ended call here ("Delete call", calls/deleteCall.js), and land on
 //              the calls list. Sent here by starting a call (calls/callIntent.js), it joins once
@@ -44,6 +46,7 @@ import LiveBadge from '../calls/LiveBadge.jsx';
 import OpenGamesBox from '../calls/OpenGamesBox.jsx';
 import RecordingConsent from '../calls/RecordingConsent.jsx';
 import ShareSwitch from '../calls/ShareSwitch.jsx';
+import { OpenToEveryone, TeamOnlyBadge } from '../calls/TeamOnly.jsx';
 import { useCallRoom } from '../calls/useCallRoom.js';
 import { callsChanged } from '../calls/useCallsSummary.js';
 import { formatWhen } from '../app/dates.js';
@@ -169,6 +172,7 @@ export default function CallPage() {
       <header className="call-page__header">
         <h1>
           {info.title} {info.status === 'live' && <LiveBadge />}
+          {info.teamOnly && <TeamOnlyBadge />}
           {joined && recording && (
             <span className="call-recording-mark" role="status">
               <Icon name="record" size={16} />
@@ -201,6 +205,9 @@ export default function CallPage() {
         )}
         {answer.canManage && info.status !== 'ended' && (
           <ShareSwitch call={info} onChanged={() => setVersion((v) => v + 1)} />
+        )}
+        {answer.canManage && (
+          <OpenToEveryone call={info} onChanged={() => setVersion((v) => v + 1)} />
         )}
         {answer.canDelete && info.status === 'ended' && (
           <button type="button" className="button button--secondary" onClick={removeCall}>

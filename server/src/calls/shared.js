@@ -12,9 +12,12 @@
 
 import { recordAudit } from '../audit/auditLog.js';
 
-// { id, title } of the shared call, or null.
+// { id, title, teamOnly } of the shared call, or null. A team-only call (team.js) may be shared:
+// the games' slot then shows it to the team alone (sharedRoutes.js).
 export const sharedCall = (db) =>
-  db.prepare('SELECT id, title FROM calls WHERE shared_with_games = 1').get() ?? null;
+  db
+    .prepare('SELECT id, title, team_only AS teamOnly FROM calls WHERE shared_with_games = 1')
+    .get() ?? null;
 
 const setFlag = (db, id, on) =>
   db.prepare('UPDATE calls SET shared_with_games = ? WHERE id = ?').run(on ? 1 : 0, id);
@@ -31,7 +34,7 @@ export const answerSharedElsewhere = (res, other) =>
     ok: false,
     error: 'shared_elsewhere',
     message: `"${other.title}" is shared with the games already.`,
-    call: other,
+    call: { id: other.id, title: other.title },
   });
 
 // Makes `call` the shared one, in one transaction with unsharing `other` (the caller has asked

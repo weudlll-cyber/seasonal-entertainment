@@ -25,7 +25,9 @@
 //              SE-NIGHT-2; the bot occurrence link and a recording's length, SE-NIGHT-5; when a
 //              recording became active, a failed start and recording from the start,
 //              2026-11-07; a recording's preview image, 2026-11-14; shared with the games,
-//              shared.js, 2026-11-26) and makes the index that allows only one shared call.
+//              shared.js, 2026-11-26; team_only, team.js, 2026-12-04: set when the call is made,
+//              cleared only by "Open to everyone") and makes the index that allows only one
+//              shared call.
 // ============================================================
 
 import { addMissingColumns } from '../db/addColumns.js';
@@ -51,7 +53,8 @@ CREATE TABLE IF NOT EXISTS calls (
   bot_occurrence_start INTEGER,
   recording_failed_at  TEXT,
   record_from_start    INTEGER NOT NULL DEFAULT 0 CHECK (record_from_start IN (0, 1)),
-  shared_with_games    INTEGER NOT NULL DEFAULT 0 CHECK (shared_with_games IN (0, 1))
+  shared_with_games    INTEGER NOT NULL DEFAULT 0 CHECK (shared_with_games IN (0, 1)),
+  team_only            INTEGER NOT NULL DEFAULT 0 CHECK (team_only IN (0, 1))
 );
 CREATE INDEX IF NOT EXISTS calls_by_status ON calls (status);
 CREATE TABLE IF NOT EXISTS call_participants (
@@ -133,6 +136,8 @@ export function migrateCalls(db) {
       'shared_with_games',
       'INTEGER NOT NULL DEFAULT 0 CHECK (shared_with_games IN (0, 1))',
     ],
+    // Existing calls are public (0), as they always were (team.js, 2026-12-04).
+    ['calls', 'team_only', 'INTEGER NOT NULL DEFAULT 0 CHECK (team_only IN (0, 1))'],
   ]);
   // Only one call is ever shared with the games (shared.js). Made here, after the column: the
   // schema above runs before an older table has it.

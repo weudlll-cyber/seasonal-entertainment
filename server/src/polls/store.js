@@ -25,7 +25,8 @@ const now = () => new Date().toISOString();
 
 const COLUMNS = `p.id, p.question, p.kind, p.multiple, p.other_text AS otherText, p.results,
   p.anonymous, p.voters, p.ends_at AS endsAt, p.ended_at AS endedAt, p.created_at AS createdAt,
-  u.username AS createdBy, p.call_id AS callId, c.title AS callTitle, p.room_id AS roomId,
+  u.username AS createdBy, p.call_id AS callId, c.title AS callTitle,
+  c.team_only AS callTeamOnly, p.room_id AS roomId,
   r.slug AS roomSlug, r.name AS roomName`;
 const FROM = `polls p LEFT JOIN users u ON u.id = p.created_by LEFT JOIN calls c ON c.id = p.call_id
   LEFT JOIN chat_rooms r ON r.id = p.room_id`;
@@ -101,8 +102,11 @@ export function createPoll(db, input, user) {
 // (whether the viewer may read that chat room) }.
 // A team poll is seen by organisers and admins only; every other poll by everyone.
 // A room's poll only for those who may read the room (viewer.readsRoom: the chat's own rule).
+// A poll of a team-only call (calls/team.js) is the team's, whatever its voters (decided 2026-12-04).
 export const seesPoll = (poll, viewer) =>
-  (poll.voters !== 'team' || viewer.team) && (!poll.roomId || viewer.readsRoom(poll.roomId));
+  (poll.voters !== 'team' || viewer.team) &&
+  (!poll.callTeamOnly || viewer.team) &&
+  (!poll.roomId || viewer.readsRoom(poll.roomId));
 
 // May this viewer vote at all (open or not)? Organisers and admins always; a step poll: that
 // step or a higher one in its ladder (passesStepRule, as the chat rooms), none left: nobody.

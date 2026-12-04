@@ -11,7 +11,9 @@
 //              (calls/deleteCall.js). A call whose recording runs says "Being recorded", or
 //              "Recording starts…" until the egress records. The shared call says "Shared with
 //              the games"; organisers and admins have the switch on a planned or live call
-//              (ShareSwitch.jsx).
+//              (ShareSwitch.jsx). A team-only call (only the team is ever sent one) wears the
+//              "Team only" badge, and organisers and admins have "Open to everyone" on it
+//              (TeamOnly.jsx).
 // ============================================================
 
 import { Link } from 'react-router';
@@ -21,6 +23,7 @@ import EventSelect from './EventSelect.jsx';
 import LiveBadge from './LiveBadge.jsx';
 import { recordingLabel } from './recordingLabel.js';
 import ShareSwitch from './ShareSwitch.jsx';
+import { OpenToEveryone, TeamOnlyBadge } from './TeamOnly.jsx';
 
 function timeLine(call) {
   if (call.status === 'live') return `Started ${formatWhen(call.startedAt)}`;
@@ -39,6 +42,7 @@ export default function CallCard(props) {
       <h3 className="call-card__title">
         {call.title}
         {call.status === 'live' && <LiveBadge />}
+        {call.teamOnly && <TeamOnlyBadge />}
       </h3>
       {call.recording && (
         <p className="call-card__recording">
@@ -66,6 +70,7 @@ export default function CallCard(props) {
         />
       )}
       {onShared && call.status !== 'ended' && <ShareSwitch call={call} onChanged={onShared} />}
+      {onShared && <OpenToEveryone call={call} onChanged={onShared} />}
       {onDelete && call.status === 'ended' && (
         <div className="call-card__actions">
           <button className="button button--secondary" type="button" onClick={() => onDelete(call)}>

@@ -205,6 +205,7 @@ it('organisers create, start and end calls', async () => {
     botOccurrenceId: null,
     recordFromStart: false,
     sharedWithGames: false,
+    teamOnly: false,
   });
 
   fireEvent.click(screen.getByRole('button', { name: 'Start Race night' }));

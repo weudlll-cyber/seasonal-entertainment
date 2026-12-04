@@ -10,6 +10,8 @@
 //              field changes. While recording is set up and allowed (canRecord), "Record from the
 //              start" (off by default): starting the call starts its recording too (docs/CALLS.md,
 //              "Recording"). "Share with the games" (off by default) makes it the shared call.
+//              "Team only" (off by default): only organisers and admins see the call, until it
+//              is opened to everyone (TeamOnly.jsx; docs/CALLS.md, "Team-only calls").
 // ============================================================
 
 import { useState } from 'react';
@@ -23,10 +25,11 @@ const EMPTY = {
   event: null,
   recordFromStart: false,
   sharedWithGames: false,
+  teamOnly: false,
 };
 
 // onCreate({ title, description, scheduledFor, botOccurrenceId, recordFromStart,
-// sharedWithGames }) resolves when saved (and, with no scheduledFor, started) — to false when
+// sharedWithGames, teamOnly }) resolves when saved (and, with no scheduledFor, started) — to false when
 // nothing was created, which keeps the fields — and throws on an error. events: the bot's
 // upcoming occurrences for the picker.
 export default function CallForm({ onCreate, events, canRecord }) {
@@ -46,6 +49,7 @@ export default function CallForm({ onCreate, events, canRecord }) {
         botOccurrenceId: call.event,
         recordFromStart: canRecord && call.recordFromStart,
         sharedWithGames: call.sharedWithGames,
+        teamOnly: call.teamOnly,
       });
       if (created !== false) setCall(EMPTY);
     } catch (err) {
@@ -90,6 +94,14 @@ export default function CallForm({ onCreate, events, canRecord }) {
           onChange={(event) => setCall({ ...call, sharedWithGames: event.target.checked })}
         />
         <span>Share with the games</span>
+      </label>
+      <label className="form-check">
+        <input
+          type="checkbox"
+          checked={call.teamOnly}
+          onChange={(event) => setCall({ ...call, teamOnly: event.target.checked })}
+        />
+        <span>Team only (only organisers and admins can see it)</span>
       </label>
       <FormMessage error={error} />
       <button className="button" type="submit">

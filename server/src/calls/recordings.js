@@ -150,14 +150,16 @@ export function listRecordings(db, callId, dir) {
 }
 
 // Every finished recording, newest first, with its call's id and title (the archive,
-// /calls/recordings; calls, and so their recordings, are shown to everyone).
-export function listAllRecordings(db, dir) {
+// /calls/recordings; calls, and so their recordings, are shown to everyone). Those of team-only
+// calls (team.js) only when `team`.
+export function listAllRecordings(db, dir, { team = false } = {}) {
   const rows = db
     .prepare(
       `SELECT r.id, r.call_id AS callId, r.file, r.started_at AS startedAt, r.seconds, c.title,
               r.preview_file AS previewFile, r.preview_at AS previewAt
        FROM call_recordings r JOIN calls c ON c.id = r.call_id
-       WHERE r.stopped_at IS NOT NULL ORDER BY r.started_at DESC, r.id DESC`
+       WHERE r.stopped_at IS NOT NULL${team ? '' : ' AND c.team_only = 0'}
+       ORDER BY r.started_at DESC, r.id DESC`
     )
     .all();
   const listed = asListed(db, rows, dir);
@@ -165,14 +167,15 @@ export function listAllRecordings(db, dir) {
 }
 
 // One finished recording as the archive lists it (its call's id and title too), or null: the
-// share page (/recordings/:id, recordingShare.js) and GET /api/calls/recordings/:rid.
-export function findListedRecording(db, id, dir) {
+// share page (/recordings/:id, recordingShare.js) and GET /api/calls/recordings/:rid. One of a
+// team-only call (team.js) is null unless `team`: "no such recording".
+export function findListedRecording(db, id, dir, { team = false } = {}) {
   const row = db
     .prepare(
       `SELECT r.id, r.call_id AS callId, r.file, r.started_at AS startedAt, r.seconds, c.title,
               r.preview_file AS previewFile, r.preview_at AS previewAt
        FROM call_recordings r JOIN calls c ON c.id = r.call_id
-       WHERE r.id = ? AND r.stopped_at IS NOT NULL`
+       WHERE r.id = ? AND r.stopped_at IS NOT NULL${team ? '' : ' AND c.team_only = 0'}`
     )
     .get(id);
   if (!row) return null;

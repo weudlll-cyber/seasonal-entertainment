@@ -17,13 +17,15 @@ const now = () => new Date().toISOString();
 export const previewFiles = (row) => [row.previewFile, row.previewThumb].filter(Boolean);
 
 // A finished recording's chosen image ({ previewFile, previewThumb, previewMime }), or null when
-// there is no such recording or it has none (the public image route).
-export function findPreview(db, id) {
+// there is no such recording or it has none (the public image route). The image of a team-only
+// call's recording (team.js) is null unless `team`.
+export function findPreview(db, id, { team = false } = {}) {
   const row = db
     .prepare(
-      `SELECT preview_file AS previewFile, preview_thumb AS previewThumb,
-              preview_mime AS previewMime
-       FROM call_recordings WHERE id = ? AND stopped_at IS NOT NULL`
+      `SELECT r.preview_file AS previewFile, r.preview_thumb AS previewThumb,
+              r.preview_mime AS previewMime
+       FROM call_recordings r JOIN calls c ON c.id = r.call_id
+       WHERE r.id = ? AND r.stopped_at IS NOT NULL${team ? '' : ' AND c.team_only = 0'}`
     )
     .get(id);
   return row?.previewFile ? row : null;

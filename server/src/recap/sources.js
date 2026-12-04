@@ -53,13 +53,15 @@ export function upcomingWeek(db, config, callsConfigured, now, log) {
   return withCalls(occurrences, calls, { from: now, to });
 }
 
-// Recordings finished in the past 7 days, oldest first: { callId, title, startedAt }.
+// Recordings finished in the past 7 days, oldest first: { callId, title, startedAt }. Those of
+// team-only calls (calls/team.js) are left out, as listCalls leaves the calls out: the recap is
+// posted in the chat for everyone.
 export function recentRecordings(db, now) {
   return db
     .prepare(
       `SELECT r.call_id AS callId, c.title, r.started_at AS startedAt
        FROM call_recordings r JOIN calls c ON c.id = r.call_id
-       WHERE r.stopped_at IS NOT NULL AND r.stopped_at >= ? ORDER BY r.id`
+       WHERE r.stopped_at IS NOT NULL AND r.stopped_at >= ? AND c.team_only = 0 ORDER BY r.id`
     )
     .all(new Date(now - 7 * DAY_MS).toISOString());
 }

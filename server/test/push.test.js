@@ -214,6 +214,20 @@ describe('sending when a call starts', () => {
     expect(call.id).toBeTruthy();
   });
 
+  it('a team-only call is announced to organisers and admins alone', async () => {
+    ({ t } = callApp(pushApp()));
+    const { agent: mia } = await registerUser(t, 'mia');
+    const olga = await organiser(t);
+    await subscribe(mia, '/mia');
+    await subscribe(olga, '/olga');
+    const call = (await olga.post('/api/calls').send({ title: 'Staff', teamOnly: true })).body.call;
+    await olga.post(`/api/calls/${call.id}/start`);
+    await settle(1);
+    // The member's device would be a second delivery: give it the time to arrive, then count.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(received.map((r) => r.path)).toEqual(['/olga']);
+  });
+
   it('a starting call does not wait for the push service', async () => {
     const slow = createServer(() => {}); // never answers
     await new Promise((resolve) => slow.listen(0, '127.0.0.1', resolve));

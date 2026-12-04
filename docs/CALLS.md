@@ -453,6 +453,36 @@ the browser's share dialog carries sound, and "Share again with sound") or that 
 cannot send it (Firefox, Safari): "The call page" above. Listening and speaking work in all
 current browsers.
 
+## Team-only calls
+
+**Built** (decided 2026-12-04). A call can be marked **Team only** when it is scheduled or
+started (a box on the new-call form, off by default; `team_only` on the call, set at creation).
+The team is the site's **organisers and admins** (no new role; `server/src/calls/team.js`, the
+same test as `canManage`, so 2FA must be in order).
+
+- **Nobody outside the team sees it, and nothing of it**: not in the live or recent lists, the
+  Up next and events lists, the sidebar's LIVE badge, the recordings archive, a recording's share
+  page and its preview image, not its recording, chapters, polls or chat, and not by direct link
+  or API: every route with the call's id answers **404 "No such call."**, exactly as for a call
+  that does not exist (`loadCall` in `calls/middleware.js` asks `canSeeCall`, so a new route that
+  loads its call that way is covered). Guests never see one. The weekly recap and the "has
+  started" web push leave it out (the push goes to organisers and admins only).
+- **Its chat** is a room at the organisers' level (`readAccess` and `writeAccess`
+  `organisers`), so the chat's own rules keep everyone else out; its polls are seen by the team
+  only (`seesPoll`).
+- **Shared with the games**: allowed. The games' read, `GET /api/public/shared-call`, then
+  answers `call: null` to everyone but the team, and says `Cache-Control: private` while the
+  shared call is team-only (docs/GAME-INTEGRATION.md, "The shared call").
+- **Open to everyone** (`POST /api/calls/:id/open`, organisers and admins, audited
+  `call.open_to_everyone`; a button on the call's card and page, with a confirmation): one way.
+  The call, its recordings, polls and chat become public, and nothing makes it team-only again.
+  An ended call can be opened too (to show its recording). A call that is not team-only answers
+  409 `not_team_only`.
+- The card and the page wear a **Team only** badge while it holds (`client/src/calls/TeamOnly.jsx`).
+
+Tests: `server/test/callTeamOnly.test.js` (one list: every route and read for the team, a member
+and a guest), `push.test.js`, `client/src/calls/teamOnly.test.jsx`.
+
 ## Polls in a call
 
 Organisers and admins start a poll from a live call's page; it shows under the stage with a

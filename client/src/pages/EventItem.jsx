@@ -11,11 +11,13 @@
 //              struck through and says "canceled". The event's image,
 //              when the server has fetched one, comes from this site (/media), never from
 //              elsewhere. With a site call linked to it (listen, docs/CALLS.md): "Listen on this
-//              site" to the call's page, and "Live now" while that call is live.
+//              site" to the call's page, and "Live now" while that call is live (the "Team only"
+//              badge when that call is team-only, which only the team is sent).
 // ============================================================
 
 import { Link } from 'react-router';
 import { formatLocal } from '@seasonal-entertainment/shared/localWeek.js';
+import { TeamOnlyBadge } from '../calls/TeamOnly.jsx';
 
 const utcTime = (start) => new Date(start).toISOString().slice(11, 16);
 
@@ -57,6 +59,7 @@ export default function EventItem({ occurrence, timeZone }) {
             )
         )}
         {listen && <Link to={`/calls/${listen.id}`}>Listen on this site</Link>}
+        {listen?.teamOnly && <TeamOnlyBadge />}
       </span>
       {image && <img className="event__image" src={image} alt={name} loading="lazy" />}
     </li>
