@@ -10,10 +10,14 @@
 //              discarded. It records with MediaRecorder at a speech bitrate, counts time and size,
 //              warns one minute before the longest length and at 90 % of the file limit, and at
 //              the length or just before the file limit stops by itself and keeps the recording
-//              whole, exactly as after Stop. While any draft holds a recording, leaving the page
-//              asks first. useVoiceDraft.js subscribes React to it; voiceRules.js has the rules.
+//              whole, exactly as after Stop. While recording it also reads the input level from the
+//              same stream (voiceLevel.js) for the panel's meter and silence hint, and closes that
+//              reading wherever the recording ends. While any draft holds a recording, leaving
+//              the page asks first. useVoiceDraft.js subscribes React to it; voiceRules.js has the
+//              rules.
 // ============================================================
 
+import { openLevelMeter } from './voiceLevel.js';
 import { VOICE_BITRATE, minutesText, recorderMime, stopBytes } from './voiceRules.js';
 
 export const IDLE = Object.freeze({
@@ -25,6 +29,9 @@ export const IDLE = Object.freeze({
   warning: null, // said while recording
   note: null, // said after a recording stopped by itself
   error: null,
+  metered: false, // whether an input level is read (a browser without Web Audio has none)
+  level: 0, // the smoothed input level, 0..1, while recording
+  silent: false, // nothing but silence has come in for a few seconds
 });
 
 const TICK_MS = 250;
@@ -59,6 +66,7 @@ export class VoiceDraft {
   #biggest = 0;
   #startedAt = 0;
   #timer = null;
+  #closeMeter = null; // ends the level reading and its audio context
   #limits = null;
   #reason = null; // why the recorder is being stopped: stop | length | size | cancel | left
   #uploaded = null; // the stored upload, once there (a retry does not upload twice)
@@ -100,7 +108,9 @@ export class VoiceDraft {
     this.#startedAt = Date.now();
     recorder.start(1000); // a piece a second: the size is known as it grows
     this.#timer = setInterval(() => this.#tick(), TICK_MS);
-    this.#set({ ...IDLE, status: 'recording' });
+    // The same stream, so the member is not asked for the microphone twice.
+    this.#closeMeter = openLevelMeter(stream, ({ level, silent }) => this.#set({ level, silent }));
+    this.#set({ ...IDLE, status: 'recording', metered: this.#closeMeter !== null });
   }
 
   #piece(data) {
@@ -157,6 +167,10 @@ export class VoiceDraft {
 
   #stopped() {
     clearInterval(this.#timer);
+    // Whatever ended the recording (Stop, a limit, Cancel, the panel going away): no reading or
+    // audio context stays behind.
+    this.#closeMeter?.();
+    this.#closeMeter = null;
     for (const track of this.#stream?.getTracks() ?? []) track.stop();
     const reason = this.#reason;
     const type = this.#recorder.mimeType || recorderMime() || 'audio/webm';

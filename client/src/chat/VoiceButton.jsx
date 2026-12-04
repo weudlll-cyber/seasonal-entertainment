@@ -3,8 +3,8 @@
 // Path:        client/src/chat/VoiceButton.jsx
 // Project:     Seasonal Entertainment
 // Description: The composer's microphone button (docs/CHAT.md, "Voice messages"): starts a
-//              recording for its scope (a room or a conversation), 44 px, named "Record a voice
-//              message". It waits while a recording or an unsent one is there (the panel above
+//              recording for its scope (a room or a conversation), 44 px, showing "Voice message"
+//              and named "Record a voice message" (its tooltip too). It waits while a recording or an unsent one is there (the panel above
 //              the field shows that one), and while the message already carries an attachment
 //              (a message has one). A microphone the browser refused says why, beside the button.
 //              Not shown where this browser cannot record (no recorder, no secure page).
@@ -25,7 +25,8 @@ export default function VoiceButton({ scope, blocked = false }) {
     <div className="chat-upload">
       <ChatButton
         icon="mic"
-        text="Record a voice message"
+        text="Voice message"
+        aria-label="Record a voice message"
         secondary
         className="chat-button--voice"
         title="Record a voice message"

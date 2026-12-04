@@ -93,6 +93,32 @@
   }
 }
 
+/* The level bar beside the time: the text colour on the field's background, so it keeps the
+   site's own contrast in both themes (the accent blue would be too faint on white). It takes
+   what is left of the line, at least 4rem; on a narrow panel it wraps to its own line instead
+   of pushing the timer out. The bar moves by JS, no CSS transition, so a member who prefers no
+   motion gets steps (VoiceDraftPanel.jsx) and nothing animates here. */
+.se-chat .chat-voice-draft__meter {
+  flex: 1 1 4rem;
+  min-width: 4rem;
+  max-width: 12rem;
+  height: 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--chat-border-strong);
+  border-radius: 0.25rem;
+  background: var(--chat-bg);
+}
+
+.se-chat .chat-voice-draft__level {
+  display: block;
+  height: 100%;
+  background: var(--chat-text);
+}
+
+.se-chat .chat-voice-draft__hint {
+  margin: 0;
+}
+
 /* The compact variants show the buttons' icons only, like the rest of the composer. */
 .se-chat--full .chat-composer .chat-voice-draft .chat-button .icon {
   display: inline-block;

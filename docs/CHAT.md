@@ -502,14 +502,30 @@ is never lost and reaching a limit is never an error (decided 2026-12-02). There
 upload system: a room's recording is a room upload, a direct message's an encrypted file.
 
 - **Recording** (`client/src/chat/`: `VoiceButton.jsx`, `VoiceDraftPanel.jsx`, `voiceDraft.js`,
-  `voiceRules.js`): a 44 px microphone button, named "Record a voice message", beside "Attach
-  file". It asks for the microphone, records with `MediaRecorder` at 32 kbit/s (about 4 KB a
+  `voiceRules.js`, `voiceLevel.js`): a 44 px microphone button showing "Voice message", named
+  "Record a voice message" (its tooltip too), beside "Attach file". It asks for the microphone, records with `MediaRecorder` at 32 kbit/s (about 4 KB a
   second; Safari ignores the number) in `audio/webm;codecs=opus`, else `audio/mp4`, and shows a
   running timer with the time left, **Stop** and **Cancel**. After Stop the recording is played
   in the player, then **Send voice message** or **Discard**; Send sends the message with the
   text in the field. A refused or missing microphone says so beside the button and nothing else
   changes. Not offered to guests, where the browser has no recorder or no secure page, while the
   setting is off, or while the message already has an attachment (a message has one).
+- **Level meter** (decided 2026-12-04; `voiceLevel.js`): while recording, a small horizontal bar
+  beside the time shows how loud the input is, so the member sees that the microphone picks
+  something up. One `AnalyserNode` on the recorder's own stream (no second microphone request),
+  read about 18 times a second and smoothed (rises at once, falls slowly). The bar is hidden from
+  screen readers, drawn in the chat's text colour on the field's background (the site's contrast
+  in both themes), and moves in five steps for a member who prefers reduced motion. If the input
+  stays near zero for 3 seconds, one line under it says "No sound is coming in. Check your
+  microphone." (a polite live region: announced once, gone with the first sound); the recording
+  is not stopped or changed. The reading and its audio context end wherever the recording ends
+  (Stop, a limit, Cancel, the panel going away). A browser without Web Audio shows no meter. The
+  embedded chat's low strip cannot record, so it has no meter either.
+- **Composer buttons** (decided 2026-12-04): the emoji / stickers / GIFs button is the site's
+  smiley icon alone (named and titled "Emoji, stickers, GIFs", "Emoji" for guests; the picker is
+  unchanged), the voice button says "Voice message" (below 600 px it is the microphone icon, as
+  before). On a wide panel the whole row stays on one line and no button's text wraps; on a
+  narrow one whole buttons move to the next row. All stay 44 px.
 - **Limits** (settings below): while recording, the time left shows next to the timer. One
   minute before the longest length, and at 90 % of the largest file, a warning appears (visible
   and in a polite live region for screen readers) and the recording goes on. At the longest
@@ -562,6 +578,8 @@ upload system: a room's recording is a room upload, a direct message's an encryp
   per-file limit (10 MB) and the daily quota (50 MB with the other uploads) are the existing
   ones. The recorder reads them from the session's public settings.
 - **Tests**: `client/src/chat/voiceRecording.test.jsx` (recording, the limits, retry, leaving),
+  `voiceLevel.test.js` and `voiceMeter.test.jsx` (the meter, the hint, the audio context's end,
+  the two buttons),
   `voicePlaying.test.jsx`, `voiceDirect.test.jsx`, `client/src/embed/embedChatLow.test.jsx`,
   `server/test/voiceMessages.test.js`.
 

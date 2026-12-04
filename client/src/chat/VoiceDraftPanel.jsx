@@ -5,7 +5,9 @@
 // Description: The voice message being made, above the composer's field (docs/CHAT.md, "Voice
 //              messages"). Recording: a running timer with the time left, Stop and Cancel, and
 //              the warnings (one minute before the longest length, 90 % of the file limit),
-//              announced to screen readers without stopping. Stopped, by the member or by itself
+//              announced to screen readers without stopping, a small level bar (hidden from screen
+//              readers) and, once the input has been silent for 3 seconds, one line saying so
+//              (announced once; the recording goes on). Stopped, by the member or by itself
 //              at a limit (with a note saying so): the recording to play, Send and Discard. A
 //              failed send keeps it with the reason and a Retry. Reaching a limit is never an
 //              error: the recording is never refused, only kept. The state lives in
@@ -20,6 +22,20 @@ import ChatNotice from './ChatNotice.jsx';
 import VoicePlayer from './VoicePlayer.jsx';
 import { useVoiceDraft } from './useVoiceDraft.js';
 import { clock, voiceLimits } from './voiceRules.js';
+
+// A member who prefers no motion sees the bar move in five steps instead of continuously.
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+// The input level as a small horizontal bar. Decoration only: the recording's timer and the
+// silence hint carry the meaning, so it is hidden from screen readers.
+function LevelBar({ level }) {
+  const shown = reducedMotion() ? Math.ceil(level * 5) / 5 : level;
+  return (
+    <span className="chat-voice-draft__meter" aria-hidden="true">
+      <span className="chat-voice-draft__level" style={{ width: `${Math.round(shown * 100)}%` }} />
+    </span>
+  );
+}
 
 // scope: as VoiceButton. upload(blob, seconds): stores the recording and returns what the message
 // carries (a room's upload, or a conversation's encrypted file). deliver(upload): sends the
@@ -47,6 +63,15 @@ export default function VoiceDraftPanel({ scope, upload, deliver }) {
             <span>Recording</span>
             <span className="chat-voice-draft__timer">{clock(state.seconds)}</span>
             <span>({clock(left)} left)</span>
+            {state.metered && <LevelBar level={state.level} />}
+          </div>
+          {/* Present from the start, so the hint is announced once when it is put in. */}
+          <div aria-live="polite">
+            {state.metered && state.silent && (
+              <p className="chat-note chat-voice-draft__hint">
+                No sound is coming in. Check your microphone.
+              </p>
+            )}
           </div>
           <div className="chat-voice-draft__buttons">
             <ChatButton icon="stop" text="Stop" onClick={() => draft.stop()} />
