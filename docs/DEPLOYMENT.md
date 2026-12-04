@@ -508,8 +508,10 @@ watches answers again:
   `RACE`, `CASES` in the installer's state; decided 2026-11-25) at its health address, all
   through this server's own web server (`curl --resolve` to 127.0.0.1; DNS is not asked; any
   answer under 400 counts, a timeout is 10 seconds). Bingo is asked at
-  `/games/bingo/api/public/open-rounds` (its public listing, served by the game itself); a game
-  without a documented address, at its start page `/games/<slug>/` (`game_health_path` in
+  `/games/bingo/api/public/open-rounds` (its public listing, served by the game itself), Mini
+  Games at `/games/mini-games/readyz` (public, 200 while its database answers, 503 otherwise;
+  decided 2026-12-04); a game without a documented address, at its start page `/games/<slug>/`
+  (`game_health_path` in
   `deploy/install/lib/games.sh`; the contract: docs/GAME-INTEGRATION.md). The installer lists
   the games in `/etc/seasonal/watchdog.env` (`WATCH_GAMES`), so a game turned to no is no longer
   asked after the next installer run or `--update`, and nothing of it stays in the state. After

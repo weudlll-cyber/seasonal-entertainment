@@ -301,8 +301,10 @@ switched-on game at an address under `/games/<slug>/` that answers 2xx (3xx also
 the game's own server is up and an error (502 from the proxy, a timeout) when it is not, with no
 login and no cookie, and e-mails when it stops answering (DEPLOYMENT.md, "An e-mail when the
 site is down"). Today: Bingo at `/games/bingo/api/public/open-rounds` (its public open-rounds
-listing); every other game at its start page `/games/<slug>/`, until it documents a lighter
-address of its own. A game that adds one tells the website, which changes `game_health_path`
+listing); Mini Games at `/games/mini-games/readyz` (public, no cookie or proxy secret, 200 while
+its database answers and 503 otherwise; chosen over open-rounds, which is cached for 30 s and
+could answer 200 during an outage; decided 2026-12-04); every other game at its start page
+`/games/<slug>/`, until it documents a lighter address of its own. A game that adds one tells the website, which changes `game_health_path`
 (`deploy/install/lib/games.sh`) and this section; the watchdog needs nothing else.
 
 ### Season feed
