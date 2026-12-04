@@ -74,6 +74,8 @@ export default function ChatPicker({ member, onEmoji, onMedia }) {
   const [tab, setTab] = useState('emoji');
   const { packs, error } = useMediaLibrary(open && tab !== 'emoji');
   const tabs = member ? TABS : TABS.slice(0, 1);
+  // The button is a smiley (the site's "smile" icon) in every variant; this is its name and tooltip.
+  const label = member ? 'Emoji, stickers, GIFs' : 'Emoji';
 
   function chooseMedia(kind, item) {
     setOpen(false);
@@ -84,7 +86,10 @@ export default function ChatPicker({ member, onEmoji, onMedia }) {
     <div className="chat-picker">
       <ChatButton
         icon="smile"
-        text={member ? 'Emoji, stickers, GIFs' : 'Emoji'}
+        text={label}
+        aria-label={label}
+        title={label}
+        className="chat-button--icon-only"
         secondary
         aria-expanded={open}
         aria-controls="chat-picker-panel"

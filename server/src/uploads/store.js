@@ -10,8 +10,8 @@
 
 const now = () => new Date().toISOString();
 const COLUMNS = `id, user_id AS userId, message_id AS messageId, attached_at AS attachedAt, kind,
-  name, mime, bytes, file, thumb_file AS thumbFile, width, height, created_at AS createdAt,
-  removed_at AS removedAt`;
+  name, mime, bytes, file, thumb_file AS thumbFile, width, height, duration_s AS seconds,
+  created_at AS createdAt, removed_at AS removedAt`;
 
 export function findUpload(db, id) {
   return db.prepare(`SELECT ${COLUMNS} FROM chat_uploads WHERE id = ?`).get(id);
@@ -21,13 +21,13 @@ export function findUploadForMessage(db, messageId) {
   return db.prepare(`SELECT ${COLUMNS} FROM chat_uploads WHERE message_id = ?`).get(messageId);
 }
 
-// stored: { kind, name, mime, bytes, file, thumbFile, width, height }.
+// stored: { kind, name, mime, bytes, file, thumbFile, width, height, seconds (a voice message) }.
 export function createUpload(db, userId, stored) {
   const { lastInsertRowid } = db
     .prepare(
       `INSERT INTO chat_uploads
-         (user_id, kind, name, mime, bytes, file, thumb_file, width, height, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         (user_id, kind, name, mime, bytes, file, thumb_file, width, height, duration_s, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       userId,
@@ -39,6 +39,7 @@ export function createUpload(db, userId, stored) {
       stored.thumbFile ?? null,
       stored.width ?? null,
       stored.height ?? null,
+      stored.seconds ?? null,
       now()
     );
   return findUpload(db, Number(lastInsertRowid));

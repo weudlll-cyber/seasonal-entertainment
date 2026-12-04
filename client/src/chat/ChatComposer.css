@@ -6,8 +6,9 @@
                 the message's one attachment with its ×, the upload button, and the @mention
                 suggestions. The compact variant (the drawer, a call's chat) is one row: a
                 single-line field and icon buttons (picker, attach, send) whose texts stay as
-                their accessible names; the picker opens above the row. The full variant's
-                buttons wrap onto more lines below 600px instead of overlapping.
+                their accessible names; the picker opens above the row. The picker is a smiley
+                in every variant. The full variant's buttons stay on one line on a wide panel and
+                wrap whole onto more lines below 600px instead of overlapping.
    ============================================================ */
 
 .se-chat .chat-label {
@@ -49,7 +50,10 @@
 
 .se-chat .chat-composer__actions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  /* The picker takes what is left; every other button, however many, one column of its own. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   gap: var(--chat-space-1);
   align-items: start;
 }
@@ -118,19 +122,69 @@
   display: none;
 }
 
+/* No button's text wraps inside the button (the picker's long name wrapped onto two lines at
+   1900px, 2026-12-04): a button that does not fit moves whole to the next row instead. */
+.se-chat--full .chat-composer__actions .chat-button {
+  white-space: nowrap;
+}
+
+/* The picker is a smiley with its name hidden from sight (still its name and tooltip): 44 px
+   square in every variant. */
+.se-chat .chat-composer .chat-button--icon-only {
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.se-chat--full .chat-composer .chat-button--icon-only .icon {
+  display: inline-block;
+}
+
+.se-chat--full .chat-composer .chat-button--icon-only .chat-button__text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* Below 600px (the panel's own phone breakpoint, ChatPanelVariants.css) the grid's shrinking
-   first column squeezed the picker's "Emoji, stickers, GIFs" under "Attach file" (2026-11-11):
-   there the buttons form a row that wraps, each as wide as its text, one that does not fit
-   moving to the next line. The picker takes a line of its own, so its panel opens as wide as
-   the composer. */
+   first column squeezed the picker's name under "Attach file" (2026-11-11): there the buttons
+   form a row that wraps, each as wide as its content, one that does not fit moving to the next
+   line. While the picker is open it takes a line of its own, so its panel opens as wide as the
+   composer. */
 @media (max-width: 599.98px) {
   .se-chat--full .chat-composer__actions {
     display: flex;
     flex-wrap: wrap;
   }
 
-  .se-chat--full .chat-composer__actions .chat-picker {
+  .se-chat--full .chat-composer__actions .chat-picker:has(.chat-picker__panel) {
     flex: 1 1 100%;
+  }
+}
+
+/* The microphone is an icon with its name below 600px, where Attach file, Poll and Send would
+   otherwise need a second line (composerNarrow.spec.js). */
+@media (max-width: 599.98px) {
+  .se-chat--full .chat-composer .chat-button--voice {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .se-chat--full .chat-composer .chat-button--voice .icon {
+    display: inline-block;
+  }
+
+  .se-chat--full .chat-composer .chat-button--voice .chat-button__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

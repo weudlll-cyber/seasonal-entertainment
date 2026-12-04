@@ -22,6 +22,7 @@ import LowMessageList from './LowMessageList.jsx';
 import MessageList from './MessageList.jsx';
 import RoomTabs from './RoomTabs.jsx';
 import { useChatRoom } from './useChatRoom.js';
+import { uploadRoomVoice } from './voiceUpload.js';
 import './ChatPanel.css';
 import './ChatPanelVariants.css';
 import './ChatPicker.css';
@@ -46,6 +47,8 @@ import './ChatFavourites.css';
 // low: the host's box is under 120 px high (a game's docked strip): the newest messages one line
 // each and a one-row composer with Send alone (LowMessageList, ChatLow.css); compact only.
 // lead: the host's control at the start of that row (the embed's channel picker).
+// voice: false where voice messages are only played, not recorded (the embedded chat); else the
+// microphone shows to members while the "Voice messages in rooms" setting is on.
 export default function ChatPanel({
   room: roomInput,
   variant = 'full',
@@ -58,6 +61,7 @@ export default function ChatPanel({
   readOnlyNote = null,
   low = false,
   lead = null,
+  voice = true,
 }) {
   const { user, settings } = useSession();
   const chat = useChatRoom(roomInput, user, unlisted);
@@ -122,6 +126,11 @@ export default function ChatPanel({
                   room={room}
                   files={files && settings['chat.uploads']}
                   lead={lead}
+                  voice={
+                    voice && settings['chat.voiceRooms']
+                      ? { scope: `room:${room}`, upload: uploadRoomVoice }
+                      : null
+                  }
                   actions={
                     // Organisers and admins start a poll in this room (docs/POLLS.md).
                     info?.me.moderator && (

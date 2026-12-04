@@ -6,7 +6,8 @@
 //              (optional text plus at most one attachment, shown above the field with an ×),
 //              the picker (emojis go into the text at the cursor; a member's sticker or GIF
 //              becomes the attachment), a member's "Attach file" (an uploaded image or PDF
-//              becomes the attachment) and Send, which sends both as one message. In a room, a
+//              becomes the attachment), a member's microphone (a voice message: VoiceButton,
+//              VoiceDraftPanel) and Send, which sends both as one message. In a room, a
 //              member typing "@" gets mention suggestions (MentionSuggestions). The buttons carry
 //              an icon and their text; the compact variant (the drawer, a call's chat) shows one
 //              row — field and icon buttons, the texts kept as their names and tooltips
@@ -21,6 +22,8 @@ import ChatButton from './ChatButton.jsx';
 import ChatPicker from './ChatPicker.jsx';
 import ComposerAttachment from './ComposerAttachment.jsx';
 import ComposerUpload from './ComposerUpload.jsx';
+import VoiceButton from './VoiceButton.jsx';
+import VoiceDraftPanel from './VoiceDraftPanel.jsx';
 import { useMentionSuggestions } from './MentionSuggestions.jsx';
 import './ChatComposer.css';
 
@@ -32,7 +35,9 @@ import './ChatComposer.css';
 // onDraft(text): told every change of the text (also its clearing after sending); above: shown
 // above the field; actions: more buttons before Send (a room's "Poll" for organisers and
 // admins, ChatPanel.jsx; never in direct messages). lead: a host's control at the start of the
-// low form's row (ChatLow.css).
+// low form's row (ChatLow.css). voice: { scope, upload(blob, seconds) } offers members the
+// microphone (docs/CHAT.md, "Voice messages"), null where voice messages are off or only played
+// (the embedded chat): the recording is sent as the message's one attachment, with the text.
 export default function ChatComposer({
   user,
   guestName,
@@ -45,6 +50,7 @@ export default function ChatComposer({
   accept,
   actions = null,
   lead = null,
+  voice = null,
 }) {
   const [draft, setDraft] = useState('');
   const [attachment, setAttachment] = useState(null); // { type, item } or { type: 'file', upload }
@@ -78,6 +84,14 @@ export default function ChatComposer({
     }
   }
 
+  // Sends the message with the stored recording; answers whether it went out (the draft keeps
+  // the recording otherwise, voiceDraft.js).
+  async function deliverVoice(stored) {
+    const sent = await onSend({ body: draft, attachment: { type: 'file', uploadId: stored.id } });
+    if (sent) setDraft('');
+    return sent;
+  }
+
   return (
     <form className="chat-composer" onSubmit={submit}>
       {lead && <div className="chat-composer__lead">{lead}</div>}
@@ -90,6 +104,9 @@ export default function ChatComposer({
       )}
       {attachment && (
         <ComposerAttachment attachment={attachment} onRemove={() => setAttachment(null)} />
+      )}
+      {voice && user && (
+        <VoiceDraftPanel scope={voice.scope} upload={voice.upload} deliver={deliverVoice} />
       )}
       {above}
       {mentions.list}
@@ -121,6 +138,7 @@ export default function ChatComposer({
             accept={accept}
           />
         )}
+        {voice && user && <VoiceButton scope={voice.scope} blocked={Boolean(attachment)} />}
         {actions}
         <ChatButton icon="send" text="Send" type="submit" disabled={!draft.trim() && !attachment} />
       </div>

@@ -32,6 +32,7 @@ const MESSAGE_COLUMNS = `m.id, r.slug AS room, m.author_name AS author,
   lp.image_height AS previewHeight,
   u.id AS uploadId, u.kind AS uploadKind, u.name AS uploadName, u.bytes AS uploadBytes,
   u.file AS uploadFile, u.width AS uploadWidth, u.height AS uploadHeight,
+  u.duration_s AS uploadSeconds,
   EXISTS (SELECT 1 FROM chat_reports c WHERE c.message_id = m.id AND c.reviewed_at IS NULL)
     AS reported`;
 // Only an item that is active and in an active pack still shows.
@@ -73,6 +74,7 @@ function fileOf(row) {
     file: row.uploadFile,
     width: row.uploadWidth,
     height: row.uploadHeight,
+    seconds: row.uploadSeconds,
   });
 }
 

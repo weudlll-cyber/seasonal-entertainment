@@ -21,7 +21,7 @@
 #              the CoinGecko key asked once and answered empty, then never again; before the
 #              re-run 80/tcp and 443/tcp are added and recorded as the installer's beside the
 #              server's 80,443/tcp (as an earlier installer did), which the re-run must remove;
-#              the KEEP SAFE note only on the first install, one backup per run; the event
+#              the KEEP SAFE note only when a run creates a 2FA key, one backup per run; the event
 #              bot's admin page asked once and answered empty (remembered "none", not asked
 #              again), then configured with an answers file naming a stub bot's env file (its
 #              token double-quoted, with punctuation, in a CRLF file) and

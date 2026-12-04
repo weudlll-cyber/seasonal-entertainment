@@ -17,5 +17,9 @@ export const uploadLimits = (db) => ({
   dailyBytes: Math.round(getSetting(db, 'chat.uploadDailyMb') * MIB),
 });
 
+// How long a voice message may be, in seconds (the "Longest voice message" setting): the
+// recorder stops there, and the server refuses a longer claim with the same number.
+export const voiceMaxSeconds = (db) => getSetting(db, 'chat.voiceMaxMinutes') * 60;
+
 // Width x height an image may have, read from its header before decoding (media/imageCheck.js).
 export const imageMaxPixels = (db) => getSetting(db, 'chat.imageMaxMegapixels') * 1_000_000;

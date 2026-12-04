@@ -28,12 +28,18 @@ export function rasterType(bytes) {
 }
 
 // Encrypts and uploads `file` (a File) for the partner. Returns what the composer shows and
-// the message carries: { id, kind: 'image' | 'file', name, type, bytes, key, thumbUrl? }.
-export async function uploadDirectFile(partnerId, file) {
+// the message carries: { id, kind: 'image' | 'file', name, type, bytes, key, thumbUrl?, seconds? }.
+// seconds: given for a voice message (a recording), the length the server checks against its
+// setting (the file itself stays unreadable to it).
+export async function uploadDirectFile(partnerId, file, seconds = null) {
   const { encryptFile } = await crypto();
   const bytes = new Uint8Array(await file.arrayBuffer());
   const { key, data } = await encryptFile(bytes);
-  const answer = await upload(`/chat/direct/${partnerId}/files`, new Blob([data]), {});
+  const answer = await upload(
+    `/chat/direct/${partnerId}/files`,
+    new Blob([data]),
+    seconds ? { voice: 1, seconds } : {}
+  );
   const type = rasterType(bytes);
   return {
     id: answer.file.id,
@@ -42,6 +48,7 @@ export async function uploadDirectFile(partnerId, file) {
     type: file.type,
     bytes: bytes.length,
     key,
+    ...(seconds && { seconds }),
     // Only the sender's own picture, from this device, before sending.
     ...(type && { thumbUrl: URL.createObjectURL(new Blob([bytes], { type })) }),
   };
@@ -54,6 +61,14 @@ export async function openDirectFile(file) {
   const res = await fetch(`/api/chat/direct/files/${file.id}`, { credentials: 'same-origin' });
   if (!res.ok) return null;
   return decryptFile(new Uint8Array(await res.arrayBuffer()), file.key);
+}
+
+// The recording's type when the bytes really are a WebM or MP4 container, else null: what the
+// sender stated is never trusted (a voice message plays only when its bytes are one).
+export function audioType(bytes) {
+  if (starts(bytes, [0x1a, 0x45, 0xdf, 0xa3])) return 'audio/webm';
+  if (starts(bytes, ascii('ftyp'), 4)) return 'audio/mp4';
+  return null;
 }
 
 // Offers the bytes as a download under the sender's name: always as plain data, so no browser

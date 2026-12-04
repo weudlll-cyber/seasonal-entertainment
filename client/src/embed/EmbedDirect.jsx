@@ -15,7 +15,14 @@ import { useKeys } from '../keys/KeyContext.jsx';
 export default function EmbedDirect({ onUnlock }) {
   const keys = useKeys();
   if (keys.status === 'unlocked') {
-    return <DirectPanel keyId={keys.keyId} privateKey={keys.privateKey} variant="compact" />;
+    return (
+      <DirectPanel
+        keyId={keys.keyId}
+        privateKey={keys.privateKey}
+        variant="compact"
+        voice={false}
+      />
+    );
   }
   return (
     <div className="form">

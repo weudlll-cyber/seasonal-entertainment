@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: The one file-type check and image validator, for library uploads (stickers, GIFs),
 //              link-preview images and chat file uploads alike: the real type comes from the file's
-//              first bytes (never its name; PDF by its %PDF- signature), sharp must read its
+//              first bytes (never its name; PDF by its %PDF- signature, a recording by its
+//              WebM or MP4 container; only voice messages take the latter), sharp must read its
 //              header, the dimensions (each side, the pixel count; an animation's frames
 //              together, as storing it decodes them all) are checked from it before any
 //              decoding, then its first frame must decode fully (a truncated or damaged file
@@ -23,8 +24,20 @@ const IMAGE_TYPES = {
   jpeg: { mime: 'image/jpeg', ext: 'jpg' },
 };
 
-// Every type a file may have: the images above, and PDF (chat uploads only).
-export const FILE_TYPES = { ...IMAGE_TYPES, pdf: { mime: 'application/pdf', ext: 'pdf' } };
+// What a browser's recorder makes (chat voice messages only, decided 2026-12-02): WebM (Chrome,
+// Firefox) or MP4 (Safari). Only the container is recognised here; the voice route takes just
+// these two and stores them as they are (uploads/process.js).
+export const AUDIO_TYPES = {
+  webm: { mime: 'audio/webm', ext: 'webm' },
+  mp4: { mime: 'audio/mp4', ext: 'm4a' },
+};
+
+// Every type a file may have: the images above, PDF (chat uploads only) and the recordings.
+export const FILE_TYPES = {
+  ...IMAGE_TYPES,
+  pdf: { mime: 'application/pdf', ext: 'pdf' },
+  ...AUDIO_TYPES,
+};
 
 const startsWith = (buffer, bytes, offset = 0) =>
   buffer.length >= offset + bytes.length && bytes.every((b, i) => buffer[offset + i] === b);
@@ -36,6 +49,8 @@ export function sniffFileType(buffer) {
   if (startsWith(buffer, ascii('RIFF')) && startsWith(buffer, ascii('WEBP'), 8)) return 'webp';
   if (startsWith(buffer, [0xff, 0xd8, 0xff])) return 'jpeg';
   if (startsWith(buffer, ascii('%PDF-'))) return 'pdf';
+  if (startsWith(buffer, [0x1a, 0x45, 0xdf, 0xa3])) return 'webm'; // the EBML header
+  if (startsWith(buffer, ascii('ftyp'), 4)) return 'mp4'; // the first box of an MP4 file
   return null;
 }
 
@@ -52,7 +67,13 @@ export function libraryRules(config, kind) {
 // Returns { type, mime, ext, width, height, animated }; throws ImageRejected with a message
 // fit for the person uploading.
 export async function checkImage(buffer, rules) {
-  if (!Buffer.isBuffer(buffer) || buffer.length === 0) throw new ImageRejected('No file sent.');
+  if (
+    typeof buffer === 'string' ||
+    Array.isArray(buffer) ||
+    !Buffer.isBuffer(buffer) ||
+    buffer.length === 0
+  )
+    throw new ImageRejected('No file sent.');
   if (buffer.length > rules.maxBytes) {
     throw new ImageRejected(`The file is larger than ${Math.round(rules.maxBytes / 1024)} KB.`);
   }

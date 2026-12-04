@@ -142,6 +142,10 @@ Built 2026-10-23, behind two independent switches (decided 2026-10-23), both off
 each with its own rule per approved site (inherit / on / off, Admin → Embedding): "Uploads on other
 sites" (`uploads`) and "Images on other sites" (`images`). Each works without the other.
 
+- **Voice messages** (decided 2026-12-02): the embedded chat, the games' low strip included, plays
+  voice messages and never records them (no microphone; `ChatPanel` and `DirectPanel` take
+  `voice={false}`). On another site a voice message's audio address is a short-lived link like an
+  image's, asked for while the "images" rule is on (`audio` in `POST /api/chat/files/:id/links`).
 - **Uploading** (`uploads`): a member there gets **Attach file**; the upload carries the embed token
   like every request, and the site's limits apply as on the site (size, pixels, type, daily quota;
   "File uploads in rooms" off refuses it too). Off, `POST /api/chat/uploads` with a token answers

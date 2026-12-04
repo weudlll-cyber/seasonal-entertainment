@@ -362,6 +362,11 @@ password change and turning 2FA on or off close the account's other sockets at o
   orientation tag, every metadata block (EXIF with GPS, XMP, comments) dropped, animation kept, plus
   a thumbnail at most 480 px wide. Files sit in `MEDIA_DIR/uploads/` under generated names; the
   original name survives only as cleaned-up display text (100 characters).
+- **Voice messages** (decided 2026-12-02, docs/CHAT.md, "Voice messages"): a room's recording is a
+  room upload told `?voice=1&seconds=N`: a WebM or MP4 container, kept as it is as kind `voice`
+  (`chat_uploads.duration_s`; `migrateUploads()` rebuilds an older table once), played from
+  `GET /api/chat/files/<id>/audio`; a direct message's is an encrypted file. Three public settings:
+  "Voice messages in rooms", "... in direct messages", "Longest voice message" (docs/SETTINGS.md).
 - **Files in direct messages** (2026-10-22, `server/src/directFiles/`): encrypted in the
   browser before upload, stored as ciphertext in `MEDIA_DIR/direct/`, served to the two members
   only; a reporter's shared copy in `MEDIA_DIR/direct-reports/` for moderators (docs/CHAT.md,

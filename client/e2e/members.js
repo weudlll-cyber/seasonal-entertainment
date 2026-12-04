@@ -62,6 +62,9 @@ const MEMBERS = [
   'eventsmember',
   'sharedmember',
   'stripmember',
+  'stripspeaker',
+  'voicespeaker',
+  'voicelistener',
 ];
 
 async function insertMember(db, username) {

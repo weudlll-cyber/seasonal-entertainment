@@ -168,6 +168,7 @@ export default function EmbedChatPage() {
               room={picked ?? asked}
               onRoom={setShownRoom}
               variant="compact"
+              voice={false}
               low={low}
               lead={lead}
               files={!foreign || (Boolean(user) && embedUploads())}
@@ -187,7 +188,7 @@ export default function EmbedChatPage() {
         ) : foreign ? (
           <EmbedDirect onUnlock={login.logIn} />
         ) : (
-          <DirectTab variant="compact" />
+          <DirectTab variant="compact" voice={false} />
         )}
       </div>
     </main>

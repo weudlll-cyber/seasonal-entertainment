@@ -6,7 +6,9 @@
 //              name in the query; while the "File uploads in rooms" setting is on; per-file
 //              size, daily quota and pixel limit from the site settings, rate limit), fetch it,
 //              and the
-//              moderators' "Remove file". Uploaded files are not public: every fetch checks
+//              moderators' "Remove file". A voice message (?voice=1&seconds=N, while "Voice
+//              messages in rooms" is on) is a recording of WebM or MP4, kept as it is and
+//              played from /files/:id/audio. Uploaded files are not public: every fetch checks
 //              that the viewer may read the message's room, hidden messages' files go to
 //              moderators only, a not-yet-sent file to its uploader only. PDFs are served only
 //              as a download, sandboxed. In the chat embedded on another site a member asks for
@@ -30,7 +32,7 @@ import { imageMaxPixels, uploadLimits } from '../settings/derived.js';
 import { getSetting } from '../settings/store.js';
 import { activeTokenById } from '../embed/tokens.js';
 import { fileLinks } from './fileLinks.js';
-import { processUpload } from './process.js';
+import { processUpload, processVoice } from './process.js';
 import {
   bytesUploadedSince,
   createUpload,
@@ -39,6 +41,7 @@ import {
   removeUploadFiles,
 } from './store.js';
 import { fileView } from './view.js';
+import { voiceClaim } from './voiceClaim.js';
 import { rawBody } from '../http/bodies.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -53,16 +56,25 @@ export function uploadRoutes(db, config, hub, embedOrigins) {
   // it is held in memory.
   const rawFile = (req, res, next) => rawBody(uploadLimits(db).maxBytes)(req, res, next);
   // Before the body is read: a switched-off feature never takes a file in.
-  const uploadsOn = (_req, res, next) =>
-    getSetting(db, 'chat.uploads')
+  // A voice message has its own switch (decided 2026-12-02), independent of the file uploads'.
+  const uploadsOn = (req, res, next) => {
+    if (req.query.voice === '1') {
+      return getSetting(db, 'chat.voiceRooms')
+        ? next()
+        : sendError(res, 403, 'voice_off', 'Voice messages are switched off at the moment.');
+    }
+    return getSetting(db, 'chat.uploads')
       ? next()
       : sendError(res, 403, 'uploads_off', 'File uploads are switched off at the moment.');
+  };
   const loadUpload = loadById((id) => findUpload(db, id), 'upload', 'file');
   const loadMessage = loadById((id) => findMessage(db, id), 'message', 'message');
   const links = fileLinks(config.sessionSecret);
 
-  // What a file has to offer: thumb and full for an image, download for a PDF.
-  const variantsOf = (upload) => (upload.kind === 'image' ? ['thumb', 'full'] : ['download']);
+  // What a file has to offer: thumb and full for an image, download for a PDF, audio (played in
+  // place) for a voice message.
+  const VARIANTS = { image: ['thumb', 'full'], pdf: ['download'], voice: ['audio'] };
+  const variantsOf = (upload) => VARIANTS[upload.kind];
 
   // A link instead of the cookie (an image in the chat on another site): its embed token's
   // member asks, as long as the link is intact, unexpired and the token still active.
@@ -88,18 +100,28 @@ export function uploadRoutes(db, config, hub, embedOrigins) {
   }
 
   router.post('/uploads', allow('member'), uploadsOn, perMember, rawFile, async (req, res) => {
+    // Only a Buffer is a file: with no body the parser leaves an object, and nothing below may
+    // take its length or pass it on.
+    if (typeof req.body === 'string' || Array.isArray(req.body) || !Buffer.isBuffer(req.body)) {
+      return sendError(res, 400, 'invalid_file', 'No file sent.');
+    }
     const since = new Date(Date.now() - DAY_MS).toISOString();
     const { maxBytes, dailyBytes } = uploadLimits(db);
     if (bytesUploadedSince(db, req.user.id, since) + req.body.length > dailyBytes) {
       const mb = Math.round(dailyBytes / 1024 / 1024);
       return sendError(res, 429, 'upload_quota', `Upload limit reached: ${mb} MB per 24 hours.`);
     }
+    const voice = voiceClaim(db, req.query);
+    if (voice?.error)
+      return sendError(res, voice.error.status, voice.error.code, voice.error.message);
     let stored;
     try {
-      stored = await processUpload(req.body, req.query.name, config, {
-        maxBytes,
-        maxPixels: imageMaxPixels(db),
-      });
+      stored = voice
+        ? { ...processVoice(req.body, config, { maxBytes }), seconds: voice.seconds }
+        : await processUpload(req.body, req.query.name, config, {
+            maxBytes,
+            maxPixels: imageMaxPixels(db),
+          });
     } catch (err) {
       if (!(err instanceof ImageRejected)) throw err;
       return sendError(res, 400, 'invalid_file', err.message);
@@ -107,17 +129,23 @@ export function uploadRoutes(db, config, hub, embedOrigins) {
     res.status(201).json({ ok: true, upload: fileView(createUpload(db, req.user.id, stored)) });
   });
 
-  // variant: thumb or full (images), download (PDFs). Anything not allowed is a plain 404.
+  // variant: thumb or full (images), download (PDFs), audio (voice messages). Anything not
+  // allowed is a plain 404.
   router.get('/files/:id/:variant', allow('public'), loadUpload, (req, res) => {
     const upload = req.upload;
     const image = upload.kind === 'image';
+    const voice = upload.kind === 'voice';
     const file =
       { thumb: image && upload.thumbFile, full: image && upload.file }[req.params.variant] ??
-      (req.params.variant === 'download' && !image ? upload.file : null);
+      (req.params.variant === 'audio' && voice ? upload.file : null) ??
+      (req.params.variant === 'download' && !image && !voice ? upload.file : null);
     const allowed = (req.query.link === undefined || linkViewer(req)) && mayFetch(req, upload);
     if (!file || !allowed) return sendError(res, 404, 'not_found', 'No such file.');
     res.set('Cache-Control', 'private, no-store');
-    if (!image) {
+    // A voice message plays in the page's audio element (sendFile answers range requests, so it
+    // can be skipped through); it is sandboxed like a download should a browser open it itself.
+    if (voice) res.set('Content-Security-Policy', "default-src 'none'; sandbox");
+    else if (!image) {
       // Never shown by the site itself: a download, and sandboxed should a browser open it.
       res.attachment(upload.name);
       res.set('Content-Security-Policy', "default-src 'none'; sandbox");
@@ -136,7 +164,7 @@ export function uploadRoutes(db, config, hub, embedOrigins) {
     const id = req.upload.id;
     const link = (variant) =>
       `/api/chat/files/${id}/${variant}?link=${links.sign(id, variant, req.embed.tokenId)}`;
-    const names = { thumb: 'thumbUrl', full: 'url', download: 'downloadUrl' };
+    const names = { thumb: 'thumbUrl', full: 'url', download: 'downloadUrl', audio: 'audioUrl' };
     res.json({
       ok: true,
       links: Object.fromEntries(variantsOf(req.upload).map((v) => [names[v], link(v)])),
