@@ -88,7 +88,7 @@ ASK_OUTAGE_MAIL=no
 # The watchdog: its settings (no secret) and its timer, with this checkout's paths.
 CALLS_DOMAIN=calls.se.test
 # shellcheck disable=SC2034 # read by install_watchdog through the game list (indirect)
-BINGO=yes MINI_GAMES=no RACE=no CASES=yes
+BINGO=yes MINI_GAMES=yes RACE=no CASES=yes
 printf 'SMTP_PASSWORD=%s\n' "$password" >"$OUTAGE_SMTP_FILE"
 out="$(install_watchdog /var/lib/docker/volumes/seasonal-site_site-data/_data 2>&1)"
 envs="$(cat "$WATCHDOG_ENV_FILE")"
@@ -115,14 +115,14 @@ if grep -q '^OnUnitActiveSec=2min$' "$SYSTEMD_DIR/seasonal-watchdog.timer" 2>/de
 else
   bad 'timer not installed or not enabled'
 fi
-if [[ "$envs" == *'WATCH_GAMES=bingo=https://se.test/games/bingo/api/public/open-rounds cases=https://se.test/games/cases/'* && "$envs" != *mini-games* && "$envs" != *race* ]]; then
+if [[ "$envs" == *'WATCH_GAMES=bingo=https://se.test/games/bingo/api/public/open-rounds mini-games=https://se.test/games/mini-games/readyz cases=https://se.test/games/cases/'* && "$envs" != *race* ]]; then
   ok 'the games answered yes are watched at their health addresses, the others are not'
 else
   bad "watched games: $envs"
 fi
 CALLS_DOMAIN=''
 # shellcheck disable=SC2034 # likewise
-BINGO=no CASES=no
+BINGO=no MINI_GAMES=no CASES=no
 install_watchdog /data >/dev/null 2>&1
 if grep -q '^WATCH_CALLS_URL=$' "$WATCHDOG_ENV_FILE" && grep -q '^WATCH_RESOLVE=se.test:443:127.0.0.1$' "$WATCHDOG_ENV_FILE"; then
   ok 'without calls the call service is not checked'
