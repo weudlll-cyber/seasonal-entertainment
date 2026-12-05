@@ -507,6 +507,11 @@ entry waits for.
   `/games/<slug>/` showed "Page not found" until a reload. Now opened with a full page load that
   replaces the login page in the history (`goToNext`, `client/src/session/nextPage.js`); `/games`
   and every other path stay inside the app (docs/AUTH.md, "Embedded games").
+- **"Play" and "Open" on a game card showed "Page not found"** — closed by `fix/game-links`
+  (found 2026-12-05 on the live site): the three links to a game (the games page's "Play", the
+  home page's featured "Play", "Open" on a Coming-soon card) were router links, so a click
+  stayed inside the single-page app. They are plain anchors to `/games/<slug>/` now
+  (`client/src/games/GameLink.jsx`), a full page load.
 - **Embedded games as a list: Seasonal Mini Games beside Seasonal Bingo Royale** — closed by
   `feat/embedded-games` (SE-EMBEDDED-GAMES; decided 2026-11-04, merged 2026-11-06): one mechanism
   for every embedded game, a fixed list `bingo` and `mini-games` (`server/src/games/embedded.js`,

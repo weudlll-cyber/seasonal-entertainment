@@ -22,6 +22,7 @@ import { EMBLEM, QUARTERS, SEASON_ICONS } from '../brand/brand.js';
 import { TeamOnlyBadge } from '../calls/TeamOnly.jsx';
 import NotAdvice from '../components/NotAdvice.jsx';
 import { featuredOrder, useRotation } from '../games/featuredRotation.js';
+import GameLink from '../games/GameLink.jsx';
 import OpenComingSoon from '../games/OpenComingSoon.jsx';
 import { JoinLink, OpenRoundLine } from '../games/OpenRoundHint.jsx';
 import { formatChange, formatUsd, TOKENS } from '../prices/priceFormat.js';
@@ -66,14 +67,14 @@ function FeaturedActions({ game }) {
       {game.status === 'available' && (
         // "Play" alone: the name is right above it, and a long one would take the row; the full
         // name stays the link's name and tooltip.
-        <Link
+        <GameLink
           className={open ? 'button button--secondary' : 'button'}
-          to={game.path}
+          game={game}
           aria-label={`Play ${game.name}`}
           title={`Play ${game.name}`}
         >
           Play
-        </Link>
+        </GameLink>
       )}
       <OpenComingSoon game={game} />
     </>

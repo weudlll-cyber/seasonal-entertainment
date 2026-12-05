@@ -6,7 +6,8 @@
 //              get a Play link (a "Coming soon" one an Open link only where the server says the
 //              viewer may open it), each card gets its band colour; a card with an open sign-up shows
 //              it (the soonest start, Join), others nothing; in development the fake game's Join
-//              and Play lead to the local placeholder page; the admin form sends the chosen
+//              and Play lead to the local placeholder page; Play and Open are plain anchors to the
+//              game's path with a trailing slash (full page load, never a router link); the admin form sends the chosen
 //              fields, the sign-up status URL among them.
 // ============================================================
 
@@ -69,10 +70,10 @@ describe('games page', () => {
     await screen.findByRole('heading', { name: 'Seasonal Race' });
     expect(within(card('Seasonal Race')).getByText('Coming soon')).toBeInTheDocument();
     expect(within(card('Seasonal Race')).queryByRole('link')).toBeNull();
-    expect(within(card('Quiz')).getByRole('link', { name: 'Play Quiz' })).toHaveAttribute(
-      'href',
-      '/games/quiz'
-    );
+    // A plain anchor with the trailing slash: a game is its own application, so the link is a full
+    // page load; a router link here showed "Page not found" (fixed 2026-12-05).
+    const play = within(card('Quiz')).getByRole('link', { name: 'Play Quiz' });
+    expect(play).toHaveAttribute('href', '/games/quiz/');
     expect(within(card('Duel')).getByText('Maintenance')).toBeInTheDocument();
     expect(within(card('Duel')).queryByRole('link')).toBeNull();
     // Band colours (gameBand.test.js has every position): the logo on neutral, the spring
@@ -107,7 +108,7 @@ describe('"Coming soon" cards and their Open link', () => {
       expect(within(card(name)).getByText('Coming soon')).toBeInTheDocument();
     }
     const open = within(card('Race')).getByRole('link', { name: 'Open Race' });
-    expect(open).toHaveAttribute('href', '/games/race');
+    expect(open).toHaveAttribute('href', '/games/race/');
     expect(open).not.toHaveAttribute('target');
     expect(within(card('Cases')).queryByRole('link')).toBeNull();
   });
@@ -204,8 +205,22 @@ describe('the fake game in development (npm run dev:game-status)', () => {
       'href',
       DEV_TEST_GAME.path
     );
-    fireEvent.click(test.getByRole('link', { name: 'Play Open rounds test' }));
-    expect(await screen.findByText('Test game — the sign-up would open here.')).toBeInTheDocument();
+    // Play is a full page load to the game's address (the dev server serves the page there).
+    expect(test.getByRole('link', { name: 'Play Open rounds test' })).toHaveAttribute(
+      'href',
+      `${DEV_TEST_GAME.path}/`
+    );
+  });
+
+  it('the dev build routes the placeholder page at that address, with or without the slash', async () => {
+    for (const address of [DEV_TEST_GAME.path, `${DEV_TEST_GAME.path}/`]) {
+      mockApi({ ...GUEST });
+      const { unmount } = renderAt(address);
+      expect(
+        await screen.findByText('Test game — the sign-up would open here.')
+      ).toBeInTheDocument();
+      unmount();
+    }
   });
 });
 
