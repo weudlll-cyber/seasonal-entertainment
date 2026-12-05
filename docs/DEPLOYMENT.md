@@ -562,11 +562,13 @@ day, now by the installer on every install, re-run and `--update`):
   `-Time "04:30"`, nothing else), after the backups at 03:30 and 03:33. An identical file is left
   alone; a differing one is replaced and the run says so in one line. The distribution's own
   `Allowed-Origins` stay as they are.
-- **What stays manual**: Docker updates and release upgrades (`do-release-upgrade`). Docker's
-  repository is not added to the automatic origins, because a Docker update restarts every
-  container (the site, the call service, a running call), and a release upgrade changes the
-  whole system; both are planned steps with the owner. The installer itself never runs
-  `apt upgrade`, a reboot or `do-release-upgrade`.
+- **What is not automatic**: Docker updates, the other (non-security) updates and release
+  upgrades (`do-release-upgrade`). Docker's repository is not added to the automatic origins,
+  because a Docker update restarts every container (the site, the call service, a running call).
+  Docker and every other pending update are installed by the monthly round
+  ("Monthly maintenance"); a release upgrade changes the whole system and stays a separate,
+  planned step with the owner. A plain install, re-run or `--update` never runs `apt upgrade`,
+  a reboot or `do-release-upgrade`; only `--maintain` upgrades, and it never reboots by itself.
 - **`--status`** shows `Reboot pending: yes (<packages>)` or `no` (from
   `/var/run/reboot-required` and its `.pkgs` file, names only) and whether the 04:30 reboot is
   configured. A system without apt skips all of this with one line.
@@ -574,8 +576,65 @@ day, now by the installer on every install, re-run and `--update`):
 - Tests: `deploy/test/server-hardening.test.sh` (CI too: the two files, idempotence, the
   `--status` lines) and `deploy/test/checks.sh` (the Docker run).
 
+### Monthly maintenance
+
+Decided 2026-12-05: on the **first Saturday of every month** the owner runs a maintenance round
+on the server. It installs **all** pending updates (not only security ones), **Docker
+included**, with a reboot when one is needed, and checks the website and every game afterwards.
+The nightly security updates and the 04:30 reboot above stay as they are. Release upgrades (for
+example to 26.04) are a separate, planned step and never part of this round
+(`deploy/install/lib/maintain.sh`):
+
+```sh
+sudo /opt/seasonal-entertainment/deploy/install.sh --maintain
+```
+
+`--maintain` does, in this order, and stops at the first failure:
+
+1. **A backup first**, the same one `--update` takes (the fresh encrypted backup, or the local
+   copy when backups are not set up), and prints where it is. If it fails, nothing is changed.
+2. `apt-get update`, then a **simulation**: it prints what will be upgraded (a new kernel shows as
+   `(new)`) and what apt holds back, each with apt's reason (kept back, or deferred by phasing:
+   the distribution rolls some updates out in steps; they follow in a later round). If the upgrade
+   would **remove** a package, it stops and changes nothing.
+3. The upgrade: `apt-get upgrade --with-new-pkgs` (no questions; a package that needs a new
+   dependency, such as a new kernel, is included; nothing is ever removed), existing config files
+   kept (`--force-confdef --force-confold`), `needrestart` restarting the services that need it
+   (`NEEDRESTART_MODE=a`). It prints what was upgraded. **When Docker is among the packages, all
+   containers restart** (the site, the call service, a running call, the games).
+4. **nftables and Docker.** Ubuntu's `nftables.service` loads `/etc/nftables.conf`, whose first
+   line is `flush ruleset`: when that service is on (it is off by default on Ubuntu 24.04), a
+   restart of it removes the rules Docker and ufw wrote (Ubuntu bug 1984043: the package once
+   left the ruleset cleared after an upgrade). So when the `nftables` or `libnftables1` package
+   was upgraded and the service is enabled or running, `--maintain` restarts Docker and reloads
+   ufw, which write their rules again. With the service off nothing is done, and the reboot
+   rebuilds everything anyway. The firewall setup itself is not changed.
+5. If `/var/run/reboot-required` exists, it says so and prints the two commands to run next, and
+   **does not reboot by itself**:
+
+   ```sh
+   sudo reboot
+   sudo /opt/seasonal-entertainment/deploy/install.sh --check-all
+   ```
+
+   The outage watchdog (every 2 minutes) may send a "down" mail while the server restarts, and
+   an "up" mail after it. Without a needed reboot, the check runs at once.
+
+`--check-all` is read-only and can be run at any time. It prints `--status` and then one line per
+check, and ends with `check-all: everything is healthy` or the number of problems (exit code 1):
+the website's `/api/health`, each embedded game switched on (its health address, "A game's health
+address" in docs/GAME-INTEGRATION.md), `sbr status` where Seasonal Bingo Royale's command is
+installed (healthy, ready, authorize 204: its own output is shown), the running kernel and whether
+a reboot is still pending (a problem), Docker's version, and whether every container runs (any
+container that is not running, also another project's, is named as a problem).
+
+Tests: `bash deploy/test/maintain.test.sh` (CI too; apt, systemctl, docker and the reboot are
+stubs, nothing is upgraded): the backup first and the stop on a failed one, the apt flags, the
+removal stop, the reboot branch, the nftables step, the check's summary and exit code.
+
 ### What you still do yourself
 
+- **The monthly maintenance round** (first Saturday, above).
 - **DNS records** (see "Requirements").
 - **A provider firewall**, if your host has one in front of the server: open the same ports
   there. The installer prints them.
