@@ -20,7 +20,7 @@
 #              reboot; otherwise it runs --check-all at once. --check-all is read-only: the
 #              website's --status, each enabled game's health address (and sbr status where that
 #              command exists), the running kernel, whether a reboot is pending, Docker's version,
-#              whether every container runs; exit code 1 when anything is not healthy. Release
+#              whether every container runs (a one-shot container that finished with code 0 is fine); exit code 1 when anything is not healthy. Release
 #              upgrades and the nightly security updates (auto-updates.sh) are not touched here.
 # ============================================================
 
@@ -124,9 +124,23 @@ check_line() {
   if [[ "$1" == ok ]]; then say "check: $2"; else say "check: PROBLEM: $2"; CHECK_PROBLEMS=$((CHECK_PROBLEMS + 1)); fi
 }
 
+# check_containers problem|finished: the containers that are not running, from docker inspect (no
+# names hard-coded). "finished": exited with code 0 and restart policy "no" (or on-failure, which
+# does not restart after a success). "problem": every other one that is not running (exited with a
+# code, restarting, dead, created, or exited although always/unless-stopped wants it up).
+check_containers() {
+  # shellcheck disable=SC2046 # one id per word is the point
+  docker inspect --format '{{.Name}} {{.State.Status}} {{.State.ExitCode}} {{.HostConfig.RestartPolicy.Name}}' $(docker ps -a -q) |
+    awk -v want="$1" '
+      $2 == "running" { next }
+      { name = $1; sub(/^\//, "", name)
+        done = ($2 == "exited" && $3 == 0 && $4 != "always" && $4 != "unless-stopped")
+        if ((want == "finished") == done) { printf "%s%s", sep, name; if (want == "problem") printf " (%s)", $2; sep = ", " } }'
+}
+
 # --check-all: read-only; the return code is 1 when anything is not healthy.
 check_all() {
-  local entry slug key bad running
+  local entry slug key bad done_ok running
   CHECK_PROBLEMS=0
   load_state
   [[ -f "$STATE_FILE" ]] || die "not installed on this server"
@@ -149,9 +163,13 @@ check_all() {
   [[ ! -f "$REBOOT_REQUIRED_FILE" ]] || CHECK_PROBLEMS=$((CHECK_PROBLEMS + 1))
   if command -v docker >/dev/null; then
     check_line ok "Docker $(docker --version | sed 's/^Docker version //; s/,.*//')"
-    bad="$(docker ps -a --format '{{.Names}} {{.State}}' | awk '$2 != "running" { printf "%s%s (%s)", sep, $1, $2; sep = ", " }')"
+    # A one-shot container (a migration job, a cache helper) exits 0 with restart policy "no" and
+    # is fine; anything else that is not running is not (checked_containers, below).
+    bad="$(check_containers problem)"
+    done_ok="$(check_containers finished)"
     running="$(docker ps -q | wc -l)"
     if [[ -z "$bad" ]]; then check_line ok "all containers are up ($running running)"; else check_line bad "containers not running: $bad"; fi
+    [[ -z "$done_ok" ]] || check_line ok "finished (one-shot): $done_ok"
   else
     check_line bad "docker is not installed"
   fi

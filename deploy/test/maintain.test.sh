@@ -77,9 +77,9 @@ uname() { echo "6.8.0-155-generic"; }
 docker() {
   case "$1" in
     --version) echo "Docker version 27.5.1, build abc" ;;
-    ps)
-      if [[ " $* " == *" -q "* ]]; then echo "id1"; else printf '%b' "${CONTAINERS:-seasonal-site-site-1 running\nseasonal-site-caddy-1 running\n}"; fi
-      ;;
+    ps) echo "id1" ;;
+    # name, state, exit code, restart policy (docker inspect's name starts with a slash)
+    inspect) printf '%b' "${CONTAINERS:-/seasonal-site-site-1 running 0 always\n/seasonal-site-caddy-1 running 0 always\n}" ;;
   esac
 }
 # What the site and the games answer: every address, unless one is listed in DOWN.
@@ -196,10 +196,32 @@ DOWN=site
 out="$(check_all 2>&1)"; code=$?
 if [[ "$code" == 1 && "$out" == *'PROBLEM: website does not answer'* ]]; then ok 'the site down: exit 1'; else bad "site down: $code $out"; fi
 
+# Containers by "name state exit-code restart-policy", as docker inspect prints them.
 fresh
-CONTAINERS='seasonal-site-site-1 running\nbingo-db-1 exited\n'
+CONTAINERS='/seasonal-site-site-1 running 0 always
+/bingo-db-1 exited 1 no
+'
 out="$(check_all 2>&1)"; code=$?
-if [[ "$code" == 1 && "$out" == *'containers not running: bingo-db-1 (exited)'* ]]; then ok 'a stopped container: exit 1'; else bad "container: $code $out"; fi
+if [[ "$code" == 1 && "$out" == *'containers not running: bingo-db-1 (exited)'* ]]; then ok 'exited with code 1: problem, exit 1'; else bad "exit 1: $code $out"; fi
+
+fresh
+CONTAINERS='/seasonal-site-site-1 running 0 always
+/sbr-prod-migrate-1 exited 0 no
+'
+out="$(check_all 2>&1)"; code=$?
+if [[ "$code" == 0 && "$out" == *'finished (one-shot): sbr-prod-migrate-1'* && "$out" == *'all containers are up'* ]]; then ok 'exited 0, restart no: fine, listed as finished (one-shot)'; else bad "one-shot: $code $out"; fi
+
+fresh
+CONTAINERS='/bingo-db-1 exited 0 unless-stopped
+'
+out="$(check_all 2>&1)"; code=$?
+if [[ "$code" == 1 && "$out" == *'containers not running: bingo-db-1 (exited)'* ]]; then ok 'exited 0 but unless-stopped: problem'; else bad "unless-stopped: $code $out"; fi
+
+fresh
+CONTAINERS='/bingo-db-1 restarting 1 always
+'
+out="$(check_all 2>&1)"; code=$?
+if [[ "$code" == 1 && "$out" == *'containers not running: bingo-db-1 (restarting)'* ]]; then ok 'restarting: problem'; else bad "restarting: $code $out"; fi
 
 fresh
 touch "$REBOOT_REQUIRED_FILE"
