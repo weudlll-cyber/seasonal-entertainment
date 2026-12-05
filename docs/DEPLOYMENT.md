@@ -626,7 +626,9 @@ the website's `/api/health`, each embedded game switched on (its health address,
 address" in docs/GAME-INTEGRATION.md), `sbr status` where Seasonal Bingo Royale's command is
 installed (healthy, ready, authorize 204: its own output is shown), the running kernel and whether
 a reboot is still pending (a problem), Docker's version, and whether every container runs (any
-container that is not running, also another project's, is named as a problem).
+container that is not running, also another project's, is named as a problem, read with
+`docker inspect`; a one-shot container, one that finished with exit code 0 and has restart policy
+`no` (a migration job, a cache helper), is fine and is listed on one line as "finished (one-shot)").
 
 Tests: `bash deploy/test/maintain.test.sh` (CI too; apt, systemctl, docker and the reboot are
 stubs, nothing is upgraded): the backup first and the stop on a failed one, the apt flags, the
