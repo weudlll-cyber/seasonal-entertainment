@@ -124,7 +124,7 @@ describe('home', () => {
     const card = screen.getByRole('region', { name: 'Featured game' });
     expect(await within(card).findByRole('link', { name: 'Play Seasonal Race' })).toHaveAttribute(
       'href',
-      '/games/race'
+      '/games/race/'
     );
     expect(within(card).queryByText('Coming soon')).toBeNull();
   });
