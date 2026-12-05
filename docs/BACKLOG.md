@@ -512,6 +512,12 @@ entry waits for.
   home page's featured "Play", "Open" on a Coming-soon card) were router links, so a click
   stayed inside the single-page app. They are plain anchors to `/games/<slug>/` now
   (`client/src/games/GameLink.jsx`), a full page load.
+- **A monthly maintenance round on the server** — closed by `feat/maintenance` (owner decision
+  2026-12-05: first Saturday of the month, all pending updates, Docker included, a reboot when
+  needed, then a check of the site and every game): `install.sh --maintain` (backup first, the
+  apt simulation, `apt-get upgrade --with-new-pkgs`, the reboot commands printed, never a reboot
+  by itself) and `--check-all` (`deploy/install/lib/maintain.sh`, docs/DEPLOYMENT.md, "Monthly
+  maintenance"). Release upgrades stay a separate, planned step.
 - **Embedded games as a list: Seasonal Mini Games beside Seasonal Bingo Royale** — closed by
   `feat/embedded-games` (SE-EMBEDDED-GAMES; decided 2026-11-04, merged 2026-11-06): one mechanism
   for every embedded game, a fixed list `bingo` and `mini-games` (`server/src/games/embedded.js`,

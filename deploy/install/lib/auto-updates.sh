@@ -11,7 +11,9 @@
 #              logged in. A file that is already identical is left alone; a differing one is
 #              replaced and the run says so in one line. Never touched: Allowed-Origins (the
 #              distribution's own origins stay; Docker's repository and release upgrades are
-#              planned steps, never automatic), apt upgrade, a reboot, do-release-upgrade.
+#              never automatic: Docker and every other pending update are installed by the
+#              owner's monthly --maintain round, maintain.sh), apt upgrade, a reboot,
+#              do-release-upgrade.
 #              --status says whether a reboot is waiting (and for which packages) and whether the
 #              automatic reboot is configured. A system without apt skips all of it with one line.
 # ============================================================
@@ -56,7 +58,7 @@ setup_auto_updates() {
   write_apt_conf 20auto-upgrades "$(auto_upgrades_text)"
   write_apt_conf 51-auto-reboot "$(auto_reboot_text)"
   systemctl enable --now apt-daily.timer apt-daily-upgrade.timer >/dev/null 2>&1 || true
-  say "automatic updates: security updates every night; a reboot they need at $AUTO_REBOOT_TIME (Docker and release upgrades stay manual)"
+  say "automatic updates: security updates every night; a reboot they need at $AUTO_REBOOT_TIME (Docker and the other updates come with the monthly --maintain round; release upgrades stay manual)"
 }
 
 # For --status: two lines.

@@ -17,6 +17,7 @@
 #              --bot-admin (ask about the event bot's admin page again; nginx mode), --bingo,
 #              --mini-games, --race and --cases (ask again whether that game is embedded), --status,
 #              --uninstall [--purge-data], --rollback <snapshot>,
+#              --maintain and --check-all (the monthly maintenance round, lib/maintain.sh),
 #              --admin, --backups. The parts live in deploy/install/lib/.
 # ============================================================
 
@@ -60,6 +61,8 @@ source "$LIB/push.sh"
 source "$LIB/outage.sh"
 # shellcheck source=install/lib/auto-updates.sh
 source "$LIB/auto-updates.sh"
+# shellcheck source=install/lib/maintain.sh
+source "$LIB/maintain.sh"
 
 # Any command failing where no step expected it still stops with a message and the rollback.
 trap 'die "unexpected failure (line $LINENO: $BASH_COMMAND)"' ERR
@@ -96,6 +99,11 @@ Usage: sudo ./deploy/install.sh [options]
   --admin                create the first admin (password asked on the terminal)
   --backups              set up or change the encrypted backups (asks for the age public key)
   --status               what is installed and whether it answers
+  --maintain             the monthly round: a backup, then every pending apt update (Docker
+                         included: its containers restart), then --check-all, or the two commands
+                         to run after the reboot it needs (never reboots by itself)
+  --check-all            read-only: the site, each embedded game, the kernel and a pending reboot,
+                         Docker and its containers; exit code 1 when something is not healthy
   --uninstall            remove what the installer added; keep data, secrets, certificates
   --uninstall --purge-data   also delete the site's data (asks you to type the site name)
   --rollback DIR         undo a run, back to the snapshot DIR it printed
@@ -141,6 +149,8 @@ while (($#)); do
     --admin) ACTION='admin' ;;
     --backups) ACTION=backups ;;
     --status) ACTION=status ;;
+    --maintain) ACTION=maintain ;;
+    --check-all) ACTION=check-all ;;
     --uninstall) ACTION=uninstall ;;
     --purge-data) PURGE=yes ;;
     --rollback) ACTION=rollback; ROLLBACK_DIR="${2:?--rollback needs a snapshot folder}"; shift ;;
@@ -311,6 +321,9 @@ install_all() {
 case "$ACTION" in
   install) install_all ;;
   status) status ;;
+  # A failing check is the answer, not an unexpected failure: no ERR trap, just the exit code.
+  maintain) maintain || exit 1 ;;
+  check-all) check_all || exit 1 ;;
   uninstall) uninstall "$PURGE" ;;
   rollback) rollback "$ROLLBACK_DIR" ;;
   admin)
