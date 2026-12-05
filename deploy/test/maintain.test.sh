@@ -39,10 +39,8 @@ bad() { echo "FAIL $1"; failures=$((failures + 1)); }
 INSTALL_DIR=/opt/seasonal-entertainment
 SITE_DOMAIN=example.org
 CALLS_DOMAIN=''
-BINGO=yes
-MINI_GAMES=yes
-RACE=no
-CASES=no
+# The games' answers, read by games.sh (exported: shellcheck cannot see that use).
+export BINGO=yes MINI_GAMES=yes RACE=no CASES=no
 STATE_FILE="$work/install.conf"
 : >"$STATE_FILE"
 REBOOT_REQUIRED_FILE="$work/reboot-required"

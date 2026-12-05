@@ -68,6 +68,12 @@ maintain_wait_site() {
   [[ -z "${CALLS_DOMAIN:-}" ]] || calls_answer || warn "the call service does not answer yet (--check-all asks again)"
 }
 
+# The lines of $1, each indented under the installer's own prefix.
+say_list() {
+  local line
+  while IFS= read -r line; do say "  $line"; done <<<"$1"
+}
+
 # --maintain
 maintain() {
   local plan names held removals upgraded=''
@@ -76,6 +82,7 @@ maintain() {
   command -v apt-get >/dev/null || die "--maintain needs apt (Ubuntu or Debian)"
   say "monthly maintenance: backup, then every pending update, then a check"
   update_safety_copy
+  # shellcheck disable=SC2034 # read by apt_update_once (packages.sh): ask apt for fresh lists
   apt_updated=no
   apt_update_once
   plan="$(maintain_simulate)" || die "apt cannot work out the upgrade; nothing was changed (apt-get -s upgrade --with-new-pkgs shows why)"
@@ -87,11 +94,11 @@ maintain() {
     say "nothing to upgrade"
   else
     say "to upgrade ($(wc -l <<<"$names") packages):"
-    sed 's/^/[install]   /' <<<"$names"
+    say_list "$names"
   fi
   if [[ -n "$held" ]]; then
     say "not upgraded now (apt's reason in brackets; they follow in a later round):"
-    sed 's/^/[install]   /' <<<"$held"
+    say_list "$held"
   fi
   if [[ -n "$names" ]]; then
     run_step "apt-get upgrade (every pending update; Docker's containers restart when Docker is among them)" \
