@@ -3,7 +3,7 @@
 // Path:        client/src/pages/GamesPage.jsx
 // Project:     Seasonal Entertainment
 // Description: /games: the game cards the viewer may see (the server filters by role).
-//              Available games link to their page; others show their status only. Reloads
+//              Available games link to their page (a full page load, games/GameLink.jsx); others show their status only. Reloads
 //              when the signed-in user changes, so member-only games appear after login. SE style:
 //              the Games header with the controller quarter, cards with a coloured image band
 //              (bandColour). A game with an open sign-up shows "Sign-up open" with its soonest
@@ -13,11 +13,11 @@
 // ============================================================
 
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import { GAME_STATUS_LABELS } from '@seasonal-entertainment/shared/gameRules.js';
 import { api } from '../api/http.js';
 import { FormMessage } from '../components/FormField.jsx';
 import PageHeader from '../brand/PageHeader.jsx';
+import GameLink from '../games/GameLink.jsx';
 import OpenComingSoon from '../games/OpenComingSoon.jsx';
 import { JoinLink, OpenRoundLine } from '../games/OpenRoundHint.jsx';
 import { bandColour } from '../games/gameBand.js';
@@ -68,9 +68,9 @@ export default function GamesPage() {
               <OpenRoundLine rounds={game.openRounds} full={false} />
               <JoinLink rounds={game.openRounds} />
               {game.status === 'available' && (
-                <Link className="button" to={game.path}>
+                <GameLink className="button" game={game}>
                   Play {game.name}
-                </Link>
+                </GameLink>
               )}
               {/* Coming soon: the badge for everyone, this link for its testers, hosts, admins. */}
               <OpenComingSoon game={game} />

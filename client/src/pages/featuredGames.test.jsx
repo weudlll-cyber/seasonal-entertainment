@@ -212,8 +212,16 @@ it('a "Coming soon" game: the badge for all, "Open" only when the server says ca
   expect(within(box()).getByText('Coming soon')).toBeInTheDocument();
   expect(within(box()).getByRole('link', { name: 'Open Race' })).toHaveAttribute(
     'href',
-    '/games/g1'
+    '/games/g1/'
   );
+});
+
+it('"Play" and "Open" are plain anchors to the game with its trailing slash (a full page load)', () => {
+  show([game(1, 'Race')]);
+  const play = within(box()).getByRole('link', { name: 'Play Race' });
+  expect(play).toHaveAttribute('href', '/games/g1/');
+  expect(play.tagName).toBe('A');
+  expect(play).not.toHaveAttribute('target');
 });
 
 it('one game: no rotation and no controls', () => {

@@ -339,7 +339,9 @@ for an organiser, light and dark, without a scrollbar, also at 1915 x 913, 1920 
    the boxes hold, without adding height (2026-11-04; `client/e2e/layout.spec.js` checks it).
    The eyebrow stays on that first line; the game is centred in the space below it. One row below holds
    "Join" (the primary button, the round's page on the game's site) and "Play" beside it (then
-   the secondary one; its tooltip and accessible name "Play <game>"), and the controls at the
+   the secondary one; its tooltip and accessible name "Play <game>"; "Play" and "Open" are
+   plain anchors to `/games/<slug>/` with a full page load, never router links, because a
+   game is its own application: `client/src/games/GameLink.jsx`, fixed 2026-12-05), and the controls at the
    row's end while they fit, else on the line below: previous and next, one dot per game and a
    pause button, each a 44px target with a tooltip. It holds while the mouse is over it, while it
    has keyboard focus, after a tap until a tap outside, and while paused. The focus a mouse click
