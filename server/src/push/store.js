@@ -8,8 +8,10 @@
 //              used least recently), remove one, remove all of an account's (when it is locked;
 //              deletion cascades), its device's check (marks it used), a delivery (marks it
 //              used), and the ones to send to: unlocked accounts, made for the site's current
-//              public key.
+//              public key (of a team-only call, calls/team.js, organisers and admins only).
 // ============================================================
+
+import { ROLES, roleAtLeast } from '@seasonal-entertainment/shared/accountRules.js';
 
 const now = () => new Date().toISOString();
 
@@ -73,14 +75,16 @@ export function markDelivered(db, endpoint) {
 // Every subscription to send to now, as web-push wants them. Ones made for another key go
 // first (they could never be delivered); a locked account's are skipped (setLocked removes
 // them, this is the second guard).
-export function subscriptionsToSend(db, vapidKey) {
+export function subscriptionsToSend(db, vapidKey, { teamOnly = false } = {}) {
   db.prepare('DELETE FROM push_subscriptions WHERE vapid_key != ?').run(vapidKey);
+  // A team-only call (calls/team.js) is announced to organisers and admins alone.
+  const roles = teamOnly ? ROLES.filter((role) => roleAtLeast(role, 'organiser')) : ROLES;
   return db
     .prepare(
       `SELECT s.endpoint, s.p256dh, s.auth FROM push_subscriptions s
        JOIN users u ON u.id = s.user_id
-       WHERE u.locked = 0`
+       WHERE u.locked = 0 AND u.role IN (${roles.map(() => '?').join(', ')})`
     )
-    .all()
+    .all(...roles)
     .map((row) => ({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } }));
 }

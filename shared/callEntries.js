@@ -11,7 +11,8 @@
 //              id, live }, "Listen on this site"). Nothing while calls are not set up.
 // ============================================================
 
-// The live and planned calls as dated entries: { call: true, id, name, start, live, event }.
+// The live and planned calls as dated entries: { call: true, id, name, start, live, teamOnly,
+// event }.
 function callEntries(calls) {
   if (!calls?.configured) return [];
   const entry = (call, start, live) => ({
@@ -20,6 +21,8 @@ function callEntries(calls) {
     name: call.title,
     start,
     live,
+    // Only the team is sent a team-only call (calls/team.js); its entry says so.
+    teamOnly: Boolean(call.teamOnly),
     event: call.botOccurrenceId
       ? { id: call.botOccurrenceId, start: call.botOccurrenceStart }
       : null,
@@ -49,7 +52,16 @@ export function withCalls(occurrences, calls, { from = -Infinity, to }) {
     else if (entry.start >= from && entry.start < to) own.push(entry);
   }
   const listed = occurrences.map((o) =>
-    linked.has(o) ? { ...o, listen: { id: linked.get(o).id, live: linked.get(o).live } } : o
+    linked.has(o)
+      ? {
+          ...o,
+          listen: {
+            id: linked.get(o).id,
+            live: linked.get(o).live,
+            teamOnly: linked.get(o).teamOnly,
+          },
+        }
+      : o
   );
   return [...listed, ...own].sort((a, b) => a.start - b.start);
 }

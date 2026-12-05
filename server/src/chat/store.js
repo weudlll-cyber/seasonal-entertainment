@@ -53,6 +53,15 @@ export function closeRoom(db, id) {
   db.prepare('UPDATE chat_rooms SET closed = 1 WHERE id = ?').run(id);
 }
 
+// A team-only call's room (organisers' level, calls/team.js) once the call is opened to
+// everyone: read and write for everyone, guests writing where they may in General.
+export function openRoomToEveryone(db, id, guestWritable) {
+  db.prepare(
+    `UPDATE chat_rooms SET read_access = 'everyone', write_access = 'everyone', guest_writable = ?
+     WHERE id = ?`
+  ).run(guestWritable ? 1 : 0, id);
+}
+
 export function findRoomBySlug(db, slug) {
   return toRoom(db.prepare(`SELECT ${ROOM_COLUMNS} FROM chat_rooms WHERE slug = ?`).get(slug));
 }

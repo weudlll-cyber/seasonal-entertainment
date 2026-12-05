@@ -165,7 +165,8 @@ describe('the end of a shared call, and the public read', () => {
 describe('an older database', () => {
   it('gets the column and the one-shared-call index', () => {
     const db = new Database(':memory:');
-    db.exec(CALLS_SCHEMA.replace(/,\s*shared_with_games[^\n]*/, ''));
+    // Both of the last two columns go: team_only came after shared_with_games (calls/schema.js).
+    db.exec(CALLS_SCHEMA.replace(/,\s*shared_with_games[^\n]*\n\s*team_only[^\n]*/, ''));
     const columns = () =>
       db
         .prepare('PRAGMA table_info(calls)')

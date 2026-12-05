@@ -23,6 +23,7 @@ import { sendError } from '../http/errors.js';
 import { deleteFiles } from '../profiles/routes.js';
 import { findPreview, removeRecordingPreview, setRecordingPreview } from './recordingPreview.js';
 import { recordingSteps } from './recordingRoutes.js';
+import { isTeam } from './team.js';
 
 const VARIANTS = { full: 'previewFile', thumb: 'previewThumb' };
 
@@ -39,11 +40,13 @@ export function recordingPreviewRoutes(db, config, service, chat) {
     steps.configured,
     enabled,
     (req, res) => {
-      const found = findPreview(db, Number.parseInt(req.params.rid, 10) || 0);
+      const team = isTeam(req);
+      const found = findPreview(db, Number.parseInt(req.params.rid, 10) || 0, { team });
       const file = found?.[VARIANTS[req.params.variant]];
       if (!file) return sendError(res, 404, 'not_found', 'No such image.');
-      // A new image is a new address (recordingPreview.js), so this one may be kept a day.
-      res.set('Cache-Control', 'public, max-age=86400');
+      // A new image is a new address (recordingPreview.js), so this one may be kept a day. The
+      // team's copy (of a call that may be team-only, team.js) is kept by their browser alone.
+      res.set('Cache-Control', team ? 'private, max-age=86400' : 'public, max-age=86400');
       res.type(found.previewMime);
       res.sendFile(path.join(config.mediaDir, file));
     }

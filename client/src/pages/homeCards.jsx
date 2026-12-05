@@ -19,6 +19,7 @@ import { Link } from 'react-router';
 import { GAME_STATUS_LABELS } from '@seasonal-entertainment/shared/gameRules.js';
 import { formatWhen } from '../app/dates.js';
 import { EMBLEM, QUARTERS, SEASON_ICONS } from '../brand/brand.js';
+import { TeamOnlyBadge } from '../calls/TeamOnly.jsx';
 import NotAdvice from '../components/NotAdvice.jsx';
 import { featuredOrder, useRotation } from '../games/featuredRotation.js';
 import OpenComingSoon from '../games/OpenComingSoon.jsx';
@@ -221,6 +222,7 @@ function BotEntry({ entry: { name, start, image, listen }, timeZone, cut }) {
           <>
             {' · '}
             <Link to={`/calls/${listen.id}`}>Listen on this site</Link>
+            {listen.teamOnly && <TeamOnlyBadge />}
           </>
         )}
       </span>
@@ -229,7 +231,7 @@ function BotEntry({ entry: { name, start, image, listen }, timeZone, cut }) {
 }
 
 // A site call: the calls quarter as its picture, its title leading to its page.
-function CallEntry({ entry: { id, name, start, live }, timeZone, cut }) {
+function CallEntry({ entry: { id, name, start, live, teamOnly }, timeZone, cut }) {
   return (
     <li {...cutProps(cut)}>
       <img className="home__event-image" src={QUARTERS.calls} alt="" loading="lazy" />
@@ -240,7 +242,10 @@ function CallEntry({ entry: { id, name, start, live }, timeZone, cut }) {
           {name}
         </Link>
       </strong>
-      <span className="home__text">{live ? 'Live now' : formatWhen(start, timeZone)}</span>
+      <span className="home__text">
+        {live ? 'Live now' : formatWhen(start, timeZone)}
+        {teamOnly && <TeamOnlyBadge />}
+      </span>
     </li>
   );
 }

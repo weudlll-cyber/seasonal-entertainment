@@ -93,14 +93,18 @@ export function callRecordingRoutes(db, config, service, chat) {
   // The archive (/calls/recordings): every finished recording, with its call; the same
   // audience as the calls (everyone). canManage: the chapters can be edited.
   router.get('/recordings', allow('public'), steps.configured, (req, res) => {
-    const list = recording ? listAllRecordings(db, recording.dir) : [];
+    const list = recording ? listAllRecordings(db, recording.dir, { team: canManage(req) }) : [];
     res.json({ ok: true, canManage: canManage(req), recordings: list });
   });
 
   // One finished recording with its call (the share page, /recordings/:id; recordingShare.js).
+  // One of a team-only call is "no such recording" for everyone outside the team (team.js).
   router.get('/recordings/:rid', allow('public'), steps.configured, (req, res) => {
     const found =
-      recording && findListedRecording(db, Number.parseInt(req.params.rid, 10) || 0, recording.dir);
+      recording &&
+      findListedRecording(db, Number.parseInt(req.params.rid, 10) || 0, recording.dir, {
+        team: canManage(req),
+      });
     if (!found) return sendError(res, 404, 'not_found', 'No such recording.');
     res.json({ ok: true, canManage: canManage(req), recording: found });
   });

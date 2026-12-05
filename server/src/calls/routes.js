@@ -21,11 +21,13 @@
 //              recording that does not start leaves the call running, with the organisers'
 //              notice. A new call may be shared with the games at once (sharedWithGames; replace
 //              takes the flag from the call that has it, else 409 shared_elsewhere;
-//              shared.js), and every call says whether it is.
+//              shared.js), and every call says whether it is. A call may be team-only from its
+//              creation (teamOnly; team.js, docs/CALLS.md "Team-only calls"): the lists, the
+//              LIVE badge and every route with :id leave it out for everyone else, and POST
+//              /:id/open makes it public for good (audited call.open_to_everyone).
 // ============================================================
 
 import express from 'express';
-import { roleAtLeast } from '@seasonal-entertainment/shared/accountRules.js';
 import { callRoomSlug } from '@seasonal-entertainment/shared/callRoom.js';
 import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
@@ -54,9 +56,11 @@ import {
   listCalls,
   anyCallLive,
   markLive,
+  openToEveryone,
   setCallEvent,
   setChatRoom,
 } from './store.js';
+import { isTeam } from './team.js';
 
 const CALL_FIELDS = {
   title: required('Title', 100),
@@ -75,23 +79,25 @@ const CALL_FIELDS = {
   // Shared with the games (decided 2026-11-24); replace: also if another call is shared now.
   sharedWithGames: optionalYesNo('Share with the games'),
   replace: optionalYesNo('Replace the shared call'),
+  // Only the team sees it (decided 2026-12-04; team.js); set here, never changed except by open.
+  teamOnly: optionalYesNo('Team only'),
 };
 
 // What the browser sees of a call: never the call service's room name.
 export const shown = (call, chat) => {
-  const { roomName, chatRoomId, recordFromStart, sharedWithGames, ...rest } = call;
+  const { roomName, chatRoomId, recordFromStart, sharedWithGames, teamOnly, ...rest } = call;
   return {
     ...rest,
     recordFromStart: Boolean(recordFromStart),
     sharedWithGames: Boolean(sharedWithGames),
+    teamOnly: Boolean(teamOnly),
     chatRoom: chatRoomId ? (chat.rooms.find(chatRoomId)?.slug ?? null) : null,
   };
 };
 
 // Organisers and admins with 2FA in order (the gate's mark), as allow('organiser') decides;
 // also the recordings archive's (recordingRoutes.js).
-export const canManage = (req) =>
-  Boolean(req.user) && roleAtLeast(req.user.role, 'organiser') && !req.staffRefusal;
+export const canManage = isTeam;
 
 // Admins with 2FA in order: they alone may delete a call (decided 2026-11-04).
 export const canDelete = (req) => req.user?.role === 'admin' && !req.staffRefusal;
@@ -137,13 +143,15 @@ export function callRoutes(db, config, service, chat, wentLive) {
   }
 
   // Public: whether calls exist at all and whether one is live (the sidebar's badge).
-  router.get('/summary', allow('public'), (_req, res) => {
-    res.json({ ok: true, configured: Boolean(service), live: Boolean(service) && anyCallLive(db) });
+  // A team-only call (team.js) lights the badge for the team alone.
+  router.get('/summary', allow('public'), (req, res) => {
+    const live = Boolean(service) && anyCallLive(db, { team: canManage(req) });
+    res.json({ ok: true, configured: Boolean(service), live });
   });
 
   router.get('/', allow('public'), (req, res) => {
     const empty = { live: [], upcoming: [], recent: [] };
-    const lists = service ? listCalls(db) : empty;
+    const lists = service ? listCalls(db, { team: canManage(req) }) : empty;
     // "Being recorded" (or "Recording starts…") on a call whose recording runs (docs/CALLS.md,
     // "Recording").
     const recorded = recordingStates(db);
@@ -204,16 +212,19 @@ export function callRoutes(db, config, service, chat, wentLive) {
     // Asked before anything is created: a refused share leaves no call behind.
     const other = input.sharedWithGames ? sharedElsewhere(db) : null;
     if (other && !input.replace) return answerSharedElsewhere(res, other);
-    // Guests may write in the call's chat when they may in General (decided 2026-10-18).
+    // Guests may write in the call's chat when they may in General (decided 2026-10-18); a
+    // team-only call's chat is at the organisers' level, so only the team reads and writes it
+    // (until the call is opened to everyone).
     const general = chat.rooms.findBySlug('general');
+    const level = input.teamOnly ? 'organisers' : 'everyone';
     const id = db.transaction(() => {
       const callId = createCall(db, input, req.user.id);
       const room = chat.rooms.createUnlisted({
         slug: callRoomSlug(callId),
         name: `Call: ${input.title}`.slice(0, 40),
-        readAccess: 'everyone',
-        writeAccess: 'everyone',
-        guestWritable: Boolean(general?.guestWritable),
+        readAccess: level,
+        writeAccess: level,
+        guestWritable: !input.teamOnly && Boolean(general?.guestWritable),
       });
       setChatRoom(db, callId, room.id);
       setCallEvent(db, callId, occurrence);
@@ -236,6 +247,24 @@ export function callRoutes(db, config, service, chat, wentLive) {
     audit(req, 'call.start', req.call);
     wentLive(req.call);
     if (req.call.recordFromStart && recordingAllowed()) await recordFromStart(req);
+    res.json({ ok: true, call: shown(findCall(db, req.call.id), chat) });
+  });
+
+  // The one-way "Open to everyone" (decided 2026-12-04): the call, its recordings, chapters, polls
+  // and chat are public from now on, and cannot be made team-only again; an ended call too (its
+  // recording can be shown that way). A call that is not team-only answers 409, so nothing is
+  // audited twice.
+  router.post('/:id/open', allow('organiser'), configured, loadCall, perUser, (req, res) => {
+    const opened = db.transaction(() => {
+      if (!openToEveryone(db, req.call.id)) return false;
+      const general = chat.rooms.findBySlug('general');
+      if (req.call.chatRoomId) {
+        chat.rooms.openToEveryone(req.call.chatRoomId, Boolean(general?.guestWritable));
+      }
+      return true;
+    })();
+    if (!opened) return sendError(res, 409, 'not_team_only', 'This call is open to everyone.');
+    audit(req, 'call.open_to_everyone', req.call);
     res.json({ ok: true, call: shown(findCall(db, req.call.id), chat) });
   });
 

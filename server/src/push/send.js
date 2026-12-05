@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: Sends the one web push the site has (docs/CALLS.md, "Push when a call starts";
 //              decided 2026-11-10): "<call title> has started" to every subscribed device of an
-//              unlocked member, a click opening the call's page. The web-push library (MPL-2.0)
+//              unlocked member (of a team-only call, calls/team.js: to each unlocked organiser and
+//              admin alone), a click opening the call's page. The web-push library (MPL-2.0)
 //              signs (VAPID) and encrypts each message (generateRequestDetails); Node's fetch
 //              delivers it, at most push.sendInFlight at once (decided 2026-11-13), all of it
 //              after the start's own work. A delivered message marks its subscription used; one
@@ -73,7 +74,8 @@ export function pushSender(db, push, log = console.error) {
         tag: `call-started-${call.id}`,
       });
       try {
-        return await deliverAll(subscriptionsToSend(db, push.publicKey), payload);
+        const teamOnly = Boolean(call.teamOnly);
+        return await deliverAll(subscriptionsToSend(db, push.publicKey, { teamOnly }), payload);
       } catch (error) {
         // Not awaited by anyone (app.js wentLive): a database gone meanwhile is only logged.
         log(`[push] sending failed: ${error}`);

@@ -9,7 +9,8 @@
 //              Also the call's spotlight state, the live calls with since when their room
 //              has been missing (the stale-call job, staleCalls.js), and the call's link to an
 //              event bot occurrence (eventLink.js). An ended call loses its "shared with the
-//              games" flag (shared.js).
+//              games" flag (shared.js). A team-only call (team.js) is left out of the listing
+//              and the LIVE check unless the team asks, and openToEveryone makes one public.
 // ============================================================
 
 import { randomBytes } from 'node:crypto';
@@ -21,21 +22,23 @@ const COLUMNS = `c.id, c.title, c.description, c.status, c.scheduled_for AS sche
   c.created_at AS createdAt, c.started_at AS startedAt, c.ended_at AS endedAt,
   c.chat_room_id AS chatRoomId, c.room_name AS roomName, u.username AS createdBy,
   c.bot_occurrence_id AS botOccurrenceId, c.bot_occurrence_start AS botOccurrenceStart,
-  c.record_from_start AS recordFromStart, c.shared_with_games AS sharedWithGames`;
+  c.record_from_start AS recordFromStart, c.shared_with_games AS sharedWithGames,
+  c.team_only AS teamOnly`;
 const FROM = 'calls c LEFT JOIN users u ON u.id = c.created_by';
 
 export function findCall(db, id) {
   return db.prepare(`SELECT ${COLUMNS} FROM ${FROM} WHERE c.id = ?`).get(id);
 }
 
-// call: { title, description, scheduledFor }; the call service room name is random, so it
-// says nothing about the call.
+// call: { title, description, scheduledFor, recordFromStart, teamOnly }; the call service room
+// name is random, so it says nothing about the call. teamOnly is set here and cleared only by
+// openToEveryone.
 export function createCall(db, call, createdBy) {
   const { lastInsertRowid } = db
     .prepare(
       `INSERT INTO calls (title, description, scheduled_for, created_by, created_at, room_name,
-         record_from_start)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
+         record_from_start, team_only)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       call.title,
@@ -44,9 +47,18 @@ export function createCall(db, call, createdBy) {
       createdBy,
       now(),
       `call-${randomBytes(8).toString('hex')}`,
-      call.recordFromStart ? 1 : 0
+      call.recordFromStart ? 1 : 0,
+      call.teamOnly ? 1 : 0
     );
   return Number(lastInsertRowid);
+}
+
+// The one-way "Open to everyone" (team.js): true when the call was team-only and is public now.
+export function openToEveryone(db, id) {
+  return (
+    db.prepare('UPDATE calls SET team_only = 0 WHERE id = ? AND team_only = 1').run(id).changes ===
+    1
+  );
 }
 
 // occurrence: { id, start } of the event bot's occurrence, or null to unlink.
@@ -63,10 +75,13 @@ export function setChatRoom(db, id, chatRoomId) {
 }
 
 // Live first, then upcoming (planned time first, unplanned last), then the latest ended.
-export function listCalls(db) {
+// team-only calls (team.js) only when `team`: every caller that is not the team's own view
+// (the weekly recap's "Up next") gets the public calls.
+export function listCalls(db, { team = false } = {}) {
+  const visible = team ? '' : ' AND c.team_only = 0';
   const all = (where, order, limit = -1) =>
     db
-      .prepare(`SELECT ${COLUMNS} FROM ${FROM} WHERE ${where} ORDER BY ${order} LIMIT ?`)
+      .prepare(`SELECT ${COLUMNS} FROM ${FROM} WHERE ${where}${visible} ORDER BY ${order} LIMIT ?`)
       .all(limit);
   return {
     live: all("c.status = 'live'", 'c.started_at DESC'),
@@ -108,8 +123,15 @@ export function setRoomMissingSince(db, id, since) {
   db.prepare('UPDATE calls SET room_missing_since = ? WHERE id = ?').run(since, id);
 }
 
-export const anyCallLive = (db) =>
-  Boolean(db.prepare("SELECT 1 FROM calls WHERE status = 'live' LIMIT 1").get());
+// The sidebar's LIVE badge: a team-only call lights it only for the team (team.js).
+export const anyCallLive = (db, { team = false } = {}) =>
+  Boolean(
+    db
+      .prepare(
+        `SELECT 1 FROM calls WHERE status = 'live'${team ? '' : ' AND team_only = 0'} LIMIT 1`
+      )
+      .get()
+  );
 
 // true when the call was scheduled and is live now.
 export function markLive(db, id) {

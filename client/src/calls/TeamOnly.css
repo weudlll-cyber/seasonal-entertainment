@@ -1,0 +1,18 @@
+/* ============================================================
+   File:        TeamOnly.css
+   Path:        client/src/calls/TeamOnly.css
+   Project:     Seasonal Entertainment
+   Description: The "Team only" badge (TeamOnly.jsx): text and surface colours swapped, so it
+                reads as a mark in both themes and apart from the red LIVE badge.
+   ============================================================ */
+
+.team-badge {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+}

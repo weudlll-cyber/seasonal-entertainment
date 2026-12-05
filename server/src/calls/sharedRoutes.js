@@ -7,7 +7,8 @@
 //              scheduled or live call; sharing while another call is shared answers 409
 //              shared_elsewhere with that call unless replace is true. Public: GET
 //              /api/public/shared-call, which call is shared now, for the shared call view in
-//              the games (docs/GAME-INTEGRATION.md section 9).
+//              the games (docs/GAME-INTEGRATION.md section 9); a shared team-only call shows only
+//              to the team there (team.js), everyone else gets no call.
 // ============================================================
 
 import express from 'express';
@@ -25,6 +26,7 @@ import {
   unshareCall,
 } from './shared.js';
 import { findCall } from './store.js';
+import { isTeam } from './team.js';
 
 const SHARE_FIELDS = {
   shared: (v) => (typeof v === 'boolean' ? null : 'Share with the games is yes or no.'),
@@ -61,9 +63,13 @@ export function callShareRoutes(db, config, service, chat) {
 
 export function publicSharedCallRoutes(db, service) {
   const router = express.Router();
-  router.get('/shared-call', allow('public'), (_req, res) => {
-    res.set('Cache-Control', 'public, max-age=5');
-    res.json({ v: 1, call: service ? sharedCall(db) : null });
+  // A shared team-only call (team.js) is shown to the team alone: everyone else, guests too,
+  // gets "no call shared". Its answer differs by who asks, so no shared cache may keep it.
+  router.get('/shared-call', allow('public'), (req, res) => {
+    const shared = service ? sharedCall(db) : null;
+    res.set('Cache-Control', shared?.teamOnly ? 'private, max-age=5' : 'public, max-age=5');
+    const seen = shared && (!shared.teamOnly || isTeam(req)) ? shared : null;
+    res.json({ v: 1, call: seen && { id: seen.id, title: seen.title } });
   });
   return router;
 }

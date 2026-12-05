@@ -23,6 +23,7 @@ import { UTC_ZONE, formatDateTime } from '@seasonal-entertainment/shared/localWe
 import { selfOrigin } from '../http/csrf.js';
 import { findListedRecording } from './recordings.js';
 import { RECORDING_ENCODING } from './service.js';
+import { isTeam } from './team.js';
 
 const SITE_NAME = 'Seasonal Entertainment';
 // The site's own brand image (client/public/brand), while no image was chosen for a recording.
@@ -78,7 +79,8 @@ export function recordingSharePage(db, config, service) {
     const html = readFileSync(indexFile, 'utf8');
     const dir = service && config.calls?.recording?.dir;
     const id = /^\d+$/.test(req.params.id) ? Number(req.params.id) : 0;
-    const found = dir ? findListedRecording(db, id, dir) : null;
+    // A team-only call's recording is 404 here too: no preview card that names it (team.js).
+    const found = dir ? findListedRecording(db, id, dir, { team: isTeam(req) }) : null;
     res.set('Cache-Control', 'no-cache');
     if (!found) return res.status(404).type('html').send(html);
     // The page's own <title> gives way to the recording's. A function as the replacement, so

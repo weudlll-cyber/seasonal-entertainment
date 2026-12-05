@@ -798,6 +798,8 @@ const chat = mountChat({ app, api, db, config, sessionParser, previewNetwork, em
 //                                                the first room of `slugs` that exists
 // chat.rooms.createUnlisted(room)               a room of another area (a call's chat), unlisted
 // chat.rooms.close(id)                           that room becomes read-only for everyone
+// chat.rooms.openToEveryone(id, guestWritable)   a team-only call's room (organisers' level)
+//                                                becomes readable and writable by everyone
 // chat.rooms.remove(id)                          that room deleted with everything in it, in the
 //                                                caller's transaction (a call's deletion)
 // chat.rooms.afterRemove(removed)                after the commit: its files, and pages on it told
