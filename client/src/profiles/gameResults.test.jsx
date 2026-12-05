@@ -105,6 +105,8 @@ describe('"Show my game results"', () => {
     renderAt('/account#profile');
     const toggle = await screen.findByRole('switch', { name: 'Show my game results' });
     expect(toggle).toBeChecked();
+    // Off until the profile has loaded (its answer would undo an earlier click).
+    await waitFor(() => expect(toggle).toBeEnabled());
     fireEvent.click(toggle);
     await waitFor(() => expect(toggle).not.toBeChecked());
     expect(calls.find((c) => c.key === 'PUT /profile/game-results').body).toEqual({ show: false });

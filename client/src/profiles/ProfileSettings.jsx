@@ -7,7 +7,8 @@
 //              the server's: shared/profileRules.js) and the profile picture (JPG, PNG, WebP or
 //              GIF by the chat images' rules; a new one replaces the old; Remove takes it away),
 //              and "Show my game results" (on by default; off hides the games' cards on the
-//              profile, GameResults.jsx, decided 2026-11-14).
+//              profile, GameResults.jsx, decided 2026-11-14; the switch is disabled until the
+//              section's first load, whose answer would otherwise undo a fast click).
 //              What other members see is one link away (MemberProfilePage.jsx). The heading
 //              is the account page's (Disclosure.jsx); onStatus(hasPicture) tells it whether a
 //              picture is set, from this section's own load.
@@ -33,6 +34,8 @@ export default function ProfileSettings({ onStatus }) {
   const [about, setAbout] = useState('');
   const [picture, setPicture] = useState(null);
   const [showGames, setShowGames] = useState(true);
+  // The switch waits for the first load: a change saved before it would be overwritten by it.
+  const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState({});
   const [busy, setBusy] = useState(false);
   const fileInput = useRef(null);
@@ -43,6 +46,7 @@ export default function ProfileSettings({ onStatus }) {
         setAbout(profile.about);
         setPicture(profile.picture);
         setShowGames(profile.showGameResults !== false);
+        setLoaded(true);
         onStatus?.(Boolean(profile.picture));
       }),
     [ownPath, onStatus]
@@ -154,7 +158,7 @@ export default function ProfileSettings({ onStatus }) {
           type="checkbox"
           role="switch"
           checked={showGames}
-          disabled={busy}
+          disabled={busy || !loaded}
           onChange={switchGames}
         />
         <span>Show my game results</span>
