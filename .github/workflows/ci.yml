@@ -33,6 +33,14 @@
 #              over the full history (accepted findings by fingerprint in .gitleaksignore), npm
 #              audit of the production dependencies (fails on high or critical) and osv-scanner
 #              on package-lock.json (fails from CVSS 7). CodeQL runs in codeql.yml.
+#              Docs-only changes (decided 2026-12-06): a first job, "changed paths", diffs the
+#              change against its base (a pull request's base branch, a push's previous commit,
+#              or the commit given by hand). When only Markdown files at the root, docs/**,
+#              reports/** and .github/**/*.md changed, only the "docs" job runs (Prettier on the changed files, gitleaks); the three jobs
+#              above are skipped, which still reports a result for a check a branch rule
+#              requires. Any other path runs every job, a .md under server/, client/, shared/
+#              or deploy/ included (the server reads server/src/info/seed/*.md at runtime).
+#              Without a base, or when the diff fails, every job runs.
 # ============================================================
 
 name: CI
@@ -43,6 +51,11 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      base:
+        description: Compare against this commit and run only the docs job when only docs changed; empty runs every job
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -59,8 +72,94 @@ env:
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
 
 jobs:
+  changes:
+    name: changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.diff.outputs.docs_only }}
+      files: ${{ steps.diff.outputs.files }}
+    steps:
+      # Depth 2: a pull request is checked out as its merge commit, whose first parent is the
+      # base branch, so HEAD^1..HEAD is exactly the pull request's change.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Which paths changed
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE_INPUT: ${{ inputs.base }}
+        run: |
+          # Fails closed: anything unclear leaves docs_only=false, so every job runs.
+          echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          case "$EVENT" in
+            pull_request) base=HEAD^1 ;;
+            push) base=$BEFORE ;;
+            *) base=$BASE_INPUT ;;
+          esac
+          # A new branch's first push has no previous commit (all zeros).
+          if [ -z "$base" ] || [ -z "${base//0/}" ]; then echo "No base: every job runs."; exit 0; fi
+          if [ "$base" != HEAD^1 ]; then
+            git fetch --no-tags --depth=1 origin "$base" || { echo "Base not found: every job runs."; exit 0; }
+            base=FETCH_HEAD
+          fi
+          all=$(git diff --name-only "$base" HEAD) || exit 0
+          echo "$all"
+          if [ -z "$all" ]; then echo "Nothing changed: every job runs."; exit 0; fi
+          # Docs are only: Markdown at the root, docs/**, reports/** and .github/**/*.md. Any
+          # other path needs the full checks, a .md included: the server reads
+          # server/src/info/seed/*.md at runtime as the site's info pages (seed.js).
+          # A here-string, not a pipe: under pipefail, grep -q closing early could fail the
+          # pipe and wrongly count the change as docs-only.
+          if grep -qvE '^([^/]+\.md|docs/.*|reports/.*|\.github/.*\.md)$' <<< "$all"; then exit 0; fi
+          echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          # The files still there (not deleted), for the docs job's format check.
+          {
+            echo 'files<<END_OF_FILES'
+            git diff --name-only --diff-filter=d "$base" HEAD
+            echo 'END_OF_FILES'
+          } >> "$GITHUB_OUTPUT"
+
+  docs:
+    name: docs
+    needs: changes
+    if: needs.changes.outputs.docs_only == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # gitleaks scans the full history, as in the security job: a secret pasted into a
+          # doc must not slip through just because the security job is skipped.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.22.3
+          cache: npm
+
+      # Only the pinned Prettier is needed: no install scripts, no browsers.
+      - name: Install dependencies (no scripts)
+        run: npm ci --ignore-scripts
+
+      # Prettier skips what .prettierignore lists (docs/design/) and files it does not know.
+      - name: Format check of the changed docs
+        env:
+          FILES: ${{ needs.changes.outputs.files }}
+        run: |
+          printf '%s\n' "$FILES" | xargs -r -d '\n' npx prettier --check --ignore-unknown --no-error-on-unmatched-pattern
+
+      - name: gitleaks (full history)
+        run: docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE" git /repo --redact --no-banner --exit-code 1
+
   verify:
     name: npm run verify
+    needs: changes
+    # !cancelled(): if the change detection itself fails, the full checks still run.
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -96,6 +195,8 @@ jobs:
 
   deploy-files:
     name: deployment files
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -241,6 +342,8 @@ jobs:
 
   security:
     name: security
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

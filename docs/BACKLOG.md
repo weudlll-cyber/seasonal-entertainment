@@ -50,6 +50,12 @@ entry waits for.
   then, once it is live, `RACE=yes` on the server and the /games card "Seasonal Race" switched
   from "coming soon" to available.
 
+### Planned
+
+- **Nightly mutation testing** — planned (decided 2026-12-06; CLAUDE.md, "Every change"): a
+  nightly workflow mutates the code and reports surviving mutants, so the tests outside the
+  security areas are shown able to fail without a sabotage run per change. Not built yet.
+
 ### Known limits
 
 - **Game results need each game's address** — the site asks each embedded game for a member's
