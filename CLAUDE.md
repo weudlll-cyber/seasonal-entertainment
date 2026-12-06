@@ -38,8 +38,11 @@ These rules apply to every change in this repository, by people and by agents.
   green. Never run the full verify locally, unless a GitHub run is red and its log cannot
   explain why (decided 2026-11-23 and 2026-12-06).
 - Docs-only changes (decided 2026-12-06): when a push or pull request changes only Markdown files
-  and `docs/**`, CI runs only its `docs` job (Prettier on the changed files, gitleaks); the
-  `npm run verify`, `deployment files` and `security` jobs report as skipped. Its first job,
+  at the repository root, `docs/**`, `reports/**` and `.github/**/*.md`, CI runs only its `docs`
+  job (Prettier on the changed files, gitleaks); the
+  `npm run verify`, `deployment files` and `security` jobs report as skipped. Any other path runs
+  every job, a `.md` under `server/`, `client/`, `shared/` or `deploy/` included: the server
+  reads `server/src/info/seed/*.md` at runtime as the site's info pages. Its first job,
   `changed paths`, decides this with `git diff` against the base, and runs every job when it
   cannot tell. CodeQL (`codeql.yml`) is unchanged.
 - Before a task's first push, and after every red security job, run `npm audit --audit-level=high`
