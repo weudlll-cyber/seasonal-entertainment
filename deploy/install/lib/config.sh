@@ -100,6 +100,8 @@ write_site_env() {
   push_site_env "$file"
   # The site shows the bot's admin page and answers nginx's question about it only when on.
   if bot_admin_on; then kv_set "$file" BOT_ADMIN_EMBEDDED 1; else kv_unset "$file" BOT_ADMIN_EMBEDDED; fi
+  # The same for the price bot's page (admins only).
+  if price_bot_admin_on; then kv_set "$file" PRICE_BOT_ADMIN_EMBEDDED 1; else kv_unset "$file" PRICE_BOT_ADMIN_EMBEDDED; fi
 }
 
 write_site_compose_env() {

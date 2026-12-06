@@ -38,6 +38,10 @@ source "$LIB/nginx.sh"
 source "$LIB/nginx-default.sh"
 # shellcheck source=SCRIPTDIR/../install/lib/bot-admin.sh
 source "$LIB/bot-admin.sh"
+# shellcheck source=SCRIPTDIR/../install/lib/bot-embed.sh
+source "$LIB/bot-embed.sh"
+# shellcheck source=SCRIPTDIR/../install/lib/price-bot-admin.sh
+source "$LIB/price-bot-admin.sh"
 # shellcheck source=SCRIPTDIR/../install/lib/games.sh
 source "$LIB/games.sh"
 # shellcheck source=SCRIPTDIR/../install/lib/update.sh
@@ -137,11 +141,11 @@ echo "$*"
 ' >"$fake/deploy/install.sh"
 chmod +x "$fake/deploy/install.sh"
 # shellcheck disable=SC2034 # reexec_installer reads them
-got="$( (INSTALL_DIR="$fake" ANSWERS="" ASK_COINGECKO=no ASK_BOT_ADMIN=no ASK_DISCORD=no ASK_BINGO=no ASK_MINI_GAMES=yes ASK_RACE=yes ASK_CASES=yes; reexec_installer) )"
+got="$( (INSTALL_DIR="$fake" ANSWERS="" ASK_COINGECKO=no ASK_BOT_ADMIN=no ASK_PRICE_BOT_ADMIN=no ASK_DISCORD=no ASK_BINGO=no ASK_MINI_GAMES=yes ASK_RACE=yes ASK_CASES=yes; reexec_installer) )"
 if [[ "$got" == '--mini-games --race --cases' ]]; then ok '--update passes --mini-games, --race and --cases on'; else bad "passed on: $got"; fi
 
 # --- nginx: the include and every game's feed denied, in the site's server block only ---
-MODE=nginx SITE_DOMAIN=example.org CALLS_DOMAIN=calls.example.org WWW_REDIRECT=yes BOT_ADMIN_URL=none
+MODE=nginx SITE_DOMAIN=example.org CALLS_DOMAIN=calls.example.org WWW_REDIRECT=yes BOT_ADMIN_URL=none PRICE_BOT_ADMIN_URL=none
 site="$(nginx_site_conf yes)"
 main="$(awk '/server_name example.org;/ { on = 1 } on { print } on && /^}$/ { exit }' <<<"$site")"
 if [[ "$(grep -c "include $ROUTES_DIR/\*.conf;" <<<"$site")" == 1 ]] && grep -q "include $ROUTES_DIR/\*.conf;" <<<"$main"; then ok 'the site server block includes the routes folder, once'; else bad 'routes include'; fi

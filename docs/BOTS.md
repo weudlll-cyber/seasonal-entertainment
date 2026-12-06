@@ -271,6 +271,31 @@ docs/DEPLOYMENT.md).
   same domain).
 - The existing separate admin address of the bot is unchanged.
 
+## The price bot's admin page
+
+Admins manage the price bot's groups and mining rates on its own admin page, embedded in the site
+the same way as the event bot's, and for **admins only** (decided 2026-12-06; organisers may not).
+The site is switched on for it with `PRICE_BOT_ADMIN_EMBEDDED=1` (off by default; the installer sets
+it, docs/DEPLOYMENT.md, "The price bot's admin page"). Both pages share one implementation on each
+side: the client's `BotAdminFrame.jsx`, the server's authorize-route factory
+(`server/src/bots/adminAuthorizeRoutes.js`) and the installer's `bot-embed.sh`; only names, the
+role and the bot's contract differ.
+
+- The sidebar's **Manage price bot** (admins only) shows while the session answer says the page is
+  set up: `features.priceBotAdmin`, from `PRICE_BOT_ADMIN_EMBEDDED`. It opens `/manage-price-bot`
+  (`ManagePriceBotPage.jsx`): `GET /price-bot-admin/health` first (and on "Retry"), then the bot's
+  page `/price-bot-admin/admin` in a frame (title "Price bot admin"), else "The price bot's admin
+  page does not answer right now." and a Retry button; an admin without 2FA is led to set it up.
+- Request path: the host's nginx serves `location /price-bot-admin/`, first asks the site
+  `GET /api/price-bot-admin/authorize` (`204` with `X-Acting-User` for an admin with 2FA, a change
+  needs the site's Origin and writes one `price_bot_admin.change` audit entry; docs/AUTH.md), then
+  proxies to the bot (`127.0.0.1:8091`) with `X-Acting-User` and `X-Bot-Admin-Token` from a root-only
+  include, without the browser's `Cookie`. The browser never sees the token; the site never gets it.
+- The bot's contract (`Seasonal-tokens`, `docs/STPRICEBOT_OPERATIONS.md`), in `/etc/stpricebot.env`
+  (root, mode 600): `STPRICEBOT_WEB_ENABLED=1`, `STPRICEBOT_WEB_ADMIN_TOKEN` (at least 16
+  characters), `STPRICEBOT_WEB_EMBEDDED=1` and `STPRICEBOT_WEB_BASE_PATH=/price-bot-admin`; the
+  service is `stpricebot`. `/price-bot-admin/health` needs no token.
+
 ## What is not shown, and why
 
 - **A ratio view between seasons** (e.g. Spring in Summer): not built; open owner decision.

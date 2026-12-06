@@ -40,6 +40,7 @@ rollback() {
     done
     # The event bot's token include (outside /etc/nginx, never in the snapshot) to match.
     bot_admin_rollback "$snap"
+    price_bot_admin_rollback "$snap"
     nginx -t >/dev/null 2>&1 || die "nginx -t fails with the snapshot's files; check /etc/nginx by hand"
     systemctl reload nginx
     say "nginx: the installer's files as in the snapshot (nginx -t passed, reloaded)"
@@ -84,6 +85,7 @@ status() {
   fi
   [[ "$MODE" != nginx ]] || say "nginx files: $(nginx_own_files | tr '\n' ' ')"
   [[ "$MODE" != nginx ]] || bot_admin_status
+  [[ "$MODE" != nginx ]] || price_bot_admin_status
   if [[ "$MODE" == nginx ]] && command -v certbot >/dev/null; then
     certbot certificates 2>/dev/null | awk '/Certificate Name: seasonal-/ { n = $3 } n && /Expiry Date/ { sub(/.*Expiry Date: */, ""); print "[install] certificate " n ": " $0; n = "" }'
   fi
@@ -103,6 +105,7 @@ uninstall() {
   compose_site down --remove-orphans >/dev/null 2>&1 || true
   [[ "$MODE" == nginx ]] && remove_nginx_files
   remove_bot_admin
+  remove_price_bot_admin
   close_ports
   for unit in seasonal-backup seasonal-calls-cert seasonal-watchdog; do
     systemctl disable --now "$unit.timer" >/dev/null 2>&1 || true

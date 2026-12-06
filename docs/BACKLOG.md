@@ -723,6 +723,14 @@ entry waits for.
   restore every account deleted since the backup is deleted again and named
   (`scripts/restore.mjs`; docs/DEPLOYMENT.md "Restoring", docs/AUTH.md; the privacy page and the
   account page name the 30-day note).
+- **Price bot admin page inside the site** — closed by `feat/price-bot-admin` (decided 2026-12-06:
+  admins only, organisers may not; the owner looked at it on the server the same day): "Manage
+  price bot" (`/manage-price-bot`, the bot's `/price-bot-admin/admin` in a frame),
+  `GET /api/price-bot-admin/authorize` (`allow('admin')`, audit `price_bot_admin.change`, off unless
+  `PRICE_BOT_ADMIN_EMBEDDED=1`), the installer's `--price-bot-admin` (the question, the nginx
+  location, the token include, and the bot's env file set up when it has no token: appended,
+  never overwritten, `stpricebot` restarted). Shared with the event bot's page: the server's
+  authorize-route factory, the client's `BotAdminFrame`, the installer's `bot-embed.sh`.
 - **Event bot admin page inside the site** — closed by `feat/se-bot-admin`: the bot's own admin
   page is embedded, not rebuilt, with no second login (decided 2026-10-20). The host's nginx serves
   `/bot-admin/` and asks the site's `GET /api/bot-admin/authorize` before every request

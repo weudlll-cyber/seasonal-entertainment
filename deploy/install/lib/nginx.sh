@@ -15,7 +15,8 @@
 #              service on 127.0.0.1:7880, WebSockets included; the Discord callback and file
 #              links logged without their query (secrets); other projects' route files included
 #              from /etc/seasonal/routes/ and the games' account feeds denied (games.sh); with the
-#              event bot's admin page, its locations in the site's server (bot-admin.sh);
+#              event bot's admin page and the price bot's, their locations in the site's server (bot-admin.sh,
+#              price-bot-admin.sh, bot-embed.sh);
 #              Strict-Transport-Security on every route of the site's server (decided 2026-11-23),
 #              the game routes included, sent once: only where the answer has none of its own.
 # ============================================================
@@ -243,6 +244,7 @@ nginx_site_conf() {
   websocket_headers
   echo "    }"
   ! bot_admin_on || nginx_bot_admin_locations
+  ! price_bot_admin_on || nginx_price_bot_admin_locations
   echo "}"
 }
 
@@ -323,6 +325,7 @@ setup_nginx() {
   nginx_migrate_names
   # The token include before a file of ours names it (nginx -t would fail without it).
   bot_admin_before_nginx
+  price_bot_admin_before_nginx
   # The routes folder before the site's file includes it; the port file for the games.
   games_before_nginx
   install -d -m 755 "$ACME_WEBROOT"
@@ -339,6 +342,7 @@ setup_nginx() {
   nginx_site_conf yes | nginx_install_conf site
   [[ -z "${CALLS_DOMAIN:-}" ]] || nginx_calls_conf yes | nginx_install_conf calls
   bot_admin_after_nginx
+  price_bot_admin_after_nginx
 }
 
 remove_nginx_files() {

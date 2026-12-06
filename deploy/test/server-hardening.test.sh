@@ -42,6 +42,10 @@ source "$LIB/nginx.sh"
 source "$LIB/nginx-default.sh"
 # shellcheck source=SCRIPTDIR/../install/lib/bot-admin.sh
 source "$LIB/bot-admin.sh"
+# shellcheck source=SCRIPTDIR/../install/lib/bot-embed.sh
+source "$LIB/bot-embed.sh"
+# shellcheck source=SCRIPTDIR/../install/lib/price-bot-admin.sh
+source "$LIB/price-bot-admin.sh"
 # shellcheck source=SCRIPTDIR/../install/lib/games.sh
 source "$LIB/games.sh"
 # shellcheck source=SCRIPTDIR/../install/lib/services.sh
@@ -57,7 +61,7 @@ bad() { echo "FAIL $1"; failures=$((failures + 1)); }
 has_ipv6() { return 1; }
 
 # --- The site's nginx server, with the bot's admin page ---
-MODE=nginx SITE_DOMAIN=example.org BOT_ADMIN_URL=http://127.0.0.1:8090 WWW_REDIRECT=no
+MODE=nginx SITE_DOMAIN=example.org BOT_ADMIN_URL=http://127.0.0.1:8090 PRICE_BOT_ADMIN_URL=http://127.0.0.1:8091 WWW_REDIRECT=no
 CALLS_DOMAIN=calls.example.org ACME_EMAIL=ops@example.org
 conf="$(nginx_site_conf yes)"
 # A location's lines, from its opening line to its closing brace.

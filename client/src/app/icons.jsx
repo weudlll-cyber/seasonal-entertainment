@@ -20,6 +20,8 @@ const PATHS = {
   // The calendar with a pencil: the staff's "Manage events" (the event bot's admin page).
   manageEvents:
     'M11.5 19.5h-7v-13h15v5M4.5 10.5h15M8.5 4v4M15.5 4v4M14 20.5l.6-2.6 4.4-4.4 2 2-4.4 4.4Z',
+  // A rising price line on a base line with a pencil dot: the admins' "Manage price bot".
+  managePriceBot: 'M4 20h16M5 15l4-4 3 3 6-7M15 7h3.5v3.5',
   chat: 'M4.5 5.5h15v10h-8l-4.5 4v-4h-2.5z',
   tokens:
     'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 7.5v9M9 10l3-2.5 3 2.5M9 14l3 2.5 3-2.5',

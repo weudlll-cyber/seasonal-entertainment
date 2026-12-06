@@ -2,13 +2,16 @@
 // File:        adminAuthorizeRoutes.js
 // Path:        server/src/bots/adminAuthorizeRoutes.js
 // Project:     Seasonal Entertainment
-// Description: GET /api/bot-admin/authorize: the host's nginx asks it (auth_request) before
-//              every request to the event bot's admin page at /bot-admin/ (docs/BOTS.md, "The
-//              event bot's admin page"; docs/AUTH.md). 204 with X-Acting-User for an organiser or
-//              admin who passes the staff 2FA gate; the usual 401/403 otherwise. A state change
-//              (X-Original-Method POST, PUT, PATCH, DELETE) also needs this site's Origin, the
-//              CSRF rule, and writes one audit entry. Only while BOT_ADMIN_EMBEDDED=1, else 404.
-//              Every answer is Cache-Control: no-store. The bot's token never reaches the site.
+// Description: The host's nginx asks these (auth_request) before every request to an embedded bot
+//              admin page (docs/BOTS.md; docs/AUTH.md), one route per bot, built by the same
+//              factory: GET /api/bot-admin/authorize for the event bot's page at /bot-admin/
+//              (an organiser or admin; BOT_ADMIN_EMBEDDED=1) and GET /api/price-bot-admin/authorize
+//              for the price bot's page at /price-bot-admin/ (an admin only, decided 2026-12-06;
+//              PRICE_BOT_ADMIN_EMBEDDED=1). 204 with X-Acting-User for who passes the staff 2FA
+//              gate; the usual 401/403 otherwise. A state change (X-Original-Method POST, PUT,
+//              PATCH, DELETE) also needs this site's Origin, the CSRF rule, and writes one audit
+//              entry (bot_admin.change / price_bot_admin.change). Off: 404. Every answer is
+//              Cache-Control: no-store. A bot's token never reaches the site.
 // ============================================================
 
 import express from 'express';
@@ -26,19 +29,21 @@ const PATH_MAX = 300;
 // must not keep), and never more than PATH_MAX characters.
 const originalPath = (req) => (req.get('x-original-uri') ?? '').split(/[?#]/)[0].slice(0, PATH_MAX);
 
-export function botAdminRoutes(db, config) {
+// The route for one bot. options: enabled(config), the lowest role (allow's), the audit action
+// and target type.
+function authorizeRoutes(db, config, { enabled, role, action, targetType }) {
   const router = express.Router();
 
   // Before the guard, so its 401/403 are not cached either; off, nothing here exists.
   router.use((_req, res, next) => {
     res.set('Cache-Control', 'no-store');
-    if (!config.botAdminEmbedded) return sendError(res, 404, 'not_found', 'No such API endpoint.');
+    if (!enabled(config)) return sendError(res, 404, 'not_found', 'No such API endpoint.');
     next();
   });
 
-  // allow('organiser') is the site's own rule: signed in (a locked account's session has
-  // already ended, http/session.js), organiser or admin, and the staff 2FA gate passed.
-  router.get('/authorize', allow('organiser'), (req, res) => {
+  // allow(role) is the site's own rule: signed in (a locked account's session has already
+  // ended, http/session.js), that role or above, and the staff 2FA gate passed.
+  router.get('/authorize', allow(role), (req, res) => {
     const method = (req.get('x-original-method') ?? '').toUpperCase();
     if (isStateChanging(method)) {
       // The browser's own Origin, carried by nginx: a foreign page cannot make a signed-in
@@ -47,8 +52,8 @@ export function botAdminRoutes(db, config) {
       if (refusal) return sendError(res, 403, refusal.code, refusal.message);
       // Who changed what: the method and the path only, never a body or a header.
       recordAudit(db, req.user, {
-        action: 'bot_admin.change',
-        targetType: 'bot_admin',
+        action,
+        targetType,
         targetId: originalPath(req),
         after: { method },
       });
@@ -62,3 +67,20 @@ export function botAdminRoutes(db, config) {
 
   return router;
 }
+
+export const botAdminRoutes = (db, config) =>
+  authorizeRoutes(db, config, {
+    enabled: (c) => c.botAdminEmbedded,
+    role: 'organiser',
+    action: 'bot_admin.change',
+    targetType: 'bot_admin',
+  });
+
+// Admins only: the owner's decision of 2026-12-06 (organisers may not use the price bot's page).
+export const priceBotAdminRoutes = (db, config) =>
+  authorizeRoutes(db, config, {
+    enabled: (c) => c.priceBotAdminEmbedded,
+    role: 'admin',
+    action: 'price_bot_admin.change',
+    targetType: 'price_bot_admin',
+  });

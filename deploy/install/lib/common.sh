@@ -329,11 +329,13 @@ new_secret() {
 # Race and Seasonal Cases are embedded, yes or no (games.sh). OUTAGE_MAIL: "none" once the outage e-mails' account was
 # declined, "set" once given (the account itself lives in the root-only file, outage.sh).
 # BOT_ADMIN_URL is the event bot's admin page or "none" (bot-admin.sh); BOT_ADMIN_TOKEN_FILE and
-# BOT_ADMIN_TOKEN_KEY say where its token is read from, never the token itself.
+# BOT_ADMIN_TOKEN_KEY say where its token is read from, never the token itself. The same three for
+# the price bot's admin page, PRICE_BOT_ADMIN_* (price-bot-admin.sh).
 STATE_KEYS="MODE SITE_DOMAIN WWW_REDIRECT CALLS_DOMAIN RECORDING ACME_EMAIL ADMIN_NAME
 ADMIN_EMAIL PRICE_BOT_DB PRICE_BOT_MINING_RATES EVENT_BOT_DB BACKUP_RECIPIENT ACME_SERVER
 ACME_CA_BUNDLE ADMIN_DONE INSTALL_DIR NGINX_CONF_STYLE COINGECKO KEY_NOTE BOT_ADMIN_URL
-BOT_ADMIN_TOKEN_FILE BOT_ADMIN_TOKEN_KEY DISCORD BINGO MINI_GAMES RACE CASES OUTAGE_MAIL"
+BOT_ADMIN_TOKEN_FILE BOT_ADMIN_TOKEN_KEY PRICE_BOT_ADMIN_URL PRICE_BOT_ADMIN_TOKEN_FILE
+PRICE_BOT_ADMIN_TOKEN_KEY DISCORD BINGO MINI_GAMES RACE CASES OUTAGE_MAIL"
 
 save_state() {
   local key

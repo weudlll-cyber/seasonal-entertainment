@@ -14,7 +14,8 @@
 #              they need one (lib/auto-updates.sh). Re-running keeps secrets, data and answers. --update (a backup, or
 #              a local copy without backups, then the newest commit of origin's default branch), --commit <ref>, --coingecko
 #              (ask the CoinGecko key again), --discord (ask about the Discord login again),
-#              --bot-admin (ask about the event bot's admin page again; nginx mode), --bingo,
+#              --bot-admin (ask about the event bot's admin page again; nginx mode),
+#              --price-bot-admin (the same for the price bot's admin page, admins only), --bingo,
 #              --mini-games, --race and --cases (ask again whether that game is embedded), --status,
 #              --uninstall [--purge-data], --rollback <snapshot>,
 #              --maintain and --check-all (the monthly maintenance round, lib/maintain.sh),
@@ -51,6 +52,10 @@ source "$LIB/update.sh"
 source "$LIB/update-copy.sh"
 # shellcheck source=install/lib/bot-admin.sh
 source "$LIB/bot-admin.sh"
+# shellcheck source=install/lib/bot-embed.sh
+source "$LIB/bot-embed.sh"
+# shellcheck source=install/lib/price-bot-admin.sh
+source "$LIB/price-bot-admin.sh"
 # shellcheck source=install/lib/discord.sh
 source "$LIB/discord.sh"
 # shellcheck source=install/lib/games.sh
@@ -69,7 +74,8 @@ trap 'die "unexpected failure (line $LINENO: $BASH_COMMAND)"' ERR
 
 ANSWER_KEYS="SITE_DOMAIN WWW_REDIRECT CALLS_DOMAIN RECORDING ACME_EMAIL ADMIN_NAME ADMIN_EMAIL
 COINGECKO_API_KEY PRICE_BOT_DB PRICE_BOT_MINING_RATES EVENT_BOT_DB BACKUP_RECIPIENT ACME_SERVER
-ACME_CA_BUNDLE BOT_ADMIN_URL BOT_ADMIN_TOKEN_FILE BOT_ADMIN_TOKEN_KEY DISCORD_CLIENT_ID
+ACME_CA_BUNDLE BOT_ADMIN_URL BOT_ADMIN_TOKEN_FILE BOT_ADMIN_TOKEN_KEY PRICE_BOT_ADMIN_URL
+PRICE_BOT_ADMIN_TOKEN_FILE PRICE_BOT_ADMIN_TOKEN_KEY DISCORD_CLIENT_ID
 DISCORD_GUILD_ID DISCORD_CLIENT_SECRET_FILE BINGO MINI_GAMES RACE CASES OUTAGE_SMTP_HOST OUTAGE_SMTP_PORT
 OUTAGE_SMTP_USER OUTAGE_SMTP_PASSWORD_FILE"
 
@@ -89,6 +95,9 @@ Usage: sudo ./deploy/install.sh [options]
                          Enter now removes them
   --bot-admin            nginx mode: ask again about the event bot's admin page inside the
                          site (its address and token); Enter now removes it
+  --price-bot-admin      nginx mode: ask again about the price bot's admin page inside the
+                         site (admins only; its address, env file and token key; the bot is
+                         set up for it when its env file has no token); Enter now removes it
   --bingo                ask again whether Seasonal Bingo Royale is embedded at /games/bingo
   --mini-games           ask again whether Seasonal Mini Games is embedded at /games/mini-games
   --race                 ask again whether Seasonal Race is embedded at /games/race
@@ -125,6 +134,7 @@ COMMIT_REF=""
 UPDATE=no
 ASK_COINGECKO=no
 ASK_BOT_ADMIN=no
+ASK_PRICE_BOT_ADMIN=no
 ASK_DISCORD=no
 ASK_BINGO=no
 ASK_MINI_GAMES=no
@@ -140,6 +150,7 @@ while (($#)); do
     --update) UPDATE=yes ;;
     --coingecko) ASK_COINGECKO=yes ;;
     --bot-admin) ASK_BOT_ADMIN=yes ;;
+    --price-bot-admin) ASK_PRICE_BOT_ADMIN=yes ;;
     --discord) ASK_DISCORD=yes ;;
     --bingo) ASK_BINGO=yes ;;
     --mini-games) ASK_MINI_GAMES=yes ;;
@@ -164,7 +175,7 @@ done
 [[ "$PURGE" == no || "$ACTION" == uninstall ]] || die "--purge-data goes with --uninstall"
 [[ "$UPDATE" == no || -z "$COMMIT_REF" ]] ||
   die "--update and --commit do not go together: --update takes the newest code, --commit REF a chosen one"
-[[ "$UPDATE" == no || "$ACTION" == install ]] || die "--update goes alone (with --answers, --yes, --coingecko, --discord, --bot-admin, --bingo, --mini-games, --race or --cases at most)"
+[[ "$UPDATE" == no || "$ACTION" == install ]] || die "--update goes alone (with --answers, --yes, --coingecko, --discord, --bot-admin, --price-bot-admin, --bingo, --mini-games, --race or --cases at most)"
 [[ "$ASK_DISCORD" == no || "$ACTION" == install ]] || die "--discord goes with an install, a re-run or --update"
 [[ "$ASK_DISCORD" == no || "$UNATTENDED" == no ]] || die "--discord asks on the terminal: not with --yes"
 [[ "$ASK_BINGO" == no || "$ACTION" == install ]] || die "--bingo goes with an install, a re-run or --update"
@@ -179,6 +190,8 @@ done
 [[ "$ASK_COINGECKO" == no || "$UNATTENDED" == no ]] || die "--coingecko asks on the terminal: not with --yes"
 [[ "$ASK_BOT_ADMIN" == no || "$ACTION" == install ]] || die "--bot-admin goes with an install, a re-run or --update"
 [[ "$ASK_BOT_ADMIN" == no || "$UNATTENDED" == no ]] || die "--bot-admin asks on the terminal: not with --yes"
+[[ "$ASK_PRICE_BOT_ADMIN" == no || "$ACTION" == install ]] || die "--price-bot-admin goes with an install, a re-run or --update"
+[[ "$ASK_PRICE_BOT_ADMIN" == no || "$UNATTENDED" == no ]] || die "--price-bot-admin asks on the terminal: not with --yes"
 
 # A different commit: check it out, then run that commit's own installer (this file may change).
 if [[ -n "$COMMIT_REF" && -z "${SEASONAL_REEXEC:-}" ]]; then
@@ -221,6 +234,7 @@ gather_answers() {
   [[ -z "$ANSWERS" ]] || read_kv_file "$ANSWERS" $ANSWER_KEYS
   # --bot-admin: the remembered answer does not count, one in the answers file does.
   [[ "$ASK_BOT_ADMIN" == no || -n "${BOT_ADMIN_URL:-}" ]] || BOT_ADMIN_REASK=yes
+  [[ "$ASK_PRICE_BOT_ADMIN" == no || -n "${PRICE_BOT_ADMIN_URL:-}" ]] || PRICE_BOT_ADMIN_REASK=yes
   load_state
   ask SITE_DOMAIN "The site's domain (e.g. example.org)"
   ask WWW_REDIRECT "Should www.$SITE_DOMAIN redirect to it? (yes/no)" yes
@@ -281,6 +295,7 @@ install_all() {
   decide_mode
   # Asked once the mode is known (nginx mode only), still before anything changes.
   ask_bot_admin
+  ask_price_bot_admin
   take_snapshot
   ensure_base_tools
   ensure_docker
