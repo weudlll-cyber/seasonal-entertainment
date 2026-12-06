@@ -112,6 +112,7 @@ commit, which the client build carries for the update notice):
 | `PRICE_BOT_MINING_RATES`            | (unset: no fair price, no mining times)       | the price bot's `mining_rates.json`, read-only (docs/BOTS.md)                        |
 | `COINGECKO_API_KEY`                 | (unset: ETH, POL, BTC not connected)          | CoinGecko Demo key: the server fetches ETH/POL/BTC history (docs/BOTS.md)            |
 | `BOT_ADMIN_EMBEDDED`                | (unset: off; `1` on)                          | embeds the event bot's admin page at `/bot-admin/` (docs/BOTS.md)                    |
+| `PRICE_BOT_ADMIN_EMBEDDED`          | (unset: off; `1` on)                          | embeds the price bot's admin page at `/price-bot-admin/`, admins only (docs/BOTS.md) |
 | `GAMES_EMBEDDED`                    | (unset: none)                                 | the embedded games, slugs `bingo`, `mini-games`, `race`, `cases` (docs/AUTH.md)      |
 | `GAMES_BINGO_EMBEDDED`              | (unset: off; `1` on)                          | also puts `bingo` in that list (installs from before it)                             |
 | `GAMES_SYNC_TOKEN`                  | (unset: the feed refuses everyone)            | the embedded games' token for their account-changes feed                             |
@@ -161,9 +162,10 @@ would have to rebuild all of that; react-router is the maintained standard for R
   app shell (sidebar and main column, docs/DESIGN.md). Unknown paths render `NotFoundPage`.
 - `client/src/app/navigation.js` is the one definition of the navigation: sidebar items,
   who sees the staff items (Admin for admins, Site banner for organisers, Manage events for both
-  while the server has `features.botAdmin`), legal links, admin sections.
+  while the server has `features.botAdmin`, Manage price bot for admins while it has
+  `features.priceBotAdmin`), legal links, admin sections.
 - What the server is set up for reaches the client with the session answer
-  (`GET /api/auth/session`: `features`, e.g. `features.botAdmin`, `features.discord`;
+  (`GET /api/auth/session`: `features`, e.g. `features.botAdmin`, `features.priceBotAdmin`, `features.discord`;
   `SessionContext.jsx`), never as a build-time value.
 - `main.jsx` supplies `BrowserRouter`; tests supply `MemoryRouter`.
 
@@ -522,6 +524,9 @@ client/                    React + Vite client
   public/theme-init.js     sets the theme before the first paint (external: strict CSP)
   src/app/sw.js            the service worker; served as /sw.js with shared/localPath.js in
                            front of it (serviceWorkerPlugin.js, beside vite.config.js)
+  src/styles/botAdminTheme.css  the component layer of /bot-admin-theme.css, the bot pages'
+                           stylesheet that botAdminThemePlugin.js (beside vite.config.js)
+                           builds from the tokens, the fonts and this file (docs/BOTS.md)
   src/assets/              logo, season marks, fonts (woff2)
   src/assets/seasons/source/  original season marks, input of build-season-marks.mjs
   src/test/setup.js        Vitest setup

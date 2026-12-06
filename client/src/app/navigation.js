@@ -4,7 +4,7 @@
 // Project:     Seasonal Entertainment
 // Description: The one definition of the site's navigation: the sidebar's main items (with
 //              their icons and season dots; Polls has no season of its own), the Calls item, the staff items (Site banner,
-//              Admin, Manage events) and who sees them, the legal links (with "Not financial
+//              Admin, Manage events, Manage price bot) and who sees them, the legal links (with "Not financial
 //              advice"), and the admin area's sections.
 //              Used by the sidebar, the admin layout and their tests.
 // ============================================================
@@ -42,12 +42,23 @@ export const MANAGE_EVENTS_ITEM = {
   icon: 'manageEvents',
 };
 
+// The price bot's admin page, for admins only (decided 2026-12-06: organisers may not), while
+// the server is set up for it (features.priceBotAdmin).
+export const MANAGE_PRICE_BOT_ITEM = {
+  to: '/manage-price-bot',
+  label: 'Manage price bot',
+  icon: 'managePriceBot',
+};
+
 // The items below the divider for this account: Admin for admins only (as before the shell),
-// Site banner for organisers, Manage events for both while it is set up. The pages check the
-// role again, and the server on every request. features: the session's (SessionContext.jsx).
+// Site banner for organisers, Manage events for both while it is set up, Manage price bot for
+// admins while it is set up. The pages check the role again, and the server on every request.
+// features: the session's (SessionContext.jsx).
 export function staffNavFor(user, features = {}) {
   const manage = features.botAdmin ? [MANAGE_EVENTS_ITEM] : [];
-  if (user?.role === 'admin') return [ADMIN_ITEM, ...manage];
+  if (user?.role === 'admin') {
+    return [ADMIN_ITEM, ...manage, ...(features.priceBotAdmin ? [MANAGE_PRICE_BOT_ITEM] : [])];
+  }
   if (user?.role === 'organiser') return [BANNER_ITEM, ...manage];
   return [];
 }

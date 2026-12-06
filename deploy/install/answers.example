@@ -33,6 +33,13 @@ EVENT_BOT_DB=
 BOT_ADMIN_URL=
 BOT_ADMIN_TOKEN_FILE=
 BOT_ADMIN_TOKEN_KEY=STANNOUNCEBOT_WEB_ADMIN_TOKEN
+# nginx mode only: the price bot's admin page shown inside the site for admins (docs/DEPLOYMENT.md,
+# "The price bot's admin page"): its address on this server (http://127.0.0.1:8091 is the
+# bot's usual one), or none; the bot's env file and the token's key there. When the file has no
+# token the installer sets the bot up for the page after asking (on a terminal only).
+PRICE_BOT_ADMIN_URL=
+PRICE_BOT_ADMIN_TOKEN_FILE=/etc/stpricebot.env
+PRICE_BOT_ADMIN_TOKEN_KEY=STPRICEBOT_WEB_ADMIN_TOKEN
 # The Discord login (docs/DEPLOYMENT.md, "Discord login"): the application's client id (empty:
 # no Discord login), the Seasonal Tokens server's id, and a file holding the client secret (the
 # secret itself never goes into this file)

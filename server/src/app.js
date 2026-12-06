@@ -5,7 +5,8 @@
 // Description: Builds the Express app: security headers, CSRF origin check, sessions, the JSON API
 //              under /api (the chat area through mountChat; calls, docs/CALLS.md, with the call
 //              service built from config) and, when a built client exists, the static client
-//              (hashed assets/ cached for a year) with a fallback to index.html for client routes
+//              (hashed assets/ cached for a year, the bot pages' theme stylesheet
+//              /bot-admin-theme.css always checked) with a fallback to index.html for client routes
 //              and a recording's share page with its preview tags (calls/recordingShare.js).
 //              No listen(), so tests drive it directly; app.locals.chat is the chat's handle,
 //              app.locals.calls.start() watches recordings still starting again
@@ -16,7 +17,9 @@
 //              embedded chat on approved foreign sites (embed/) adds its CSP,
 //              its token check and its routes; prices and bot events (bots/) are read-only public
 //              reads; /api/bot-admin/authorize lets staff through to the event bot's admin page
-//              (bots/adminAuthorizeRoutes.js, only with BOT_ADMIN_EMBEDDED=1);
+//              (bots/adminAuthorizeRoutes.js, only with BOT_ADMIN_EMBEDDED=1) and
+//              /api/price-bot-admin/authorize admins through to the price bot's
+//              (PRICE_BOT_ADMIN_EMBEDDED=1);
 //              /api/games/<slug>/authorize and the account-changes feed serve the embedded
 //              games, Bingo, Mini Games, the race and Cases (games/embeddedRoutes.js, each only while
 //              in GAMES_EMBEDDED); /api/push is a member's web push switch, and a call going
@@ -33,7 +36,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import { bootstrapRoutes } from './accounts/bootstrap.js';
-import { botAdminRoutes } from './bots/adminAuthorizeRoutes.js';
+import { botAdminRoutes, priceBotAdminRoutes } from './bots/adminAuthorizeRoutes.js';
 import { botRoutes } from './bots/routes.js';
 import { referenceRoutes } from './reference/routes.js';
 import { createReferenceSync } from './reference/sync.js';
@@ -188,6 +191,7 @@ export function createApp({
   api.use('/bot-events', bots.events);
   // The host's nginx asks this before every request to the event bot's admin page (/bot-admin/).
   api.use('/bot-admin', botAdminRoutes(db, config));
+  api.use('/price-bot-admin', priceBotAdminRoutes(db, config));
   api.use('/reference-prices', referenceRoutes(db, config));
   // The embedded games' sign-in and account feed (games/embeddedRoutes.js), before the list.
   api.use('/games', embeddedGameRoutes(db, config, chat.images.url));
@@ -272,7 +276,16 @@ export function createApp({
       '/assets',
       express.static(path.join(config.clientDist, 'assets'), { immutable: true, maxAge: '365d' })
     );
-    app.use(express.static(config.clientDist));
+    // The bot admin pages' theme stylesheet has a fixed name, so it is checked on every use: a
+    // site update reaches the bots (client/botAdminThemePlugin.js; docs/BOTS.md).
+    app.use(
+      express.static(config.clientDist, {
+        setHeaders: (res, file) => {
+          if (path.basename(file) === 'bot-admin-theme.css')
+            res.setHeader('Cache-Control', 'no-cache');
+        },
+      })
+    );
     // A recording's share page: index.html with its preview card's meta tags (recordingShare.js).
     // Each answer reads that file and the database, so it counts against the same reads per IP
     // as /api (flagged by CodeQL, "Missing rate limiting").

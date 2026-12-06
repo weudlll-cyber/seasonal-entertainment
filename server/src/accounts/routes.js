@@ -86,7 +86,8 @@ export function accountRoutes(
 
   // The settings every visitor's browser needs (shared/siteSettings.js) travel with it, and
   // which optional parts this server is set up for: features.botAdmin, the event bot's admin
-  // page (BOT_ADMIN_EMBEDDED; the sidebar's "Manage events" for staff); features.discord, the
+  // page (BOT_ADMIN_EMBEDDED; the sidebar's "Manage events" for staff); features.priceBotAdmin,
+  // the price bot's (PRICE_BOT_ADMIN_EMBEDDED; "Manage price bot", admins); features.discord, the
   // Discord login. discordProofUntil: until when this session's Discord login counts as proof
   // for an account without a password (identityProof.js), so the page can ask for it in time.
   router.get('/session', allow('public'), (req, res) => {
@@ -96,7 +97,11 @@ export function accountRoutes(
         ? { ...view(req.user), discordProofUntil: discordProofUntil(req.session) }
         : null,
       settings: publicSettings(db),
-      features: { botAdmin: config.botAdminEmbedded, discord: Boolean(discord) },
+      features: {
+        botAdmin: config.botAdminEmbedded,
+        priceBotAdmin: config.priceBotAdminEmbedded,
+        discord: Boolean(discord),
+      },
     });
   });
 

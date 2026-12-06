@@ -271,6 +271,71 @@ docs/DEPLOYMENT.md).
   same domain).
 - The existing separate admin address of the bot is unchanged.
 
+## The price bot's admin page
+
+Admins manage the price bot's groups and mining rates on its own admin page, embedded in the site
+the same way as the event bot's, and for **admins only** (decided 2026-12-06; organisers may not).
+The site is switched on for it with `PRICE_BOT_ADMIN_EMBEDDED=1` (off by default; the installer sets
+it, docs/DEPLOYMENT.md, "The price bot's admin page"). Both pages share one implementation on each
+side: the client's `BotAdminFrame.jsx`, the server's authorize-route factory
+(`server/src/bots/adminAuthorizeRoutes.js`) and the installer's `bot-embed.sh`; only names, the
+role and the bot's contract differ.
+
+- The sidebar's **Manage price bot** (admins only) shows while the session answer says the page is
+  set up: `features.priceBotAdmin`, from `PRICE_BOT_ADMIN_EMBEDDED`. It opens `/manage-price-bot`
+  (`ManagePriceBotPage.jsx`): `GET /price-bot-admin/health` first (and on "Retry"), then the bot's
+  page `/price-bot-admin/admin?theme=light|dark` in a frame (title "Price bot admin"), else "The price bot's admin
+  page does not answer right now." and a Retry button; an admin without 2FA is led to set it up.
+- Request path: the host's nginx serves `location /price-bot-admin/`, first asks the site
+  `GET /api/price-bot-admin/authorize` (`204` with `X-Acting-User` for an admin with 2FA, a change
+  needs the site's Origin and writes one `price_bot_admin.change` audit entry; docs/AUTH.md), then
+  proxies to the bot (`127.0.0.1:8091`) with `X-Acting-User` and `X-Bot-Admin-Token` from a root-only
+  include, without the browser's `Cookie`. The browser never sees the token; the site never gets it.
+- The bot's contract (`Seasonal-tokens`, `docs/STPRICEBOT_OPERATIONS.md`), in `/etc/stpricebot.env`
+  (root, mode 600): `STPRICEBOT_WEB_ENABLED=1`, `STPRICEBOT_WEB_ADMIN_TOKEN` (at least 16
+  characters), `STPRICEBOT_WEB_EMBEDDED=1` and `STPRICEBOT_WEB_BASE_PATH=/price-bot-admin`; the
+  service is `stpricebot`. `/price-bot-admin/health` needs no token.
+
+## Theme for the embedded bot pages
+
+The site publishes one stylesheet for the pages of the embedded bots (Manage events, Manage price
+bot), so they look like the site in light and in dark (decided 2026-12-06). The bots link it; this
+section is the contract.
+
+- **URL**: `/bot-admin-theme.css`, the same origin as the frame (so the strict CSP allows it). The
+  name never has a hash; the server sends it with `Cache-Control: no-cache`, so a site update
+  reaches the bots on their next load. It is made at build time from the site's own sources
+  (`client/botAdminThemePlugin.js`; the dev server serves the same file), never copied by hand:
+  the tokens of `tokens.css` (light on `:root`, dark on `:root[data-theme='dark']`), the Luxora
+  Grotesk `@font-face` rules with the font files at `/bot-admin-theme/fonts/<file>.woff2`, and the
+  component layer (`client/src/styles/botAdminTheme.css`).
+- **Switch**: every component rule applies only under `html.se-embed`. A bot page links the
+  stylesheet, puts `class="se-embed"` on `<html>`, and sets `data-theme="light"` or `"dark"` on
+  `<html>` (the tokens follow it, and so does `color-scheme`, which gives fields and scrollbars
+  the theme's look).
+- **Theme**: the site's frame address is `<base>/admin?theme=light` or `?theme=dark`, the site's
+  resolved current theme; the frame reloads with the new value when the visitor switches the
+  theme. A bot reads `theme` from the query and falls back to the visitor's system setting
+  (`prefers-color-scheme`) without it or with any other value. The bots keep working without the
+  stylesheet and without the parameter: nothing on the site depends on either.
+- **Plain elements** are styled without a class: `body` (background, text, font), `h1`, `h2`, `h3`,
+  `p`, `a`, `code`, `table`, `th`, `td` (the site's lists, with a row hover), `button` (the
+  secondary button), `input`, `select`, `textarea` (the site's fields, with focus and invalid
+  states: `aria-invalid="true"` or an invalid value), `:disabled` and `:focus-visible`.
+- **Classes**: `se-btn-primary` (solid button), `se-btn-danger` (red outline button), `se-card`,
+  `se-badge` with `se-badge-ok`, `se-badge-off` or `se-badge-warn`, `se-muted`, `se-error` and
+  `se-success`.
+- **Taken without a token** (the value the site uses for the same element): the `h2` size
+  (1.625rem, a game card's name), the table row hover (the call controls' `--color-surface-2`; the
+  site's tables have none), the danger button (the call controls' red line and text; the site has
+  no danger button), the badge shape (the game cards' status pills: 0.75rem, letter spacing 0.12em)
+  and the `code` look (the recovery code's). The site has no scrollbar styling beyond
+  `color-scheme`, so neither has the stylesheet.
+- **Tested** by `client/src/styles/botAdminTheme.test.js` (the text, and the contrast of every text
+  pair of the component layer, 4.5:1, in both themes), `client/e2e/botAdminTheme.spec.js` (the
+  built file, its fonts, the look in a real browser), `server/test/securityHeaders.test.js`
+  (`no-cache`) and the frame tests of both pages (`?theme=` and the switch).
+
 ## What is not shown, and why
 
 - **A ratio view between seasons** (e.g. Spring in Summer): not built; open owner decision.

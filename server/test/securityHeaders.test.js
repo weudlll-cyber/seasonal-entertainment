@@ -6,7 +6,8 @@
 //              them: the site's proxies send the same one for the games' routes), who may frame what
 //              (frame-ancestors 'self' for the embedded chat under /embed/ only, 'none'
 //              elsewhere), the client-route fallback that serves index.html for deep links, and
-//              the caching of the built client: hashed assets/ for a year, the rest checked.
+//              the caching of the built client: hashed assets/ for a year, the rest checked, the
+//              bot pages' theme stylesheet (/bot-admin-theme.css) with no-cache.
 // ============================================================
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -113,5 +114,13 @@ describe('caching of the built client', () => {
     expect(asset.headers['cache-control']).toBe('public, max-age=31536000, immutable');
     const page = await t.client().get('/events');
     expect(page.headers['cache-control']).not.toContain('immutable');
+  });
+
+  it('the theme stylesheet of the bot pages has a fixed name and is checked on every use', async () => {
+    writeFileSync(path.join(clientDist, 'bot-admin-theme.css'), ':root {}');
+    const res = await t.client().get('/bot-admin-theme.css');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toContain('text/css');
+    expect(res.headers['cache-control']).toBe('no-cache');
   });
 });

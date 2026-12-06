@@ -831,6 +831,20 @@ bot's admin page".
   which shows the bot's page `/bot-admin/admin` in a same-origin frame; the client learns that the page is set up from
   the session answer (`features.botAdmin`, `GET /api/auth/session`).
 
+## The price bot's admin page (/price-bot-admin/)
+
+The price bot's admin page is embedded the same way, for **admins only** (decided 2026-12-06;
+organisers may not): the host's nginx serves `/price-bot-admin/` and asks the site
+`GET /api/price-bot-admin/authorize` before every request. It is the event bot's route built by the
+same factory (`server/src/bots/adminAuthorizeRoutes.js`), so every rule above holds, with these
+differences: it exists only while `PRICE_BOT_ADMIN_EMBEDDED=1` (else `404`); **Who** is
+`allow('admin')`, so an organiser, a member and staff without 2FA get `403`, a guest and a locked
+account `401`; the audit entry is `price_bot_admin.change` (target type `price_bot_admin`). The
+sidebar's **Manage price bot** (admins, while set up) opens `/manage-price-bot`; the client learns
+that the page is set up from `features.priceBotAdmin`. Tests:
+`server/test/priceBotAdminAuthorize.test.js`, `client/src/pages/managePriceBotPage.test.jsx`.
+Setup and the bot's side: docs/BOTS.md, "The price bot's admin page".
+
 **Chat file uploads** are a member route (`POST /api/chat/uploads`); guests cannot upload or
 attach. **Every request for an uploaded file applies the chat's read rule** (`GET
 /api/chat/files/...`, `server/src/uploads/routes.js`): the viewer must be able to read the room

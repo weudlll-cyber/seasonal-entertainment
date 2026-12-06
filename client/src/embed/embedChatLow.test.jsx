@@ -176,11 +176,12 @@ const chatPage = () => screen.queryByRole('link', { name: 'Open the chat page' }
 it("opens the shown room's chat page in a new tab, from the input's row", async () => {
   mockApi(answers(signedIn(MIA)));
   renderEmbed();
-  const select = await picker();
   await waitFor(() => expect(chatPage()?.getAttribute('href')).toBe('/chat?room=general'));
   expect(chatPage().getAttribute('target')).toBe('_blank');
   expect(chatPage().closest('form')).toBe(screen.getByRole('textbox').closest('form'));
-  fireEvent.change(select, { target: { value: 'race' } });
+  // The picker is asked again after the rooms arrived: the element found before may have been
+  // replaced by then, and a change on a replaced one reaches nothing (a CI flake, 2026-12-06).
+  fireEvent.change(await picker(), { target: { value: 'race' } });
   await waitFor(() => expect(chatPage()?.getAttribute('href')).toBe('/chat?room=race'));
   // A room the member only reads: still there, beside the line that says so.
   fireEvent.change(await picker(), { target: { value: 'news' } });

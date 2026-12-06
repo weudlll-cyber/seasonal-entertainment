@@ -56,21 +56,22 @@ run (see "Rollback").
 
 ### What it asks
 
-| Question                         | Answers-file key                                                      | Notes                                                                                                     |
-| -------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| The site's domain                | `SITE_DOMAIN`                                                         | e.g. `example.org`                                                                                        |
-| Should www redirect to it?       | `WWW_REDIRECT`                                                        | `yes`/`no`; `www.example.org` then needs its own A record                                                 |
-| The call service's domain        | `CALLS_DOMAIN`                                                        | e.g. `calls.example.org`; empty: no calls (explained below)                                               |
-| Record calls?                    | `RECORDING`                                                           | `yes`/`no`; only with calls (explained below; docs/CALLS.md, "Recording")                                 |
-| Email for Let's Encrypt          | `ACME_EMAIL`                                                          | certificate notices                                                                                       |
-| The bots' files                  | `PRICE_BOT_DB`, `PRICE_BOT_MINING_RATES`, `EVENT_BOT_DB`              | paths on this server; empty: that data source stays off (docs/BOTS.md)                                    |
-| The age public key for backups   | `BACKUP_RECIPIENT`                                                    | `age1…`; empty: add later with `--backups` (see "Backups")                                                |
-| CoinGecko Demo API key           | —                                                                     | hidden, on a terminal, once; empty: no prices; later with `--coingecko`                                   |
-| Discord login                    | `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`, `DISCORD_CLIENT_SECRET_FILE` | once; the secret from a file or typed hidden; empty: none; later with `--discord` ("Discord login")       |
-| The event bot's admin page       | `BOT_ADMIN_URL`, `BOT_ADMIN_TOKEN_FILE`, `BOT_ADMIN_TOKEN_KEY`        | nginx mode only; empty: none, not asked again; later with `--bot-admin` ("The event bot's admin page")    |
-| Embedded games                   | `BINGO`, `MINI_GAMES`, `RACE`, `CASES` (yes/no)                       | default no; each asked once; later with `--bingo`, `--mini-games`, `--race`, `--cases` ("Embedded games") |
-| The first admin's name and email | `ADMIN_NAME`, `ADMIN_EMAIL`                                           | asked at the end                                                                                          |
-| The first admin's password       | —                                                                     | **always** typed on the terminal, shown as `*`; never from a file or flag                                 |
+| Question                         | Answers-file key                                                                 | Notes                                                                                                                     |
+| -------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| The site's domain                | `SITE_DOMAIN`                                                                    | e.g. `example.org`                                                                                                        |
+| Should www redirect to it?       | `WWW_REDIRECT`                                                                   | `yes`/`no`; `www.example.org` then needs its own A record                                                                 |
+| The call service's domain        | `CALLS_DOMAIN`                                                                   | e.g. `calls.example.org`; empty: no calls (explained below)                                                               |
+| Record calls?                    | `RECORDING`                                                                      | `yes`/`no`; only with calls (explained below; docs/CALLS.md, "Recording")                                                 |
+| Email for Let's Encrypt          | `ACME_EMAIL`                                                                     | certificate notices                                                                                                       |
+| The bots' files                  | `PRICE_BOT_DB`, `PRICE_BOT_MINING_RATES`, `EVENT_BOT_DB`                         | paths on this server; empty: that data source stays off (docs/BOTS.md)                                                    |
+| The age public key for backups   | `BACKUP_RECIPIENT`                                                               | `age1…`; empty: add later with `--backups` (see "Backups")                                                                |
+| CoinGecko Demo API key           | —                                                                                | hidden, on a terminal, once; empty: no prices; later with `--coingecko`                                                   |
+| Discord login                    | `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`, `DISCORD_CLIENT_SECRET_FILE`            | once; the secret from a file or typed hidden; empty: none; later with `--discord` ("Discord login")                       |
+| The event bot's admin page       | `BOT_ADMIN_URL`, `BOT_ADMIN_TOKEN_FILE`, `BOT_ADMIN_TOKEN_KEY`                   | nginx mode only; empty: none, not asked again; later with `--bot-admin` ("The event bot's admin page")                    |
+| The price bot's admin page       | `PRICE_BOT_ADMIN_URL`, `PRICE_BOT_ADMIN_TOKEN_FILE`, `PRICE_BOT_ADMIN_TOKEN_KEY` | nginx mode only; admins only; empty: none, not asked again; later with `--price-bot-admin` ("The price bot's admin page") |
+| Embedded games                   | `BINGO`, `MINI_GAMES`, `RACE`, `CASES` (yes/no)                                  | default no; each asked once; later with `--bingo`, `--mini-games`, `--race`, `--cases` ("Embedded games")                 |
+| The first admin's name and email | `ADMIN_NAME`, `ADMIN_EMAIL`                                                      | asked at the end                                                                                                          |
+| The first admin's password       | —                                                                                | **always** typed on the terminal, shown as `*`; never from a file or flag                                                 |
 
 Before the calls question, the installer explains on the terminal what calls are (voice and
 video rooms on the site: a stage with up to 10 speakers and up to 200 listeners), what they need
@@ -116,7 +117,8 @@ goes with `--update` (`--update --coingecko`), not with `--yes`.
 
 To embed the event bot's admin page later, or change or remove it, run
 `sudo ./deploy/install.sh --bot-admin`, or give its keys in an answers file ("The event bot's
-admin page").
+admin page"). The price bot's page (admins only) is the same with `--price-bot-admin` ("The
+price bot's admin page").
 
 ### What it does
 
@@ -375,6 +377,54 @@ host network); the Caddy container's address in the bot's trusted-proxy and allo
 list, since the bot takes the token only from allowed addresses; and the token header added by
 Caddy from a root-only file mounted into the container, never in the Caddyfile in the
 repository.
+
+### The price bot's admin page
+
+The price bot (`stpricebot`, the Seasonal-tokens project) has its own admin page for its groups
+and mining rates. In nginx mode the installer can show it inside the site ("Manage price bot",
+`https://example.org/manage-price-bot`; the bot's page itself at `/price-bot-admin/admin`) for
+**admins only** (decided 2026-12-06; organisers may not), with their site login and no second
+login. It works exactly as the event bot's page above (the same token rules, the same nginx
+location hygiene, the same audit rule; `deploy/install/lib/bot-embed.sh` is the shared part),
+with these differences. The site's side of it is in docs/BOTS.md and docs/AUTH.md.
+
+- **The question and its keys.** The bot's address (`yes` means `http://127.0.0.1:8091`; empty
+  means none, remembered as `PRICE_BOT_ADMIN_URL=none` and not asked again), then the bot's env
+  file (`/etc/stpricebot.env` by default) and the token's key in it
+  (`STPRICEBOT_WEB_ADMIN_TOKEN` by default). Answers-file keys: `PRICE_BOT_ADMIN_URL`,
+  `PRICE_BOT_ADMIN_TOKEN_FILE`, `PRICE_BOT_ADMIN_TOKEN_KEY`. The token is always read from that file; it is
+  never typed. Later: `sudo ./deploy/install.sh --price-bot-admin` (also with `--update`, not with
+  `--yes`; Enter there removes the page).
+- **The installer sets the bot up when it has to** (the one place it writes to another project's
+  file, because the owner does not edit files by hand). When the env file exists but has no
+  `STPRICEBOT_WEB_ADMIN_TOKEN`, the installer asks once (default yes) and then, after its snapshot,
+  **appends** `STPRICEBOT_WEB_ENABLED=1`, a generated token (64 random hex characters, from
+  `openssl rand`, never printed or logged), `STPRICEBOT_WEB_EMBEDDED=1` and
+  `STPRICEBOT_WEB_BASE_PATH=/price-bot-admin` to it, and restarts `stpricebot`. The file's owner
+  and mode (root, 600) and every other line stay as they were: nothing is rewritten, and a key
+  that is already there is never overwritten. If a setting is there with another value (for
+  example another base path), the run says which, changes nothing, and the page is not set up
+  that run (fix the line, or remove it so the installer can write it, then `--price-bot-admin`).
+  Without a terminal (`--yes`, an answers file only) it writes nothing and says how to do it.
+  Answering no is remembered as none. When the file already has a token (the owner's, or an
+  earlier run's) nothing is written; a setting that differs only gets a warning.
+- **The include.** `/etc/seasonal/price-bot-admin-token.conf` (root:root, mode 600), the same
+  way as the event bot's; never printed, never in `install.conf`, `site.env`, the nginx file or a
+  snapshot.
+- **nginx.** `location /price-bot-admin/` (internal auth location `/_seasonal_price_bot_admin_auth`
+  asking `GET /api/price-bot-admin/authorize`), proxying to the bot on `127.0.0.1:8091`, with the
+  same header replacement and hiding as the event bot's location, and its own acting-user
+  variable. `site.env` gets `PRICE_BOT_ADMIN_EMBEDDED=1` while the page is set up.
+- **Afterwards** the installer asks the bot for `/price-bot-admin/health` (a freshly restarted bot
+  gets up to ten seconds) and warns if it does not answer.
+- **`--status`** has a line for it; **`--rollback`** and **`--uninstall`** handle the include and
+  `PRICE_BOT_ADMIN_EMBEDDED` as for the event bot. They do not undo what was appended to the bot's
+  env file (it is not part of a snapshot): those lines are harmless without the nginx location.
+
+**What you should see** after `sudo ./deploy/install.sh --price-bot-admin`, as an admin with 2FA:
+the sidebar's **Manage price bot**, and on it the bot's own page with its group list (with names)
+and the mining rates. An organiser or a member does not get the item and sees "Not allowed" at
+`/manage-price-bot`.
 
 ### Embedded games
 
@@ -788,8 +838,9 @@ sudo ./deploy/install.sh --rollback /var/backups/seasonal-install/<time>
 ```
 
 - `--uninstall` removes the containers, the installer's nginx files (then `nginx -t` and a
-  reload; with them the event bot's admin page locations), the bot's token include
-  `/etc/seasonal/bot-admin-token.conf` and `BOT_ADMIN_EMBEDDED` in `site.env`, the ufw rules it
+  reload; with them the event bot's and the price bot's admin page locations), the bots' token
+  includes `/etc/seasonal/bot-admin-token.conf` and `/etc/seasonal/price-bot-admin-token.conf` and
+  `BOT_ADMIN_EMBEDDED` and `PRICE_BOT_ADMIN_EMBEDDED` in `site.env`, the ufw rules it
   added, its timers and the certbot hook. The remembered answers stay: installing again reads the
   token from the bot's env file again (a typed token is asked again). It **keeps** the data (Docker
   volume `seasonal-site_site-data`), the backups, the secrets and the certificates. Installing
@@ -1151,21 +1202,22 @@ the restored database). What the steps above do not show:
 
 ## Troubleshooting
 
-| Symptom                                               | Look at                                                                                                                                                 |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "the site did not answer on https://…/api/health"     | DNS: does the A record point here (`dig +short example.org`)? Ports 80/443 open in a provider firewall? `docker compose logs caddy` (Caddy mode)        |
-| certbot fails (nginx mode)                            | the same DNS and port checks; `/var/log/letsencrypt/letsencrypt.log`; Let's Encrypt's rate limits after many failed tries                               |
-| "ports 80/443 are served by …"                        | another web server (Apache, Traefik, …) holds the ports; the installer supports only an empty server or nginx                                           |
-| "another nginx server block already serves …"         | an existing nginx file claims the site's or calls name: remove that block or pick other names                                                           |
-| "… would load before the other sites' servers"        | a file sorts after `zz-seasonal-*.conf`: mark the server that should answer requests by IP address `listen … default_server` in your own file           |
-| "… answered requests without a known name …"          | the certificate shown without SNI changed after the reload; the files are back. Mark your own `default_server` for 443, then run again                  |
-| "port 3800 is taken" (nginx mode)                     | something else listens on 127.0.0.1:3800                                                                                                                |
-| calls connect but no audio/video                      | the UDP ports (50000–50499, 3478) and 7881/tcp in a provider firewall; LiveKit's log                                                                    |
-| LiveKit logs "could not validate external IP"         | a warning at start: it checks its public IP by reaching itself (seen on the first deployment, 2026-11-01); it matters only if audio/video fail          |
-| "no terminal: the first admin was not created"        | run `sudo ./deploy/install.sh --admin` on a terminal                                                                                                    |
-| "the event bot does not answer on …/bot-admin/health" | the bot's env file needs `STANNOUNCEBOT_WEB_EMBEDDED=1` and `STANNOUNCEBOT_WEB_BASE_PATH=/bot-admin`, then a bot restart ("The event bot's admin page") |
-| a run stopped half-way                                | fix the cause and run the installer again (it continues), or `--rollback` the printed snapshot                                                          |
-| no outage e-mail, or "could not be sent" on the test  | `journalctl -u seasonal-watchdog.service` (the reason, never the password); the address in Admin → Settings → Alerts; `--outage-mail` for the account   |
+| Symptom                                                     | Look at                                                                                                                                                                                        |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "the site did not answer on https://…/api/health"           | DNS: does the A record point here (`dig +short example.org`)? Ports 80/443 open in a provider firewall? `docker compose logs caddy` (Caddy mode)                                               |
+| certbot fails (nginx mode)                                  | the same DNS and port checks; `/var/log/letsencrypt/letsencrypt.log`; Let's Encrypt's rate limits after many failed tries                                                                      |
+| "ports 80/443 are served by …"                              | another web server (Apache, Traefik, …) holds the ports; the installer supports only an empty server or nginx                                                                                  |
+| "another nginx server block already serves …"               | an existing nginx file claims the site's or calls name: remove that block or pick other names                                                                                                  |
+| "… would load before the other sites' servers"              | a file sorts after `zz-seasonal-*.conf`: mark the server that should answer requests by IP address `listen … default_server` in your own file                                                  |
+| "… answered requests without a known name …"                | the certificate shown without SNI changed after the reload; the files are back. Mark your own `default_server` for 443, then run again                                                         |
+| "port 3800 is taken" (nginx mode)                           | something else listens on 127.0.0.1:3800                                                                                                                                                       |
+| calls connect but no audio/video                            | the UDP ports (50000–50499, 3478) and 7881/tcp in a provider firewall; LiveKit's log                                                                                                           |
+| LiveKit logs "could not validate external IP"               | a warning at start: it checks its public IP by reaching itself (seen on the first deployment, 2026-11-01); it matters only if audio/video fail                                                 |
+| "no terminal: the first admin was not created"              | run `sudo ./deploy/install.sh --admin` on a terminal                                                                                                                                           |
+| "the event bot does not answer on …/bot-admin/health"       | the bot's env file needs `STANNOUNCEBOT_WEB_EMBEDDED=1` and `STANNOUNCEBOT_WEB_BASE_PATH=/bot-admin`, then a bot restart ("The event bot's admin page")                                        |
+| "the price bot does not answer on …/price-bot-admin/health" | its env file needs `STPRICEBOT_WEB_ENABLED=1`, `STPRICEBOT_WEB_EMBEDDED=1` and `STPRICEBOT_WEB_BASE_PATH=/price-bot-admin`, then `systemctl restart stpricebot` ("The price bot's admin page") |
+| a run stopped half-way                                      | fix the cause and run the installer again (it continues), or `--rollback` the printed snapshot                                                                                                 |
+| no outage e-mail, or "could not be sent" on the test        | `journalctl -u seasonal-watchdog.service` (the reason, never the password); the address in Admin → Settings → Alerts; `--outage-mail` for the account                                          |
 
 Logs:
 
@@ -1246,7 +1298,10 @@ there: UDP media from outside (the PC's Docker network is not the internet).
 
 Four quick ones run in CI (no root, no Docker): `bash deploy/test/bot-admin-token.test.sh` checks
 how the event bot's token is read from its env file and which tokens nginx can carry ("The
-event bot's admin page", "The token"); `bash deploy/test/discord.test.sh` checks how the Discord
+event bot's admin page", "The token"); `bash deploy/test/price-bot-admin.test.sh` checks the
+price bot's part (its question, the env file writer that never overwrites and keeps the mode, the
+token never shown, the include, the nginx location, `--update` and the options; "The price bot's
+admin page"); `bash deploy/test/discord.test.sh` checks how the Discord
 settings are taken (from a secret file or the terminal, asked once, removed with `--discord`,
 the secret never shown; "Discord login"); `bash deploy/test/update-copy.test.sh` checks the copy
 `--update` makes without backups (where it lands, root only, the newest three kept, a failed
@@ -1466,24 +1521,24 @@ systemctl start seasonal-backup.service && ls /var/backups/seasonal
 
 ## Files
 
-| File                                                                       | What                                                                                                                                                                                                                                    |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `deploy/install.sh`                                                        | the one-command installer (entry: options, the install flow)                                                                                                                                                                            |
-| `deploy/install/lib/`                                                      | its parts: prompts, long steps and state, detection, packages, configuration, nginx and its answer for unknown names, the event bot's admin page, firewall, services, automatic security updates, snapshot/status/uninstall, `--update` |
-| `deploy/install/answers.example`                                           | the answers file for unattended runs                                                                                                                                                                                                    |
-| `deploy/install/certbot-hook.sh`, `deploy/install/caddy/www.caddy`         | nginx mode: hands renewed certificates on; Caddy mode: the www redirect                                                                                                                                                                 |
-| `deploy/test/`                                                             | the installer's end-to-end tests (`run.sh`, `checks.sh`, `checks-bot-admin.sh`, `stub-bot.py`; systemd Ubuntu containers, Pebble, test DNS)                                                                                             |
-| `deploy/site/Dockerfile`                                                   | the image: multi-stage, production build, non-root `node` user, base image pinned by digest                                                                                                                                             |
-| `deploy/site/docker-compose.yml`                                           | site + Caddy; volumes for the database and media, backups on the host                                                                                                                                                                   |
-| `deploy/site/Caddyfile`, `caddy/calls.caddy`                               | HTTPS for both domains; wss to LiveKit                                                                                                                                                                                                  |
-| `deploy/site/.env.example`                                                 | compose settings (domains, ACME email and CA, commit, sites folder)                                                                                                                                                                     |
-| `deploy/site/calls-cert.sh`                                                | Caddy mode: Caddy's calls certificate → LiveKit's TURN                                                                                                                                                                                  |
-| `deploy/site/systemd/`                                                     | the backup and certificate timers                                                                                                                                                                                                       |
-| `deploy/calls/`                                                            | the call service (docs/CALLS.md); `Caddyfile` for its own server                                                                                                                                                                        |
-| `deploy/calls/docker-compose.recording.yml`                                | optional: call recording (egress and Redis)                                                                                                                                                                                             |
-| `scripts/backup.mjs`, `scripts/restore.mjs`, `scripts/bootstrap-admin.mjs` | operations, inside the site container                                                                                                                                                                                                   |
-| `deploy/pc/`                                                               | the PC side of the backups: Windows `Get-SeasonalBackups.ps1` (the daily task), `SeasonalBackups.psm1`, `SeasonalBackups.Tests.ps1`; Linux and macOS `get-seasonal-backups.sh` (cron or launchd), `get-seasonal-backups.test.sh`        |
-| `.dockerignore`                                                            | keeps data, secrets and build output out of the image                                                                                                                                                                                   |
+| File                                                                       | What                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `deploy/install.sh`                                                        | the one-command installer (entry: options, the install flow)                                                                                                                                                                                                                                                                   |
+| `deploy/install/lib/`                                                      | its parts: prompts, long steps and state, detection, packages, configuration, nginx and its answer for unknown names, the event bot's and the price bot's admin pages (`bot-admin.sh`, `price-bot-admin.sh`, the shared `bot-embed.sh`), firewall, services, automatic security updates, snapshot/status/uninstall, `--update` |
+| `deploy/install/answers.example`                                           | the answers file for unattended runs                                                                                                                                                                                                                                                                                           |
+| `deploy/install/certbot-hook.sh`, `deploy/install/caddy/www.caddy`         | nginx mode: hands renewed certificates on; Caddy mode: the www redirect                                                                                                                                                                                                                                                        |
+| `deploy/test/`                                                             | the installer's end-to-end tests (`run.sh`, `checks.sh`, `checks-bot-admin.sh`, `stub-bot.py`; systemd Ubuntu containers, Pebble, test DNS)                                                                                                                                                                                    |
+| `deploy/site/Dockerfile`                                                   | the image: multi-stage, production build, non-root `node` user, base image pinned by digest                                                                                                                                                                                                                                    |
+| `deploy/site/docker-compose.yml`                                           | site + Caddy; volumes for the database and media, backups on the host                                                                                                                                                                                                                                                          |
+| `deploy/site/Caddyfile`, `caddy/calls.caddy`                               | HTTPS for both domains; wss to LiveKit                                                                                                                                                                                                                                                                                         |
+| `deploy/site/.env.example`                                                 | compose settings (domains, ACME email and CA, commit, sites folder)                                                                                                                                                                                                                                                            |
+| `deploy/site/calls-cert.sh`                                                | Caddy mode: Caddy's calls certificate → LiveKit's TURN                                                                                                                                                                                                                                                                         |
+| `deploy/site/systemd/`                                                     | the backup and certificate timers                                                                                                                                                                                                                                                                                              |
+| `deploy/calls/`                                                            | the call service (docs/CALLS.md); `Caddyfile` for its own server                                                                                                                                                                                                                                                               |
+| `deploy/calls/docker-compose.recording.yml`                                | optional: call recording (egress and Redis)                                                                                                                                                                                                                                                                                    |
+| `scripts/backup.mjs`, `scripts/restore.mjs`, `scripts/bootstrap-admin.mjs` | operations, inside the site container                                                                                                                                                                                                                                                                                          |
+| `deploy/pc/`                                                               | the PC side of the backups: Windows `Get-SeasonalBackups.ps1` (the daily task), `SeasonalBackups.psm1`, `SeasonalBackups.Tests.ps1`; Linux and macOS `get-seasonal-backups.sh` (cron or launchd), `get-seasonal-backups.test.sh`                                                                                               |
+| `.dockerignore`                                                            | keeps data, secrets and build output out of the image                                                                                                                                                                                                                                                                          |
 
 CI (`.github/workflows/ci.yml`, job "deployment files") builds the image (no push) and starts it
 in production mode against `/api/health`. It validates both compose projects and all Caddyfiles

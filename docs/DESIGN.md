@@ -101,6 +101,11 @@ The service worker (`client/src/app/sw.js`, served as `/sw.js` with the shared p
 (docs/CALLS.md, "Push when a call starts"): it caches nothing, so every page and answer still
 comes from the network and an update reaches visitors as before ("Speed").
 
+The embedded bot pages (Manage events, Manage price bot) take this look from `/bot-admin-theme.css`:
+the same tokens in both themes, the same font, and a small component layer under `html.se-embed`
+(`client/src/styles/botAdminTheme.css`; the contract is in docs/BOTS.md, "Theme for the embedded bot
+pages"). Its text pairs are measured like the rest, 4.5:1 in both themes, by a test.
+
 ## Speed
 
 Measured on the production build, and kept by `client/e2e/speed.spec.js` and
@@ -188,8 +193,9 @@ taller. `client/e2e/layout.spec.js` checks this on every main page at 1440 x 900
    section; Calls only when calls are set up, admins always, with a red LIVE badge while a call
    is live, docs/CALLS.md); a
    divider and the staff items (`staffNavFor` in `navigation.js`): Admin for admins, Site banner
-   for organisers, and Manage events (a calendar with a pencil) for both while the event bot's
-   admin page is set up (docs/BOTS.md); at the bottom
+   for organisers, Manage events (a calendar with a pencil) for both while the event bot's
+   admin page is set up, and Manage price bot (a rising price line) for admins while the price
+   bot's is (docs/BOTS.md); at the bottom
    the account card (initial, name, role, linking to /account) or, for guests, "Log in" and
    "Register", with the theme toggle; then the legal links (Imprint, Privacy, and "Not
    financial advice" to the Disclaimer, wrapping onto a line of its own; the phone menu shows

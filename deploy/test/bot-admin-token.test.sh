@@ -9,7 +9,8 @@
 #              against that value (quotes, escapes, a CRLF file, spaces around =, an ignored
 #              export line, a # inside the value, trailing spaces, a repeated key; an unclosed
 #              quote stops the run; every case checked once against systemd 255), and
-#              bot_admin_token_check (deploy/install/lib/bot-admin.sh) must pass every token
+#              bot_embed_token_check (deploy/install/lib/bot-embed.sh, reached through
+#              bot_admin_token_check of bot-admin.sh) must pass every token
 #              nginx can carry between double quotes and refuse only $ " \, control and
 #              non-ASCII characters, spaces at an end and more than 1024 characters, saying
 #              how to replace the token and never showing it. Plain checks, no framework; no
@@ -25,6 +26,8 @@ set -u
 LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")/../install/lib" && pwd)"
 # shellcheck source=SCRIPTDIR/../install/lib/common.sh
 source "$LIB/common.sh"
+# shellcheck source=SCRIPTDIR/../install/lib/bot-embed.sh
+source "$LIB/bot-embed.sh"
 # shellcheck source=SCRIPTDIR/../install/lib/bot-admin.sh
 source "$LIB/bot-admin.sh"
 

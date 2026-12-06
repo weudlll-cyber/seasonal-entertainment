@@ -79,9 +79,23 @@ describe('the page', () => {
     await renderApp('/manage-events');
     const frame = await screen.findByTitle('Event bot admin');
     expect(frame.tagName).toBe('IFRAME');
-    expect(frame).toHaveAttribute('src', '/bot-admin/admin');
+    expect(frame).toHaveAttribute('src', '/bot-admin/admin?theme=light');
     expect(calls.map((c) => c.key)).toContain('GET /bot-admin/health');
     expect(screen.queryByText(MESSAGE)).toBeNull();
+  });
+
+  it('the frame address carries the site theme and follows a theme switch', async () => {
+    localStorage.setItem('se.theme', 'dark');
+    mockApi({ ...withFeatures(OLGA, ON), ...HEALTHY });
+    await renderApp('/manage-events');
+    const frame = await screen.findByTitle('Event bot admin');
+    expect(frame).toHaveAttribute('src', '/bot-admin/admin?theme=dark');
+    // The sidebar has the toggle twice (bar and menu panel); either one switches.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Switch to light theme' })[0]);
+    expect(screen.getByTitle('Event bot admin')).toHaveAttribute(
+      'src',
+      '/bot-admin/admin?theme=light'
+    );
   });
 
   it('says so with a Retry button when it does not answer; Retry asks again', async () => {
@@ -92,7 +106,10 @@ describe('the page', () => {
     expect(screen.queryByTitle('Event bot admin')).toBeNull();
     answers['GET /bot-admin/health'] = HEALTHY['GET /bot-admin/health'];
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByTitle('Event bot admin')).toHaveAttribute('src', '/bot-admin/admin');
+    expect(await screen.findByTitle('Event bot admin')).toHaveAttribute(
+      'src',
+      '/bot-admin/admin?theme=light'
+    );
     expect(calls.filter((c) => c.key === 'GET /bot-admin/health')).toHaveLength(2);
     expect(screen.queryByText(MESSAGE)).toBeNull();
   });
