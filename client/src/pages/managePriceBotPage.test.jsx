@@ -74,7 +74,7 @@ describe('the page', () => {
     const calls = mockApi({ ...withFeatures(ADA, ON), ...HEALTHY });
     await renderApp('/manage-price-bot');
     const frame = await screen.findByTitle('Price bot admin');
-    expect(frame).toHaveAttribute('src', '/price-bot-admin/admin');
+    expect(frame).toHaveAttribute('src', '/price-bot-admin/admin?theme=light');
     expect(calls.map((c) => c.key)).toContain(HEALTH);
   });
 

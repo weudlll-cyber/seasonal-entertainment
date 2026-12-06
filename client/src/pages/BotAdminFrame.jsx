@@ -9,7 +9,8 @@
 //              (and again on Retry); without an OK it says so instead of showing a broken frame.
 //              Staff who still need 2FA are led to set it up; on a server not set up for it
 //              (the bot's feature off) the page says so and asks nothing: <base>/ would then be
-//              this site's own page fallback. Who may open the page is the route's and the
+//              this site's own page fallback. The frame address carries ?theme=light|dark (the
+//              site's resolved theme, kept current on a switch). Who may open the page is the route's and the
 //              server's rule, not this component's.
 // ============================================================
 
@@ -17,6 +18,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { FormMessage } from '../components/FormField.jsx';
 import { useSession } from '../session/SessionContext.jsx';
+import { useTheme } from '../theme/ThemeContext.jsx';
 import './BotAdminFrame.css';
 
 // A health check that hangs counts as no answer.
@@ -41,6 +43,9 @@ async function botAdminAnswers(base) {
 // goal ("manage events", for the 2FA hint) }.
 export default function BotAdminFrame({ bot }) {
   const { user, features } = useSession();
+  // The frame's address carries the site's resolved theme so the bot page can show it; a theme
+  // switch changes the address and the page reloads in the new theme (docs/BOTS.md).
+  const { theme } = useTheme();
   const enabled = Boolean(features[bot.feature]);
   // 'checking' | 'up' | 'down'
   const [state, setState] = useState('checking');
@@ -90,7 +95,7 @@ export default function BotAdminFrame({ bot }) {
       {!blocked && state === 'up' && (
         <iframe
           className="bot-admin-frame__frame"
-          src={`${bot.base}/admin`}
+          src={`${bot.base}/admin?theme=${theme}`}
           title={bot.frameTitle}
         />
       )}
