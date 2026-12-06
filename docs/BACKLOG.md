@@ -723,6 +723,12 @@ entry waits for.
   restore every account deleted since the backup is deleted again and named
   (`scripts/restore.mjs`; docs/DEPLOYMENT.md "Restoring", docs/AUTH.md; the privacy page and the
   account page name the 30-day note).
+- **Theme for the embedded bot pages** — closed by `feat/bot-admin-theme` (decided 2026-12-06):
+  the site publishes `/bot-admin-theme.css` (fixed name, `Cache-Control: no-cache`, built from
+  `tokens.css`, `fonts.css` and `botAdminTheme.css`; the fonts at `/bot-admin-theme/fonts/`) with
+  the component layer under `html.se-embed`, and `BotAdminFrame` adds `?theme=light|dark` to the
+  frame address. Nothing changes visibly until the bots link it (their own task in
+  Seasonal-tokens); the contract is docs/BOTS.md, "Theme for the embedded bot pages".
 - **Price bot admin page inside the site** — closed by `feat/price-bot-admin` (decided 2026-12-06:
   admins only, organisers may not; the owner looked at it on the server the same day): "Manage
   price bot" (`/manage-price-bot`, the bot's `/price-bot-admin/admin` in a frame),

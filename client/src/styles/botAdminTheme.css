@@ -1,0 +1,239 @@
+/* ============================================================
+   File:        botAdminTheme.css
+   Path:        client/src/styles/botAdminTheme.css
+   Project:     Seasonal Entertainment
+   Description: The component layer of /bot-admin-theme.css (docs/BOTS.md, "Theme for the
+                embedded bot pages"; decided 2026-12-06): the site's look for the pages of the
+                embedded bots (Manage events, Manage price bot), applied only under
+                html.se-embed. Not imported by the client: botAdminThemePlugin.js puts it behind
+                tokens.css and fonts.css into the one file the bots load, so the tokens, both
+                themes and the font come from the site's own sources. Every value is a token or
+                the value the site uses for the same element (forms.css, base.css, admin.css and
+                the status pills of GamesPage.css); where the site has no token for one, the
+                comment says which value was taken. The scrollbar follows the theme through
+                color-scheme (tokens.css), as on the site.
+   ============================================================ */
+
+/* The page: the site's background, text and font. */
+html.se-embed body {
+  margin: 0;
+  padding: var(--space-3) var(--space-2);
+  background: var(--page-background);
+  background-attachment: fixed;
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-body);
+  font-size: var(--font-size-body);
+  line-height: 1.5;
+}
+
+html.se-embed *,
+html.se-embed *::before,
+html.se-embed *::after {
+  box-sizing: border-box;
+}
+
+/* Headings: Bold, the title size of the page headers (PageHeader.css); an h2 takes the 1.625rem
+   of a game card's name (GamesPage.css, no token); an h3 keeps the browser's size. */
+html.se-embed h1,
+html.se-embed h2,
+html.se-embed h3 {
+  color: var(--color-text);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.1;
+}
+
+html.se-embed h1 {
+  font-size: var(--font-size-title);
+}
+
+html.se-embed h2 {
+  font-size: 1.625rem;
+}
+
+html.se-embed p {
+  color: var(--color-text);
+}
+
+/* Links stay in the text colour, underlined (base.css). */
+html.se-embed a {
+  color: var(--color-text);
+}
+
+/* A code in running text: the recovery code's look (Keys.css), small enough for a line. */
+html.se-embed code {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+/* Lists and tables as the admin lists (base.css .table). The row hover is the call controls'
+   (callControls.css): the site's tables have none of their own. */
+html.se-embed table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+html.se-embed th,
+html.se-embed td {
+  padding: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+html.se-embed th {
+  font-weight: var(--font-weight-strong);
+}
+
+html.se-embed tbody tr:hover {
+  background: var(--color-surface-2);
+}
+
+/* Buttons: the shape of every site button; a plain button is the secondary one (forms.css). */
+html.se-embed :is(button, .se-btn-primary, .se-btn-danger) {
+  min-height: var(--hit-target);
+  font: inherit;
+  font-weight: var(--font-weight-strong);
+  padding: var(--space-1) 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+html.se-embed button {
+  background: var(--color-glass);
+  color: var(--color-text);
+}
+
+html.se-embed button:hover {
+  background: var(--color-surface-2);
+}
+
+/* The solid pill (forms.css .button). */
+html.se-embed .se-btn-primary {
+  border-color: var(--color-solid);
+  background: var(--color-solid);
+  color: var(--color-on-solid);
+}
+
+html.se-embed .se-btn-primary:hover {
+  background: var(--color-solid);
+}
+
+/* The red control of the call page (callControls.css .call-control--off): red line and text. */
+html.se-embed .se-btn-danger {
+  border-color: var(--color-danger);
+  background: var(--color-glass);
+  color: var(--color-danger);
+}
+
+html.se-embed .se-btn-danger:hover {
+  background: var(--color-surface-2);
+}
+
+html.se-embed :is(button, .se-btn-primary, .se-btn-danger):disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+html.se-embed :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Fields: forms.css, with the same list of types; an unmarked input is a text field. */
+html.se-embed input:not([type]),
+html.se-embed input[type='text'],
+html.se-embed input[type='email'],
+html.se-embed input[type='password'],
+html.se-embed input[type='search'],
+html.se-embed input[type='time'],
+html.se-embed input[type='datetime-local'],
+html.se-embed input[type='number'],
+html.se-embed input[type='url'],
+html.se-embed textarea,
+html.se-embed select {
+  font: inherit;
+  min-height: var(--hit-target);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+html.se-embed input[type='checkbox'],
+html.se-embed input[type='radio'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+
+html.se-embed ::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* A field with a problem: the error colour of the form messages (forms.css). The focus mark
+   above stays on top of it. */
+html.se-embed [aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+html.se-embed :user-invalid {
+  border-color: var(--color-danger);
+}
+
+html.se-embed :is(input, select, textarea):disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* A card on the page (base.css .card). */
+html.se-embed .se-card {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+/* Status pills as on the game cards (GamesPage.css): the surface-2 pill with a coloured word
+   for ok and off, and the autumn pill for a warning (the "Coming soon" one). */
+html.se-embed .se-badge {
+  display: inline-block;
+  padding: 0.3rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-strong);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+html.se-embed .se-badge-ok {
+  color: var(--color-success);
+}
+
+html.se-embed .se-badge-off {
+  color: var(--color-text-muted);
+}
+
+html.se-embed .se-badge-warn {
+  background: var(--color-autumn);
+  color: var(--color-on-season);
+}
+
+html.se-embed .se-muted {
+  color: var(--color-text-muted);
+}
+
+html.se-embed .se-error {
+  color: var(--color-danger);
+}
+
+html.se-embed .se-success {
+  color: var(--color-success);
+}
