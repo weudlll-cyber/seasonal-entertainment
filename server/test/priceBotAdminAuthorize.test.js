@@ -78,9 +78,7 @@ describe('who is let through', () => {
     const res = await authorize(agent);
     expect(res.status).toBe(404);
     expectClean(res);
-    const event = await agent
-      .get('/api/bot-admin/authorize')
-      .set('X-Original-Method', 'GET');
+    const event = await agent.get('/api/bot-admin/authorize').set('X-Original-Method', 'GET');
     expect(event.status).toBe(204);
   });
 

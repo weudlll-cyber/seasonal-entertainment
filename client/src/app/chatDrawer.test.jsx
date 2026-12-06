@@ -2,7 +2,7 @@
 // File:        chatDrawer.test.jsx
 // Path:        client/src/app/chatDrawer.test.jsx
 // Project:     Seasonal Entertainment
-// Description: Guards the chat drawer: the button on every page except /chat, /admin and
+// Description: Guards the chat drawer: the button on every page except /chat, /admin, the bots' pages and
 //              the login or registration page inside the chat's login popup; opening moves
 //              focus in, Escape and the close button close it and focus goes back; the room
 //              picker switches the panel's room and works by keyboard; the browser remembers
@@ -72,7 +72,7 @@ describe('where the chat button is', () => {
     expect(launcher()).toBeInTheDocument();
   });
 
-  it.each(['/chat', '/admin/users'])('not on %s', (path) => {
+  it.each(['/chat', '/admin/users', '/manage-events', '/manage-price-bot'])('not on %s', (path) => {
     renderAt(path);
     expect(screen.queryByRole('button', { name: 'Chat' })).toBeNull();
   });

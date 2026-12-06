@@ -73,7 +73,9 @@ export default function BotAdminFrame({ bot }) {
           <Link to="/account#two-factor">Set it up</Link> to {bot.goal}.
         </p>
       )}
-      {!blocked && state === 'checking' && <p role="status">Connecting to {bot.name.toLowerCase()}…</p>}
+      {!blocked && state === 'checking' && (
+        <p role="status">Connecting to {bot.name.toLowerCase()}…</p>
+      )}
       {!blocked && state === 'down' && (
         <div className="bot-admin-frame__down">
           <FormMessage error={`${bot.name}'s admin page does not answer right now.`} />
@@ -86,7 +88,11 @@ export default function BotAdminFrame({ bot }) {
           forms, so a sandbox would have to allow all three and with them protect nothing,
           while it would still break the bot's confirm dialogs and downloads. */}
       {!blocked && state === 'up' && (
-        <iframe className="bot-admin-frame__frame" src={`${bot.base}/admin`} title={bot.frameTitle} />
+        <iframe
+          className="bot-admin-frame__frame"
+          src={`${bot.base}/admin`}
+          title={bot.frameTitle}
+        />
       )}
     </section>
   );

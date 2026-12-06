@@ -7,7 +7,7 @@
 //              never scrolls; only the main column does, when its page is taller. Staff
 //              accounts without 2FA, and members while the site requires 2FA for everyone, see
 //              a banner leading them to set it up. Every page except /chat, a call page, /admin,
-//              /manage-events and the login or registration page inside the chat's login popup
+//              /manage-events, /manage-price-bot and the login or registration page inside the chat's login popup
 //              (?next=/embed-login…) gets the chat button and drawer (ChatDrawer).
 //              On a call page the sidebar is an icon rail (more room for the stage). Right
 //              after a member's key pair was made, the recovery-code offer opens over the page.
@@ -40,6 +40,9 @@ import Sidebar from './Sidebar.jsx';
 import UpdateNotice from './UpdateNotice.jsx';
 import './Layout.css';
 
+// The bots' pages: their own buttons would be covered by the chat button.
+const BOT_PAGES = ['/manage-events', '/manage-price-bot'];
+
 export default function Layout() {
   const { user } = useSession();
   const { offerRecovery } = useKeys();
@@ -47,12 +50,12 @@ export default function Layout() {
   useSystemNotifications();
   useResumePush(user);
   // The full chat page and a call page (its own chat) have the chat already; the admin area
-  // and Manage events (the bot's page, whose own buttons the chat button would cover) keep the
+  // and the bots' pages (whose own buttons the chat button would cover) keep the
   // screen to themselves; the login popup is a small window for one step.
   const rail = isCallPage(pathname);
   const chatButton =
     pathname !== '/chat' &&
-    pathname !== '/manage-events' &&
+    !BOT_PAGES.includes(pathname) &&
     !rail &&
     !pathname.startsWith('/admin') &&
     !inEmbedLoginFlow(search);

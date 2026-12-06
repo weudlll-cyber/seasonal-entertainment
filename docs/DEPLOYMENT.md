@@ -68,6 +68,7 @@ run (see "Rollback").
 | CoinGecko Demo API key           | —                                                                     | hidden, on a terminal, once; empty: no prices; later with `--coingecko`                                   |
 | Discord login                    | `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`, `DISCORD_CLIENT_SECRET_FILE` | once; the secret from a file or typed hidden; empty: none; later with `--discord` ("Discord login")       |
 | The event bot's admin page       | `BOT_ADMIN_URL`, `BOT_ADMIN_TOKEN_FILE`, `BOT_ADMIN_TOKEN_KEY`        | nginx mode only; empty: none, not asked again; later with `--bot-admin` ("The event bot's admin page")    |
+| The price bot's admin page       | `PRICE_BOT_ADMIN_URL`, `PRICE_BOT_ADMIN_TOKEN_FILE`, `PRICE_BOT_ADMIN_TOKEN_KEY` | nginx mode only; admins only; empty: none, not asked again; later with `--price-bot-admin` ("The price bot's admin page") |
 | Embedded games                   | `BINGO`, `MINI_GAMES`, `RACE`, `CASES` (yes/no)                       | default no; each asked once; later with `--bingo`, `--mini-games`, `--race`, `--cases` ("Embedded games") |
 | The first admin's name and email | `ADMIN_NAME`, `ADMIN_EMAIL`                                           | asked at the end                                                                                          |
 | The first admin's password       | —                                                                     | **always** typed on the terminal, shown as `*`; never from a file or flag                                 |
@@ -116,7 +117,8 @@ goes with `--update` (`--update --coingecko`), not with `--yes`.
 
 To embed the event bot's admin page later, or change or remove it, run
 `sudo ./deploy/install.sh --bot-admin`, or give its keys in an answers file ("The event bot's
-admin page").
+admin page"). The price bot's page (admins only) is the same with `--price-bot-admin` ("The
+price bot's admin page").
 
 ### What it does
 
@@ -375,6 +377,54 @@ host network); the Caddy container's address in the bot's trusted-proxy and allo
 list, since the bot takes the token only from allowed addresses; and the token header added by
 Caddy from a root-only file mounted into the container, never in the Caddyfile in the
 repository.
+
+### The price bot's admin page
+
+The price bot (`stpricebot`, the Seasonal-tokens project) has its own admin page for its groups
+and mining rates. In nginx mode the installer can show it inside the site ("Manage price bot",
+`https://example.org/manage-price-bot`; the bot's page itself at `/price-bot-admin/admin`) for
+**admins only** (decided 2026-12-06; organisers may not), with their site login and no second
+login. It works exactly as the event bot's page above (the same token rules, the same nginx
+location hygiene, the same audit rule; `deploy/install/lib/bot-embed.sh` is the shared part),
+with these differences. The site's side of it is in docs/BOTS.md and docs/AUTH.md.
+
+- **The question and its keys.** The bot's address (`yes` means `http://127.0.0.1:8091`; empty
+  means none, remembered as `PRICE_BOT_ADMIN_URL=none` and not asked again), then the bot's env
+  file (`/etc/stpricebot.env` by default) and the token's key in it
+  (`STPRICEBOT_WEB_ADMIN_TOKEN` by default). Answers-file keys: `PRICE_BOT_ADMIN_URL`,
+  `PRICE_BOT_ADMIN_TOKEN_FILE`, `PRICE_BOT_ADMIN_TOKEN_KEY`. The token is always read from that file; it is
+  never typed. Later: `sudo ./deploy/install.sh --price-bot-admin` (also with `--update`, not with
+  `--yes`; Enter there removes the page).
+- **The installer sets the bot up when it has to** (the one place it writes to another project's
+  file, because the owner does not edit files by hand). When the env file exists but has no
+  `STPRICEBOT_WEB_ADMIN_TOKEN`, the installer asks once (default yes) and then, after its snapshot,
+  **appends** `STPRICEBOT_WEB_ENABLED=1`, a generated token (64 random hex characters, from
+  `openssl rand`, never printed or logged), `STPRICEBOT_WEB_EMBEDDED=1` and
+  `STPRICEBOT_WEB_BASE_PATH=/price-bot-admin` to it, and restarts `stpricebot`. The file's owner
+  and mode (root, 600) and every other line stay as they were: nothing is rewritten, and a key
+  that is already there is never overwritten. If a setting is there with another value (for
+  example another base path), the run says which, changes nothing, and the page is not set up
+  that run (fix the line, or remove it so the installer can write it, then `--price-bot-admin`).
+  Without a terminal (`--yes`, an answers file only) it writes nothing and says how to do it.
+  Answering no is remembered as none. When the file already has a token (the owner's, or an
+  earlier run's) nothing is written; a setting that differs only gets a warning.
+- **The include.** `/etc/seasonal/price-bot-admin-token.conf` (root:root, mode 600), the same
+  way as the event bot's; never printed, never in `install.conf`, `site.env`, the nginx file or a
+  snapshot.
+- **nginx.** `location /price-bot-admin/` (internal auth location `/_seasonal_price_bot_admin_auth`
+  asking `GET /api/price-bot-admin/authorize`), proxying to the bot on `127.0.0.1:8091`, with the
+  same header replacement and hiding as the event bot's location, and its own acting-user
+  variable. `site.env` gets `PRICE_BOT_ADMIN_EMBEDDED=1` while the page is set up.
+- **Afterwards** the installer asks the bot for `/price-bot-admin/health` (a freshly restarted bot
+  gets up to ten seconds) and warns if it does not answer.
+- **`--status`** has a line for it; **`--rollback`** and **`--uninstall`** handle the include and
+  `PRICE_BOT_ADMIN_EMBEDDED` as for the event bot. They do not undo what was appended to the bot's
+  env file (it is not part of a snapshot): those lines are harmless without the nginx location.
+
+**What you should see** after `sudo ./deploy/install.sh --price-bot-admin`, as an admin with 2FA:
+the sidebar's **Manage price bot**, and on it the bot's own page with its group list (with names)
+and the mining rates. An organiser or a member does not get the item and sees "Not allowed" at
+`/manage-price-bot`.
 
 ### Embedded games
 
@@ -788,8 +838,9 @@ sudo ./deploy/install.sh --rollback /var/backups/seasonal-install/<time>
 ```
 
 - `--uninstall` removes the containers, the installer's nginx files (then `nginx -t` and a
-  reload; with them the event bot's admin page locations), the bot's token include
-  `/etc/seasonal/bot-admin-token.conf` and `BOT_ADMIN_EMBEDDED` in `site.env`, the ufw rules it
+  reload; with them the event bot's and the price bot's admin page locations), the bots' token
+  includes `/etc/seasonal/bot-admin-token.conf` and `/etc/seasonal/price-bot-admin-token.conf` and
+  `BOT_ADMIN_EMBEDDED` and `PRICE_BOT_ADMIN_EMBEDDED` in `site.env`, the ufw rules it
   added, its timers and the certbot hook. The remembered answers stay: installing again reads the
   token from the bot's env file again (a typed token is asked again). It **keeps** the data (Docker
   volume `seasonal-site_site-data`), the backups, the secrets and the certificates. Installing
@@ -1164,6 +1215,7 @@ the restored database). What the steps above do not show:
 | LiveKit logs "could not validate external IP"         | a warning at start: it checks its public IP by reaching itself (seen on the first deployment, 2026-11-01); it matters only if audio/video fail          |
 | "no terminal: the first admin was not created"        | run `sudo ./deploy/install.sh --admin` on a terminal                                                                                                    |
 | "the event bot does not answer on …/bot-admin/health" | the bot's env file needs `STANNOUNCEBOT_WEB_EMBEDDED=1` and `STANNOUNCEBOT_WEB_BASE_PATH=/bot-admin`, then a bot restart ("The event bot's admin page") |
+| "the price bot does not answer on …/price-bot-admin/health" | its env file needs `STPRICEBOT_WEB_ENABLED=1`, `STPRICEBOT_WEB_EMBEDDED=1` and `STPRICEBOT_WEB_BASE_PATH=/price-bot-admin`, then `systemctl restart stpricebot` ("The price bot's admin page") |
 | a run stopped half-way                                | fix the cause and run the installer again (it continues), or `--rollback` the printed snapshot                                                          |
 | no outage e-mail, or "could not be sent" on the test  | `journalctl -u seasonal-watchdog.service` (the reason, never the password); the address in Admin → Settings → Alerts; `--outage-mail` for the account   |
 
@@ -1246,7 +1298,10 @@ there: UDP media from outside (the PC's Docker network is not the internet).
 
 Four quick ones run in CI (no root, no Docker): `bash deploy/test/bot-admin-token.test.sh` checks
 how the event bot's token is read from its env file and which tokens nginx can carry ("The
-event bot's admin page", "The token"); `bash deploy/test/discord.test.sh` checks how the Discord
+event bot's admin page", "The token"); `bash deploy/test/price-bot-admin.test.sh` checks the
+price bot's part (its question, the env file writer that never overwrites and keeps the mode, the
+token never shown, the include, the nginx location, `--update` and the options; "The price bot's
+admin page"); `bash deploy/test/discord.test.sh` checks how the Discord
 settings are taken (from a secret file or the terminal, asked once, removed with `--discord`,
 the secret never shown; "Discord login"); `bash deploy/test/update-copy.test.sh` checks the copy
 `--update` makes without backups (where it lands, root only, the newest three kept, a failed
@@ -1469,7 +1524,7 @@ systemctl start seasonal-backup.service && ls /var/backups/seasonal
 | File                                                                       | What                                                                                                                                                                                                                                    |
 | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `deploy/install.sh`                                                        | the one-command installer (entry: options, the install flow)                                                                                                                                                                            |
-| `deploy/install/lib/`                                                      | its parts: prompts, long steps and state, detection, packages, configuration, nginx and its answer for unknown names, the event bot's admin page, firewall, services, automatic security updates, snapshot/status/uninstall, `--update` |
+| `deploy/install/lib/`                                                      | its parts: prompts, long steps and state, detection, packages, configuration, nginx and its answer for unknown names, the event bot's and the price bot's admin pages (`bot-admin.sh`, `price-bot-admin.sh`, the shared `bot-embed.sh`), firewall, services, automatic security updates, snapshot/status/uninstall, `--update` |
 | `deploy/install/answers.example`                                           | the answers file for unattended runs                                                                                                                                                                                                    |
 | `deploy/install/certbot-hook.sh`, `deploy/install/caddy/www.caddy`         | nginx mode: hands renewed certificates on; Caddy mode: the www redirect                                                                                                                                                                 |
 | `deploy/test/`                                                             | the installer's end-to-end tests (`run.sh`, `checks.sh`, `checks-bot-admin.sh`, `stub-bot.py`; systemd Ubuntu containers, Pebble, test DNS)                                                                                             |

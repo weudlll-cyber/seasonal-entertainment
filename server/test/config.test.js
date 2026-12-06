@@ -32,7 +32,9 @@ describe('readConfig', () => {
     expect(readConfig({}).priceBotAdminEmbedded).toBe(false);
     expect(readConfig({ PRICE_BOT_ADMIN_EMBEDDED: '1' }).priceBotAdminEmbedded).toBe(true);
     expect(readConfig({ PRICE_BOT_ADMIN_EMBEDDED: '1' }).botAdminEmbedded).toBe(false);
-    expect(() => readConfig({ PRICE_BOT_ADMIN_EMBEDDED: 'yes' })).toThrow(/PRICE_BOT_ADMIN_EMBEDDED/);
+    expect(() => readConfig({ PRICE_BOT_ADMIN_EMBEDDED: 'yes' })).toThrow(
+      /PRICE_BOT_ADMIN_EMBEDDED/
+    );
   });
 
   it('reads BOT_ADMIN_EMBEDDED as 1 or 0, off by default', () => {
