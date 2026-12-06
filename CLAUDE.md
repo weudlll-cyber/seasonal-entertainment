@@ -22,6 +22,11 @@ These rules apply to every change in this repository, by people and by agents.
 - Adapts and extends the tests. Every test must be able to fail: break the behaviour once on
   purpose, see the test go red, restore.
 - `npm run verify` must be green before a change is called done.
+- Docs-only changes (decided 2026-12-06): when a push or pull request changes only Markdown files
+  and `docs/**`, CI runs only its `docs` job (Prettier on the changed files, gitleaks); the
+  `npm run verify`, `deployment files` and `security` jobs report as skipped. Its first job,
+  `changed paths`, decides this with `git diff` against the base, and runs every job when it
+  cannot tell. CodeQL (`codeql.yml`) is unchanged.
 - Before a task's first push, and after every red security job, run `npm audit --audit-level=high`
   locally and fix what it reports in the same push (K132 of seasonal-kit v0.44.1, decided
   2026-12-01).
