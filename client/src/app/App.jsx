@@ -65,6 +65,7 @@ const EmbedSharedCallPage = lazyPage(() => import('../embed/EmbedSharedCallPage.
 const InfoEditorPage = lazyPage(() => import('../admin/InfoEditorPage.jsx'));
 const InfoPage = lazyPage(() => import('../pages/InfoPage.jsx'));
 const ManageEventsPage = lazyPage(() => import('../pages/ManageEventsPage.jsx'));
+const ManagePriceBotPage = lazyPage(() => import('../pages/ManagePriceBotPage.jsx'));
 const PricesPage = lazyPage(() => import('../prices/PricesPage.jsx'));
 
 // Test-only pages: routed by the Vite dev server only. In a production build DEV is false, so
@@ -194,6 +195,14 @@ export default function App() {
                 element={
                   <RequireUser role="organiser">
                     <ManageEventsPage />
+                  </RequireUser>
+                }
+              />
+              <Route
+                path="manage-price-bot"
+                element={
+                  <RequireUser role="admin">
+                    <ManagePriceBotPage />
                   </RequireUser>
                 }
               />

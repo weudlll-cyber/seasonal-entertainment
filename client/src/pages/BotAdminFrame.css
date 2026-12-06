@@ -1,13 +1,13 @@
 /* ============================================================
-   File:        ManageEventsPage.css
-   Path:        client/src/pages/ManageEventsPage.css
+   File:        BotAdminFrame.css
+   Path:        client/src/pages/BotAdminFrame.css
    Project:     Seasonal Entertainment
-   Description: Manage events (ManageEventsPage.jsx): the page fills the main column below the
-                banners (Layout.css), and the event bot's admin frame takes all of it below the
-                title.
+   Description: A bot's admin page inside the site (BotAdminFrame.jsx: Manage events and Manage
+                price bot): the page fills the main column below the banners (Layout.css), and
+                the bot's frame takes all of it below the title.
    ============================================================ */
 
-.manage-events {
+.bot-admin-frame {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -16,11 +16,11 @@
   padding: var(--space-3) var(--space-2);
 }
 
-.manage-events h1 {
+.bot-admin-frame h1 {
   margin: 0;
 }
 
-.manage-events__down {
+.bot-admin-frame__down {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -28,7 +28,7 @@
 }
 
 /* The bot's page scrolls inside its frame; a floor keeps it usable on a short window. */
-.manage-events__frame {
+.bot-admin-frame__frame {
   flex: 1;
   width: 100%;
   min-height: 24rem;
