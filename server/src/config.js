@@ -185,6 +185,9 @@ export function readConfig(env = process.env) {
     // page"): the host's nginx asks GET /api/bot-admin/authorize before every request to it.
     // Off: that route answers 404 and the sidebar has no "Manage events".
     botAdminEmbedded: readOnOff(env.BOT_ADMIN_EMBEDDED, 'BOT_ADMIN_EMBEDDED'),
+    // The same for the price bot's admin page at /price-bot-admin/ (admins only; GET
+    // /api/price-bot-admin/authorize; the sidebar's "Manage price bot").
+    priceBotAdminEmbedded: readOnOff(env.PRICE_BOT_ADMIN_EMBEDDED, 'PRICE_BOT_ADMIN_EMBEDDED'),
     // The embedded games at /games/<slug> (games/embedded.js; docs/AUTH.md, "Embedded games"):
     // the host's nginx asks GET /api/games/<slug>/authorize who the visitor is; each game reads
     // the account-changes feed (deleted, locked, unlocked, rights; accounts/accountChanges.js)

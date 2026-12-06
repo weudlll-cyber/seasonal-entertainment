@@ -16,7 +16,9 @@
 //              embedded chat on approved foreign sites (embed/) adds its CSP,
 //              its token check and its routes; prices and bot events (bots/) are read-only public
 //              reads; /api/bot-admin/authorize lets staff through to the event bot's admin page
-//              (bots/adminAuthorizeRoutes.js, only with BOT_ADMIN_EMBEDDED=1);
+//              (bots/adminAuthorizeRoutes.js, only with BOT_ADMIN_EMBEDDED=1) and
+//              /api/price-bot-admin/authorize admins through to the price bot's
+//              (PRICE_BOT_ADMIN_EMBEDDED=1);
 //              /api/games/<slug>/authorize and the account-changes feed serve the embedded
 //              games, Bingo, Mini Games, the race and Cases (games/embeddedRoutes.js, each only while
 //              in GAMES_EMBEDDED); /api/push is a member's web push switch, and a call going
@@ -33,7 +35,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import { bootstrapRoutes } from './accounts/bootstrap.js';
-import { botAdminRoutes } from './bots/adminAuthorizeRoutes.js';
+import { botAdminRoutes, priceBotAdminRoutes } from './bots/adminAuthorizeRoutes.js';
 import { botRoutes } from './bots/routes.js';
 import { referenceRoutes } from './reference/routes.js';
 import { createReferenceSync } from './reference/sync.js';
@@ -188,6 +190,7 @@ export function createApp({
   api.use('/bot-events', bots.events);
   // The host's nginx asks this before every request to the event bot's admin page (/bot-admin/).
   api.use('/bot-admin', botAdminRoutes(db, config));
+  api.use('/price-bot-admin', priceBotAdminRoutes(db, config));
   api.use('/reference-prices', referenceRoutes(db, config));
   // The embedded games' sign-in and account feed (games/embeddedRoutes.js), before the list.
   api.use('/games', embeddedGameRoutes(db, config, chat.images.url));
