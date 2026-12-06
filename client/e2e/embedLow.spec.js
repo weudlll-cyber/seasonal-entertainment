@@ -189,7 +189,13 @@ test('a voice message in the low chat has a play button of 24 px or more, the la
   await expect(recording.getByText('0:01')).toBeVisible();
   await recording.getByRole('button', { name: 'Stop' }).click();
   await speaker.getByRole('button', { name: 'Send voice message' }).click();
-  await expect(speaker.getByRole('group', { name: 'Voice message', exact: true })).toBeVisible();
+  // In the room's list: for a moment the sent preview ("Voice message to send") holds a voice
+  // group of its own beside the sent message, and a page-wide match found two (a CI flake).
+  await expect(
+    speaker
+      .getByRole('list', { name: 'Messages in Voice strip' })
+      .getByRole('group', { name: 'Voice message', exact: true })
+  ).toBeVisible();
 
   await page.goto('/games/test-game/');
   const chat = await frameOf(page, '/embed/chat?room=voicestrip', {
