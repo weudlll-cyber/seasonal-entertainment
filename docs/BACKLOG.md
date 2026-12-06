@@ -726,7 +726,7 @@ entry waits for.
 - **Price bot admin page inside the site** — built by `feat/price-bot-admin`, for the owner to look
   at before it is merged (decided 2026-12-06: admins only, organisers may not): "Manage price bot"
   (`/manage-price-bot`, the bot's `/price-bot-admin/admin` in a frame), `GET
-  /api/price-bot-admin/authorize` (`allow('admin')`, audit `price_bot_admin.change`, off unless
+/api/price-bot-admin/authorize` (`allow('admin')`, audit `price_bot_admin.change`, off unless
   `PRICE_BOT_ADMIN_EMBEDDED=1`), the installer's `--price-bot-admin` (the question, the nginx
   location, the token include, and the bot's env file set up when it has no token: appended,
   never overwritten, `stpricebot` restarted). Shared with the event bot's page: the server's
