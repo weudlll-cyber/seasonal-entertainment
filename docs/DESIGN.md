@@ -101,6 +101,11 @@ The service worker (`client/src/app/sw.js`, served as `/sw.js` with the shared p
 (docs/CALLS.md, "Push when a call starts"): it caches nothing, so every page and answer still
 comes from the network and an update reaches visitors as before ("Speed").
 
+The embedded bot pages (Manage events, Manage price bot) take this look from `/bot-admin-theme.css`:
+the same tokens in both themes, the same font, and a small component layer under `html.se-embed`
+(`client/src/styles/botAdminTheme.css`; the contract is in docs/BOTS.md, "Theme for the embedded bot
+pages"). Its text pairs are measured like the rest, 4.5:1 in both themes, by a test.
+
 ## Speed
 
 Measured on the production build, and kept by `client/e2e/speed.spec.js` and

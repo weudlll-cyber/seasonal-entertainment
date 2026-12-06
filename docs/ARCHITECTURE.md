@@ -524,6 +524,9 @@ client/                    React + Vite client
   public/theme-init.js     sets the theme before the first paint (external: strict CSP)
   src/app/sw.js            the service worker; served as /sw.js with shared/localPath.js in
                            front of it (serviceWorkerPlugin.js, beside vite.config.js)
+  src/styles/botAdminTheme.css  the component layer of /bot-admin-theme.css, the bot pages'
+                           stylesheet that botAdminThemePlugin.js (beside vite.config.js)
+                           builds from the tokens, the fonts and this file (docs/BOTS.md)
   src/assets/              logo, season marks, fonts (woff2)
   src/assets/seasons/source/  original season marks, input of build-season-marks.mjs
   src/test/setup.js        Vitest setup
