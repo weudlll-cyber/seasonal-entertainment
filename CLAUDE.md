@@ -19,9 +19,24 @@ These rules apply to every change in this repository, by people and by agents.
 ## Every change
 
 - Updates docs, comments and file headers in the same commit.
-- Adapts and extends the tests. Every test must be able to fail: break the behaviour once on
-  purpose, see the test go red, restore.
-- `npm run verify` must be green before a change is called done.
+- Adapts and extends the tests. A test that guards security must be able to fail: break the
+  behaviour once on purpose, see the test go red, restore. That covers sign-in and sessions, 2FA
+  and recovery codes, roles and rights (the team-only and admin-only routes and the bot-admin
+  authorize routes included), encryption and private messages, CSRF, Origin and proxy trust,
+  account deletion and personal data. Everywhere else a new test needs no sabotage run
+  (decided 2026-12-06).
+- Nightly mutation testing is to cover the tests without a sabotage run (planned, not built;
+  [docs/BACKLOG.md](docs/BACKLOG.md)).
+- Locally, before each push: lint and format check of the touched files
+  (`npx eslint <files>`, `npx prettier --check <files>`) and the fast tests of the touched
+  workspace(s) (`shared`, `server`, `client`) with the dot reporter. A browser spec only when the
+  change touches what that spec checks (a UI text, test id, route or event wording: search
+  `client/e2e/`), that one spec (`npm run test:e2e -- <spec> --reporter=dot`), never the whole
+  suite.
+- The full `npm run verify` runs on GitHub through a draft pull request, opened with the
+  branch's first push. A change is done when the pull request's CI run on its last push is
+  green. Never run the full verify locally, unless a GitHub run is red and its log cannot
+  explain why (decided 2026-11-23 and 2026-12-06).
 - Docs-only changes (decided 2026-12-06): when a push or pull request changes only Markdown files
   and `docs/**`, CI runs only its `docs` job (Prettier on the changed files, gitleaks); the
   `npm run verify`, `deployment files` and `security` jobs report as skipped. Its first job,
@@ -87,6 +102,15 @@ Spend fewer tokens without testing or checking less: the saving rules of Seasona
 - Read large files by searching first and reading only the lines needed.
 - Never re-run a check on an unchanged tree.
 - A flaky test is fixed at its cause the first time it flakes, not re-run.
+
+## Reports
+
+A task's report is short by default (decided 2026-12-06):
+
+- The commits, the CI run id and its result, what was checked locally, the open questions.
+- A per-file line table (before, after) only for files that grew by more than 30 lines or
+  crossed 300 lines.
+- Removed, moved out, and noticed but left alone: one short list each.
 
 ## Where things are
 

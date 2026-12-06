@@ -158,7 +158,8 @@ From DEPLOYMENT.md, "Embedded games"; this site's installer only prepares the se
 - [ ] The tests of section 2 extended; each broken once on purpose and seen red
 - [ ] `deploy/test/games.test.sh` green, with Docker
 - [ ] ARCHITECTURE, AUTH, CHAT, EMBED, GAME-INTEGRATION, DEPLOYMENT, BACKLOG updated
-- [ ] `npm run verify` green; the pull request's checks green
+- [ ] The touched workspaces' tests green locally; the pull request's checks (`npm run verify`
+      among them) green
 - [ ] After the merge: `<KEY>=yes` (or `--<slug>`), the room seen after the start
 - [ ] Admin → Games card; Admin → Users "May host" boxes; Admin → Embedding only for another
       origin

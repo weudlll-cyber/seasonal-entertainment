@@ -739,4 +739,5 @@ branch and backlog entry.
 4. A game that lives in its own repository (like the race game) is connected from the games
    hub by link or embed; it keeps its own server and ports.
 5. Extend tests (unit and, where a page is visible to users, the browser test), update this
-   file and the backlog, run `npm run verify`.
+   file and the backlog, run the touched workspaces' tests; the draft pull request's CI runs
+   `npm run verify` (CLAUDE.md, "Every change").
