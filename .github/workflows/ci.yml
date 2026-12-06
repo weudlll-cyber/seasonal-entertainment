@@ -35,10 +35,12 @@
 #              on package-lock.json (fails from CVSS 7). CodeQL runs in codeql.yml.
 #              Docs-only changes (decided 2026-12-06): a first job, "changed paths", diffs the
 #              change against its base (a pull request's base branch, a push's previous commit,
-#              or the commit given by hand). When only Markdown files and docs/** changed, only
-#              the "docs" job runs (Prettier on the changed files, gitleaks); the three jobs
+#              or the commit given by hand). When only Markdown files at the root, docs/**,
+#              reports/** and .github/**/*.md changed, only the "docs" job runs (Prettier on the changed files, gitleaks); the three jobs
 #              above are skipped, which still reports a result for a check a branch rule
-#              requires. Without a base, or when the diff fails, every job runs.
+#              requires. Any other path runs every job, a .md under server/, client/, shared/
+#              or deploy/ included (the server reads server/src/info/seed/*.md at runtime).
+#              Without a base, or when the diff fails, every job runs.
 # ============================================================
 
 name: CI
@@ -107,10 +109,12 @@ jobs:
           all=$(git diff --name-only "$base" HEAD) || exit 0
           echo "$all"
           if [ -z "$all" ]; then echo "Nothing changed: every job runs."; exit 0; fi
-          # Anything that is neither Markdown nor under docs/ needs the full checks.
+          # Docs are only: Markdown at the root, docs/**, reports/** and .github/**/*.md. Any
+          # other path needs the full checks, a .md included: the server reads
+          # server/src/info/seed/*.md at runtime as the site's info pages (seed.js).
           # A here-string, not a pipe: under pipefail, grep -q closing early could fail the
           # pipe and wrongly count the change as docs-only.
-          if grep -qvE '(\.md$|^docs/)' <<< "$all"; then exit 0; fi
+          if grep -qvE '^([^/]+\.md|docs/.*|reports/.*|\.github/.*\.md)$' <<< "$all"; then exit 0; fi
           echo "docs_only=true" >> "$GITHUB_OUTPUT"
           # The files still there (not deleted), for the docs job's format check.
           {

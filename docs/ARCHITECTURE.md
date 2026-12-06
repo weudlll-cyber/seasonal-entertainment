@@ -445,8 +445,9 @@ bytes, GHSA-27r3-jxmh-p828, fixed in body-parser 2.4.0, which the lockfile now h
 .github/workflows/ci.yml   CI: npm run verify; a failed browser test's trace and screenshot
                            uploaded as the artefact playwright-test-results (7 days); the
                            deployment files; security (gitleaks, npm audit, osv-scanner);
-                           a change of only Markdown and docs/** runs only the docs job
-                           (Prettier on the changed files, gitleaks)
+                           a change of only root Markdown, docs/**, reports/** and
+                           .github/**/*.md runs only the docs job (Prettier on the changed
+                           files, gitleaks); any other .md (server/src/info/seed/) is code
 .github/workflows/codeql.yml  CodeQL scanning of the JavaScript (pushes, pull requests, weekly)
 .gitleaksignore            gitleaks findings checked and accepted, by fingerprint with a reason
 renovate.json              dependency update PRs by Renovate (docs/DEPLOYMENT.md, "Dependency
