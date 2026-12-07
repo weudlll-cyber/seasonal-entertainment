@@ -35,14 +35,14 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@vitest/coverage-v8": "5.1.2",
     "axe-core": "4.14.1",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-react-hooks": "7.1.1",
-    "globals": "17.14.0",
-    "prettier": "3.10.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
     "svgo": "4.1.0"
   },
   "overrides": {
