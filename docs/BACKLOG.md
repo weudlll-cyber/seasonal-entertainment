@@ -58,11 +58,11 @@ entry waits for.
 
 ### Known limits
 
-- **No pins in a game's opened chat** — the chat embedded in a game shows no pin bar in any size
-  (decided 2026-12-07; docs/CHAT.md, "Pinned messages"): the frame cannot tell a game's docked
-  chat from an opened chat window, only the strip under 120 px. A game that says which one it
-  frames (for example a query parameter on its opened chat) would let the opened one show pins;
-  not built.
+- **Show the pin bar in a game's opened chat window** — the chat embedded in a game shows no pin
+  bar in any size (docs/CHAT.md, "Pinned messages"): the frame cannot tell a game's docked chat
+  from an opened chat window, only the strip under 120 px. Needs a kit change, so the opened
+  window says which it is (for example a query parameter); to be done in a later kit round
+  (decided 2026-12-07).
 - **Game results need each game's address** — the site asks each embedded game for a member's
   results at the origin named in `GAMES_LOCAL_ORIGINS` (docs/GAME-INTEGRATION.md, section 7);
   the installer does not set it, and in production the site's container cannot reach
