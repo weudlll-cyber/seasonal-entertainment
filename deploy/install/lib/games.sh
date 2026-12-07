@@ -64,12 +64,14 @@ ask_games() {
 # "A game's health address"; decided 2026-11-25): where the game documents a public listing of
 # its own server, that (Bingo's open-rounds; Mini Games' readyz, decided 2026-12-04: public, 200
 # while its database answers and 503 otherwise, where open-rounds is cached for 30 s and could
-# answer 200 during an outage); otherwise its start page, which the route proxies to the game's
-# server too.
+# answer 200 during an outage; Seasonal Race's api/health, decided 2026-12-07: public, 200 while
+# up and 503 when its account store cannot be read); otherwise its start page, which the route
+# proxies to the game's server too.
 game_health_path() {
   case "$1" in
     bingo) echo /games/bingo/api/public/open-rounds ;;
     mini-games) echo /games/mini-games/readyz ;;
+    race) echo /games/race/api/health ;;
     *) echo "/games/$1/" ;;
   esac
 }

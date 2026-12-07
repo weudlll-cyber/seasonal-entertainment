@@ -120,6 +120,14 @@ if [[ "$envs" == *'WATCH_GAMES=bingo=https://se.test/games/bingo/api/public/open
 else
   bad "watched games: $envs"
 fi
+# Every game's health address, the race's own included (decided 2026-12-07), and the start page
+# for a game without one.
+health="$(game_health_path bingo) $(game_health_path mini-games) $(game_health_path race) $(game_health_path cases)"
+if [[ "$health" == '/games/bingo/api/public/open-rounds /games/mini-games/readyz /games/race/api/health /games/cases/' ]]; then
+  ok 'each game has its health address, the start page where it documents none'
+else
+  bad "health addresses: $health"
+fi
 CALLS_DOMAIN=''
 # shellcheck disable=SC2034 # likewise
 BINGO=no MINI_GAMES=no CASES=no
