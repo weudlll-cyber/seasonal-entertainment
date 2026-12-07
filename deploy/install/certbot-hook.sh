@@ -30,7 +30,9 @@ if [[ "$lineage" == */seasonal-calls ]] && ! cmp -s "$lineage/fullchain.pem" "$C
   install -m 600 "$lineage/privkey.pem" "$CERT_DIR/privkey.pem"
   install_dir="$(sed -n 's/^INSTALL_DIR=//p' "$STATE_FILE" 2>/dev/null | tail -n 1)"
   # Restarted only when it runs: on the first install the certificate comes before LiveKit.
-  if [[ -n "$install_dir" ]] && docker ps --format '{{.Names}}' | grep -qx 'seasonal-calls-livekit-1'; then
+  # grep reads a process substitution, not a pipe: under pipefail, grep -q stopping at the match
+  # could kill docker with SIGPIPE and turn the match into a failure (SC2337).
+  if [[ -n "$install_dir" ]] && grep -qx 'seasonal-calls-livekit-1' < <(docker ps --format '{{.Names}}'); then
     (cd "$install_dir/deploy/calls" && docker compose --progress quiet restart livekit >/dev/null)
   fi
 fi

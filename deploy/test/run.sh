@@ -275,7 +275,9 @@ no_http_answer() {
 }
 http_answer() { ! no_http_answer; }
 
-output_has() { tail -n +"$1" "$RESULTS" | grep -qF -- "$2"; }
+# grep reads a process substitution, not a pipe: under pipefail, grep -q stopping at the match
+# could kill tail with SIGPIPE and turn the match into a failure (SC2337).
+output_has() { grep -qF -- "$2" < <(tail -n +"$1" "$RESULTS"); }
 output_lacks() { ! output_has "$@"; }
 
 # The encrypted backups on the server.

@@ -300,8 +300,10 @@ install_all() {
   ensure_base_tools
   ensure_docker
   setup_auto_updates
+  # grep reads a process substitution, not a pipe: under pipefail, grep -q stopping at the match
+  # could kill docker with SIGPIPE and turn the match into a failure (SC2337).
   [[ "$MODE" == caddy ]] || local_port_free "$SITE_LOCAL_PORT" ||
-    docker ps --format '{{.Names}}' | grep -qx seasonal-site-site-1 ||
+    grep -qx seasonal-site-site-1 < <(docker ps --format '{{.Names}}') ||
     die "port $SITE_LOCAL_PORT is taken on this server; the site needs it on 127.0.0.1"
   write_site_env
   write_outage_smtp

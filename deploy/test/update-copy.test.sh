@@ -60,7 +60,7 @@ compose_site() {
   local dir made
   [[ -z "${COPY_FAILS:-}" ]] || return 1
   case "$1" in
-    cp) cp -r "$container${2#site:}" "$3" ;;
+    cp) cp -R "$container${2#site:}" "$3" ;;
     exec)
       if [[ " $* " == *" rm -rf "* ]]; then
         rm -rf "$container${*: -1}"
