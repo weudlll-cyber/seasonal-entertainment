@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: The shell's stroke icons (24 px grid, drawn in currentColor so they follow the
 //              theme). Decorative: the control around each icon carries the text or label. Also the
-//              chat's toggles (star, bell, bell-off: ToggleButton) and the call controls
+//              chat's toggles (star, bell, bell-off: ToggleButton), its pins (pin, the arrows)
+//              and the call controls
 //              (microphone, camera, screen, hand, sound, sound off, leave, record) and the call
 //              view inside a game's "Open the call page" (external), so every icon on the site
 //              shares one stroke width.
@@ -31,6 +32,11 @@ const PATHS = {
   menu: 'M4 7h16M4 12h16M4 17h16',
   close: 'M6 6l12 12M18 6 6 18',
   chevron: 'M7 10l5 5 5-5',
+  // The pin bar's previous and next pin (chat/PinBar.jsx).
+  chevronLeft: 'M14 7l-5 5 5 5',
+  chevronRight: 'M10 7l5 5-5 5',
+  // A push pin: a pinned chat message (chat/PinBar.jsx, ChatMessage.jsx).
+  pin: 'M9 4.5h6M10 4.5v5l-3 3.5h10l-3-3.5v-5M12 13v7',
   star: 'M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z',
   // A loudspeaker: the organisers' Site banner item.
   megaphone: 'M4 10v4h3l7 4.5v-13L7 10ZM17 9.5a3.5 3.5 0 0 1 0 5M7 14l1.5 5h2.5l-1.3-5',

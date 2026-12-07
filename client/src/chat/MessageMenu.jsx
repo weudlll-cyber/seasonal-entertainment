@@ -6,7 +6,8 @@
 //              with its actions in a keyboard-operable menu (MenuButton) — the same actions,
 //              permissions and server routes as the former row of links under each message:
 //              Report for everyone; for moderators Hide and Ban (both ask first), Mute 10 min /
-//              1 h / 24 h, Remove file, Remove preview. Also a direct message's Report.
+//              1 h / 24 h, Remove file, Remove preview, Pin or Unpin (the room's pin bar,
+//              PinBar.jsx). Also a direct message's Report.
 // ============================================================
 
 import MenuButton from './MenuButton.jsx';
@@ -34,6 +35,9 @@ export function roomMessageActions(message, moderator, onAction) {
     items.push({ label: 'Remove file', run: act('file/remove') });
   }
   if (message.preview) items.push({ label: 'Remove preview', run: act('preview/remove') });
+  items.push(
+    message.pinned ? { label: 'Unpin', run: act('unpin') } : { label: 'Pin', run: act('pin') }
+  );
   return items;
 }
 

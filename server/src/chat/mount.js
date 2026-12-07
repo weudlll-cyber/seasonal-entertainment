@@ -3,10 +3,10 @@
 // Path:        server/src/chat/mount.js
 // Project:     Seasonal Entertainment
 // Description: The whole chat area behind one call: rooms and messages, unread counters,
-//              favourites, the member search, direct messages, moderation, the sticker/GIF library,
-//              link previews, members' file uploads, the live WebSocket and the retention job. The
-//              rest of the server knows only mountChat() and the handle it returns (docs/CHAT.md,
-//              "Server: mountChat()").
+//              favourites, the member search, direct messages, moderation and pins, the
+//              sticker/GIF library, link previews, members' file uploads, the live WebSocket and
+//              the retention job. The rest of the server knows only mountChat() and the handle it
+//              returns (docs/CHAT.md, "Server: mountChat()").
 // ============================================================
 
 import express from 'express';
@@ -41,6 +41,7 @@ import { addMessage, addSystemMessage } from './messages.js';
 import { memberRoutes } from './memberRoutes.js';
 import { ChatHub } from './hub.js';
 import { adminChatRoomRoutes, chatModerationRoutes } from './moderationRoutes.js';
+import { chatPinRoutes } from './pins.js';
 import { startChatRetention } from './retention.js';
 import { chatRoutes } from './routes.js';
 import { ensureGameRooms, seedChatRooms } from './seed.js';
@@ -111,6 +112,7 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
   api.use('/chat/direct-reports', reports.moderator);
   api.use('/chat', previewModerationRoutes(db, hub));
   api.use('/chat', chatModerationRoutes(db, hub));
+  api.use('/chat', chatPinRoutes(db, hub));
   api.use('/chat', mediaRoutes(db));
   api.use('/chat', uploadRoutes(db, config, hub, embedOrigins));
   api.use('/admin/chat/rooms', adminChatRoomRoutes(db, hub));

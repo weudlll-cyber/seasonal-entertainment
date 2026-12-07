@@ -1,0 +1,93 @@
+/* ============================================================
+   File:        ChatPins.css
+   Path:        client/src/chat/ChatPins.css
+   Project:     Seasonal Entertainment
+   Description: Pinned messages (docs/CHAT.md, "Pinned messages"): the slim pin bar under an
+                opened room's header (PinBar.jsx), one line high with its arrows; the small pin
+                mark beside a pinned message's time (inline, no extra height); and the message
+                a jump landed on, outlined for a moment. Colours from the chat's tokens
+                (ChatPanel.css), so light and dark follow the site.
+   ============================================================ */
+
+.se-chat .chat-pins {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0 0.25rem;
+  border: 1px solid var(--chat-border);
+  border-left: 3px solid var(--chat-accent);
+  border-radius: var(--chat-radius);
+  background: var(--chat-bg);
+}
+
+/* The current pin: its whole width is the jump target. */
+.se-chat .chat-pins__jump {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--chat-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.se-chat .chat-pins__line {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.se-chat .chat-pins__count {
+  flex: none;
+  color: var(--chat-muted);
+  font-size: 0.875em;
+  white-space: nowrap;
+}
+
+.se-chat .chat-pins__step {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--chat-radius);
+  background: none;
+  color: var(--chat-text);
+  cursor: pointer;
+}
+
+.se-chat .chat-pins__jump:hover,
+.se-chat .chat-pins__step:hover {
+  background: var(--chat-border);
+}
+
+/* Inside the controls, so the bar's edge never cuts the focus ring. */
+.se-chat .chat-pins__jump:focus-visible,
+.se-chat .chat-pins__step:focus-visible {
+  outline: 2px solid var(--chat-accent);
+  outline-offset: -2px;
+}
+
+/* A pinned message's mark, inline in its meta line. */
+.se-chat .chat-pin-mark {
+  display: inline-flex;
+  align-self: center;
+  color: var(--chat-accent);
+}
+
+/* The message a jump landed on. */
+.se-chat .chat-message--focus {
+  outline: 2px solid var(--chat-accent);
+  outline-offset: -2px;
+}

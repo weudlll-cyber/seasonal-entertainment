@@ -58,6 +58,11 @@ entry waits for.
 
 ### Known limits
 
+- **No pins in a game's opened chat** — the chat embedded in a game shows no pin bar in any size
+  (decided 2026-12-07; docs/CHAT.md, "Pinned messages"): the frame cannot tell a game's docked
+  chat from an opened chat window, only the strip under 120 px. A game that says which one it
+  frames (for example a query parameter on its opened chat) would let the opened one show pins;
+  not built.
 - **Game results need each game's address** — the site asks each embedded game for a member's
   results at the origin named in `GAMES_LOCAL_ORIGINS` (docs/GAME-INTEGRATION.md, section 7);
   the installer does not set it, and in production the site's container cannot reach
@@ -113,6 +118,11 @@ entry waits for.
 
 ## PART TWO — closed
 
+- **Pinned messages in chat rooms** — built on `feat/chat-pins` (decided 2026-12-07;
+  docs/CHAT.md, "Pinned messages"): organisers and admins pin and unpin room messages; everyone
+  who reads the room pages through the pins in a slim bar over the opened chat and jumps to each,
+  an older one through the page around it; a pinned message outlives the retention until
+  unpinned; no pin bar in the chat embedded in a game.
 - **Voice messages in chat rooms and direct messages** — built on `feat/voice-messages` (decided
   2026-12-02; docs/CHAT.md, "Voice messages"): members record and send them, rooms and direct
   messages switched separately, a site setting for the longest length (default 20 minutes), played

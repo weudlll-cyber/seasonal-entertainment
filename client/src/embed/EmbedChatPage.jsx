@@ -22,7 +22,9 @@
 //              (UpdateNotice.jsx). In a frame under 120 px high (a game's docked strip, useLowFrame)
 //              the low form: the newest messages and the input, a channel picker in its row
 //              instead of the tabs, "Open the chat page" beside it (ChatPageLink), no account line
-//              for a member, and for private messages a link to the chat page.
+//              for a member, and for private messages a link to the chat page. No pin bar in
+//              any size (docs/CHAT.md, "Pinned messages"): the frame cannot tell a game's docked
+//              chat from an opened chat window, so pins show on the site's own chat only.
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
@@ -169,6 +171,7 @@ export default function EmbedChatPage() {
               onRoom={setShownRoom}
               variant="compact"
               voice={false}
+              pins={false}
               low={low}
               lead={lead}
               files={!foreign || (Boolean(user) && embedUploads())}

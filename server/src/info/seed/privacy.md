@@ -54,7 +54,9 @@ This list describes what the website's software actually stores.
   an account named in it is deleted.
 - **Chat messages**: the text, the room, the author's name (account name or guest name) and
   the time. Deleted automatically after 90 days (the configured retention period), and at once
-  when the author's account is deleted.
+  when the author's account is deleted. A message a moderator has pinned in its room is kept,
+  with its file and link preview, for as long as it stays pinned; once unpinned, the 90 days
+  apply again.
 - **Guest names in the chat**: a guest who writes or reports a message gets a random name such
   as "Guest-k7m2qa", kept with that guest's session. The name is released 30 days after it was
   last used.

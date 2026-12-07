@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: /api/chat for everyone (guests included): the rooms this viewer may read,
 //              a room's recent messages (or, with ?after=<id>, those newer than that id: the
-//              catch-up after a live connection subscribed), sending (room write access, what
+//              catch-up after a live connection subscribed; with ?around=<id>, a page around that
+//              message: the jump to a pinned message), sending (room write access, what
 //              may be sent: messageInput.js; mute/ban, per-sender rate limit, per-IP limits
 //              for guests; a guest gets a unique guest name on the first message or report),
 //              and reporting
@@ -21,7 +22,7 @@ import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
 import { queryId } from '../http/validate.js';
-import { addMessage, findMessage, listMessages } from './messages.js';
+import { addMessage, findMessage, listAround, listMessages } from './messages.js';
 import { withAuthorSteps } from './authorSteps.js';
 import { storeMentions, withMentions } from './mentions.js';
 import { readMessageInput } from './messageInput.js';
@@ -89,8 +90,17 @@ export function chatRoutes(db, config, hub, previews, allowMessage) {
     });
   });
 
+  // ?around=<id>: the page around that message (a jump to a pinned one); 404 when this reader
+  // may not see it there. newest: the page reaches the room's newest message.
   router.get('/rooms/:slug/messages', allow('public'), loadRoom, (req, res) => {
     const moderator = isModerator(chatViewer(req));
+    const aroundId = queryId(req.query.around);
+    if (aroundId !== undefined) {
+      const page = listAround(db, req.room, aroundId, { moderator });
+      if (!page) return sendError(res, 404, 'not_found', 'No such message.');
+      const messages = withAuthorSteps(db, withMentions(db, page.messages));
+      return res.json({ ok: true, messages, newest: page.newest });
+    }
     const afterId = queryId(req.query.after);
     const messages = listMessages(db, req.room, { moderator, afterId });
     res.json({ ok: true, messages: withAuthorSteps(db, withMentions(db, messages)) });
