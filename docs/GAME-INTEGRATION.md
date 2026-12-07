@@ -303,7 +303,9 @@ login and no cookie, and e-mails when it stops answering (DEPLOYMENT.md, "An e-m
 site is down"). Today: Bingo at `/games/bingo/api/public/open-rounds` (its public open-rounds
 listing); Mini Games at `/games/mini-games/readyz` (public, no cookie or proxy secret, 200 while
 its database answers and 503 otherwise; chosen over open-rounds, which is cached for 30 s and
-could answer 200 during an outage; decided 2026-12-04); every other game at its start page
+could answer 200 during an outage; decided 2026-12-04); Seasonal Race at `/games/race/api/health`
+(public, no cookie or proxy secret, 200 while up, 503 when its account store cannot be read;
+added 2026-12-07); every other game at its start page
 `/games/<slug>/`, until it documents a lighter address of its own. A game that adds one tells the website, which changes `game_health_path`
 (`deploy/install/lib/games.sh`) and this section; the watchdog needs nothing else.
 
