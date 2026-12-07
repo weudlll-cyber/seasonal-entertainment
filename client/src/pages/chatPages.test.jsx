@@ -163,7 +163,7 @@ describe('chat page', () => {
       within(item)
         .getAllByRole('menuitem')
         .map((b) => b.textContent)
-    ).toEqual(['Report', 'Hide', 'Mute 10 min', 'Mute 1 h', 'Mute 24 h', 'Ban']);
+    ).toEqual(['Report', 'Hide', 'Mute 10 min', 'Mute 1 h', 'Mute 24 h', 'Ban', 'Pin']);
     fireEvent.click(within(item).getByRole('menuitem', { name: 'Mute 1 h' }));
     expect(await screen.findByText('Author muted.')).toBeInTheDocument();
     expect(calls.find((c) => c.key === 'POST /chat/messages/1/mute').body).toEqual({ minutes: 60 });
