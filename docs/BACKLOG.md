@@ -118,6 +118,10 @@ entry waits for.
 
 ## PART TWO — closed
 
+- **The test "sharing a second call asks by the title" could fail** — closed by `feat/chat-pins`
+  (2026-12-08): the calls page read its list once before the session was known and again for
+  the account, and the test's count could start between the two (seen red once in CI). The page
+  now waits for the session and reads the list once, as the chat does.
 - **Pinned messages in chat rooms** — built on `feat/chat-pins` (decided 2026-12-07;
   docs/CHAT.md, "Pinned messages"): organisers and admins pin and unpin room messages; everyone
   who reads the room pages through the pins in a slim bar over the opened chat and jumps to each,

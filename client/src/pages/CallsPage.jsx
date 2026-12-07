@@ -57,11 +57,15 @@ export default function CallsPage() {
   const canManage = Boolean(data?.canManage);
   const canDelete = Boolean(data?.canDelete);
 
+  // Once the account is known (undefined while it loads): one read for the right reader, not a
+  // first one for "nobody yet" that the account's read then replaces.
+  const known = user !== undefined;
   useEffect(() => {
+    if (!known) return;
     api('/calls')
       .then(setData)
       .catch((err) => setError(err.message));
-  }, [userId, version]);
+  }, [known, userId, version]);
 
   useEffect(() => {
     if (!canManage) return;
