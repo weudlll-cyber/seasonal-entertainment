@@ -7,6 +7,8 @@
 //              new messages instead. Opening a room starts at the newest message. Content that
 //              grows after it arrived (an image loading, a preview card, a decrypted file; in
 //              any message, not only the newest) keeps a pinned reader at the bottom too.
+//              A jump to a message (focus, useMessageJump.js) scrolls it into view instead and
+//              leaves the bottom, as if the reader had scrolled there.
 // ============================================================
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -14,8 +16,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 // Within this many pixels of the end counts as "at the bottom".
 const NEAR_BOTTOM_PX = 48;
 
-// list: ref to the scrolling element. Returns { onScroll, unseen, showNewest }.
-export function useScrollPin(list, room, messages) {
+// list: ref to the scrolling element; focus: { id } of the message to bring into view, or
+// null (its items carry data-message-id). Returns { onScroll, unseen, showNewest }.
+export function useScrollPin(list, room, messages, focus = null) {
   const pinned = useRef(true);
   const lastId = useRef(null);
   // The last scroll position seen. Only scrolling up can unpin the reader: the pin's own jumps
@@ -23,6 +26,7 @@ export function useScrollPin(list, room, messages) {
   // then, they would look like a reader far from the end).
   const lastTop = useRef(0);
   const [unseen, setUnseen] = useState(false);
+  const focused = useRef(null); // the focus already scrolled to
 
   const showNewest = useCallback(() => {
     const element = list.current;
@@ -47,9 +51,19 @@ export function useScrollPin(list, room, messages) {
   useLayoutEffect(() => {
     const isNewer = newestId !== null && newestId !== lastId.current;
     lastId.current = newestId;
-    if (pinned.current) showNewest();
+    const target =
+      focus && focus !== focused.current
+        ? list.current?.querySelector(`[data-message-id="${focus.id}"]`)
+        : null;
+    if (target) {
+      focused.current = focus;
+      pinned.current = false;
+      setUnseen(false);
+      target.scrollIntoView?.({ block: 'center' });
+      lastTop.current = list.current.scrollTop;
+    } else if (pinned.current) showNewest();
     else if (isNewer) setUnseen(true);
-  }, [messages, newestId, showNewest]);
+  }, [list, focus, messages, newestId, showNewest]);
 
   // A message growing later (an image loaded, a preview card, a direct message's file
   // decrypted — not only the newest one) must not unpin the reader.

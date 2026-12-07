@@ -257,6 +257,9 @@ not the game's, so it may show a member before the game has a session. The websi
 room per game (not per match) while the game is switched on; the race's room `race` is the
 first-start room "Seasonal Race", there before the race is switched on, with its own rules
 (members read and write): it embeds `/embed/chat?room=race&theme=auto`.
+Pinned messages (decided 2026-12-07): the embedded chat shows no pin bar in any size, so the
+docked chat takes no height for pins; they show on the site's own chat
+([CHAT.md](CHAT.md#pinned-messages)).
 
 Required: allow the iframe in the game's `frame-src` CSP; keep a referrer (`strict-origin`)
 so Firefox can identify the parent; if sandboxing, keep what the chat and its login popup need.

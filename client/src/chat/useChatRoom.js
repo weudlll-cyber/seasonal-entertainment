@@ -10,12 +10,15 @@
 //              lost: a load is merged with what was pushed while it ran, and every time the
 //              server confirms the room's subscription the panel fetches what it missed.
 //              loaded: the current room's messages have arrived (an empty list is then empty).
+//              Jumping to an older message (a pin) shows the page around it (useMessageJump.js);
+//              a message's pinned mark follows the live "pinned" and "unpinned" events.
 // ============================================================
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/http.js';
 import { connectAs, joinRoom } from './connection.js';
 import { useChatRooms } from './useChatRooms.js';
+import { useMessageJump } from './useMessageJump.js';
 
 const ACTION_DONE = {
   report: 'Reported. Thank you.',
@@ -24,6 +27,8 @@ const ACTION_DONE = {
   ban: 'Author banned from the chat.',
   'preview/remove': 'Preview removed.',
   'file/remove': 'File removed.',
+  pin: 'Message pinned.',
+  unpin: 'Message unpinned.',
 };
 
 // A pushed event applied to the message list. moderator: hidden messages and held-back
@@ -46,6 +51,10 @@ function applyEvent(list, event, moderator) {
       return moderator ? list : update({ preview: null });
     case 'fileRemoved':
       return update({ file: { removed: true } });
+    case 'pinned':
+      return list.map((m) => (m.id === event.pin.id ? { ...m, pinned: true } : m));
+    case 'unpinned':
+      return update({ pinned: false });
     default:
       return list;
   }
@@ -84,6 +93,8 @@ export function useChatRoom(roomInput, user, unlisted = false) {
   const loadKey = `${room}:${userId}`;
   moderator.current = Boolean(info?.me.moderator);
   latest.current = messages.at(-1)?.id ?? 0;
+  const jump = useMessageJump(room, messages, setMessages, setError);
+  const { awayNow } = jump;
 
   useEffect(() => {
     if (!known) return;
@@ -109,6 +120,8 @@ export function useChatRoom(roomInput, user, unlisted = false) {
   useEffect(() => {
     let current = true; // as above: a catch-up for a room left meanwhile is dropped
     const leave = joinRoom(room, (event) => {
+      // An older page is shown (a jump): new messages wait for "Back to latest".
+      if (awayNow.current && (event.type === 'message' || event.type === 'subscribed')) return;
       if (event.type !== 'subscribed') {
         return setMessages((list) => applyEvent(list, event, moderator.current));
       }
@@ -124,7 +137,7 @@ export function useChatRoom(roomInput, user, unlisted = false) {
       current = false;
       leave();
     };
-  }, [room]);
+  }, [room, awayNow]);
 
   // The newest message in view: the member's read marker moves (guests keep none). Only
   // forward, and once per message.
@@ -146,7 +159,9 @@ export function useChatRoom(roomInput, user, unlisted = false) {
         method: 'POST',
         body: payload,
       });
-      setMessages((list) => applyEvent(list, { type: 'message', message }));
+      // Away on an older page: the reader's own message shows with the newest ones.
+      if (jump.away) jump.showLatest();
+      else setMessages((list) => applyEvent(list, { type: 'message', message }));
       if (!user && !info?.me.guestName) rooms.reload(); // the new guest name
       return true;
     } catch (err) {
@@ -193,5 +208,9 @@ export function useChatRoom(roomInput, user, unlisted = false) {
     send,
     act,
     markSeen,
+    focus: jump.focus,
+    away: jump.away,
+    jumpTo: jump.jumpTo,
+    showLatest: jump.showLatest,
   };
 }

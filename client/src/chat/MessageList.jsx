@@ -7,6 +7,9 @@
 //              "New messages" button when they have scrolled up and something new arrives.
 //              Whenever the newest message is in view, onSeen(its id) moves the read marker.
 //              emptyText, when given and there is no message, is said inside the list's box.
+//              focus: the message a jump landed on (useMessageJump.js), scrolled into view and
+//              outlined; away: an older page is shown, so "Back to latest" (onLatest) instead
+//              of "New messages".
 // ============================================================
 
 import { useEffect, useRef } from 'react';
@@ -21,9 +24,12 @@ export default function MessageList({
   moderator,
   onAction,
   onSeen,
+  focus = null,
+  away = false,
+  onLatest,
 }) {
   const list = useRef(null);
-  const { onScroll, unseen, showNewest } = useScrollPin(list, room, messages);
+  const { onScroll, unseen, showNewest } = useScrollPin(list, room, messages, focus);
   const newestId = messages.at(-1)?.id;
   // Pinned to the bottom (no "New messages" waiting): the newest message has been seen.
   useEffect(() => {
@@ -38,16 +44,35 @@ export default function MessageList({
         onScroll={onScroll}
       >
         {messages.map((m) => (
-          <ChatMessage key={m.id} message={m} moderator={moderator} onAction={onAction} />
+          <ChatMessage
+            key={m.id}
+            message={m}
+            moderator={moderator}
+            onAction={onAction}
+            focused={focus?.id === m.id}
+          />
         ))}
       </ol>
       {emptyText && messages.length === 0 && (
         <p className="chat-note chat-messages-empty">{emptyText}</p>
       )}
-      {unseen && (
-        <button type="button" className="chat-new-messages" onClick={showNewest}>
-          New messages
+      {away ? (
+        <button
+          type="button"
+          className="chat-new-messages"
+          onClick={() => {
+            onLatest();
+            showNewest();
+          }}
+        >
+          Back to latest
         </button>
+      ) : (
+        unseen && (
+          <button type="button" className="chat-new-messages" onClick={showNewest}>
+            New messages
+          </button>
+        )
       )}
     </div>
   );

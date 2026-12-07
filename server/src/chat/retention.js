@@ -3,7 +3,8 @@
 // Path:        server/src/chat/retention.js
 // Project:     Seasonal Entertainment
 // Description: Chat retention: messages older than CHAT_RETENTION_DAYS (default 90) are
-//              deleted (their reports with them), direct messages too (the same setting),
+//              deleted (their reports with them) unless pinned (pins.js; kept until unpinned,
+//              with their file and preview), direct messages too (the same setting),
 //              shared copies of reported private messages 90 days after the report was
 //              reviewed (decided 2026-10-18), files uploaded with any message that no
 //              longer exists go with it (rows and files on disk; room uploads and the
@@ -35,8 +36,13 @@ export function deleteExpiredChat(db, retentionDays, now = Date.now()) {
   const guestsBefore = new Date(now - GUEST_NAME_DAYS * DAY_MS).toISOString();
   const copiesReviewedBefore = new Date(now - REVIEWED_COPY_DAYS * DAY_MS).toISOString();
   return db.transaction(() => {
+    // A pinned message stays while it is pinned (decided 2026-12-07), its upload and link
+    // preview with it (they go only with their message); once unpinned, the next run takes it.
     const { changes } = db
-      .prepare('DELETE FROM chat_messages WHERE created_at < ?')
+      .prepare(
+        `DELETE FROM chat_messages WHERE created_at < ?
+           AND NOT EXISTS (SELECT 1 FROM chat_pins p WHERE p.message_id = chat_messages.id)`
+      )
       .run(messagesBefore);
     const direct = db
       .prepare('DELETE FROM direct_messages WHERE created_at < ?')

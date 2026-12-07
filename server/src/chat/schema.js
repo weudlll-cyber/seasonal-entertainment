@@ -16,6 +16,8 @@
 //              and per direct conversation (chat_reads: the unread counters), and the rooms a
 //              member muted (left out of the room total). @mentions per room message and
 //              mentioned member.
+//              Pinned room messages (chat_pins: one per message, kept past the retention while
+//              pinned; gone with their message, so with its account or room).
 //              Reports of a private conversation: the reason, and only when the reporter chose
 //              to share them, copies of the selected messages as the reporter provided them.
 //              migrateChat() brings older databases up, the race room's new slug included.
@@ -109,6 +111,15 @@ CREATE TABLE IF NOT EXISTS chat_mentions (
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   PRIMARY KEY (message_id, user_id)
 );
+-- A pinned room message (moderationRoutes' rights; pins.js). pinned_by: the moderator's account,
+-- cleared when it is deleted. The room is stored too, so a room's pins are one index read.
+CREATE TABLE IF NOT EXISTS chat_pins (
+  message_id INTEGER PRIMARY KEY REFERENCES chat_messages(id) ON DELETE CASCADE,
+  room_id    INTEGER NOT NULL REFERENCES chat_rooms(id) ON DELETE CASCADE,
+  pinned_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  pinned_at  TEXT    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS chat_pins_by_room ON chat_pins (room_id, pinned_at);
 CREATE TABLE IF NOT EXISTS chat_room_mutes (
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   room_id    INTEGER NOT NULL REFERENCES chat_rooms(id) ON DELETE CASCADE,

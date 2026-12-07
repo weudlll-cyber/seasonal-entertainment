@@ -350,9 +350,10 @@ password change and turning 2FA on or off close the account's other sockets at o
   chat page, audited `chat.report_review`).
 - **Moderation** (organisers and admins, with 2FA): hide a message (gone for everyone else at
   once, still visible to moderators), mute its author for 10 minutes, 1 hour or 1 day, ban
-  them from writing, lift a mute or ban, see reported messages. Staff cannot be muted or banned.
-  Every action is audited. Anyone may report a message, counted once per account or guest; no
-  IP address is stored.
+  them from writing, lift a mute or ban, see reported messages, pin and unpin room messages
+  (docs/CHAT.md, "Pinned messages"; a hidden message loses its pin). Staff cannot be muted or
+  banned. Every action is audited. Anyone may report a message, counted once per account or
+  guest; no IP address is stored.
 - **File uploads** (decided 2026-10-17, `server/src/uploads/`): members (not guests) attach one
   image (JPG, PNG, WebP, GIF) or PDF to a message with **Attach file**. The file is uploaded first
   (`POST /api/chat/uploads`, raw body, name in the query) and sent with the message as
@@ -405,8 +406,8 @@ no-store`). PDFs are only a download: `Content-Disposition: attachment`, `nosnif
 - **Favourites** (docs/CHAT.md, "Favourites"): members' favourite rooms and members,
   `/api/chat/favourites`, keyed on the session's account only; rows cascade with the account.
 - **Retention**: messages older than the "Keep messages" setting (default `CHAT_RETENTION_DAYS`, 90) are deleted with their
-  uploaded files, files whose message was removed in any other way and uploads never sent
-  within an hour go too (no orphans), unused link previews after the cache time, and guest
+  uploaded files (a pinned message stays until it is unpinned), files whose message was removed
+  in any other way and uploads never sent within an hour go too (no orphans), unused link previews after the cache time, and guest
   names unused for 30 days are released, at start and every six hours
   (`server/src/chat/retention.js`, `runChatRetention`). A deleted account's room messages and
   uploaded files go at once, not with the retention (decided 2026-11-01; docs/AUTH.md, "Deleting

@@ -234,7 +234,7 @@ describe('refreshing unedited seed pages', () => {
   // What a seed page gained since 2026-11-04: the privacy page's "Your profile" (2026-11-11),
   // its web push entry and that line in the account deletion list, then its polls entry and
   // those lines in the deletion lists, then the push entry's cap of 10 devices (all
-  // 2026-11-13).
+  // 2026-11-13), then the chat messages' pinned exception (2026-12-07).
   const between = (from, to) => {
     const body = readSeedPage('privacy').body;
     const start = body.indexOf(from);
@@ -247,7 +247,9 @@ describe('refreshing unedited seed pages', () => {
   const POLLS_DELETED = between('- that you voted in a poll', '- the devices you turned');
   const POLLS_KEPT = between('- your ballots in anonymous polls', '- the backups (next');
   const PUSH_CAP = between('  At most 10 devices per account', '- **Protection against abuse**');
-  const withoutCap = () => readSeedPage('privacy').body.replace(PUSH_CAP, '');
+  const PINS_KEPT = between(' A message a moderator has pinned', '\n- **Guest names in the chat**');
+  const withoutPins = () => readSeedPage('privacy').body.replace(PINS_KEPT, '');
+  const withoutCap = () => withoutPins().replace(PUSH_CAP, '');
   const withoutPolls = () =>
     withoutCap().replace(pollsEntry(), '').replace(POLLS_DELETED, '').replace(POLLS_KEPT, '');
   const PUSH_DELETED =
@@ -292,6 +294,17 @@ describe('refreshing unedited seed pages', () => {
     seedInfoPages(t.db);
     expect(PUSH_CAP).toMatch(/an 11th removes the one used least recently/);
     t.db.prepare("UPDATE info_pages SET body = ? WHERE slug = 'privacy'").run(withoutCap());
+    expect(refreshSeedPages(t.db)).toBe(1);
+    expect(t.db.prepare("SELECT body FROM info_pages WHERE slug = 'privacy'").get().body).toBe(
+      readSeedPage('privacy').body
+    );
+  });
+
+  it('gives a never-edited privacy from before pinned messages the current text', () => {
+    t = makeTestApp();
+    seedInfoPages(t.db);
+    expect(PINS_KEPT).toMatch(/for as long as it stays pinned/);
+    t.db.prepare("UPDATE info_pages SET body = ? WHERE slug = 'privacy'").run(withoutPins());
     expect(refreshSeedPages(t.db)).toBe(1);
     expect(t.db.prepare("SELECT body FROM info_pages WHERE slug = 'privacy'").get().body).toBe(
       readSeedPage('privacy').body

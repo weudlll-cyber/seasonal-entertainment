@@ -5,7 +5,8 @@
 // Description: Chat moderation (organisers and admins, with 2FA): hide a message (gone for
 //              everyone else at once), mute its author for a time, ban its author, list
 //              reported messages and active sanctions, mark reports reviewed (the message
-//              stays), lift a sanction. Staff cannot be muted
+//              stays), lift a sanction; a hidden message is unpinned at once (pins.js has
+//              pinning, with the same rights). Staff cannot be muted
 //              or banned. Every action writes one audit entry. Also the admin room editor, with
 //              the Discord steps that open a room (stepIds; docs/CHAT.md, "Rooms for Discord
 //              steps"); a saved room re-checks the rooms of every open connection at once.
@@ -44,7 +45,7 @@ export function chatModerationRoutes(db, hub) {
 
   router.post('/messages/:id/hide', allow('organiser'), loadMessage, (req, res) => {
     if (!req.message.hiddenAt) {
-      hideMessage(db, req.message.id, req.user.username);
+      const wasPinned = hideMessage(db, req.message.id, req.user.username);
       audit(
         req,
         'chat.hide',
@@ -54,6 +55,8 @@ export function chatModerationRoutes(db, hub) {
         { hidden: true }
       );
       hub.broadcast(req.message.roomId, { type: 'hidden', id: req.message.id });
+      // Its pin went with it (pins.js): the pin bars drop it too.
+      if (wasPinned) hub.broadcast(req.message.roomId, { type: 'unpinned', id: req.message.id });
       // A hidden message no longer counts as unread for anyone.
       hub.notifyReaders(findRoom(db, req.message.roomId), { type: 'activity' });
     }

@@ -164,7 +164,41 @@ Enter, Space or ArrowDown open it, arrows move, Escape closes) with the same act
 and server routes as the former row of links under each message (2026-10-18, SE-CALLS-3):
 **Report** for everyone (in a private conversation: the partner's readable messages); for
 moderators also **Hide** and **Ban** (both ask first in the menu), **Mute 10 min / 1 h / 24 h**,
-**Remove file**, **Remove preview**.
+**Remove file**, **Remove preview**, and in a room **Pin** or **Unpin** ("Pinned messages" below).
+
+## Pinned messages
+
+Decided 2026-12-07. Pins belong to a room: everyone who may read the room sees them.
+
+- **Who pins**: the room's moderators, organisers and admins with 2FA (the same
+  `allow('organiser')` as hiding), with **Pin** / **Unpin** in a message's "…" menu. Several messages may be pinned
+  per room, one pin per message; unpinning is always possible. Both are audited (`chat.pin`,
+  `chat.unpin`). Rooms only: no pins in direct messages, no personal bookmarks.
+- **Server** (`server/src/chat/pins.js`, table `chat_pins`: message, room, who pinned, when):
+  `POST /api/chat/messages/<id>/pin` and `/unpin`; `GET /api/chat/rooms/<slug>/pins` lists the
+  pins, the newest pin first, each with its message as the room list renders it (404 for a room
+  the reader may not read, as for its messages). A hidden message cannot be pinned, and hiding
+  one unpins it in the same write. A message deleted for any other reason (its account, its
+  room) takes its pin along (cascade). Every room message carries `pinned`.
+- **Live**: the room's readers hear `pinned` (with the pin) and `unpinned` (with the message id)
+  on the chat socket; a hidden message's pin also goes with `unpinned`.
+- **Retention**: a pinned message is kept past the chat retention, with its uploaded file and
+  link preview, for as long as it is pinned; once unpinned the normal retention applies again
+  (deleted at the next run if older). The privacy page says so.
+- **The pin bar** (`client/src/chat/PinBar.jsx`, `usePins.js`, `ChatPins.css`): a slim bar over
+  an opened room's messages while it has pins: the current pin's sender and the start of its
+  text on one line, "n of m", and previous / next arrows (they go round). Activating it jumps to
+  the message. A pinned message shows a small pin mark beside its time (no extra height).
+- **Jumping** (`useMessageJump.js`): a message already in the list is scrolled into view and
+  outlined; an older one loads the page around it
+  (`GET /api/chat/rooms/<slug>/messages?around=<id>`: up to 50 before and 50 after, `newest` when it reaches the room's newest message; 404 when this
+  reader may not see that message in that room). While that page is not the newest, new messages
+  are not added to it and **Back to latest** (in place of "New messages") loads the newest again;
+  sending a message does too. Edits pushed meanwhile (hidden, previews, files, pins) still apply.
+- **Where the bar shows**: the site's own chat (the `/chat` page, the drawer, a call's chat).
+  Never in the low form, and never in the chat embedded in a game (`/embed/chat`, `pins={false}`):
+  the frame cannot tell a game's docked chat from an opened chat window, so it shows no pin bar
+  in any size and asks for no pins (decided 2026-12-07). The pin mark in its list stays inline.
 
 ## Staff badges
 

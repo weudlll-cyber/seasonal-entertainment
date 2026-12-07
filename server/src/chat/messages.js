@@ -8,7 +8,9 @@
 //              reported-messages
 //              list. A sticker/GIF whose item or pack is now inactive or deleted comes back with
 //              media: null ("media removed"). A message with reports nobody has reviewed yet
-//              shows its preview to moderators only.
+//              shows its preview to moderators only. Every message says whether it is pinned
+//              (pins.js); a room's pinned messages (listPinned), and a page of messages around
+//              one of them (listAround: the jump to a pinned message older than the newest 100).
 // ============================================================
 
 import { mediaUrl } from '../media/files.js';
@@ -34,7 +36,8 @@ const MESSAGE_COLUMNS = `m.id, r.slug AS room, m.author_name AS author,
   u.file AS uploadFile, u.width AS uploadWidth, u.height AS uploadHeight,
   u.duration_s AS uploadSeconds,
   EXISTS (SELECT 1 FROM chat_reports c WHERE c.message_id = m.id AND c.reviewed_at IS NULL)
-    AS reported`;
+    AS reported,
+  EXISTS (SELECT 1 FROM chat_pins pn WHERE pn.message_id = m.id) AS pinned`;
 // Only an item that is active and in an active pack still shows.
 const MESSAGE_FROM = `chat_messages m JOIN chat_rooms r ON r.id = m.room_id
   LEFT JOIN users a ON a.id = m.author_user_id
@@ -91,6 +94,7 @@ function toMessage(row, moderator) {
     ...message,
     isGuest: row.isGuest === 1,
     isSystem: row.isSystem === 1,
+    pinned: row.pinned === 1,
     media: mediaOf(row),
     file: fileOf(row),
     preview: held && !moderator ? null : preview,
@@ -181,12 +185,54 @@ export function listMessages(db, room, { moderator = false, limit = 100, afterId
     .map((row) => toMessage(row, moderator));
 }
 
+// How many messages a page around one message holds on each side of it.
+const AROUND = 50;
+
+// A page of the room's messages around message `id`, oldest first: up to AROUND before it, the
+// message, up to AROUND after it. null when that message is not in this room or this reader
+// may not see it (hidden, unless a moderator), so a jump never reveals more than the list would.
+// newest: the page reaches the room's newest message.
+export function listAround(db, room, id, { moderator = false } = {}) {
+  const visible = 'm.room_id = ? AND (? OR m.hidden_at IS NULL)';
+  const read = (sql, ...params) =>
+    db
+      .prepare(`SELECT ${MESSAGE_COLUMNS} FROM ${MESSAGE_FROM} WHERE ${visible} AND ${sql}`)
+      .all(room.id, moderator ? 1 : 0, ...params);
+  const before = read('m.id <= ? ORDER BY m.id DESC LIMIT ?', id, AROUND + 1);
+  if (before[0]?.id !== id) return null;
+  const after = read('m.id > ? ORDER BY m.id LIMIT ?', id, AROUND + 1);
+  const newest = after.length <= AROUND;
+  return {
+    messages: [...before.reverse(), ...after.slice(0, AROUND)].map((r) => toMessage(r, moderator)),
+    newest,
+  };
+}
+
+// The room's pinned messages, the newest pin first, each { id, pinnedAt, message } with the
+// message as listMessages renders it. A hidden message is never pinned (pins.js), but the
+// filter keeps that true even for a row left over.
+export function listPinned(db, room, { moderator = false } = {}) {
+  return db
+    .prepare(
+      `SELECT ${MESSAGE_COLUMNS}, p.pinned_at AS pinnedAt
+       FROM ${MESSAGE_FROM} JOIN chat_pins p ON p.message_id = m.id
+       WHERE m.room_id = ? AND m.hidden_at IS NULL ORDER BY p.pinned_at DESC, p.message_id DESC`
+    )
+    .all(room.id)
+    .map(({ pinnedAt, ...row }) => ({ id: row.id, pinnedAt, message: toMessage(row, moderator) }));
+}
+
+// A hidden message loses its pin in the same write (a pin would keep it past the retention).
+// Returns whether it was pinned.
 export function hideMessage(db, id, moderator) {
-  db.prepare('UPDATE chat_messages SET hidden_at = ?, hidden_by = ? WHERE id = ?').run(
-    now(),
-    moderator,
-    id
-  );
+  return db.transaction(() => {
+    db.prepare('UPDATE chat_messages SET hidden_at = ?, hidden_by = ? WHERE id = ?').run(
+      now(),
+      moderator,
+      id
+    );
+    return db.prepare('DELETE FROM chat_pins WHERE message_id = ?').run(id).changes > 0;
+  })();
 }
 
 // Visible messages with reports nobody has reviewed yet (for moderators).

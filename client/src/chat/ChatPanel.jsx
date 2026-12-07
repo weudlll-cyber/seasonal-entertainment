@@ -6,7 +6,8 @@
 //              per-message actions and the composer, for whoever is signed in (or a guest);
 //              the connection-limit line when the live connection was refused (too many);
 //              for organisers and admins a "Poll" button that opens the poll form for this
-//              room (polls/PollForm.jsx; its card then shows in the timeline).
+//              room (polls/PollForm.jsx; its card then shows in the timeline); the room's pin
+//              bar over its messages (PinBar.jsx) where pins are shown.
 //              Self-contained: data, the shared live connection and styles live in this
 //              folder; it needs only its props and the site's account context.
 // ============================================================
@@ -20,8 +21,10 @@ import ChatNotice from './ChatNotice.jsx';
 import ConnectionLimitNotice from './ConnectionLimitNotice.jsx';
 import LowMessageList from './LowMessageList.jsx';
 import MessageList from './MessageList.jsx';
+import PinBar from './PinBar.jsx';
 import RoomTabs from './RoomTabs.jsx';
 import { useChatRoom } from './useChatRoom.js';
+import { usePins } from './usePins.js';
 import { uploadRoomVoice } from './voiceUpload.js';
 import './ChatPanel.css';
 import './ChatPanelVariants.css';
@@ -49,6 +52,8 @@ import './ChatFavourites.css';
 // lead: the host's control at the start of that row (the embed's channel picker).
 // voice: false where voice messages are only played, not recorded (the embedded chat); else the
 // microphone shows to members while the "Voice messages in rooms" setting is on.
+// pins: the pin bar over the messages (docs/CHAT.md, "Pinned messages"); false where the chat
+// is embedded in a game, which shows no pins; never in the low form either.
 export default function ChatPanel({
   room: roomInput,
   variant = 'full',
@@ -62,10 +67,12 @@ export default function ChatPanel({
   low = false,
   lead = null,
   voice = true,
+  pins: showPins = true,
 }) {
   const { user, settings } = useSession();
   const chat = useChatRoom(roomInput, user, unlisted);
   const { info, room, current } = chat;
+  const pins = usePins(room, user, showPins && !low);
   const roomName = current?.name ?? room;
   const [pollForm, setPollForm] = useState(false); // the room's poll form is open
   // Where the composer is not: the host's lead stays beside the line that says why.
@@ -91,6 +98,7 @@ export default function ChatPanel({
           <p className="chat-panel__title">{roomName}</p>
         )}
         <div className="chat-conversation">
+          <PinBar key={room} pins={pins} onJump={chat.jumpTo} />
           {low ? (
             <LowMessageList roomName={roomName} messages={chat.messages} onSeen={chat.markSeen} />
           ) : (
@@ -102,6 +110,9 @@ export default function ChatPanel({
               moderator={info?.me.moderator}
               onAction={chat.act}
               onSeen={chat.markSeen}
+              focus={chat.focus}
+              away={chat.away}
+              onLatest={chat.showLatest}
             />
           )}
           <ConnectionLimitNotice />
