@@ -5,7 +5,8 @@
 // Description: Member profiles in the client (docs/AUTH.md, "Member profiles"): a guest at
 //              /members/<name> gets the sign-in page; a member sees the name, the role, "Member
 //              since" as a date in their own time zone and About me as plain text (a web address
-//              in it never becomes a link); "Send message" opens the direct conversation, not on
+//              in it never becomes a link); the player figure as a decorative bust, smaller
+//              beside a picture or in its place without one; "Send message" opens the direct conversation, not on
 //              one's own profile nor where they cannot receive one; an unknown name says so; an
 //              admin clears About me and the picture (asked first); the account page's Profile
 //              section refuses 301 characters before asking the server, saves About me and
@@ -13,6 +14,7 @@
 // ============================================================
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { figureCode, figureSvg, randomFigure } from '@seasonal/kit';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../app/App.jsx';
@@ -20,6 +22,10 @@ import { formatDate } from '../app/dates.js';
 import { onDirectRequest } from '../chat/index.js';
 import { FakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
+
+const ZOE_FIGURE = randomFigure('zoe chose this');
+const drawn = (spec) =>
+  `data:image/svg+xml,${encodeURIComponent(figureSvg(spec, { view: 'bust' }))}`;
 
 const ZOE = {
   id: 8,
@@ -31,6 +37,7 @@ const ZOE = {
     full: '/api/members/zoe/picture/full?v=1',
     thumb: '/api/members/zoe/picture/thumb?v=1',
   },
+  figure: figureCode(ZOE_FIGURE),
   steps: [],
   canReceive: true,
   own: false,
@@ -81,6 +88,34 @@ describe('the profile page', () => {
     );
     // A member cannot moderate.
     expect(screen.queryByRole('button', { name: 'Clear About me' })).toBeNull();
+  });
+
+  it('the player figure: a smaller bust beside the picture, decorative', async () => {
+    asMember(ZOE);
+    renderAt('/members/zoe');
+    await screen.findByRole('heading', { name: 'zoe', level: 1 });
+    // The picture as before, the figure beside it.
+    expect(screen.getByRole('img', { name: 'Profile picture of zoe' })).toHaveClass(
+      'member-profile__picture'
+    );
+    const bust = document.querySelector('.member-profile__head img.member-profile__figure');
+    expect(bust).toHaveAttribute('src', drawn(ZOE_FIGURE));
+    expect(bust).toHaveAttribute('aria-hidden', 'true');
+    expect(bust).toHaveClass('member-profile__figure--beside');
+    expect(bust.style.height).toBe('3.5rem');
+  });
+
+  it('without a picture the figure in its place, the size of the old letter circle', async () => {
+    asMember({ ...ZOE, picture: null });
+    renderAt('/members/zoe');
+    await screen.findByRole('heading', { name: 'zoe', level: 1 });
+    expect(screen.queryByRole('img', { name: 'Profile picture of zoe' })).toBeNull();
+    const head = document.querySelector('.member-profile__head');
+    expect(head).not.toHaveTextContent(/^Z/); // no letter
+    const bust = head.querySelector('img.member-profile__figure');
+    expect(bust).toHaveAttribute('src', drawn(ZOE_FIGURE));
+    expect(bust).not.toHaveClass('member-profile__figure--beside');
+    expect(bust.style.height).toBe('7rem');
   });
 
   it('"Send message" opens the direct conversation', async () => {

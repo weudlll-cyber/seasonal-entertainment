@@ -205,7 +205,9 @@ Decided 2026-12-07. Pins belong to a room: everyone who may read the room sees t
 
 Decided 2026-12-07: a member's player figure (docs/AUTH.md, "Member profiles") shows as a small
 bust before their name in room messages, direct messages and the compact in-game list
-(`client/src/chat/AuthorFigure.jsx`): one line high (`1lh`), so no line grows taller, and
+(`client/src/chat/AuthorFigure.jsx`): one line high (`1lh`; browsers without it, older than
+Chrome 109, Firefox 120 or Safari 16.4, keep the `1.2em` set before it, decided 2026-12-08), so
+no line grows taller, and
 decorative (empty alt text, hidden from screen readers: the name says who it is). A room message
 carries `authorFigure`, the saved code joined from the author's profile as it is now, or `null`,
 when the client draws the account's random figure from `authorId`; a direct conversation's

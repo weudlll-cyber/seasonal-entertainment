@@ -691,7 +691,11 @@ Decided 2026-11-11: each member has a profile page at `/members/<name>`
   a code the kit does not read is refused with 400, stored in the kit's canonical form). Shown as
   a bust in the account card and, decorative and one line high, before a sender's name in rooms,
   direct messages and the compact in-game chat (rooms: `authorFigure`, the saved code or null;
-  a direct conversation's partner: `figure`; the session answer: `figure`). Handed to the games
+  a direct conversation's partner: `figure`; the session answer: `figure`). Since 2026-12-08 also
+  on the member's profile page (`GET /api/members/:username` carries `figure`: a smaller bust
+  beside the picture, or in its place without one) and in calls, in place of the letter for a
+  speaker without camera or shared screen (the participant attribute `figure`, docs/CALLS.md,
+  "Joining"; never for "A listener"). Handed to the games
   as `X-Acting-User-Figure` ("Embedded games"). It goes with the account (the row's ON DELETE
   CASCADE). The site has no export of one's data yet (docs/BACKLOG.md); the figure belongs in it
   when one is built.

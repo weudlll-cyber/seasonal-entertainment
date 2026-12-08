@@ -5,7 +5,8 @@
 // Description: Member profiles (docs/AUTH.md, "Member profiles"; decided 2026-11-11), for
 //              signed-in members only (guests get 401, the client's sign-in prompt):
 //              - GET /api/members/:username: name, role, "member since" (the account's
-//                creation), About me, the picture's addresses, the Discord steps (as in the
+//                creation), About me, the picture's addresses, the player figure's code
+//                (stored or the account's random one), the Discord steps (as in the
 //                chat, chat/authorSteps.js) and whether a direct message to them is possible.
 //                A locked account is not found (404) like one that does not exist.
 //              - GET /api/members/:username/picture/:variant: thumb or full, never cached.
@@ -60,6 +61,8 @@ function profileView(db, profile, viewer, urlOf) {
     picture: profile.pictureFile
       ? { full: `${base}/full?v=${version}`, thumb: `${base}/thumb?v=${version}` }
       : null,
+    // The player figure as everywhere else: the saved code, else the account's random one.
+    figure: shownFigure(profile.figure, profile.id),
     steps: shownSteps(stepsOfUser(db, profile.id), urlOf),
     canReceive: currentKeyId(db, profile.id) !== null,
     own: profile.id === viewer.id,

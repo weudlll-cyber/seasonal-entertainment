@@ -9,8 +9,9 @@
 //              stored; a saved code comes back in its canonical form. A member who never chose
 //              one is drawn as randomFigure(their id) with nothing stored. The figure reaches
 //              the session answer, the games' authorize answer (X-Acting-User-Figure: stored,
-//              else random), room messages (authorFigure: stored or null) and a direct
-//              conversation's partner; it goes with the account.
+//              else random), room messages (authorFigure: stored or null), a direct
+//              conversation's partner, the member's profile page and, while their name is
+//              shown, their call attributes (callFigure.test.js); it goes with the account.
 // ============================================================
 
 import { figureCode, parseFigure, randomFigure } from '@seasonal/kit';
@@ -71,6 +72,9 @@ describe('one own figure', () => {
       chosen: true,
     });
     expect((await tomAgent.get('/api/profile/figure')).body.figure).toBe(randomOf(tom.id));
+    // Their profile pages show the same: the saved one, the random one.
+    expect((await tomAgent.get('/api/members/mia')).body.profile.figure).toBe(CHOSEN);
+    expect((await agent.get('/api/members/tom')).body.profile.figure).toBe(randomOf(tom.id));
   });
 
   it('a foreign Origin is refused and nothing is stored', async () => {

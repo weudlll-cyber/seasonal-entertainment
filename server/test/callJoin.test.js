@@ -5,11 +5,13 @@
 // Description: Joining a call (docs/CALLS.md, "Joining"): the issued token's exact grants per
 //              role (listener: receive only; organiser: on the stage while it has room), short
 //              lifetime, members by account and guests by their chat identity (never able to
-//              publish), "A listener" for members who hide their online status, refusals
-//              (not live, banned, call full), raising hands (members only), and listenOnly (the
+//              publish), the player figure as an attribute while the name is shown (none for
+//              guests), "A listener" (and no figure) for members who hide their online status,
+//              refusals (not live, banned, call full), raising hands (members only), and listenOnly (the
 //              call view inside a game): a listener's token for an organiser too.
 // ============================================================
 
+import { figureCode, randomFigure } from '@seasonal/kit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setSetting } from '../src/settings/store.js';
 import { callApp, join, liveCall, newCall, organiser } from './helpers/calls.js';
@@ -50,7 +52,13 @@ describe('join tokens', () => {
     expect(claims.video.room).toMatch(/^call-/);
     expect(claims.sub).toBe(joined.identity);
     expect(claims.name).toBe('mia');
-    expect(claims.attributes).toEqual({ kind: 'member', hand: '0', handAt: '' });
+    // The player figure (none saved: the account's random one) for a speaker without camera.
+    expect(claims.attributes).toEqual({
+      kind: 'member',
+      figure: figureCode(randomFigure(String(mia.user.id))),
+      hand: '0',
+      handAt: '',
+    });
     // Ten minutes. The token library reads the clock twice (exp from one reading, nbf from the
     // next), so when a second ticks over between them the difference is 599.
     expect([599, 600]).toContain(claims.exp - claims.nbf);
@@ -66,6 +74,7 @@ describe('join tokens', () => {
     expect(joined.kind).toBe('guest');
     expect(joined.claims.video).toMatchObject(LISTENER_GRANT);
     expect(joined.claims.name).toMatch(/^Guest-/);
+    expect(joined.claims.attributes.figure).toBe(''); // no account, no figure: the letter
     expect((await join(guest, service, call)).identity).toBe(joined.identity);
   });
 
@@ -109,7 +118,10 @@ describe('join tokens', () => {
     const call = await liveCall(await organiser(t));
     const shy = await registerUser(t, 'shy');
     t.db.prepare('UPDATE users SET show_online = 0 WHERE id = ?').run(shy.user.id);
-    expect((await join(shy.agent, service, call)).claims.name).toBe('A listener');
+    const { claims } = await join(shy.agent, service, call);
+    expect(claims.name).toBe('A listener');
+    // No figure either: it would name them.
+    expect(claims.attributes.figure).toBe('');
   });
 });
 

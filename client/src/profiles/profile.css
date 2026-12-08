@@ -4,7 +4,8 @@
    Project:     Seasonal Entertainment
    Description: A member's profile page (MemberProfilePage.jsx; docs/DESIGN.md, "Member
                 profile") and the account page's profile section (ProfileSettings.jsx): the
-                round picture beside the name, the role and "Member since", About me keeping
+                round picture beside the name with the player figure's bust beside it (in its
+                place without a picture), the figure heading's scroll margin, the role and "Member since", About me keeping
                 its line breaks and wrapping long words, the buttons in one wrapping row. Picture
                 and name wrap onto two lines where the width is too narrow for both. A name in
                 a call that links to the profile keeps its colour (ProfileName.jsx). The games'
@@ -33,13 +34,18 @@
   background: var(--color-surface-2);
 }
 
-/* Without a picture: the name's first letter, as a call's speaker tile shows it. */
-.member-profile__picture--none {
-  display: grid;
-  place-items: center;
-  font-size: 2.5rem;
-  font-weight: var(--font-weight-heading);
-  color: var(--color-text-muted);
+/* The player figure (size set by the page): without a picture in the picture's round place;
+   beside a picture smaller, standing at the picture's foot. */
+.member-profile__figure {
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+
+.member-profile__figure--beside {
+  align-self: flex-end;
+  margin-left: calc(-1 * var(--space-1));
 }
 
 .member-profile__role {
@@ -67,6 +73,12 @@
   flex-wrap: wrap;
   gap: var(--space-1);
   margin-top: var(--space-2);
+}
+
+/* Reached by a link or scrolled to, the heading lands in view with room above it, as the
+   account page's sections do (Disclosure.css). */
+.profile-settings__figure-heading {
+  scroll-margin-top: var(--space-4);
 }
 
 /* The account page's preview of one's own picture. */

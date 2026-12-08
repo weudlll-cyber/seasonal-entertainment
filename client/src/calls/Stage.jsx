@@ -18,6 +18,7 @@ import { useRef } from 'react';
 import { Track } from 'livekit-client';
 import Icon from '../app/icons.jsx';
 import FullscreenButton from './FullscreenButton.jsx';
+import SpeakerStandIn from './SpeakerStandIn.jsx';
 import SpeakerTile from './SpeakerTile.jsx';
 import { shownLarge } from './stageModel.js';
 import { TrackVideo, participantOf, trackOf } from './TrackMedia.jsx';
@@ -34,9 +35,7 @@ function Highlighted({ person, room }) {
       ) : camera ? (
         <TrackVideo track={camera} label={`${person.name}'s camera`} fit="contain" />
       ) : (
-        <span className="speaker-tile__initial" aria-hidden="true">
-          {person.name.charAt(0).toUpperCase()}
-        </span>
+        <SpeakerStandIn person={person} />
       )}
       {screen && camera && (
         <TrackVideo

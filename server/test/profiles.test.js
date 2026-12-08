@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: Guards the member profiles (profiles/, docs/AUTH.md "Member profiles"): members
 //              only (a guest gets 401); what a profile shows (name, role, member since, About me,
-//              picture addresses, steps, whether a direct message is possible, own); a locked
+//              picture addresses, the player figure, steps, whether a direct message is
+//              possible, own); a locked
 //              account's profile is not found, a deleted one's is gone with its picture files;
 //              About me at most 300 characters (an emoji counts once), no control characters,
 //              stored trimmed; the picture with the chat images' rules (images only, the size
@@ -15,6 +16,7 @@
 
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { figureCode, randomFigure } from '@seasonal/kit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setSetting } from '../src/settings/store.js';
 import { chatApp } from './helpers/chat.js';
@@ -54,6 +56,8 @@ describe('seeing a profile', () => {
       memberSince: created.created_at,
       about: 'Racing since season one.',
       picture: null,
+      // None saved: the account's random figure, as in the chat and the account card.
+      figure: figureCode(randomFigure(String(mia.id))),
       steps: [],
       canReceive: false,
       own: false,

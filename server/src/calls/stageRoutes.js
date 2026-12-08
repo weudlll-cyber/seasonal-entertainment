@@ -21,7 +21,7 @@ import { getSetting } from '../settings/store.js';
 import { stagePermission } from './grants.js';
 import { callSteps } from './middleware.js';
 import { setOnStage } from './participants.js';
-import { countSpeakers, handAttributes, shownName } from './people.js';
+import { countSpeakers, figureAttribute, handAttributes, shownName } from './people.js';
 import { applySpotlight } from './spotlightUpdate.js';
 
 export function callStageRoutes(db, config, service, chat) {
@@ -50,6 +50,8 @@ export function callStageRoutes(db, config, service, chat) {
     await service.updateParticipant(call.roomName, participant.identity, {
       permission: stagePermission(false),
       name: shownName({ user }, false),
+      // Named again as "A listener": the figure goes with the name.
+      attributes: figureAttribute(db, { user }, false),
     });
     // A failed release is logged there; leaving the stage still counts.
     await applySpotlight(db, service, call, { type: 'left', identity: participant.identity });
@@ -74,7 +76,7 @@ export function callStageRoutes(db, config, service, chat) {
     await service.updateParticipant(call.roomName, target.identity, {
       permission: stagePermission(true),
       name: user.username,
-      attributes: handAttributes(null),
+      attributes: { ...figureAttribute(db, { user }, true), ...handAttributes(null) },
     });
     audit(req, 'call.invite');
     res.json({ ok: true });

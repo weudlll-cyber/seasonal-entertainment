@@ -27,7 +27,7 @@ import { getSetting } from '../settings/store.js';
 import { callSteps } from './middleware.js';
 import { findParticipantOfUser, participantFor, setHand, setOnStage } from './participants.js';
 import { activeRecording } from './recordings.js';
-import { countSpeakers, handAttributes, kindOf, shownName } from './people.js';
+import { countSpeakers, figureAttribute, handAttributes, kindOf, shownName } from './people.js';
 
 export function callJoinRoutes(db, config, service, chat) {
   const router = express.Router();
@@ -103,7 +103,11 @@ export function callJoinRoutes(db, config, service, chat) {
         identity: me.identity,
         name: shownName(who, onStage),
         onStage,
-        attributes: { kind, ...handAttributes(onStage ? null : me.handRaisedAt) },
+        attributes: {
+          kind,
+          ...figureAttribute(db, who, onStage),
+          ...handAttributes(onStage ? null : me.handRaisedAt),
+        },
       });
       res.json({ ok: true, url: service.url, token, identity: me.identity, kind });
     }

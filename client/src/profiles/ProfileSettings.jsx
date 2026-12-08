@@ -120,7 +120,7 @@ export default function ProfileSettings({ onStatus }) {
           Save About me
         </button>
       </form>
-      <h3>Player figure</h3>
+      <h3 className="profile-settings__figure-heading">Player figure</h3>
       <p className="form-field__hint">
         Shown beside your name on the site and handed to the site&apos;s games when you sign in to
         them.

@@ -52,7 +52,7 @@ function PartPicker({ picker, spec, onPick }) {
               <Figure
                 spec={{ ...spec, [picker.field]: option.id }}
                 view={picker.view}
-                size={picker.view === 'bust' ? 40 : 56}
+                size={picker.size}
                 decorative
               />
             )}

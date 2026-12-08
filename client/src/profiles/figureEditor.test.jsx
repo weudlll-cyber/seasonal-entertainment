@@ -5,9 +5,10 @@
 // Description: The player figure on the account page and in the account card (FigureEditor.jsx,
 //              AccountCard.jsx; decided 2026-12-07): the card shows the session's figure as a
 //              decorative bust; the editor's pickers are named radio groups (parts and colour
-//              swatches alike) and a pick changes the live preview; Shuffle changes it without
-//              saving, Cancel returns to the saved one; Save sends the code and the card shows
-//              the new figure at once.
+//              swatches alike) and a pick changes the live preview; Body (full figure) and
+//              Expression (bust) samples drawn larger (decided 2026-12-08); Shuffle changes it
+//              without saving, Cancel returns to the saved one; Save sends the code and the card
+//              shows the new figure at once.
 // ============================================================
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
@@ -17,6 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../app/App.jsx';
 import { FakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
+import { LARGE_SAMPLES } from './figureParts.js';
 
 beforeEach(() => {
   FakeSocket.reset();
@@ -91,6 +93,23 @@ describe('the figure editor', () => {
     );
     expect(await screen.findByText('Figure saved.')).toBeInTheDocument();
     expect(await cardBust()).toHaveAttribute('src', drawn(next, 'bust'));
+  });
+
+  it('Body and Expression samples are drawn larger; the other parts stay small', async () => {
+    editor();
+    await screen.findByRole('img', { name: 'Your player figure, preview' });
+    // The first sample's image in a picker (its height as the kit's Figure sets it).
+    const sample = (name) =>
+      within(screen.getByRole('group', { name }))
+        .getAllByRole('radio')[0]
+        .parentElement.querySelector('img');
+    // Body: the full figure; Expression: the bust.
+    expect(sample('Body').style.height).toBe(`${LARGE_SAMPLES.body}px`);
+    expect(sample('Body').dataset.skView).toBe('full');
+    expect(sample('Expression').style.height).toBe(`${LARGE_SAMPLES.expression}px`);
+    expect(sample('Expression').dataset.skView).toBe('bust');
+    expect(sample('Head').style.height).toBe('40px');
+    expect(sample('Held item').style.height).toBe('56px');
   });
 
   it('Shuffle changes the preview without saving; Cancel returns to the saved figure', async () => {

@@ -25,18 +25,28 @@ import {
   FIGURE_WHEELCHAIRS,
 } from '@seasonal/kit';
 
-// view: the sample's view (bust for the head's parts, full for the rest); colours: a swatch row.
-const part = (field, label, options, view = 'full') => ({ field, label, options, view });
+// view: the sample's view (bust for the head's parts, full for the rest); size: the sample's
+// height in pixels; colours: a swatch row.
+const part = (field, label, options, view = 'full', size = view === 'bust' ? 40 : 56) => ({
+  field,
+  label,
+  options,
+  view,
+  size,
+});
+// Body (slim or broader) and Expression differ too little at the small size, a phone included:
+// drawn larger, so each option tells itself apart at a glance (decided 2026-12-08).
+export const LARGE_SAMPLES = { body: 120, expression: 80 };
 const colour = (field, label, options) => ({ field, label, options, colours: true });
 
 export const FIGURE_GROUPS = [
   {
     title: 'Body',
     pickers: [
-      part('body', 'Body', FIGURE_BODIES),
+      part('body', 'Body', FIGURE_BODIES, 'full', LARGE_SAMPLES.body),
       colour('skin', 'Skin', FIGURE_SKINS),
       part('head', 'Head', FIGURE_HEADS, 'bust'),
-      part('expression', 'Expression', FIGURE_EXPRESSIONS, 'bust'),
+      part('expression', 'Expression', FIGURE_EXPRESSIONS, 'bust', LARGE_SAMPLES.expression),
       part('wheelchair', 'Wheelchair', FIGURE_WHEELCHAIRS),
     ],
   },

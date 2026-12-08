@@ -13,6 +13,7 @@ export const person = (name, extra = {}) => ({
   identity: `p-${name}`,
   name,
   kind: 'member',
+  figure: '',
   hand: false,
   handAt: '',
   speaker: false,

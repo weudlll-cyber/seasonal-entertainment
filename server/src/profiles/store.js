@@ -20,7 +20,8 @@ export function findProfile(db, username) {
         `SELECT u.id, u.username, u.role, u.locked, u.created_at AS createdAt,
                 COALESCE(p.about, '') AS about, p.picture_file AS pictureFile,
                 p.picture_thumb AS pictureThumb, p.picture_mime AS pictureMime,
-                p.picture_at AS pictureAt, COALESCE(p.hide_game_results, 0) AS hideGameResults
+                p.picture_at AS pictureAt, COALESCE(p.hide_game_results, 0) AS hideGameResults,
+                p.figure
          FROM users u LEFT JOIN member_profiles p ON p.user_id = u.id
          WHERE u.username = ?`
       )

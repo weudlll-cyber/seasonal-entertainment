@@ -6,9 +6,13 @@
 //              2026-12-07): in a room message, the compact in-game list and a direct message,
 //              before the name, decorative (no alt text, hidden from screen readers, so the name
 //              alone is read), the saved figure or, when none was chosen, the account's random
-//              one; none for a guest or the site's own message.
+//              one; none for a guest or the site's own message. Sized by its CSS, 1.2em before
+//              1lh for older browsers (decided 2026-12-08).
 // ============================================================
 
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { render, screen } from '@testing-library/react';
 import { figureCode, figureSvg, randomFigure } from '@seasonal/kit';
 import { describe, expect, it, vi } from 'vitest';
@@ -18,6 +22,7 @@ import LowMessageList from './LowMessageList.jsx';
 
 vi.mock('../session/SessionContext.jsx', () => ({ useSession: () => ({ user: null }) }));
 
+const here = path.dirname(fileURLToPath(import.meta.url));
 const CHOSEN = figureCode(randomFigure('a chosen figure'));
 // The bust the kit draws for a spec, as the image's address.
 const bustOf = (spec) =>
@@ -57,6 +62,15 @@ describe('the figure beside a sender', () => {
     expect(bust).toHaveAttribute('aria-hidden', 'true');
     // Before the name, in the same line.
     expect(bust.parentElement).toHaveClass('chat-message__meta');
+    // No inline height: AuthorFigure.css sizes it (below).
+    expect(bust.style.height).toBe('');
+  });
+
+  it('one line high, with a fallback before 1lh for older browsers', () => {
+    const css = readFileSync(path.join(here, 'AuthorFigure.css'), 'utf8');
+    const rule = css.match(/\.author-figure \{([^}]*)\}/)[1];
+    // The fallback first: a browser without 1lh drops the second and keeps 1.2em.
+    expect(rule).toMatch(/height: 1\.2em;\s*height: 1lh;/);
   });
 
   it('a room message: the saved figure', () => {
