@@ -35,6 +35,7 @@ import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
 import { tokenMatches } from '../http/tokenMatches.js';
 import { mayHost, mayTest } from '../accounts/gameHosts.js';
+import { figureOf } from '../profiles/figure.js';
 import { testersOnly } from './testers.js';
 
 // Methods that only read.
@@ -48,7 +49,8 @@ const base64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64
 // an admin's grant for that game, admins always; accounts/gameHosts.js, decided 2026-11-09),
 // whether it may test that game (the same way, 2026-12-03), and
 // its Discord steps as this site shows them: the highest per ladder, at most three, each icon a
-// public site address or null (decided 2026-11-04). urlOf: the chat handle's media address
+// public site address or null (decided 2026-11-04), and its player figure's code
+// (profiles/figure.js). urlOf: the chat handle's media address
 // (chat.images.url), as the account page uses it.
 export function memberHeaders(db, user, urlOf, game) {
   return {
@@ -62,6 +64,8 @@ export function memberHeaders(db, user, urlOf, game) {
     // Testers of this game and every admin (decided 2026-12-03; testers.js).
     'X-Acting-User-Can-Test': String(mayTest(db, user, game)),
     'X-Acting-User-Steps': base64url(shownSteps(stepsOfUser(db, user.id), urlOf)),
+    // Always present (decided 2026-12-07): the chosen figure, else the account's random one.
+    'X-Acting-User-Figure': figureOf(db, user.id),
   };
 }
 

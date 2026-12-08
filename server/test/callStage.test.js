@@ -4,12 +4,14 @@
 // Project:     Seasonal Entertainment
 // Description: Organisers' stage actions (docs/CALLS.md, "The stage"): only organisers and
 //              admins invite, remove and mute; an invited member gets exactly the speaker
-//              permission and their name; guests and members muted in the chat are refused,
+//              permission, their name and their player figure (taken again with the name when
+//              they listen as "A listener"); guests and members muted in the chat are refused,
 //              as are people not connected and invitations above the stage cap; removal
 //              revokes publishing; mute reaches microphone tracks only; speakers may leave;
 //              every organiser action is audited and rate-limited.
 // ============================================================
 
+import { figureCode, randomFigure } from '@seasonal/kit';
 import { TrackSource } from 'livekit-server-sdk';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setSetting } from '../src/settings/store.js';
@@ -58,10 +60,11 @@ describe('inviting to the stage', () => {
     expect((await invite(olga, call, identity)).status).toBe(200);
     const [kind, who, options] = service.log.at(-1);
     expect([kind, who]).toEqual(['update', identity]);
+    // Named on the stage, so their figure too (hidden as a listener, it had none).
     expect(options).toEqual({
       permission: SPEAKER,
       name: 'mia',
-      attributes: { hand: '0', handAt: '' },
+      attributes: { figure: figureCode(randomFigure(String(mia.user.id))), hand: '0', handAt: '' },
     });
     // A new token (reload) keeps the stage.
     expect((await join(mia.agent, service, call)).claims.video.canPublish).toBe(true);
@@ -107,7 +110,12 @@ describe('leaving the stage and muting', () => {
     const { olga, call, mia, identity } = await stage();
     await invite(olga, call, identity);
     expect((await olga.delete(`/api/calls/${call.id}/stage/${identity}`)).status).toBe(200);
-    expect(service.log.at(-1)).toEqual(['update', identity, { permission: LISTENER, name: 'mia' }]);
+    const miaFigure = figureCode(randomFigure(String(mia.user.id)));
+    expect(service.log.at(-1)).toEqual([
+      'update',
+      identity,
+      { permission: LISTENER, name: 'mia', attributes: { figure: miaFigure } },
+    ]);
     expect((await join(mia.agent, service, call)).claims.video.canPublish).toBe(false);
     expect(auditActions(t)).toContain('call.unstage');
     expect((await olga.delete(`/api/calls/${call.id}/stage/${identity}`)).status).toBe(409);
@@ -116,6 +124,15 @@ describe('leaving the stage and muting', () => {
     expect((await mia.agent.post(`/api/calls/${call.id}/leave-stage`)).status).toBe(200);
     expect(service.log.at(-1)[2].permission).toEqual(LISTENER);
     expect((await mia.agent.post(`/api/calls/${call.id}/leave-stage`)).status).toBe(409);
+
+    // Hiding their online status, back to listening they are "A listener": the figure goes too.
+    t.db.prepare('UPDATE users SET show_online = 0 WHERE id = ?').run(mia.user.id);
+    await invite(olga, call, identity);
+    await olga.delete(`/api/calls/${call.id}/stage/${identity}`);
+    expect(service.log.at(-1)[2]).toMatchObject({
+      name: 'A listener',
+      attributes: { figure: '' },
+    });
   });
 
   it('mute reaches the speaker microphone tracks only, by organisers only', async () => {

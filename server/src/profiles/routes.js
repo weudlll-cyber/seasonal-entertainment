@@ -5,7 +5,8 @@
 // Description: Member profiles (docs/AUTH.md, "Member profiles"; decided 2026-11-11), for
 //              signed-in members only (guests get 401, the client's sign-in prompt):
 //              - GET /api/members/:username: name, role, "member since" (the account's
-//                creation), About me, the picture's addresses, the Discord steps (as in the
+//                creation), About me, the picture's addresses, the player figure's code
+//                (stored or the account's random one), the Discord steps (as in the
 //                chat, chat/authorSteps.js) and whether a direct message to them is possible.
 //                A locked account is not found (404) like one that does not exist.
 //              - GET /api/members/:username/picture/:variant: thumb or full, never cached.
@@ -19,6 +20,8 @@
 //                and storage (media files under uploads/), through the chat handle
 //                (chat.images.storePicture, chat/mount.js); a new one replaces the old, whose
 //                files go.
+//              - GET and PUT /api/profile/figure ({ figure }): one's own player figure
+//                (profiles/figure.js): read, or saved when the kit reads the code (else 400).
 //              The writes count against one limit per account (profileEdit).
 // ============================================================
 
@@ -31,7 +34,15 @@ import { rawBody } from '../http/bodies.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
 import { currentKeyId } from '../keys/store.js';
-import { findProfile, removePicture, setAbout, setGameResultsShown, setPicture } from './store.js';
+import { cleanFigure, shownFigure, storedFigure } from './figure.js';
+import {
+  findProfile,
+  removePicture,
+  setAbout,
+  setFigure,
+  setGameResultsShown,
+  setPicture,
+} from './store.js';
 
 const VARIANTS = { full: 'pictureFile', thumb: 'pictureThumb' };
 
@@ -50,6 +61,8 @@ function profileView(db, profile, viewer, urlOf) {
     picture: profile.pictureFile
       ? { full: `${base}/full?v=${version}`, thumb: `${base}/thumb?v=${version}` }
       : null,
+    // The player figure as everywhere else: the saved code, else the account's random one.
+    figure: shownFigure(profile.figure, profile.id),
     steps: shownSteps(stepsOfUser(db, profile.id), urlOf),
     canReceive: currentKeyId(db, profile.id) !== null,
     own: profile.id === viewer.id,
@@ -118,6 +131,20 @@ export function ownProfileRoutes(db, config, chat) {
     }
     setGameResultsShown(db, req.user.id, req.body.show);
     res.json({ ok: true });
+  });
+
+  // One's own player figure: the code shown (stored, else the account's random one) and
+  // whether it was chosen.
+  router.get('/figure', allow('member'), (req, res) => {
+    const stored = storedFigure(db, req.user.id);
+    res.json({ ok: true, figure: shownFigure(stored, req.user.id), chosen: stored !== null });
+  });
+
+  router.put('/figure', allow('member'), perUser, (req, res) => {
+    const figure = cleanFigure(req.body?.figure);
+    if (!figure) return sendError(res, 400, 'invalid_input', 'That is not a player figure.');
+    setFigure(db, req.user.id, figure);
+    res.json({ ok: true, figure });
   });
 
   router.post('/picture', allow('member'), perUser, rawFile, async (req, res) => {

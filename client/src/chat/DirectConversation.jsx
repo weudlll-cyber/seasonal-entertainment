@@ -100,6 +100,12 @@ export default function DirectConversation({ partner, me, keyId, privateKey, voi
     return sent;
   }
   const name = data?.partner.username ?? partner.username;
+  // The two busts beside the names (AuthorFigure): the partner's from the server, one's own from
+  // the session.
+  const figures = {
+    partner: { authorId: partner.id, figure: data?.partner.figure },
+    own: { authorId: me?.id, figure: me?.figure },
+  };
 
   return (
     <div className="chat-conversation chat-direct">
@@ -166,6 +172,7 @@ export default function DirectConversation({ partner, me, keyId, privateKey, voi
                 message={row}
                 partnerName={name}
                 ownName={me.username}
+                figures={figures}
                 library={library}
                 onReport={setReporting}
               />

@@ -4,8 +4,9 @@
 // Project:     Seasonal Entertainment
 // Description: A member's profile at /members/<name> (docs/AUTH.md, "Member profiles";
 //              docs/DESIGN.md, "Member profile"; decided 2026-11-11), for signed-in members
-//              only (App.jsx wraps it in RequireUser: guests get the sign-in page). The picture,
-//              the name, Admin or Organiser, the Discord steps with their names (StepList),
+//              only (App.jsx wraps it in RequireUser: guests get the sign-in page). The picture
+//              with the member's player figure as a smaller bust beside it, or without a
+//              picture the figure in its place (decided 2026-12-08), the name, Admin or Organiser, the Discord steps with their names (StepList),
 //              "Member since" as a date in the viewer's own time zone, and About me as plain
 //              text: React writes it as text, so nothing in it ever becomes a link. "Send
 //              message" opens a direct message (directView.js: the chat drawer brings its Direct
@@ -15,6 +16,7 @@
 // ============================================================
 
 import { useCallback, useEffect, useState } from 'react';
+import { Figure } from '@seasonal/kit/react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api/http.js';
 import { formatDate } from '../app/dates.js';
@@ -69,17 +71,23 @@ export default function MemberProfilePage() {
   return (
     <section className="page member-profile" aria-labelledby="member-name">
       <div className="member-profile__head">
-        {profile.picture ? (
+        {profile.picture && (
           <img
             className="member-profile__picture"
             src={profile.picture.full}
             alt={`Profile picture of ${profile.username}`}
           />
-        ) : (
-          <span className="member-profile__picture member-profile__picture--none" aria-hidden>
-            {profile.username.charAt(0).toUpperCase()}
-          </span>
         )}
+        {/* Beside a picture a smaller bust; without one, the bust in the picture's place.
+            Decorative: the name stands beside it. */}
+        <Figure
+          code={profile.figure}
+          fallbackSeed={String(profile.id)}
+          view="bust"
+          size={profile.picture ? '3.5rem' : '7rem'}
+          className={`member-profile__figure${profile.picture ? ' member-profile__figure--beside' : ''}`}
+          decorative
+        />
         <div>
           <h1 id="member-name">{profile.username}</h1>
           {ROLE_LABEL[profile.role] && (

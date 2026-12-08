@@ -102,7 +102,8 @@ it('draws chips for resolved mentions and highlights the reader’s own', async 
   expect(within(message).queryByRole('button', { name: '@ghost' })).toBeNull();
   // Hostile text is text.
   const hostile = within(list()).getByText('@<img src=x onerror=alert(1)>').closest('li');
-  expect(hostile.querySelector('img')).toBeNull();
+  // The message's text, not the sender's figure bust beside the name.
+  expect(hostile.querySelector('.chat-message__text img')).toBeNull();
   expect(hostile).not.toHaveClass('chat-message--mention');
 });
 

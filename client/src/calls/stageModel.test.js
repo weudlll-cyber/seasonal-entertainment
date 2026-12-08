@@ -38,17 +38,18 @@ const person = (name, extra = {}) => ({
 });
 
 describe('people', () => {
-  it('reads kind, hand and the stage from what the server set', () => {
+  it('reads kind, figure, hand and the stage from what the server set', () => {
     const p = personOf({
       identity: 'p-1',
       name: 'mia',
-      attributes: { kind: 'guest', hand: '1', handAt: '2026-10-19T10:00:00Z' },
+      attributes: { kind: 'member', figure: 'abc', hand: '1', handAt: '2026-10-19T10:00:00Z' },
       permissions: { canPublish: false },
     });
     expect(p).toEqual({
       identity: 'p-1',
       name: 'mia',
-      kind: 'guest',
+      kind: 'member',
+      figure: 'abc',
       hand: true,
       handAt: '2026-10-19T10:00:00Z',
       speaker: false,
@@ -56,6 +57,8 @@ describe('people', () => {
     });
     expect(personOf({ identity: 'p-2', permissions: { canPublish: true } }, true)).toMatchObject({
       name: HIDDEN_LISTENER,
+      kind: 'member',
+      figure: '', // none set: the letter
       speaker: true,
       isLocal: true,
     });

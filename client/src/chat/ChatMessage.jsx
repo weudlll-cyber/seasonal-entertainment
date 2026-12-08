@@ -2,7 +2,8 @@
 // File:        ChatMessage.jsx
 // Path:        client/src/chat/ChatMessage.jsx
 // Project:     Seasonal Entertainment
-// Description: One chat message: author (with a Guest badge; an admin's or organiser's name in
+// Description: One chat message: the author's figure bust (AuthorFigure; members only), author
+//              (with a Guest badge; an admin's or organiser's name in
 //              its role colour with an Admin / Organiser badge; a member's name opens the name
 //              menu, NameMenu; the site's own messages, the weekly recap, carry a Site badge and
 //              their site paths as links; the author's Discord steps after the name and staff
@@ -17,6 +18,7 @@
 
 import ChatPollCard from '../polls/ChatPollCard.jsx';
 import { useSession } from '../session/SessionContext.jsx';
+import AuthorFigure from './AuthorFigure.jsx';
 import MessageFile from './MessageFile.jsx';
 import MessageMenu, { roomMessageActions } from './MessageMenu.jsx';
 import { MessageMedia, MessageText } from './MessageParts.jsx';
@@ -44,6 +46,7 @@ export default function ChatMessage({ message, moderator, onAction, focused = fa
       <div
         className={`chat-message__meta${staff ? ` chat-message__meta--${message.authorRole}` : ''}`}
       >
+        <AuthorFigure figure={message.authorFigure} authorId={message.authorId} />
         {/* The site's own message: no account behind its name, so no name menu. */}
         {message.isSystem ? (
           <strong>{message.author}</strong>

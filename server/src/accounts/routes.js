@@ -21,7 +21,8 @@
 //              made with Discord sets its first password (proven by a fresh Discord login,
 //              identityProof.js), with its private key sealed for it in the same transaction. The
 //              session answer carries the account's Discord link and steps (discord/) and
-//              whether Discord login is set up (features.discord).
+//              whether Discord login is set up (features.discord), and the player figure's
+//              code (profiles/figure.js).
 // ============================================================
 
 import express from 'express';
@@ -40,6 +41,7 @@ import { accountView as discordAccountView } from '../discord/index.js';
 import { getSetting, publicSettings } from '../settings/store.js';
 import { twoFactorStatus } from '../twofa/gate.js';
 import { resealKey } from '../keys/store.js';
+import { figureOf } from '../profiles/figure.js';
 import { noteAccountChange } from './accountChanges.js';
 import { authKeyField, optional, saltField, sealedKeyField } from './credentials.js';
 import { accountDeleteRoutes } from './deleteRoutes.js';
@@ -72,6 +74,8 @@ export function accountRoutes(
     ...publicUser(user),
     ...twoFactorStatus(db, config, user),
     discord: discord ? discordAccountView(db, user.id, images.url) : null,
+    // The player figure's code (profiles/figure.js), drawn in the account card.
+    figure: figureOf(db, user.id),
   });
   router.use(loginRoutes(db, config, view));
   const registerLimiter = makeLimiter(limits.register);

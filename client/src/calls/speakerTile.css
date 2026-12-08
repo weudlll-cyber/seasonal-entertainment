@@ -3,7 +3,8 @@
    Path:        client/src/calls/speakerTile.css
    Project:     Seasonal Entertainment
    Description: One speaker's tile (SpeakerTile.jsx): picture box (the video fills it exactly;
-                large it fills the stage), the name line with role and microphone state, the
+                large it fills the stage; without video a member's figure, 6rem round, or the
+                letter, 3rem), the name line with role and microphone state, the
                 ring while talking, organisers' "…" button. Moved out of stage.css
                 (2026-10-18). Tokens only: both themes.
    ============================================================ */
@@ -48,6 +49,15 @@
   color: var(--color-on-season);
   font-size: 1.5rem;
   font-weight: var(--font-weight-strong);
+}
+
+/* A member's figure in place of the letter (SpeakerStandIn.jsx): a circle twice the letter's
+   size (set by the component), never taller than the picture box of a small tile. */
+.speaker-tile__figure {
+  max-height: 100%;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
 }
 
 .speaker-tile__line {

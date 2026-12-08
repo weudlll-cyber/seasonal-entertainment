@@ -677,10 +677,33 @@ Decided 2026-11-11: each member has a profile page at `/members/<name>`
   removes it; it goes with the account (`server/src/chat/accountData.js`). Served only to
   members (`GET /api/members/<name>/picture/<full|thumb>`), never cached; shown on the profile
   page only, not beside chat messages.
+- **The player figure** (decided 2026-12-07): drawn only by `@seasonal/kit` (pinned, v0.57.0;
+  its catalogue, `figureCode`, `parseFigure`, `randomFigure`, `figureSvg` and its React
+  `Figure`), never by this site's code, and no typed text ever goes into one. The member builds
+  it on the account page (`client/src/profiles/FigureEditor.jsx`): body, bottom and its colour,
+  top pattern and both colours, head, expression, skin, hair and colour, beard, glasses,
+  headwear and colour, wheelchair, held item; a live preview, Shuffle (kept only on Save), Save,
+  Cancel and "Download as image" (a transparent PNG 512 px tall, drawn in the browser). No
+  gender is asked or stored. Stored as the kit's code in `member_profiles.figure`
+  (`server/src/profiles/figure.js`); a member who never chose one has nothing stored and is
+  drawn as `randomFigure(String(<account id>))`. `GET /api/profile/figure` (the code shown and
+  whether it was chosen) and `PUT /api/profile/figure` (`{ "figure": "<code>" }`: one's own only,
+  a code the kit does not read is refused with 400, stored in the kit's canonical form). Shown as
+  a bust in the account card and, decorative and one line high, before a sender's name in rooms,
+  direct messages and the compact in-game chat (rooms: `authorFigure`, the saved code or null;
+  a direct conversation's partner: `figure`; the session answer: `figure`). Since 2026-12-08 also
+  on the member's profile page (`GET /api/members/:username` carries `figure`: a smaller bust
+  beside the picture, or in its place without one) and in calls, in place of the letter for a
+  speaker without camera or shared screen (the participant attribute `figure`, docs/CALLS.md,
+  "Joining"; never for "A listener"). Handed to the games
+  as `X-Acting-User-Figure` ("Embedded games"). It goes with the account (the row's ON DELETE
+  CASCADE). The site has no export of one's data yet (docs/BACKLOG.md); the figure belongs in it
+  when one is built.
 - **Editing**: the account page's "Profile" section (`client/src/profiles/ProfileSettings.jsx`):
   `PUT /api/profile/about`, `POST` and `DELETE /api/profile/picture`,
   `PUT /api/profile/game-results` (`{ "show": true|false }`, stored as
-  `member_profiles.hide_game_results`), one limit per account (`profileEdit`, 30 a minute).
+  `member_profiles.hide_game_results`), `PUT /api/profile/figure`, one limit per account
+  (`profileEdit`, 30 a minute).
 - **Reaching it**: "View profile" first in a name's menu in a chat room (in the embedded chat it
   opens in a new tab); a profile button beside each result of "Find a member" (choosing a result
   still opens the conversation); a member's name in a call (speaker tiles, listener panel)
@@ -695,8 +718,10 @@ Decided 2026-11-11: each member has a profile page at `/members/<name>`
   fits a profile, so a profile cannot be reported (noted 2026-11-11).
 - **Privacy**: the privacy page says what a profile shows and to whom (Info → Privacy, "Your
   profile").
-- Tests: `server/test/profiles.test.js`, `client/src/profiles/profiles.test.jsx`,
-  `client/e2e/profiles.spec.js` (also 360 and 390 px wide).
+- Tests: `server/test/profiles.test.js`, `server/test/profileFigure.test.js`,
+  `client/src/profiles/profiles.test.jsx`, `client/src/profiles/figureEditor.test.jsx`,
+  `client/src/chat/chatFigure.test.jsx`, `client/e2e/profiles.spec.js` (also 360 and 390 px
+  wide).
 
 ## Deleting an account
 
@@ -937,6 +962,7 @@ afterwards.
   | `X-Acting-User-Can-Host`       | `true` for an admin, or a member granted this game; else `false` |
   | `X-Acting-User-Can-Test`       | `true` for an admin, or a tester granted this game; else `false` |
   | `X-Acting-User-Steps`          | base64url of compact JSON: the account's Discord steps           |
+  | `X-Acting-User-Figure`         | the player figure's kit code (always present, see below)         |
 
   Both forms of the answer, the member's and the guest's, also carry `X-Game-Testers-Only`: `true`
   while the card of this game (path `/games/<slug>`) is "Coming soon", else `false`
@@ -955,6 +981,13 @@ afterwards.
   `W3sibGFkZGVyIjoiaG9sZGVyIiwibmFtZSI6IkdvbGRlbiIsImljb24iOiIvbWVkaWEvc3RlcC1pY29ucy8wMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZi53ZWJwIn1d`.
   The icons are public files (`/media/step-icons/<32 hex>.webp`, the chat's public media rule),
   so a browser fetches them without a login.
+
+  The figure (decided 2026-12-07) is the code of `@seasonal/kit`'s player figure (version 1: 19
+  characters of `[0-9a-z]`, read with the kit's `parseFigure`): the one the member saved on the
+  account page ("Member profiles"), else `figureCode(randomFigure(String(<account id>)))`, the
+  same random figure the site shows for them. Sent with every member answer, never with a guest's.
+  The account-changes feed has no kind for it (the games act on the kinds they know only, and no
+  rule says they skip an unknown one): a game gets a changed figure at the member's next sign-in.
 
 - **Anyone else** — signed out, a locked account (its session has ended), a member who must
   still set up the 2FA the site requires, staff without their 2FA — gets exactly

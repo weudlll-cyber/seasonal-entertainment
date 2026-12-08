@@ -7,7 +7,7 @@
 //              race and Cases alike: GET /api/games/<slug>/authorize answers 204 with exactly the
 //              X-Acting-User-* headers for a member, organiser and admin in good standing (id,
 //              name, role, email verified, may host, may test, Discord steps as base64url JSON with
-//              public icon addresses) and X-Acting-Guest alone for anyone else (signed out,
+//              public icon addresses, the player figure's code) and X-Acting-Guest alone for anyone else (signed out,
 //              locked, required 2FA missing); X-Game-Testers-Only on every answer, true while the
 //              game's card is "Coming soon" (games/testers.js); a state-changing original method needs this site's Origin,
 //              an unknown one is refused, other methods on the route itself 405. Each game only
@@ -17,6 +17,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { figureCode, randomFigure } from '@seasonal/kit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readConfig } from '../src/config.js';
 import { setSetting } from '../src/settings/store.js';
@@ -60,6 +61,8 @@ describe.each(GAMES)('GET /api/games/%s/authorize', (game) => {
       'x-acting-user-can-host': 'false',
       'x-acting-user-can-test': 'false',
       'x-acting-user-steps': Buffer.from('[]').toString('base64url'),
+      // Never chosen: the account's own random figure (profileFigure.test.js has the rest).
+      'x-acting-user-figure': figureCode(randomFigure(String(user.id))),
     });
   });
 

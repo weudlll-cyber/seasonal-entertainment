@@ -196,7 +196,7 @@ taller. `client/e2e/layout.spec.js` checks this on every main page at 1440 x 900
    for organisers, Manage events (a calendar with a pencil) for both while the event bot's
    admin page is set up, and Manage price bot (a rising price line) for admins while the price
    bot's is (docs/BOTS.md); at the bottom
-   the account card (initial, name, role, linking to /account) or, for guests, "Log in" and
+   the account card (player figure bust, name, role, linking to /account) or, for guests, "Log in" and
    "Register", with the theme toggle; then the legal links (Imprint, Privacy, and "Not
    financial advice" to the Disclaimer, wrapping onto a line of its own; the phone menu shows
    the same footer). The current item
@@ -416,8 +416,9 @@ table scrolls inside its section, never the page.
 
 **Member profile** (`/members/<name>`, `client/src/profiles/`, 2026-11-11; docs/AUTH.md,
 "Member profiles"): a page like the account page. At its head the round picture (7rem, cover
-fit; without one the name's first letter on the second surface, as a call's speaker tile shows
-it) beside the name (h1), the role (Admin, Organiser) and "Member since" in muted text; picture
+fit) with the member's player figure as a smaller bust (3.5rem) at its foot; without a picture
+the bust in its place (7rem, on the second surface; decided 2026-12-08), decorative, beside the
+name (h1), the role (Admin, Organiser) and "Member since" in muted text; picture
 and name wrap onto two lines where the width is too narrow for both. Below: the Discord steps
 with their names, "About me" (its own line breaks kept, long words broken, never a link) or
 "Nothing here yet." in muted text, and the buttons in one wrapping row ("Send message"

@@ -1,0 +1,19 @@
+/* ============================================================
+   File:        AuthorFigure.css
+   Path:        client/src/chat/AuthorFigure.css
+   Project:     Seasonal Entertainment
+   Description: The sender's figure bust in the chat (AuthorFigure.jsx): one line high, centred
+                in its row, so a message line or the compact chat's one-line rows keep their
+                height. 1lh needs Chrome 109, Firefox 120, Safari 16.4; older browsers drop it
+                and keep 1.2em (about one line), never the image's natural size.
+   ============================================================ */
+
+.author-figure {
+  flex: none;
+  height: 1.2em;
+  height: 1lh;
+  align-self: center;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--chat-border, var(--color-border));
+}

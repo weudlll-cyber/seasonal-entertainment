@@ -3,7 +3,8 @@
 // Path:        client/src/calls/SpeakerTile.jsx
 // Project:     Seasonal Entertainment
 // Description: One speaker on the stage: their shared screen if they share one (never
-//              cropped), else their camera picture (or the name's first letter). Shown large
+//              cropped), else their camera picture, else their player figure (a guest: the
+//              name's first letter; SpeakerStandIn.jsx). Shown large
 //              (alone on the stage) the camera is never cropped either; in the grid of several
 //              the picture takes the camera's own aspect ratio, so filling it crops at most a
 //              thin edge (docs/DESIGN.md, "Call page"). Name (a member's linking to their profile
@@ -17,6 +18,7 @@ import { Track } from 'livekit-client';
 import Icon from '../app/icons.jsx';
 import { MenuButton } from '../chat/index.js';
 import ProfileName from '../profiles/ProfileName.jsx';
+import SpeakerStandIn from './SpeakerStandIn.jsx';
 import { TrackVideo, aspectOf, hasMicrophoneOn, trackOf } from './TrackMedia.jsx';
 import './speakerTile.css';
 
@@ -46,9 +48,7 @@ export default function SpeakerTile({ person, room, talking, menu, large = false
             fit={screen || large ? 'contain' : 'cover'}
           />
         ) : (
-          <span className="speaker-tile__initial" aria-hidden="true">
-            {person.name.charAt(0).toUpperCase()}
-          </span>
+          <SpeakerStandIn person={person} />
         )}
       </div>
       <div className="speaker-tile__line">

@@ -27,6 +27,12 @@ This list describes what the website's software actually stores.
   locked account's profile is not shown. You change or remove both on your account page; admins
   can clear them (each clear goes into the admin log, without the text). Deleted with your
   account.
+- **Your player figure** (members): the figure you build on your account page, stored with your
+  account as a short code of the parts and colours you chose. No gender is asked or stored. Until
+  you choose one, the site draws one from your account number and stores nothing. It is shown
+  beside your name on the site and in the chat, and the site's games receive it when you sign in
+  to them. Deleted with your account, and part of the copy of your data you can ask for (see
+  "Your rights").
 - **Discord login** (if you log in with Discord or link your account to it): your Discord user
   id and Discord username, and the ids of your roles on the Seasonal Tokens Discord server, read
   with your consent when you log in and once a day. From them the site shows your steps (Holder,

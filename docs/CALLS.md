@@ -276,7 +276,11 @@ docs/GAME-INTEGRATION.md section 9) always gets a listener's token, an organiser
 speaker's too, and leaves their place on the stage as it was. Guests are never given publishing. The token also carries the name others see — a
 member's username, a guest's guest name; a member who hides their online status listens as
 **"A listener"** (counted, not named; on the stage everyone is named) — and attributes every
-client reads: `kind` (`host`, `member`, `guest`), `hand` and `handAt`.
+client reads: `kind` (`host`, `member`, `guest`), `figure`, `hand` and `handAt`. `figure` is a
+member's player figure code (docs/AUTH.md, "Member profiles": stored, else the account's random
+one) while their name is shown, else empty: guests have none, and "A listener" gets none, since a
+figure would name them; inviting to the stage sets it with the name, and leaving it takes it again
+with the name (decided 2026-12-08). A changed figure reaches a call at the next join.
 
 **Hands** (`POST /api/calls/:id/hand {raised}`, members only — guests cannot raise hands; limit
 `callAction`): stored on the server and set as the participant's attributes on the call service,
@@ -344,7 +348,8 @@ chat (read-only after the end).
   the main column during a share.
 
 - **Stage**: takes all the height the page has left. An adaptive grid of up to 10 speakers
-  (their shared screen, else camera or initial; name, Host/Speaker, microphone state, a ring for
+  (their shared screen, else camera, else a member's player figure as a bust or a guest's
+  initial, `SpeakerStandIn.jsx`; name, Host/Speaker, microphone state, a ring for
   whoever talks); with a spotlight (or a share without one), that speaker large — their shared
   screen, **never cropped** (letterboxed, `object-fit: contain`; only camera pictures fill their
   tile), with their camera inset, or their camera — and the other speakers in a strip. Chips over

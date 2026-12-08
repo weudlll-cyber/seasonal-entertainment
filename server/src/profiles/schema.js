@@ -9,8 +9,9 @@
 //              account (ON DELETE CASCADE), its files with the chat's account data
 //              (chat/accountData.js). Name, role, steps and "member since" come from the
 //              account itself. hide_game_results: the member switched "Show my game results"
-//              off (games/memberSummary.js; decided 2026-11-14: on by default), added to an
-//              older table by migrateProfiles.
+//              off (games/memberSummary.js; decided 2026-11-14: on by default); figure: the
+//              member's chosen player figure code (profiles/figure.js; null: never chosen). Both
+//              are added to an older table by migrateProfiles.
 // ============================================================
 
 import { addMissingColumns } from '../db/addColumns.js';
@@ -24,6 +25,7 @@ CREATE TABLE IF NOT EXISTS member_profiles (
   picture_mime  TEXT,
   picture_at    TEXT,
   hide_game_results INTEGER NOT NULL DEFAULT 0 CHECK (hide_game_results IN (0, 1)),
+  figure        TEXT,
   updated_at    TEXT    NOT NULL
 );
 `;
@@ -35,5 +37,6 @@ export function migrateProfiles(db) {
       'hide_game_results',
       'INTEGER NOT NULL DEFAULT 0 CHECK (hide_game_results IN (0, 1))',
     ],
+    ['member_profiles', 'figure', 'TEXT'],
   ]);
 }

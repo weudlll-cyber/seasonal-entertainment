@@ -23,14 +23,16 @@ export const NO_SOUND_SHARED =
 export const HEADPHONES_HINT =
   'Sharing with sound: use headphones, so the call does not hear itself (echo).';
 
-// A LiveKit participant as the page needs it. kind and hand come from the attributes the
-// server set; canPublish from the permission the server gave.
+// A LiveKit participant as the page needs it. kind, figure (a member's player figure code while
+// their name is shown, else '') and hand come from the attributes the server set; canPublish
+// from the permission the server gave.
 export function personOf(participant, isLocal = false) {
   const attributes = participant.attributes ?? {};
   return {
     identity: participant.identity,
     name: participant.name || HIDDEN_LISTENER,
     kind: attributes.kind ?? 'member',
+    figure: attributes.figure ?? '',
     hand: attributes.hand === '1',
     handAt: attributes.handAt ?? '',
     speaker: Boolean(participant.permissions?.canPublish),

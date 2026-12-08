@@ -3,7 +3,8 @@
 // Path:        client/src/chat/LowMessageList.jsx
 // Project:     Seasonal Entertainment
 // Description: The messages of a low chat panel (ChatPanel with low; the 100 px strip of a game):
-//              the newest three, one line each — author, Guest or staff badge, text, cut with an
+//              the newest three, one line each — the author's figure bust (AuthorFigure, one line
+//              high), author, Guest or staff badge, text, cut with an
 //              ellipsis and whole in the tooltip; an attachment or poll without text is named; a
 //              voice message also has its play button (ChatLowVoice.css: at least 24 px high).
 //              ChatLow.css shows two or three of them, by the room there is. Plain text only: no
@@ -13,6 +14,7 @@
 
 import { useEffect } from 'react';
 import { useSession } from '../session/SessionContext.jsx';
+import AuthorFigure from './AuthorFigure.jsx';
 import { STAFF_BADGES } from './staffBadges.js';
 import VoicePlayer from './VoicePlayer.jsx';
 import { useFileLinks } from './useFileLinks.js';
@@ -44,6 +46,7 @@ function LowMessage({ message, mentionsMe }) {
       className={`chat-low-message${message.hiddenAt ? ' chat-message--hidden' : ''}${mentionsMe ? ' chat-message--mention' : ''}`}
       title={`${message.author}: ${text}`}
     >
+      <AuthorFigure figure={message.authorFigure} authorId={message.authorId} />
       <span
         className={`chat-low-message__author${staff ? ` chat-message__meta--${message.authorRole}` : ''}`}
       >

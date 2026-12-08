@@ -14,6 +14,12 @@ entry waits for.
 
 ### Waiting for the games
 
+- **The player figure through each game's proxy** — the site sends `X-Acting-User-Figure` with
+  every member's authorize answer since 2026-12-07 (docs/AUTH.md, "Embedded games";
+  docs/GAME-INTEGRATION.md, section 2). This repository writes no game's route file: each game's
+  own installer must copy the header to the game and clear one a browser sends, like the other
+  identity headers, and the game reads it with the kit's `parseFigure`. Waiting for Bingo, Mini
+  Games, the race and Cases, each in its own repository.
 - **Way back from a game to the website** — contract written 2026-11-17
   (docs/GAME-INTEGRATION.md, section 8; decided 2026-11-17): in website mode every screen of an
   embedded game shows a small "← Seasonal Entertainment" link at the top left to `/games`,
@@ -57,6 +63,13 @@ entry waits for.
   security areas are shown able to fail without a sabotage run per change. Not built yet.
 
 ### Known limits
+
+- **No export of one's own data** — the privacy page offers a copy of one's data on request
+  ("Your rights"); the site has no self-service export. When one is built, it includes the
+  player figure's code (`member_profiles.figure`; noted 2026-12-07).
+- **A changed figure reaches a game at the next sign-in** — the account-changes feed has no kind
+  for the figure: the games act on the kinds they know only, and no rule says they skip an
+  unknown one (docs/AUTH.md, "Embedded games"; noted 2026-12-07).
 
 - **Show the pin bar in a game's opened chat window** — the chat embedded in a game shows no pin
   bar in any size (docs/CHAT.md, "Pinned messages"): the frame cannot tell a game's docked chat
@@ -118,6 +131,12 @@ entry waits for.
 
 ## PART TWO — closed
 
+- **The player figure** — built on `feat/player-figure` (decided 2026-12-07 and 2026-12-08;
+  docs/AUTH.md, "Member profiles"): members build it on the account page (no gender asked,
+  Shuffle, Save, Cancel, a PNG to download); without a saved one, the account's random figure.
+  Shown in the account card, before a sender's name in the chat, on the member's profile page
+  and in a call's speaker tile without camera; handed to the games as `X-Acting-User-Figure`.
+  Still open: each game's proxy and display ("Waiting for the games").
 - **The test "sharing a second call asks by the title" could fail** — closed by `feat/chat-pins`
   (2026-12-08): the calls page read its list once before the session was known and again for
   the account, and the test's count could start between the two (seen red once in CI). The page

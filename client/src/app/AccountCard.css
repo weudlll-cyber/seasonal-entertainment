@@ -2,7 +2,8 @@
    File:        AccountCard.css
    Path:        client/src/app/AccountCard.css
    Project:     Seasonal Entertainment
-   Description: The account card at the bottom of the sidebar: avatar initial, name and role,
+   Description: The account card at the bottom of the sidebar: the player figure's bust in a
+                circle, name and role,
                 or "Log in" and "Register" for guests, and the theme toggle.
    ============================================================ */
 
@@ -33,10 +34,9 @@
   place-items: center;
   width: 36px;
   height: 36px;
+  overflow: hidden;
   border-radius: 50%;
-  background: var(--color-autumn);
-  color: var(--color-on-season);
-  font-weight: var(--font-weight-heading);
+  background: var(--color-surface-2);
 }
 
 .account-card__text {
