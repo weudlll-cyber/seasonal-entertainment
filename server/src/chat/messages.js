@@ -22,9 +22,12 @@ const now = () => new Date().toISOString();
 // authorId: the author's account id (null for guests), for the name menu (favourites).
 // authorRole: 'admin' or 'organiser' when the author's account has that role now (the staff
 // badge, docs/CHAT.md), from the accounts table, never from what a client sent; else null.
+// authorFigure: the author's chosen player figure code (profiles/figure.js), null when they never
+// chose one: the client then draws the account's random figure from authorId.
 const MESSAGE_COLUMNS = `m.id, r.slug AS room, m.author_name AS author,
   m.author_user_id AS authorId, (m.author_guest IS NOT NULL) AS isGuest,
   CASE WHEN a.role IN ('admin', 'organiser') THEN a.role END AS authorRole,
+  (SELECT pf.figure FROM member_profiles pf WHERE pf.user_id = m.author_user_id) AS authorFigure,
   m.author_system AS isSystem, m.kind, m.body, m.poll_id AS pollId, m.created_at AS createdAt,
   m.hidden_at AS hiddenAt, m.hidden_by AS hiddenBy,
   i.file AS mediaFile, i.alt AS mediaAlt, i.credit AS mediaCredit, i.width AS mediaWidth,

@@ -15,7 +15,8 @@
 //              New messages are pushed to both members' open sockets, with the sender's name
 //              (for the recipient's notification; never any text). A conversation is read
 //              in pages of 100, newest first: ?before=<id> gives the 100 before that id, and
-//              `more` says whether there are older ones still.
+//              `more` says whether there are older ones still. The partner comes with their
+//              player figure's code (profiles/figure.js).
 // ============================================================
 
 import express from 'express';
@@ -30,6 +31,7 @@ import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { positiveInteger, queryId, validBody } from '../http/validate.js';
 import { currentKeyId, publicKeysById } from '../keys/store.js';
+import { figureOf } from '../profiles/figure.js';
 import { partnerHandlers } from './directPartner.js';
 import { markRead } from './readMarkers.js';
 import { addDirect, directConversations, listDirect } from './directStore.js';
@@ -83,7 +85,8 @@ export function directRoutes(db, hub, allowMessage) {
     const { id, username } = req.partner;
     res.json({
       ok: true,
-      partner: { id, username, online: hub.onlineUserIds().has(id) },
+      // figure: the partner's player figure code (profiles/figure.js), beside their name.
+      partner: { id, username, online: hub.onlineUserIds().has(id), figure: figureOf(db, id) },
       partnerKey: partnerKey(db, id),
       keys: publicKeysById(db, ids),
       messages,

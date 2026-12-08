@@ -5,7 +5,8 @@
 // Description: Data access for member profiles (profiles/schema.js): one account's profile by
 //              name (with its account's name, role, lock and creation time), setting About me,
 //              putting or taking away the picture (returning the files that go, for the caller
-//              to delete once the change is written), and the "Show my game results" switch.
+//              to delete once the change is written), the "Show my game results" switch and
+//              the player figure's code (read in profiles/figure.js).
 // ============================================================
 
 const now = () => new Date().toISOString();
@@ -50,6 +51,16 @@ export function setGameResultsShown(db, userId, shown) {
   db.prepare(
     'UPDATE member_profiles SET hide_game_results = ?, updated_at = ? WHERE user_id = ?'
   ).run(shown ? 0 : 1, now(), userId);
+}
+
+// The player figure (profiles/figure.js): code, already checked by the caller.
+export function setFigure(db, userId, code) {
+  ensureRow(db, userId);
+  db.prepare('UPDATE member_profiles SET figure = ?, updated_at = ? WHERE user_id = ?').run(
+    code,
+    now(),
+    userId
+  );
 }
 
 // The picture's files now, as media paths (none: []).

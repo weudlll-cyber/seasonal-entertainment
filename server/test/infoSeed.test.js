@@ -234,13 +234,16 @@ describe('refreshing unedited seed pages', () => {
   // What a seed page gained since 2026-11-04: the privacy page's "Your profile" (2026-11-11),
   // its web push entry and that line in the account deletion list, then its polls entry and
   // those lines in the deletion lists, then the push entry's cap of 10 devices (all
-  // 2026-11-13), then the chat messages' pinned exception (2026-12-07).
+  // 2026-11-13), then the chat messages' pinned exception (2026-12-07), then the player figure's
+  // entry (2026-12-07).
   const between = (from, to) => {
     const body = readSeedPage('privacy').body;
     const start = body.indexOf(from);
     return body.slice(start, body.indexOf(to, start));
   };
-  const profileEntry = () => between('- **Your profile**', '- **Discord login**');
+  const profileEntry = () => between('- **Your profile**', '- **Your player figure**');
+  const FIGURE_ENTRY = between('- **Your player figure**', '- **Discord login**');
+  const withoutFigure = () => readSeedPage('privacy').body.replace(FIGURE_ENTRY, '');
   const pushEntry = () =>
     between('- **Notifications when a call starts**', '- **Protection against abuse**');
   const pollsEntry = () => between('- **Polls**', '- **Notifications when a call starts**');
@@ -248,7 +251,7 @@ describe('refreshing unedited seed pages', () => {
   const POLLS_KEPT = between('- your ballots in anonymous polls', '- the backups (next');
   const PUSH_CAP = between('  At most 10 devices per account', '- **Protection against abuse**');
   const PINS_KEPT = between(' A message a moderator has pinned', '\n- **Guest names in the chat**');
-  const withoutPins = () => readSeedPage('privacy').body.replace(PINS_KEPT, '');
+  const withoutPins = () => withoutFigure().replace(PINS_KEPT, '');
   const withoutCap = () => withoutPins().replace(PUSH_CAP, '');
   const withoutPolls = () =>
     withoutCap().replace(pollsEntry(), '').replace(POLLS_DELETED, '').replace(POLLS_KEPT, '');
@@ -294,6 +297,17 @@ describe('refreshing unedited seed pages', () => {
     seedInfoPages(t.db);
     expect(PUSH_CAP).toMatch(/an 11th removes the one used least recently/);
     t.db.prepare("UPDATE info_pages SET body = ? WHERE slug = 'privacy'").run(withoutCap());
+    expect(refreshSeedPages(t.db)).toBe(1);
+    expect(t.db.prepare("SELECT body FROM info_pages WHERE slug = 'privacy'").get().body).toBe(
+      readSeedPage('privacy').body
+    );
+  });
+
+  it('gives a never-edited privacy from before the player figure the current text', () => {
+    t = makeTestApp();
+    seedInfoPages(t.db);
+    expect(FIGURE_ENTRY).toMatch(/No gender is asked or stored/);
+    t.db.prepare("UPDATE info_pages SET body = ? WHERE slug = 'privacy'").run(withoutFigure());
     expect(refreshSeedPages(t.db)).toBe(1);
     expect(t.db.prepare("SELECT body FROM info_pages WHERE slug = 'privacy'").get().body).toBe(
       readSeedPage('privacy').body
