@@ -34,9 +34,10 @@ const part = (field, label, options, view = 'full', size = view === 'bust' ? 40 
   view,
   size,
 });
-// Body (slim or broader) and Expression differ too little at the small size, a phone included:
-// drawn larger, so each option tells itself apart at a glance (decided 2026-12-08).
-export const LARGE_SAMPLES = { body: 120, expression: 80 };
+// Body (slim or broader), Expression and Head (the face's shape) differ too little at the small
+// size, a phone included: drawn larger, so each option tells itself apart at a glance (decided
+// 2026-12-08; Head by the same rule).
+export const LARGE_SAMPLES = { body: 120, expression: 80, head: 80 };
 const colour = (field, label, options) => ({ field, label, options, colours: true });
 
 export const FIGURE_GROUPS = [
@@ -45,7 +46,7 @@ export const FIGURE_GROUPS = [
     pickers: [
       part('body', 'Body', FIGURE_BODIES, 'full', LARGE_SAMPLES.body),
       colour('skin', 'Skin', FIGURE_SKINS),
-      part('head', 'Head', FIGURE_HEADS, 'bust'),
+      part('head', 'Head', FIGURE_HEADS, 'bust', LARGE_SAMPLES.head),
       part('expression', 'Expression', FIGURE_EXPRESSIONS, 'bust', LARGE_SAMPLES.expression),
       part('wheelchair', 'Wheelchair', FIGURE_WHEELCHAIRS),
     ],
