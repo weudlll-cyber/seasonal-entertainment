@@ -666,7 +666,8 @@ docs/                      this file, the backlog, and one file per area (AUTH, 
                            CALLS, DESIGN, EMBED) plus SCALING (the staged plan for growing beyond one
                            VPS) and DEPLOYMENT (the runbook for the VPS); for the games
                            GAME-INTEGRATION (the game's side) and ADDING-A-GAME (this site's
-                           side of a new embedded game)
+                           side of a new embedded game); HOW-TO-CHECK (how to run every
+                           check and helper, read before a task's first check)
 ```
 
 ## Assets

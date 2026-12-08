@@ -1,0 +1,383 @@
+# How to check
+
+One entry per check or helper this repository uses: how to run it, what it touches, where its
+output goes. Read this before the first check of a task (CLAUDE.md, "Working cheaply"). When a
+check had to be searched, guessed or retried, write the working way in here in the same commit.
+
+Every command runs from the repository root in Git Bash (the agents' shell), one command per
+line: the command guard (`.claude/hooks/command-guard.mjs`) refuses `&&`, `;`, `|` and a second
+line. `VAR=value command` sets a variable for that one command. Long output goes to
+`reports/logs/` (git-ignored); read only the failing part (`grep -n -i "fail\|error" <log>` or
+`tail -n 60 <log>`). "Verified" means the command was run as written on that date.
+
+## Fast checks before a push
+
+### Lint of the touched files
+
+Command: `npx eslint <file> <file>`
+When: before every push, on each touched `.js`, `.jsx`, `.mjs` file.
+Touches: nothing.
+Takes: a few seconds.
+Output: the terminal; no output means clean.
+On failure: each line names file, line and rule; unused variables are errors.
+Verified: 2026-12-09.
+
+### Format check of the touched files
+
+Command: `npx prettier --check <file> <file>`
+When: before every push, on every touched file (Markdown and JSON included).
+Touches: nothing.
+Takes: a few seconds.
+Output: the terminal; "All matched files use Prettier code style!" when clean.
+On failure: it names the files; `npx prettier --write <file>` fixes them, then check again.
+Verified: 2026-12-09.
+
+### Unit tests of one workspace
+
+Command: `npm test --workspace shared -- --reporter=dot`
+When: before a push that touches the workspace; replace `shared` by `server` or `client`.
+Touches: nothing outside the test process (the server tests use their own temporary databases).
+Takes: shared about 20 s; server and client several minutes on a busy machine.
+Output: the terminal; dots, then the failures only. For server or client on a loaded machine,
+send it to a file: `npm test --workspace server -- --reporter=dot > reports/logs/server.log 2>&1`.
+On failure: the `FAIL` blocks at the end name the file, test and assertion.
+Verified: 2026-12-09 (shared, 86 tests). server and client: not yet verified in this form.
+
+### One test file alone
+
+Command: `npm test --workspace server -- test/commandGuard.test.js --reporter=dot`
+When: while working on one file; the path is relative to the workspace (`server/`, `client/`,
+`shared/`). `-t "<test name>"` narrows to one test.
+Touches: nothing.
+Takes: a few seconds.
+Output: the terminal.
+On failure: as above.
+Verified: 2026-12-09 (50 tests, 3 s).
+
+### npm audit
+
+Command: `npm audit --audit-level=high`
+When: before a task's first push, and after every red security job (CLAUDE.md).
+Touches: nothing (reads the lockfile, asks the npm registry).
+Takes: a few seconds.
+Output: the terminal; "found 0 vulnerabilities" when clean.
+On failure: fix what it lists in the same push (`npm audit fix`, or a pin in `overrides`).
+Verified: 2026-12-09.
+
+### Coverage
+
+Command: `npm run test:coverage > reports/logs/coverage.log 2>&1`
+When: to see which lines the unit tests reach; not part of verify or CI.
+Touches: writes `coverage/<workspace>/` (HTML, git-ignored).
+Takes: the three workspaces' unit tests, several minutes.
+Output: the log; its last lines list the lines covered per workspace. Open
+`coverage/<workspace>/index.html` for the files.
+On failure: `(tests FAILED)` beside a workspace; search the log for `FAIL`.
+Verified: not yet verified.
+
+## Browser tests (Playwright)
+
+The browser tests start their own servers (`playwright.config.js`): the built client on 3810, a
+Discord-on server on 3811, Vite on 5390, LiveKit on 7890, all with a fresh temporary data folder
+(`scripts/e2e.mjs`). They never touch `data/` or `.env`. Only Chromium is configured.
+
+### Build before a browser spec
+
+Command: `npm run build > reports/logs/build.log 2>&1`
+When: before every browser spec run: the test server serves `client/dist`, and the config stops
+at once without it ("client/dist is missing").
+Touches: writes `client/dist/` (git-ignored).
+Takes: about a minute.
+Output: the log.
+On failure: search the log for `error`.
+Verified: not yet verified.
+
+### One browser spec
+
+Command: `SE_E2E_DEV_PROXY_PORT=5391 npm run test:e2e -- client/e2e/polls.spec.js --reporter=dot > reports/logs/e2e-polls.log 2>&1`
+When: only when the change touches what that spec checks (a UI text, test id, route or event
+wording: search `client/e2e/` for it); never the whole suite. `-g "<test title>"` narrows to one
+test. 5391: something outside this repository sometimes holds 5390 on the owner's PC, and the
+run then fails at once with "http://localhost:5390 is already used".
+Touches: a temporary folder in the system temp, deleted afterwards; ports 3810, 3811, 5391, 7890.
+Takes: one to a few minutes, plus about a minute for the servers to start.
+Output: the log; locally no traces or screenshots are kept.
+On failure: search the log for `✘` or `Error:`; the lines after it show the expected and received
+values and the spec line.
+Verified: not yet verified.
+
+### Reproduce a browser failure from CI
+
+Command: `gh run download <run id> -n playwright-test-results -D reports/ci-<run id>`
+When: a CI browser test failed: CI keeps a trace and a screenshot of every failed test for 7 days.
+Touches: writes `reports/ci-<run id>/` (git-ignored).
+Takes: seconds.
+Output: one folder per failed test, with `trace.zip` and the screenshot.
+On failure: no artefact means the failure was not in the browser tests: read the job log instead
+(see "Wait for a CI run"). Then open the trace:
+`npx playwright show-trace reports/ci-<run id>/<test folder>/trace.zip`, and run that one test
+locally with the spec entry above and `-g "<test title>"`.
+Verified: not yet verified.
+
+## The dev site
+
+### Start the dev site
+
+Command: `npm run dev > reports/logs/dev.log 2>&1`
+When: to look at the site by hand. Run it in the background and write down its PID.
+Touches: the owner's dev data: `data/seasonal.db`, `data/media/`, `.env` (read). Ports 3800 (API,
+restarts when `server/src` or `shared/` is written) and 5380 (Vite, http://localhost:5380). Fake
+bot data from `data/bot-fixtures/` when it exists and `.env` does not set the bots.
+Takes: about 10 s to answer.
+Output: the log; `[dev]` lines name the fake bot data used.
+On failure: "EADDRINUSE" means an earlier dev site still runs (see "Stop the dev site").
+A deliberate break in `server/src` reaches this running server and the owner's database: stop it
+first, or use a demo folder (next entry).
+Verified: not yet verified.
+
+### Start the dev site on a throwaway data folder
+
+Command: `DATABASE_PATH=data/<name>-demo/seasonal.db MEDIA_DIR=data/<name>-demo/media PORT=3801 CLIENT_PORT=5381 API_ORIGIN=http://127.0.0.1:3801 npm run dev > reports/logs/dev-<name>.log 2>&1`
+When: whenever a check creates accounts, rooms, calls or polls, or breaks code on purpose: the
+owner's dev database is not test data. The other ports keep it apart from an owner's dev site
+that may be running; open http://localhost:5381.
+Touches: `data/<name>-demo/` only (database, media, the deletion journal and the game status
+fixture beside the database). Variables set on the command line win over `.env` (checked
+2026-12-09), so `.env` still supplies everything else (session secret, keys, bots). Never edit
+or read `.env` for this, and never use `data/DEV-ADMIN.txt`: that is the owner's admin.
+Takes: about 10 s.
+Output: the log.
+On failure: as for the dev site. Delete `data/<name>-demo/` when done (after stopping the site).
+Verified: not yet verified.
+
+### Stop the dev site
+
+Command: `taskkill //PID <pid> //T //F`
+When: after looking; the PID is the one written down at the start (never stop node by name:
+other projects run on this PC).
+Touches: that process tree only.
+Takes: seconds.
+Output: one line per process stopped.
+On failure: stopping a background task has left Vite and the API running before. Probe the ports
+with Node (`netstat` on this PC prints German states, "ABHÖREN", not "LISTENING"):
+`node -e "require('net').createServer().once('error',e=>console.log(e.code)).once('listening',function(){console.log('free');this.close()}).listen(3800,'127.0.0.1')"`
+(likewise 5380 on `::1`), and stop a leftover by its PID.
+Verified: not yet verified.
+
+### Create the dev admin
+
+Command: `npm run dev:admin`
+When: once per data folder, before signing in as admin. For a demo folder, prefix the same
+`DATABASE_PATH=data/<name>-demo/seasonal.db MEDIA_DIR=data/<name>-demo/media`.
+Touches: the database it is pointed at; writes `DEV-ADMIN.txt` beside that database (username
+`devadmin`, password, TOTP secret, recovery codes); adds a `SESSION_SECRET` to `.env` only if it
+has none. Needs no running server (the app runs in-process).
+Takes: about 10 to 30 s (key derivation).
+Output: the terminal; the last line is "Dev admin ready.".
+On failure: it refuses with `NODE_ENV=production`. Run again is safe.
+Verified: not yet verified.
+
+### Sign in as admin, organiser and member
+
+Command: `cat data/<name>-demo/DEV-ADMIN.txt`
+When: to sign in on a demo folder: the admin is `devadmin` with that password, and admins need
+2FA: the file holds the TOTP secret (any authenticator, or `codeForStep` in
+`server/src/twofa/totp.js`) and recovery codes. Organiser and member have no script: register
+two accounts on the site's sign-up page, then as admin set the role on `/admin` (roles: member,
+organiser, admin; `shared/accountRules.js`). Never read the owner's `data/DEV-ADMIN.txt`.
+Touches: nothing (reading); the sign-ups write to the demo database.
+Takes: seconds; a few minutes by hand for the two accounts.
+Output: the terminal.
+On failure: no file means `npm run dev:admin` has not run for that folder.
+Verified: not yet verified.
+
+### The build commit and the update notice
+
+Command: `SE_DEV_BUILD_COMMIT=test npm run dev > reports/logs/dev.log 2>&1`
+When: to see "A new version of this site is available.". The dev client has no build commit, so
+the notice never shows without this. There is no visible build badge on the site: the commit is
+in `GET /api/health` (`"commit"`), which the update notice compares against.
+Touches: as "Start the dev site".
+Takes: as the dev site; the notice shows within seconds after a file in `server/src` is saved.
+Output: the log.
+On failure: docs/DEPLOYMENT.md, "What visitors see".
+Verified: not yet verified.
+
+### The calls dev environment
+
+Command: `npm run dev:calls`
+When: to try calls on the dev site: the pinned LiveKit server in dev mode on ws://127.0.0.1:7880
+(key pair devkey / secret, accepted outside production only; `.env` must point `CALLS_URL`,
+`CALLS_API_KEY`, `CALLS_API_SECRET` at it, docs/CALLS.md). `CALLS_DEV_PORT=7885` moves it.
+Touches: `.calls-bin/` (downloads the binary once, checksum-checked); ports 7880 to 7882.
+Takes: seconds once the binary is there.
+Output: the terminal; "[calls] LiveKit dev server pid ...".
+On failure: a checksum mismatch deletes the download; macOS has no release binary (docs/CALLS.md,
+"Development").
+Verified: not yet verified.
+
+### The LiveKit binary alone
+
+Command: `node scripts/calls-binary.mjs`
+When: to fetch the binary before a browser run, or to see where it is.
+Touches: `.calls-bin/`.
+Takes: seconds when present.
+Output: the binary's path.
+On failure: as above.
+Verified: 2026-12-09.
+
+### The bot fixtures
+
+Command: `npm run dev:bot-fixtures`
+When: so the dev site shows the price and event bots with fake data; again to move the sample
+week to the current one. `BOT_FIXTURE_DIR=<folder>` writes elsewhere.
+Touches: `data/bot-fixtures/` (or `BOT_FIXTURE_DIR`).
+Takes: seconds.
+Output: "Fake bot data (development only) written to ...".
+On failure: it refuses with `NODE_ENV=production`.
+Verified: 2026-12-09 (into a scratch folder through `BOT_FIXTURE_DIR`).
+
+### The dev game status (a test game registration)
+
+Command: `npm run dev:game-status -- on`
+When: to see a game with open sign-ups: adds the game "Open rounds test" with two open rounds of
+the fake host `status.games.test`; `-- off` removes exactly that game and its file
+(docs/OPEN-ROUNDS.md, "Trying it locally"). For a demo folder, prefix its `DATABASE_PATH`.
+Touches: the database it is pointed at, and `game-status-fixture.json` beside it.
+Takes: seconds; the running site reads it within a minute.
+Output: the terminal.
+On failure: it refuses a production configuration.
+Verified: not yet verified.
+
+### Test content: rooms, calls, polls
+
+Command: none: there is no script, it is done by hand on the site.
+When: the only content script is the game status above. Rooms, calls and polls have no script:
+make them on the site, on a demo folder: rooms as admin on the admin page's chat rooms
+(`/api/admin/chat/rooms`), calls on `/calls` (`/api/calls`), polls on `/polls` (`/api/polls`;
+docs/POLLS.md). A browser spec that needs them makes its own (`client/e2e/`).
+Touches: the demo database.
+Takes: minutes by hand.
+Output: the site.
+On failure: the route's error message shows on the page.
+Verified: not yet verified.
+
+## Screenshots for the owner
+
+### Screenshots of all check sizes
+
+Command: `SE_E2E_DEV_PROXY_PORT=5391 npm run test:e2e -- client/e2e/layout.spec.js --reporter=dot > reports/logs/e2e-layout.log 2>&1`
+When: the owner wants to see a change. There is no screenshot script: write a throwaway
+Playwright script in the session's scratchpad (never in the repository) against a running demo
+site, or add `page.screenshot` to a local copy of the spec. The check sizes are phone 390 x 844
+and 360 x 740, desktop 1280 x 720, 1440 x 900 and 1920 x 1080 (`client/e2e/layout.spec.js`), each
+in the light and the dark theme.
+Touches: the demo folder or the test run's temporary folder.
+Takes: minutes.
+Output: `reports/<topic>/` (git-ignored, every folder under `reports/`), named
+`<view>-<theme>.png` or `<view>-phone.png`; never committed. Screenshots are for the owner:
+checks are assertions.
+On failure: as for a browser spec.
+Verified: not yet verified.
+
+## The full checks
+
+### The full verify
+
+Command: `SE_E2E_DEV_PROXY_PORT=5391 npm run verify > reports/logs/verify.log 2>&1`
+When: never by default: CI runs it on the draft pull request. Locally only when a GitHub run is
+red and its log cannot explain why (CLAUDE.md).
+Touches: as the unit and browser tests, and `client/dist/`.
+Takes: 10 to 30 minutes on this PC.
+Output: the log; its end is the "verify summary" table (pass, FAIL or skipped per step).
+On failure: `tail -n 15 reports/logs/verify.log` for the summary, then search for the failing
+step's `=== <step> ===` heading.
+Verified: not yet verified.
+
+### Wait for a CI run
+
+Command: `gh run list --branch <branch> --limit 3`
+When: after a push: gives the run id (the CI and CodeQL runs). On `master` after a merge, check
+the run of the merge SHA.
+Touches: nothing.
+Takes: seconds.
+Output: one line per run: status, result, workflow, branch, event, id.
+On failure: no run yet means the push is seconds old; list again once.
+Verified: 2026-12-09.
+
+### Block until the run ends
+
+Command: `gh run watch <run id> --exit-status > reports/logs/ci-<run id>.log 2>&1`
+When: right after the list above: one blocking command, no polling.
+Touches: nothing.
+Takes: as the run: a docs-only change about a minute, a full run 7 to 9 minutes.
+Output: the log; exit code 0 when green.
+On failure: `gh run view <run id> --log-failed > reports/logs/ci-<run id>-failed.log 2>&1`, then
+search that file for `error`, `FAIL` or `✘`; never read the whole log.
+Verified: not yet verified.
+
+### The installer tests
+
+Command: `bash deploy/test/run.sh caddy > reports/logs/installer-caddy.log 2>&1`
+When: a change to the installer (`deploy/install.sh`, `deploy/install/`); scenarios `caddy`,
+`nginx`, `jammy`, all three without an argument (docs/DEPLOYMENT.md, "Testing the installer").
+The single `deploy/test/*.test.sh` scripts (for example `bash deploy/test/maintain.test.sh`) run
+in CI's "deployment files" job.
+Touches: Docker: privileged containers, an image and a network, all labelled `seasonal.test` and
+removed at the end (`KEEP=1` keeps them).
+Takes: long: tens of minutes per scenario.
+Output: the log; `[test]` lines.
+On failure: search the log for `FAIL` and the `[test]` line before it.
+Verified: not yet verified.
+
+### Backup and restore drill
+
+Command: `node scripts/restore.mjs <backup folder> --check`
+When: to try a backup without touching the live site: the restore drill on the PC in
+docs/DEPLOYMENT.md, "A restore drill on the PC" (a fresh clone without `.env` in a throwaway
+folder, every path and `TEMP` inside it, decrypt with `age -d`, unpack the `.tar`, `--check`,
+then the restore with `--recordings`, start, delete the folder). A backup is made with
+`node scripts/backup.mjs` (`BACKUP_DIR`; `BACKUP_ENCRYPTION=off` for a plain folder).
+Touches: only the throwaway folder, when the paths are set as the drill says. Never against
+`data/`.
+Takes: about 20 s for the restore steps.
+Output: the terminal; "[restore] ... is sound", and "0 MISSING" after a restore.
+On failure: "is not a backup archive" with a `.tar` in Git Bash: unpack it yourself first.
+Verified: not yet verified.
+
+### The calls load test (operator, on the VPS)
+
+Command: `sudo ./deploy/calls/loadtest.sh --dry-run`
+When: the dry run prints the plan and checks the keys, running nothing; the real run (without
+`--dry-run`) is the owner's, on the server (docs/CALLS.md, "Load test"). Here only its test runs
+(`deploy/test/loadtest.test.sh`, in CI).
+Touches: on the server: its own `se-loadtest-*` containers and rooms only.
+Takes: about 10 minutes (the real run).
+Output: a table per step and the full log's path.
+On failure: it stops by itself at load 5 or under 1.5 GB free memory.
+Verified: not yet verified (never run here).
+
+## Operator steps (the owner, on the server; never run here)
+
+### Monthly maintenance
+
+Command: `sudo /opt/seasonal-entertainment/deploy/install.sh --maintain`
+When: the first Saturday of every month (docs/DEPLOYMENT.md, "Monthly maintenance"). After a
+needed reboot: `sudo reboot`, then
+`sudo /opt/seasonal-entertainment/deploy/install.sh --check-all`.
+Touches: the server: a backup first, then all apt updates, Docker included.
+Takes: minutes, plus the reboot.
+Output: the terminal; `--check-all` ends with "check-all: everything is healthy".
+On failure: it stops at the first failing step and says which.
+Verified: not yet verified (operator step).
+
+### Update the site
+
+Command: `sudo /opt/seasonal-entertainment/deploy/install.sh --update`
+When: to bring the server to the newest `master` (docs/DEPLOYMENT.md, "Updating").
+Touches: the server: a backup, the checkout, the containers.
+Takes: a few minutes.
+Output: the terminal; `sudo ./deploy/install.sh --status` afterwards.
+On failure: `sudo ./deploy/install.sh --rollback /var/backups/seasonal-install/<time>`
+(docs/DEPLOYMENT.md, "Status, uninstall, rollback").
+Verified: not yet verified (operator step).
