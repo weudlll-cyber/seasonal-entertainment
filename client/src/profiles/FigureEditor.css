@@ -1,0 +1,122 @@
+/* ============================================================
+   File:        FigureEditor.css
+   Path:        client/src/profiles/FigureEditor.css
+   Project:     Seasonal Entertainment
+   Description: The player figure editor (FigureEditor.jsx): the preview with its buttons beside
+                the pickers on a wide screen, above them on a narrow one; each family a
+                collapsible group; parts as small drawn samples and colours as round swatches,
+                the chosen one ringed, the focused one outlined. The radio buttons are hidden
+                from sight only: keyboard and screen readers use them as they are.
+   ============================================================ */
+
+.figure-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.figure-editor__preview {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 16rem;
+}
+
+.figure-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.figure-editor__groups {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.figure-group {
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.figure-group summary {
+  min-height: var(--hit-target);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: var(--font-weight-strong);
+}
+
+.figure-picker {
+  border: 0;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+}
+
+.figure-picker legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.figure-picker__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.figure-picker__input,
+.figure-picker__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.figure-option,
+.figure-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: var(--hit-target);
+  min-height: var(--hit-target);
+  border: 2px solid var(--color-border);
+  cursor: pointer;
+  background: var(--color-surface-2);
+}
+
+.figure-option {
+  border-radius: 0.5rem;
+  padding: 2px;
+}
+
+.figure-swatch {
+  border-radius: 50%;
+}
+
+.figure-swatch__colour {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  /* Light colours on a light page and dark ones on a dark page keep an edge. */
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 25%);
+}
+
+.figure-option:has(:checked),
+.figure-swatch:has(:checked) {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.figure-option:has(:focus-visible),
+.figure-swatch:has(:focus-visible) {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}

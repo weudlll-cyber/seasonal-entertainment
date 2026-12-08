@@ -87,7 +87,8 @@ since 2026-11-04, for the step badge) and, for polls in a room (docs/POLLS.md; s
 a poll's card (`client/src/polls/ChatPollCard.jsx`) and the poll form
 (`client/src/polls/PollForm.jsx`), which use only the chat's `index.js` in return, and a member
 profile's address (`client/src/profiles/profilePath.js`, a leaf file; since 2026-11-11, for "View
-profile" in a name's menu and the member search; docs/AUTH.md, "Member profiles");
+profile" in a name's menu and the member search; docs/AUTH.md, "Member profiles") and the kit's
+`Figure` (`@seasonal/kit/react`; since 2026-12-07, for the sender's figure bust);
 `client/src/chat/chatModule.test.js` fails on any other import, and on any page
 importing a file of the module other than `index.js`.
 
@@ -199,6 +200,18 @@ Decided 2026-12-07. Pins belong to a room: everyone who may read the room sees t
   Never in the low form, and never in the chat embedded in a game (`/embed/chat`, `pins={false}`):
   the frame cannot tell a game's docked chat from an opened chat window, so it shows no pin bar
   in any size and asks for no pins (decided 2026-12-07). The pin mark in its list stays inline.
+
+## Player figure beside the name
+
+Decided 2026-12-07: a member's player figure (docs/AUTH.md, "Member profiles") shows as a small
+bust before their name in room messages, direct messages and the compact in-game list
+(`client/src/chat/AuthorFigure.jsx`): one line high (`1lh`), so no line grows taller, and
+decorative (empty alt text, hidden from screen readers: the name says who it is). A room message
+carries `authorFigure`, the saved code joined from the author's profile as it is now, or `null`,
+when the client draws the account's random figure from `authorId`; a direct conversation's
+partner carries `figure`, one's own comes from the session. Guests and the site's own messages
+have none. The kit (`@seasonal/kit`) draws every figure. Tests:
+`client/src/chat/chatFigure.test.jsx`, `server/test/profileFigure.test.js`.
 
 ## Staff badges
 

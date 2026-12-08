@@ -6,6 +6,7 @@
 //              2026-11-11): About me (at most 300 characters, counted as shown, the same rule as
 //              the server's: shared/profileRules.js) and the profile picture (JPG, PNG, WebP or
 //              GIF by the chat images' rules; a new one replaces the old; Remove takes it away),
+//              the player figure (FigureEditor.jsx),
 //              and "Show my game results" (on by default; off hides the games' cards on the
 //              profile, GameResults.jsx, decided 2026-11-14; the switch is disabled until the
 //              section's first load, whose answer would otherwise undo a fast click).
@@ -25,6 +26,7 @@ import { api, upload } from '../api/http.js';
 import { FormMessage } from '../components/FormField.jsx';
 import { PICTURE_TYPES } from '../components/pictureTypes.js';
 import { useSession } from '../session/SessionContext.jsx';
+import FigureEditor from './FigureEditor.jsx';
 import { profilePath } from './profilePath.js';
 import './profile.css';
 
@@ -118,6 +120,12 @@ export default function ProfileSettings({ onStatus }) {
           Save About me
         </button>
       </form>
+      <h3>Player figure</h3>
+      <p className="form-field__hint">
+        Shown beside your name on the site and handed to the site&apos;s games when you sign in to
+        them.
+      </p>
+      <FigureEditor />
       <h3>Profile picture</h3>
       {picture && (
         <img className="profile-settings__picture" src={picture.thumb} alt="Your profile picture" />

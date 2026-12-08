@@ -2,11 +2,13 @@
 // File:        AccountCard.jsx
 // Path:        client/src/app/AccountCard.jsx
 // Project:     Seasonal Entertainment
-// Description: The bottom of the sidebar: the signed-in account (initial, name, role; a link
+// Description: The bottom of the sidebar: the signed-in account (player figure as a bust,
+//              decided 2026-12-07: the saved one or the account's random one; name, role; a link
 //              to /account) or, for guests, "Log in" and "Register"; with the theme toggle.
 //              roleName is the role as shown ("Member"), also in the account page's summary.
 // ============================================================
 
+import { Figure } from '@seasonal/kit/react';
 import { Link } from 'react-router';
 import { useSession } from '../session/SessionContext.jsx';
 import ThemeToggle from '../theme/ThemeToggle.jsx';
@@ -27,7 +29,13 @@ export default function AccountCard() {
           aria-label={`${user.username} (${role}), your account`}
         >
           <span className="account-card__avatar" aria-hidden="true">
-            {user.username[0].toUpperCase()}
+            <Figure
+              code={user.figure}
+              fallbackSeed={String(user.id)}
+              view="bust"
+              size={36}
+              decorative
+            />
           </span>
           <span className="account-card__text">
             <span className="account-card__name">{user.username}</span>

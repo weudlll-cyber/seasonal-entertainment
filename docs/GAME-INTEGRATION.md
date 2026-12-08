@@ -116,6 +116,15 @@ the game's own session. A 204 alone is not a sign-in: only the member headers ar
 - **`X-Acting-User-Steps`**: required, validate the decoded structure, bound its size, and never
   treat an icon as arbitrary HTML or an unrestricted external URL; invalid optional steps must
   not grant rights.
+- **`X-Acting-User-Figure`** (**built**, decided 2026-12-07): always present for a member, never
+  for a guest: the code of `@seasonal/kit`'s player figure (version 1, 19 characters of
+  `[0-9a-z]`), the one the member saved on their account page, else the account's own random
+  figure (`figureCode(randomFigure(String(<id>)))`). Read it only with the kit's `parseFigure`
+  and draw it only with the kit (`figureSvg` or the React `Figure`), never by hand; a code
+  `parseFigure` refuses is drawn as `randomFigure` of the account id. No account-changes kind
+  carries it: a changed figure arrives at the member's next sign-in. The game's proxy route file
+  must copy this header from the authorize answer and clear one a browser sends, like the
+  other identity headers (each game's own installer writes that file).
 - **`X-Acting-User-Email-Verified`** is the games' scoring-eligibility convention, not proof of
   an email check; no email address is sent.
 

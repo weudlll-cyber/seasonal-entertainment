@@ -41,6 +41,8 @@ const ALLOWED_OUTSIDE = new Set([
   // A member's profile address and opening it from a name (docs/AUTH.md, "Member profiles";
   // imports nothing).
   path.join(srcDir, 'profiles', 'profilePath.js'),
+  // The sender's player figure, drawn only by the kit (AuthorFigure.jsx; decided 2026-12-07).
+  '@seasonal/kit/react',
 ]);
 
 const importsOf = (file) =>
