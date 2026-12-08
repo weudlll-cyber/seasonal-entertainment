@@ -5,7 +5,8 @@
 // Description: The player figure editor's pickers (FigureEditor.jsx; decided 2026-12-07), in the
 //              groups of the kit's figure families: each picker is one field of the kit's
 //              figure spec (@seasonal/kit) with the kit's list of parts or colours. Parts are
-//              shown as small drawn samples, colours as named swatches. No gender is asked.
+//              shown as drawn samples (Body, Expression and Head larger; Expression without
+//              glasses), colours as named swatches. No gender is asked.
 // ============================================================
 
 import {
@@ -26,18 +27,23 @@ import {
 } from '@seasonal/kit';
 
 // view: the sample's view (bust for the head's parts, full for the rest); size: the sample's
-// height in pixels; colours: a swatch row.
-const part = (field, label, options, view = 'full', size = view === 'bust' ? 40 : 56) => ({
+// height in pixels; sample: fields the samples are drawn with instead of the member's own (the
+// preview and the saved figure keep theirs); colours: a swatch row.
+const part = (
   field,
   label,
   options,
-  view,
-  size,
-});
+  view = 'full',
+  size = view === 'bust' ? 40 : 56,
+  sample = {}
+) => ({ field, label, options, view, size, sample });
 // Body (slim or broader), Expression and Head (the face's shape) differ too little at the small
 // size, a phone included: drawn larger, so each option tells itself apart at a glance (decided
 // 2026-12-08; Head by the same rule).
 export const LARGE_SAMPLES = { body: 120, expression: 80, head: 80 };
+// Expression samples without glasses or sunglasses, so every expression, the wink included,
+// shows whatever the member's own figure wears (decided 2026-12-08).
+export const NO_GLASSES = FIGURE_GLASSES.find((g) => g.name === 'None').id;
 const colour = (field, label, options) => ({ field, label, options, colours: true });
 
 export const FIGURE_GROUPS = [
@@ -47,7 +53,9 @@ export const FIGURE_GROUPS = [
       part('body', 'Body', FIGURE_BODIES, 'full', LARGE_SAMPLES.body),
       colour('skin', 'Skin', FIGURE_SKINS),
       part('head', 'Head', FIGURE_HEADS, 'bust', LARGE_SAMPLES.head),
-      part('expression', 'Expression', FIGURE_EXPRESSIONS, 'bust', LARGE_SAMPLES.expression),
+      part('expression', 'Expression', FIGURE_EXPRESSIONS, 'bust', LARGE_SAMPLES.expression, {
+        glasses: NO_GLASSES,
+      }),
       part('wheelchair', 'Wheelchair', FIGURE_WHEELCHAIRS),
     ],
   },

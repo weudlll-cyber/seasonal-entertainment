@@ -6,19 +6,26 @@
 //              AccountCard.jsx; decided 2026-12-07): the card shows the session's figure as a
 //              decorative bust; the editor's pickers are named radio groups (parts and colour
 //              swatches alike) and a pick changes the live preview; Body (full figure),
-//              Expression and Head (bust) samples drawn larger (decided 2026-12-08); Shuffle
+//              Expression and Head (bust) samples drawn larger, Expression samples without
+//              glasses while the preview keeps them (decided 2026-12-08); Shuffle
 //              changes it without saving, Cancel returns to the saved one; Save sends the code
 //              and the card shows the new figure at once.
 // ============================================================
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { figureCode, figureSvg, randomFigure } from '@seasonal/kit';
+import {
+  FIGURE_EXPRESSIONS,
+  FIGURE_GLASSES,
+  figureCode,
+  figureSvg,
+  randomFigure,
+} from '@seasonal/kit';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../app/App.jsx';
 import { FakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
-import { LARGE_SAMPLES } from './figureParts.js';
+import { LARGE_SAMPLES, NO_GLASSES } from './figureParts.js';
 
 beforeEach(() => {
   FakeSocket.reset();
@@ -27,6 +34,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 const SAVED = randomFigure('a saved figure');
+const SUNGLASSES = FIGURE_GLASSES.find((g) => g.name === 'Sunglasses').id;
 const drawn = (spec, view) => `data:image/svg+xml,${encodeURIComponent(figureSvg(spec, { view }))}`;
 
 function renderAt(path) {
@@ -111,6 +119,23 @@ describe('the figure editor', () => {
     expect(sample('Head').style.height).toBe(`${LARGE_SAMPLES.head}px`);
     expect(sample('Glasses').style.height).toBe('40px');
     expect(sample('Held item').style.height).toBe('56px');
+  });
+
+  it('Expression samples without glasses; preview and figure keep the sunglasses', async () => {
+    const shaded = { ...SAVED, glasses: SUNGLASSES };
+    mockApi(signedIn({ id: 7, username: 'mia', role: 'member', figure: figureCode(shaded) }));
+    renderAt('/account#profile');
+    await screen.findByRole('img', { name: 'Your player figure, preview' });
+    const samples = within(screen.getByRole('group', { name: 'Expression' }))
+      .getAllByRole('radio')
+      .map((radio) => radio.parentElement.querySelector('img'));
+    FIGURE_EXPRESSIONS.forEach((expression, i) =>
+      expect(samples[i]).toHaveAttribute(
+        'src',
+        drawn({ ...shaded, glasses: NO_GLASSES, expression: expression.id }, 'bust')
+      )
+    );
+    expect(preview()).toHaveAttribute('src', drawn(shaded, 'full'));
   });
 
   it('Shuffle changes the preview without saving; Cancel returns to the saved figure', async () => {

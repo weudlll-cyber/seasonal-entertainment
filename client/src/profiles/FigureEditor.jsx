@@ -50,7 +50,7 @@ function PartPicker({ picker, spec, onPick }) {
               <span className="figure-swatch__colour" style={{ background: option.hex }} />
             ) : (
               <Figure
-                spec={{ ...spec, [picker.field]: option.id }}
+                spec={{ ...spec, ...picker.sample, [picker.field]: option.id }}
                 view={picker.view}
                 size={picker.size}
                 decorative

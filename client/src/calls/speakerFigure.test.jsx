@@ -4,7 +4,7 @@
 // Project:     Seasonal Entertainment
 // Description: The player figure in place of a speaker's camera (SpeakerStandIn.jsx; decided
 //              2026-12-08): a member without camera or shared screen shows their figure as a
-//              decorative bust, in a tile and shown large; a guest, or a member the server sent
+//              decorative bust twice the letter's size (6rem), in a tile and shown large; a guest, or a member the server sent
 //              no figure (or an unreadable one) for, keeps the first letter; a camera or a
 //              shared screen shows as before, without the figure.
 // ============================================================
@@ -37,6 +37,8 @@ describe('a speaker without camera', () => {
     expect(bust).toHaveAttribute('data-sk-view', 'bust');
     expect(bust).toHaveAttribute('alt', '');
     expect(bust).toHaveAttribute('aria-hidden', 'true');
+    // Twice the letter circle's 3rem.
+    expect(bust.style.height).toBe('6rem');
     expect(letterIn(container)).toBeNull();
   });
 
@@ -67,6 +69,7 @@ describe('a speaker without camera', () => {
     );
     const large = container.querySelector('.stage-spotlight__main');
     expect(figureIn(large)).toHaveAttribute('src', BUST);
+    expect(figureIn(large).style.height).toBe('6rem');
   });
 });
 

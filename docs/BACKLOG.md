@@ -131,6 +131,12 @@ entry waits for.
 
 ## PART TWO — closed
 
+- **The player figure** — built on `feat/player-figure` (decided 2026-12-07 and 2026-12-08;
+  docs/AUTH.md, "Member profiles"): members build it on the account page (no gender asked,
+  Shuffle, Save, Cancel, a PNG to download); without a saved one, the account's random figure.
+  Shown in the account card, before a sender's name in the chat, on the member's profile page
+  and in a call's speaker tile without camera; handed to the games as `X-Acting-User-Figure`.
+  Still open: each game's proxy and display ("Waiting for the games").
 - **The test "sharing a second call asks by the title" could fail** — closed by `feat/chat-pins`
   (2026-12-08): the calls page read its list once before the session was known and again for
   the account, and the test's count could start between the two (seen red once in CI). The page
