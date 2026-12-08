@@ -91,6 +91,11 @@ The tests are `server/test/commandGuard.test.js` and run with `npm test --worksp
 Spend fewer tokens without testing or checking less: the saving rules of Seasonal Bingo Royale
 (in force there since 2026-11-06) apply to every Seasonal project (decided 2026-11-23).
 
+- Read [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md) before the first check of every task. Whenever
+  a check had to be searched, guessed or retried, write the working way into the sheet in the
+  same commit. A run that searches for something the sheet already answers is a defect of the
+  sheet: fix the sheet (decided 2026-12-09, kit rule K156).
+
 - Test runs print failures only. This repository has no quiet scripts; pass the runners' dot
   reporter on the command line: `npm test --workspace server -- --reporter=dot` (likewise
   `client`, `shared`) and `npm run test:e2e -- --reporter=dot`. Never read a passing run's full
@@ -117,6 +122,8 @@ A task's report is short by default (decided 2026-12-06):
 
 ## Where things are
 
+- How to run every check and helper (dev site, demo data folder, dev admin, one spec, CI):
+  [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md)
 - Architecture, ports and folder layout: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Creating or adapting games: [docs/GAME-INTEGRATION.md](docs/GAME-INTEGRATION.md).
   Start there for website login, chat, account synchronization and deployment contracts;
