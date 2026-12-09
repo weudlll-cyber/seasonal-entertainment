@@ -321,10 +321,12 @@ section is the contract.
 - **Plain elements** are styled without a class: `body` (background, text, font), `h1`, `h2`, `h3`,
   `p`, `a`, `code`, `table`, `th`, `td` (the site's lists, with a row hover), `button` (the
   secondary button), `input`, `select`, `textarea` (the site's fields, with focus and invalid
-  states: `aria-invalid="true"` or an invalid value), `:disabled` and `:focus-visible`.
+  states: `aria-invalid="true"` or an invalid value), `ul`, `ol` and `li` (the site's admin lists: no
+  markers, no indent, one thin line under each item), `:disabled` and `:focus-visible`.
 - **Classes**: `se-btn-primary` (solid button), `se-btn-danger` (red outline button), `se-card`,
-  `se-badge` with `se-badge-ok`, `se-badge-off` or `se-badge-warn`, `se-muted`, `se-error` and
-  `se-success`.
+  `se-badge` with `se-badge-ok`, `se-badge-off` or `se-badge-warn`, `se-muted`, `se-error`,
+  `se-success` and `se-text`: a list inside an element with it keeps its markers (running text, as the
+  site's info pages), every other list has none.
 - **Taken without a token** (the value the site uses for the same element): the `h2` size
   (1.625rem, a game card's name), the table row hover (the call controls' `--color-surface-2`; the
   site's tables have none), the danger button (the call controls' red line and text; the site has

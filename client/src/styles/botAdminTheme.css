@@ -9,7 +9,7 @@
                 tokens.css and fonts.css into the one file the bots load, so the tokens, both
                 themes and the font come from the site's own sources. Every value is a token or
                 the value the site uses for the same element (forms.css, base.css, admin.css and
-                the status pills of GamesPage.css); where the site has no token for one, the
+                the status pills of GamesPage.css, the lists of admin.css); where the site has no token for one, the
                 comment says which value was taken. The scrollbar follows the theme through
                 color-scheme (tokens.css), as on the site.
    ============================================================ */
@@ -90,6 +90,35 @@ html.se-embed th {
 
 html.se-embed tbody tr:hover {
   background: var(--color-surface-2);
+}
+
+/* Lists as the site's admin lists (admin.css .step-ladder, .step-row): no markers, no indent, a
+   gap below, an item a row with the thin line under it. Only a list inside running text, marked
+   .se-text by the page, keeps its markers, as the site's own text (the info pages) does. */
+html.se-embed :is(ul, ol) {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+html.se-embed li {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+html.se-embed .se-text ul {
+  padding-inline-start: 1.5rem;
+  list-style: disc;
+}
+
+html.se-embed .se-text ol {
+  padding-inline-start: 1.5rem;
+  list-style: decimal;
+}
+
+html.se-embed .se-text li {
+  padding: 0;
+  border-bottom: 0;
 }
 
 /* Buttons: the shape of every site button; a plain button is the secondary one (forms.css). */
