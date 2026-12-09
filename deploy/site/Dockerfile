@@ -11,9 +11,13 @@
 #              --build-arg COMMIT_SHA=$(git rev-parse HEAD) . (docs/DEPLOYMENT.md). The commit
 #              goes into the built client too (client/vite.config.js), so an open page can tell
 #              that the site was updated. CI builds it on every pull request.
+#              Three choices against the image findings of nightly run 48279078369 (decided
+#              2026-12-09): the base image is the newest node 24 bookworm-slim, pinned by
+#              digest; the runtime stage runs `apt-get upgrade`; npm, npx and corepack are
+#              removed from the runtime stage (nothing in the container runs them).
 # ============================================================
 
-# node 24.22.0 on Debian 12 (glibc: the prebuilt better-sqlite3, bcrypt and sharp binaries
+# node 24.23.0 on Debian 12 (glibc: the prebuilt better-sqlite3, bcrypt and sharp binaries
 # fit), pinned by digest so a moved tag cannot change the image.
 ARG NODE_IMAGE=node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
 
@@ -49,6 +53,15 @@ ENV NODE_ENV=production \
     BACKUP_DIR=/backups \
     COMMIT_SHA=${COMMIT_SHA}
 WORKDIR /app
+# Debian's fixed packages (util-linux, libc6, libpam, libzstd1, zlib1g where a fix exists)
+# come in with an upgrade, since the base image's digest is older than the security archive.
+# npm, npx and corepack go: the runtime starts only `node` (CMD, HEALTHCHECK), and npm's
+# bundled tar carried 22 HIGH findings (nightly run 48279078369).
+RUN apt-get update \
+  && apt-get upgrade -y --no-install-recommends \
+  && rm -rf /var/lib/apt/lists/* \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/shared shared

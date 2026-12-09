@@ -342,6 +342,23 @@ findings with `gh run view <run id>` and
 On failure: a red job means it could not run (an install, a build); `gh run view <run id> --log-failed`.
 Verified: not yet verified.
 
+### Build the production image and scan it with trivy
+
+Command: `docker build -f deploy/site/Dockerfile --build-arg COMMIT_SHA=local -t seasonal-site:local . --progress=plain > reports/logs/image-build.log 2>&1`,
+then `MSYS_NO_PATHCONV=1 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock <TRIVY_IMAGE> image --severity HIGH,CRITICAL --format json seasonal-site:local > reports/logs/trivy.json`
+(`TRIVY_IMAGE` is the digest-pinned image in `.github/workflows/nightly.yml`, the same scan as
+the nightly's).
+When: a change to `deploy/site/Dockerfile` or the base image.
+Touches: Docker: the image `seasonal-site:local` and trivy's cache; nothing in the repository.
+Takes: 5 to 15 minutes for the build under load, one minute for the scan.
+Output: the JSON; count per severity and list the findings with Node, never read it whole:
+`node -e "const r=require('./reports/logs/trivy.json');..."` over `Results[].Vulnerabilities[]`
+(`Severity`, `PkgName`, `FixedVersion`).
+On failure: the build log's last lines (`tail`); a digest that cannot be pulled is a moved or
+removed tag. Mount the socket with `MSYS_NO_PATHCONV=1` in front, or Git Bash turns the path
+into `C:\Program Files\Git\var\...`.
+Verified: 2026-12-09 (47 findings before, 9 after, all without a fix).
+
 ### The type check alone
 
 Command: `npx --yes -p typescript@5.9.3 tsc -p tsconfig.nightly.json --pretty false > reports/logs/tsc.txt 2>&1`

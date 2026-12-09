@@ -26,6 +26,20 @@ is disclosed, by us or by you, before a fix is live on the site.
 Not in scope: the games' own sites (report to the game), third-party services (Discord,
 CoinGecko, LiveKit), and findings that need a rooted device or a stolen, unlocked account.
 
+## Known and accepted
+
+Checked nightly (`nightly.yml`, trivy on the production image; docs/DEPLOYMENT.md, "Nightly checks").
+State of 2026-12-09:
+
+- **Image findings with no fix upstream.** Debian 12 has no fixed package yet for `zlib1g`
+  (CVE-2023-45853, CRITICAL) and, all HIGH, `gzip` (CVE-2026-41992), `libacl1` (CVE-2026-54369),
+  `libsystemd0` and `libudev1` (CVE-2026-16742), `libtinfo6`, `ncurses-base` and `ncurses-bin`
+  (CVE-2025-69720) and `perl-base` (CVE-2026-9538). Every fixed package is installed by the
+  image build (`apt-get upgrade`), and npm, npx and corepack are not in the image. The next
+  nightly run after an upstream fix shows it gone; the image is rebuilt on the next update.
+- **Cross-Origin-Embedder-Policy header: not set.** Setting it would block the embedded bot
+  pages, games and call media (found by the ZAP baseline, low risk).
+
 ## Supported version
 
 Only `master`, as it is deployed on the site. There are no older supported releases: a fix goes
