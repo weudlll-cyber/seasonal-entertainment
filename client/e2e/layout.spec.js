@@ -10,52 +10,26 @@
 //              lies under the floating chat button (owner decision 2026-10-17, confirmed
 //              2026-10-21), no price runs under its season mark. Shorter windows (1200 x 650,
 //              1366 x 768, 1500 x 940; 2026-11-01): Home the same, and the admin's sidebar fits
-//              without a scrollbar; so does the full staff menu with "Manage events" set up, for
-//              an admin and for an organiser (Site banner), light and dark, at those sizes, at
-//              1915 x 913, 1920 x 1080, 1680 x 900, 2560 x 1080 and at 1277 x 609 (a 1915 x 913
-//              window at 150 % zoom; 2026-11-02). Wherever Featured game and Up next sit side
-//              by side, "All games" and "All events" look alike and share one line. At
-//              390 x 844 (phone): no window scroll, a top bar, and the navigation drawer opens
-//              and closes (close button,
-//              Escape, following a link), with focus going in and back. The chat button shows
-//              exactly on the pages that have no chat of their own (not /chat, not /admin); at
-//              phone width its drawer opens full width and closes.
+//              without a scrollbar. Wherever Featured game and Up next sit side by side,
+//              "All games" and "All events" look alike and share one line. The chat button shows
+//              exactly on the pages that have no chat of their own (not /chat, not /admin). The
+//              staff menu's fit and the phone's drawers are in layoutMenus.spec.js, what both
+//              share in layoutShared.js.
 // ============================================================
 
 import { expect, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
+import { PAGES, SHORT, sidebarScrolls, windowFits } from './layoutShared.js';
 
 // Signed in as the run's admin, so Account and Admin are reachable too.
 test.use({ storageState: ADMIN_STATE });
 
-// [name, path, has the chat button]: everywhere except /chat and the admin area.
-const PAGES = [
-  ['Home', '/', true],
-  ['Games', '/games', true],
-  ['Events', '/events', true],
-  ['Info index', '/info', true],
-  ['Chat', '/chat', false],
-  ['Calls', '/calls', true],
-  ['Account', '/account', true],
-  ['Admin users', '/admin/users', false],
-];
 const DESKTOP = [
   [1440, 900],
   [1280, 720],
   [1920, 1080],
 ];
 
-// The window does not scroll, and nothing is cut off at the window's edge either: html, body
-// and #root clip overflow, so their content must fit too (only the main column scrolls).
-const windowFits = (page) =>
-  page.evaluate(() =>
-    [document.scrollingElement, document.body, document.getElementById('root')].every(
-      (element) => element.scrollHeight <= window.innerHeight
-    )
-  );
-// The home page as it is: whether its column scrolls, any box whose own content (not its faint
-// logo part, which overflows on purpose) reaches past its edge, and anything a visitor sees in a
-// box that lies under the floating chat button.
 const homeState = (page) =>
   page.evaluate(() => {
     const main = document.querySelector('main');
@@ -251,13 +225,6 @@ async function fullestHome(page, withCall, withPoll = false) {
 
 const HOME_OK = { scrolls: false, cut: [], underMark: [], underLauncher: [] };
 
-// The sidebar's panel scrolls when its links do not fit its height.
-const sidebarScrolls = (page) =>
-  page.evaluate(() => {
-    const panel = document.querySelector('.sidebar__panel');
-    return panel.scrollHeight > panel.clientHeight;
-  });
-
 for (const [width, height] of DESKTOP) {
   test.describe(`${width} x ${height}`, () => {
     test.use({ viewport: { width, height } });
@@ -391,16 +358,6 @@ for (const [width, height] of LINKS_SIDE_BY_SIDE) {
   });
 }
 
-// Shorter and narrower windows seen on 2026-11-01 (a 1500 x 940 window at 125 % display
-// scaling leaves about 1200 x 650 for the page): Home has every box whole (no label cut at the
-// top, only whole "Up next" entries), no price under its mark, and the admin's sidebar fits
-// without scrolling. Below 1280 x 720 the fullest home may scroll its column instead (then
-// something can pass under the chat button while scrolling).
-const SHORT = [
-  [1200, 650],
-  [1366, 768],
-  [1500, 940],
-];
 for (const [width, height] of SHORT) {
   test.describe(`${width} x ${height} (home)`, () => {
     test.use({ viewport: { width, height } });
@@ -421,84 +378,3 @@ for (const [width, height] of SHORT) {
     });
   });
 }
-
-// The fullest staff menu: the event bot's admin page set up (features.botAdmin) and the role
-// given, both only in this page's session answer (the pages check again; here only the menu
-// counts).
-async function staffMenu(page, role) {
-  await page.route('**/api/auth/session', async (route) => {
-    const answer = await (await route.fetch()).json();
-    answer.user.role = role;
-    answer.features = { ...answer.features, botAdmin: true };
-    await route.fulfill({ json: answer });
-  });
-}
-// Every window the menu was seen in (2026-11-02): the short ones above, wide ones, and the
-// owner's 1915 x 913 window at 150 % browser zoom, which leaves 1277 x 609 CSS pixels.
-const MENU_SIZES = [...SHORT, [1915, 913], [1920, 1080], [1680, 900], [2560, 1080], [1277, 609]];
-for (const [width, height] of MENU_SIZES) {
-  for (const role of ['admin', 'organiser']) {
-    for (const colorScheme of ['light', 'dark']) {
-      test(`${width} x ${height}: the ${role}'s full menu fits without a scrollbar (${colorScheme})`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height });
-        await page.emulateMedia({ colorScheme });
-        await staffMenu(page, role);
-        await page.goto('/');
-        const nav = page.getByRole('navigation', { name: 'Main' });
-        await expect(nav.getByRole('link', { name: 'Manage events' })).toBeVisible();
-        await expect(
-          nav.getByRole('link', { name: role === 'admin' ? 'Admin' : 'Site banner' })
-        ).toBeVisible();
-        await page.waitForLoadState('networkidle');
-        expect(await sidebarScrolls(page)).toBe(false);
-      });
-    }
-  }
-}
-
-test.describe('390 x 844 (phone)', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
-  test('no window scroll; the navigation drawer opens and closes', async ({ page }) => {
-    for (const [, path] of PAGES) {
-      await page.goto(path);
-      await page.waitForLoadState('networkidle');
-      expect(await windowFits(page), path).toBe(true);
-    }
-    await page.goto('/games');
-    const menu = page.getByRole('button', { name: 'Open menu' });
-    const nav = page.getByRole('navigation', { name: 'Main' });
-    await expect(nav).toBeHidden();
-
-    await menu.click();
-    await expect(nav).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Close menu' })).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(nav).toBeHidden();
-    await expect(menu).toBeFocused();
-
-    await menu.click();
-    await page.getByRole('button', { name: 'Close menu' }).click();
-    await expect(nav).toBeHidden();
-
-    await menu.click();
-    await nav.getByRole('link', { name: 'Events' }).click();
-    await expect(page.getByRole('heading', { name: 'Events', level: 1 })).toBeVisible();
-    await expect(nav).toBeHidden();
-  });
-
-  test('the chat drawer opens full width and closes', async ({ page }) => {
-    await page.goto('/games');
-    const button = page.getByRole('button', { name: /^Chat(:|$)/ });
-    await button.click();
-    const drawer = page.getByRole('dialog', { name: 'Chat' });
-    await expect(drawer).toBeVisible();
-    expect((await drawer.boundingBox()).width).toBe(390);
-    expect(await windowFits(page)).toBe(true);
-    await drawer.getByRole('button', { name: 'Close chat' }).click();
-    await expect(drawer).toBeHidden();
-    await expect(button).toBeFocused();
-  });
-});

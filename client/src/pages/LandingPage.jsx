@@ -33,6 +33,8 @@ import HomePollCard from './HomePollCard.jsx';
 import NextCallCard from './NextCallCard.jsx';
 import SeasonClock from './SeasonClock.jsx';
 import '../brand/seasonPattern.css';
+import './homeBanner.css';
+import './homeEvents.css';
 import './LandingPage.css';
 import './homeBottomRow.css';
 

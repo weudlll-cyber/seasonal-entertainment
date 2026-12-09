@@ -8,7 +8,8 @@
                 box (homeBottomRow.css). From 1000px wide the page fits the window without
                 scrolling from 1280 x 720 on, and no box is ever cut (on a shorter window the
                 main column scrolls instead; "Up next" shows only whole entries); narrower, the
-                boxes stack two columns wide and the main column scrolls.
+                boxes stack two columns wide and the main column scrolls. The banner is in
+                homeBanner.css and "Up next" in homeEvents.css (the 300-line rule).
    ============================================================ */
 
 .home {
@@ -23,110 +24,6 @@
   max-width: 80rem;
   margin: 0 auto;
   padding: var(--space-2) var(--space-3);
-}
-
-/* The banner: emblem, the logo's lettering and the greeting, on night blue. Its height
-   follows the window, so the grid below keeps its room on a short screen. */
-.home__banner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(var(--space-2), 2vw, 1.75rem);
-  /* Low enough that the boxes below keep their room at 1280 x 720 (15 % of the window). */
-  height: clamp(96px, 15vh, 160px);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-card);
-}
-
-.home__emblem {
-  width: auto;
-  height: 88%;
-  object-fit: contain;
-}
-
-.home__banner-text {
-  display: grid;
-  gap: 0.375rem;
-}
-
-.home__lettering {
-  /* The logo's gradient through the four seasons, as the letters' fill. */
-  background: var(--logo-lettering);
-  background-clip: text;
-  color: transparent;
-  /* With the window's width, but never taller than the banner allows: the lettering and the
-     emblem (a share of the banner's height) scale down together. */
-  font-size: min(clamp(2.5rem, 1rem + 4.5vw, 4.75rem), 7vh);
-  font-weight: var(--font-weight-heading);
-  letter-spacing: 0.01em;
-  line-height: 0.9;
-}
-
-.home__lettering-sub {
-  font-size: min(clamp(1rem, 0.5rem + 1.6vw, 1.875rem), 3vh);
-  font-weight: var(--font-weight-strong);
-  letter-spacing: 0.24em;
-  line-height: 1;
-}
-
-.home__greeting {
-  margin: 0.25rem 0 0;
-  /* White, not the muted banner text: that is 4.1:1 on the banner's lightest blue. */
-  color: var(--color-on-banner);
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-strong);
-  line-height: 1.2;
-}
-
-/* The greeting and, for guests, "New here? Start here" on one line (it wraps when narrow). */
-.home__greeting-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--space-2);
-}
-
-.home__start {
-  color: var(--color-on-banner);
-  font-size: 0.875rem;
-  font-weight: var(--font-weight-strong);
-}
-
-/* The season clock (SeasonClock.jsx), beside the lettering in the banner's free space; three
-   short lines, so the banner keeps its height at 1280 x 720. White on the night blue, as the
-   greeting. */
-.season-clock {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--color-on-banner);
-  font-size: 0.875rem;
-  line-height: 1.3;
-}
-
-/* The token in season: its icon (drawn in its own colour) on a white disc as on the price
-   tiles, ringed in its season colour (--mark, set by the clock). */
-.season-clock__mark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 3px solid var(--mark);
-  border-radius: 50%;
-  background: rgb(255 255 255 / 88%);
-}
-
-.season-clock__text {
-  display: grid;
-}
-
-.season-clock__now {
-  font-size: var(--font-size-body);
-}
-
-.season-clock__source {
-  font-size: 0.75rem;
 }
 
 .home__grid {
@@ -337,70 +234,6 @@
   display: inline-flex;
   align-items: center;
   text-decoration: none;
-}
-
-/* "Up next": one row per occurrence, a dot (or the event's image), name and time. */
-.home__events {
-  display: grid;
-  align-content: start;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* An entry that does not fit whole (useWholeItems.js): hidden, never shown cut. */
-.home__event--cut {
-  visibility: hidden;
-}
-
-.home__events li {
-  display: grid;
-  grid-template-columns: 2.5rem 1fr;
-  align-items: center;
-  column-gap: var(--space-1);
-  padding: 0.375rem 0;
-  border-top: 1px solid var(--color-border);
-}
-
-/* A site call's title in "Up next": one line, the rest as an ellipsis (homeCards.jsx). */
-.home__event-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home__event-image,
-.home__event-dot {
-  grid-row: span 2;
-  justify-self: center;
-}
-
-.home__event-image {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--radius);
-  object-fit: cover;
-}
-
-.home__event-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--color-winter);
-}
-
-/* The dots take the season colours in turn. */
-.home__events li:nth-child(4n + 2) .home__event-dot {
-  background: var(--color-spring);
-}
-
-.home__events li:nth-child(4n + 3) .home__event-dot {
-  background: var(--color-summer);
-}
-
-.home__events li:nth-child(4n + 4) .home__event-dot {
-  background: var(--color-autumn);
 }
 
 /* Side by side, the box has the row's height: the list takes what is left below the heading

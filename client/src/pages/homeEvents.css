@@ -1,0 +1,73 @@
+/* ============================================================
+   File:        homeEvents.css
+   Path:        client/src/pages/homeEvents.css
+   Project:     Seasonal Entertainment
+   Description: "Up next" on Home (LandingPage.jsx, homeCards.jsx): one row per occurrence, a dot or the
+                event's image, name and time. Split out of LandingPage.css (decided 2026-12-09, the
+                300-line rule); imported before it, whose wide and narrow rules for the list come
+                after, as they did in one file.
+   ============================================================ */
+
+/* "Up next": one row per occurrence, a dot (or the event's image), name and time. */
+.home__events {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* An entry that does not fit whole (useWholeItems.js): hidden, never shown cut. */
+.home__event--cut {
+  visibility: hidden;
+}
+
+.home__events li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  align-items: center;
+  column-gap: var(--space-1);
+  padding: 0.375rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+/* A site call's title in "Up next": one line, the rest as an ellipsis (homeCards.jsx). */
+.home__event-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home__event-image,
+.home__event-dot {
+  grid-row: span 2;
+  justify-self: center;
+}
+
+.home__event-image {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.home__event-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-winter);
+}
+
+/* The dots take the season colours in turn. */
+.home__events li:nth-child(4n + 2) .home__event-dot {
+  background: var(--color-spring);
+}
+
+.home__events li:nth-child(4n + 3) .home__event-dot {
+  background: var(--color-summer);
+}
+
+.home__events li:nth-child(4n + 4) .home__event-dot {
+  background: var(--color-autumn);
+}
