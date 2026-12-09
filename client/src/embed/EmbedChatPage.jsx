@@ -17,14 +17,15 @@
 //              the room waits. Talks to the framing page only once its origin is verified
 //              (embedProtocol.js): ready (once the account is known and the room chosen, naming
 //              the room shown), unread (messages while the host says the chat is out of sight),
-//              resize; it takes visible and theme. After an update of the site it says "A
+//              resize; it takes visible, theme and view. After an update of the site it says "A
 //              new version of the chat is available" with Reload, by the site's own rule
 //              (UpdateNotice.jsx). In a frame under 120 px high (a game's docked strip, useLowFrame)
 //              the low form: the newest messages and the input, a channel picker in its row
 //              instead of the tabs, "Open the chat page" beside it (ChatPageLink), no account line
-//              for a member, and for private messages a link to the chat page. No pin bar in
-//              any size (docs/CHAT.md, "Pinned messages"): the frame cannot tell a game's docked
-//              chat from an opened chat window, so pins show on the site's own chat only.
+//              for a member, and for private messages a link to the chat page. The pin bar
+//              (docs/CHAT.md, "Pinned messages") shows only while the host's last "view" message
+//              says 'open' (the kit's chat frame, decided 2026-12-07); 'strip', or no message at
+//              all, shows none and asks for no pins.
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
@@ -73,6 +74,9 @@ export default function EmbedChatPage() {
   const [host, setHost] = useState(null); // the verified origin; null: talk to nobody
   const [theme, setTheme] = useState(() => themeOf(params.get('theme')));
   const [visible, setVisible] = useState(true); // the host says whether its chat is in sight
+  // The host's last "view": only an opened chat window shows the pin bar; a strip, or a host
+  // that never says, shows none.
+  const [opened, setOpened] = useState(false);
   const [tab, setTab] = useState('rooms');
   const [picked, setPicked] = useState(null); // a room chosen in the low form's picker
   const low = useLowFrame();
@@ -104,6 +108,7 @@ export default function EmbedChatPage() {
       onHostMessage(host, (message) => {
         if (message.type === 'visible') setVisible(message.visible !== false);
         if (message.type === 'theme') setTheme(themeOf(message.theme));
+        if (message.type === 'view') setOpened(message.view === 'open');
       }),
     [host]
   );
@@ -171,7 +176,7 @@ export default function EmbedChatPage() {
               onRoom={setShownRoom}
               variant="compact"
               voice={false}
-              pins={false}
+              pins={opened}
               low={low}
               lead={lead}
               files={!foreign || (Boolean(user) && embedUploads())}

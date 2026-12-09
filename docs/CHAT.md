@@ -94,8 +94,9 @@ importing a file of the module other than `index.js`.
 
 - **Styles** sit under one root class, `.se-chat` (`ChatPanel.css`, `ChatPanelVariants.css`,
   `ChatMessage.css`, `ChatPicker.css`), with the module's own buttons and notices. Colours and
-  spacing come from the site's tokens when they exist (`--color-text`, `--space-1`, …) with built-in
-  fallbacks, so a panel looks the same on any page and on a host without those tokens.
+  spacing come from the site's tokens (`--color-text`, `--space-1`, … in
+  `client/src/styles/tokens.css`) only, with no hard-coded fallback colours: a panel is shown on
+  this site's own pages and in its embed, which load the tokens (decided 2026-12-09).
 - **One connection per page** (`connection.js`): however many panels a page shows, they share one
   WebSocket; each room is subscribed once, and every pushed event names its room, so each panel
   receives only its own. The socket reconnects after a drop and closes right after the render
@@ -197,9 +198,12 @@ Decided 2026-12-07. Pins belong to a room: everyone who may read the room sees t
   are not added to it and **Back to latest** (in place of "New messages") loads the newest again;
   sending a message does too. Edits pushed meanwhile (hidden, previews, files, pins) still apply.
 - **Where the bar shows**: the site's own chat (the `/chat` page, the drawer, a call's chat).
-  Never in the low form, and never in the chat embedded in a game (`/embed/chat`, `pins={false}`):
-  the frame cannot tell a game's docked chat from an opened chat window, so it shows no pin bar
-  in any size and asks for no pins (decided 2026-12-07). The pin mark in its list stays inline.
+  Never in the low form. In the chat embedded in a game (`/embed/chat`) the frame cannot tell a
+  docked chat from an opened chat window itself, so the host says it: the kit's chat frame sends
+  `{ source: 'seasonal-chat-host', type: 'view', view: 'open' | 'strip' }` (decided 2026-12-07,
+  docs/EMBED.md). The bar shows only while the last `view` is `open`; `strip`, or no message at
+  all, shows no pin bar and asks for no pins (`pins={opened}` in `EmbedChatPage.jsx`). The pin
+  mark in its list stays inline.
 
 ## Player figure beside the name
 
