@@ -219,7 +219,7 @@ poll's card), `aboveKeyboard.js`.
 
 ## Tests
 
-`server/test/polls.test.js`, `server/test/pollLoad.test.js` (the event once a second, the
+`server/test/polls.test.js`, `server/test/pollsAnonymous.test.js`, `server/test/pollLoad.test.js` (the event once a second, the
 summary over open polls only, the archive's pages), `shared/pollRules.test.js`, `client/src/polls/polls.test.jsx`,
 `client/src/calls/callPolls.test.jsx`, `client/src/polls/chatPolls.test.jsx`, `client/e2e/polls.spec.js`, `client/e2e/callPolls.spec.js`
 (two participants), the home layout cases in `client/e2e/layout.spec.js`.

@@ -5,7 +5,8 @@
 // Description: Guards /bot-admin-theme.css (botAdminThemePlugin.js, docs/BOTS.md "Theme for the
 //              embedded bot pages"): the generated text holds both token sets and every font
 //              face at a stable address, no hashed name, and every component rule sits under
-//              html.se-embed; and the text pairs of the component layer keep the contrast
+//              html.se-embed; lists have the admin look (no markers) except inside .se-text; and
+//              the text pairs of the component layer keep the contrast
 //              docs/DESIGN.md asks for (WCAG AA, 4.5:1) in the light and the dark theme. The site
 //              has no contrast helper of its own, so the small one below measures from the token
 //              values in tokens.css, translucent layers composited over the page colour.
@@ -53,6 +54,18 @@ describe('the generated stylesheet', () => {
         expect(selector.trim()).toMatch(/^html\.se-embed\b/);
       }
     }
+  });
+
+  // The browser's default markers must not show on the bot pages' lists, except in running text.
+  it('gives lists the admin look and keeps markers only inside .se-text', () => {
+    const rule = (selector) =>
+      css.match(new RegExp(`${selector.replace(/[$()|.]/g, '\\$&')} \\{([^}]*)\\}`))?.[1];
+    expect(rule('html.se-embed :is(ul, ol)')).toMatch(/list-style: none;/);
+    expect(rule('html.se-embed :is(ul, ol)')).toMatch(/padding: 0;/);
+    expect(rule('html.se-embed li')).toMatch(/border-bottom: 1px solid var\(--color-border\);/);
+    expect(rule('html.se-embed .se-text ul')).toMatch(/list-style: disc;/);
+    expect(rule('html.se-embed .se-text ol')).toMatch(/list-style: decimal;/);
+    expect(rule('html.se-embed .se-text li')).toMatch(/border-bottom: 0;/);
   });
 });
 

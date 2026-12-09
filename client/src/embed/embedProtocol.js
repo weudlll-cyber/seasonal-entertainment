@@ -9,7 +9,7 @@
 //              may do there; embedAuth.js keeps both). Every message goes
 //              to exactly that origin (never "*"); messages from any other origin or window
 //              are ignored. Nothing secret ever goes to the host: no token, no key, no message
-//              text. Embed -> host: ready, unread, resize. Host -> embed: visible, theme.
+//              text. Embed -> host: ready, unread, resize. Host -> embed: visible, theme, view.
 //              The login popup's message (LOGIN_SOURCE) goes popup -> embed, same origin only.
 //              The call view inside a game (EmbedCallPage.jsx) talks the same way under its own
 //              sources (callView.js: seasonal-call, seasonal-call-host).

@@ -70,6 +70,17 @@ export default [
     ...reactHooks.configs.flat.recommended,
   },
 
+  // File length (seasonal-kit HANDBOOK, decided 2026-12-09): at most 300 lines, 400 for a test or a
+  // browser spec, counting neither blank lines nor comments, so a file header never costs room.
+  // When a file grows past it, move a part into its own file.
+  {
+    rules: { 'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }] },
+  },
+  {
+    files: ['**/*.test.{js,jsx}', '**/test/**/*.js', 'client/e2e/**/*.js'],
+    rules: { 'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }] },
+  },
+
   // Must stay last: switches off rules that would fight Prettier.
   prettierConfig,
 ];

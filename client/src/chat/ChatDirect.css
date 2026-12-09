@@ -42,7 +42,7 @@
 }
 
 .se-chat .chat-online {
-  color: var(--color-success, #1d7a46);
+  color: var(--color-success);
   font-size: 0.8125rem;
 }
 
@@ -141,7 +141,7 @@
 }
 
 .se-chat .chat-member-search__option--active {
-  background: var(--color-active-bg, #eaf6fe);
+  background: var(--color-active-bg);
 }
 
 /* Not set up for private messages yet: shown, not choosable. */

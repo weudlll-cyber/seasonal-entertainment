@@ -40,6 +40,10 @@ marked separately. What this site needs to embed a further game, file by file:
 For an independent review of proposed account synchronization, logout, isolation and
 permission improvements, see [docs/PROJECT-LEAD-REVIEW.md](docs/PROJECT-LEAD-REVIEW.md).
 
+## Security
+
+Found a vulnerability? Report it privately: [SECURITY.md](SECURITY.md).
+
 ## License
 
 Copyright (C) 2026 weudlll-cyber

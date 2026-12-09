@@ -7,8 +7,9 @@
 //              may not read gives way to their first, as does a missing ?room=; none: "No
 //              rooms available."); ?theme= is
 //              shown without being stored; the postMessage API talks only to its own parent on
-//              this origin (ready, unread while hidden; visible and theme from the host), and
-//              ignores messages from any other origin or window; after an update of the site
+//              this origin (ready, unread while hidden; visible, theme and view from the host),
+//              and ignores messages from any other origin or window; the pin bar only while the
+//              host's last view is 'open'; after an update of the site
 //              it offers the new version as the site does (UpdateNotice.jsx).
 // ============================================================
 
@@ -168,6 +169,51 @@ it('counts new messages while its host has it out of sight', async () => {
   await waitFor(() =>
     expect(sentToHost()).toContainEqual(expect.objectContaining({ type: 'unread', count: 1 }))
   );
+});
+
+// The pin bar follows the host's last "view" message (docs/EMBED.md, "To the chat").
+it('shows the pin bar only while its host says the chat is open', async () => {
+  const pinned = {
+    id: 5,
+    pinnedAt: '2026-12-07T19:00:00.000Z',
+    message: { id: 5, room: 'general', author: 'zoe', body: 'pinned text', kind: 'text' },
+  };
+  const calls = mockApi({
+    ...GUEST,
+    'GET /chat/rooms': rooms([GENERAL]),
+    'GET /chat/rooms/general/messages': MESSAGES,
+    'GET /chat/rooms/general/pins': { body: { ok: true, pins: [pinned] } },
+  });
+  renderEmbed();
+  await screen.findByRole('region', { name: 'Chat: General' });
+  const bar = () => screen.queryByRole('region', { name: 'Pinned messages' });
+  const view = (value) => ({ source: HOST_SOURCE, type: 'view', view: value });
+  const pinRequests = () => calls.filter((c) => c.key.endsWith('/pins'));
+  // No message at all: no bar, and no pins asked for.
+  expect(bar()).toBeNull();
+  expect(pinRequests()).toEqual([]);
+
+  // Wrong origin, wrong window and wrong source change nothing.
+  fromWindow(host, 'https://evil.example', view('open'));
+  fromWindow(window, window.location.origin, view('open'));
+  fromWindow(host, window.location.origin, { ...view('open'), source: 'someone-else' });
+  expect(bar()).toBeNull();
+  expect(pinRequests()).toEqual([]);
+
+  // 'strip' before any 'open' keeps it that way.
+  fromWindow(host, window.location.origin, view('strip'));
+  expect(bar()).toBeNull();
+
+  fromWindow(host, window.location.origin, view('open'));
+  expect(await screen.findByRole('region', { name: 'Pinned messages' })).toHaveTextContent(
+    'pinned text'
+  );
+
+  // The last message counts: back to the strip, the bar goes; a foreign one does not bring it back.
+  fromWindow(host, window.location.origin, view('strip'));
+  await waitFor(() => expect(bar()).toBeNull());
+  fromWindow(host, 'https://evil.example', view('open'));
+  expect(bar()).toBeNull();
 });
 
 it('offers the new version after an update of the site, as the site does', async () => {

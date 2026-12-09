@@ -1,0 +1,26 @@
+// ============================================================
+// File:        tsconfig.nightly.json
+// Path:        tsconfig.nightly.json
+// Project:     Seasonal Entertainment
+// Description: The type check of the nightly workflow (.github/workflows/nightly.yml, job
+//              "typecheck"; docs/DEPLOYMENT.md, "Nightly checks"): `tsc --noEmit` over the
+//              JavaScript of server, client and shared with checkJs, report only. Used by that job
+//              alone: no build, test or editor reads it, so the code needs no type annotations and
+//              the build is unchanged. Not strict: the first goal is a count per workspace that
+//              can be watched, not a wall of errors.
+// ============================================================
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "include": ["server/**/*.js", "shared/**/*.js", "client/src/**/*.js", "client/src/**/*.jsx"],
+  "exclude": ["**/node_modules", "client/dist", "coverage"]
+}

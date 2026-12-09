@@ -211,10 +211,11 @@ Every message is a plain object with a `source` and a `type`. Both sides check t
 
 ### To the chat (`source: 'seasonal-chat-host'`)
 
-| `type`    | Fields                            | Effect                                                |
-| --------- | --------------------------------- | ----------------------------------------------------- |
-| `visible` | `visible` (`true` / `false`)      | Out of sight: count new messages (`unread`).          |
-| `theme`   | `theme` (`light`, `dark`, `auto`) | Switches the frame's theme, as the `theme` parameter. |
+| `type`    | Fields                            | Effect                                                                                                                                                                       |
+| --------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `visible` | `visible` (`true` / `false`)      | Out of sight: count new messages (`unread`).                                                                                                                                 |
+| `theme`   | `theme` (`light`, `dark`, `auto`) | Switches the frame's theme, as the `theme` parameter.                                                                                                                        |
+| `view`    | `view` (`open` / `strip`)         | `open`: an opened chat window, which shows the room's pin bar (docs/CHAT.md, "Pinned messages"). `strip`, or never sent: no pin bar, no pins asked for. The last one counts. |
 
 ## The snippet
 

@@ -137,7 +137,7 @@ Verified: not yet verified.
 
 ### Start the dev site on a throwaway data folder
 
-Command: `DATABASE_PATH=data/<name>-demo/seasonal.db MEDIA_DIR=data/<name>-demo/media PORT=3801 CLIENT_PORT=5381 API_ORIGIN=http://127.0.0.1:3801 npm run dev > reports/logs/dev-<name>.log 2>&1`
+Command: `DATABASE_PATH=$PWD/data/<name>-demo/seasonal.db MEDIA_DIR=$PWD/data/<name>-demo/media PORT=3801 CLIENT_PORT=5381 API_ORIGIN=http://127.0.0.1:3801 npm run dev > reports/logs/dev-<name>.log 2>&1`
 When: whenever a check creates accounts, rooms, calls or polls, or breaks code on purpose: the
 owner's dev database is not test data. The other ports keep it apart from an owner's dev site
 that may be running; open http://localhost:5381.
@@ -147,7 +147,9 @@ fixture beside the database). Variables set on the command line win over `.env` 
 or read `.env` for this, and never use `data/DEV-ADMIN.txt`: that is the owner's admin.
 Takes: about 10 s.
 Output: the log.
-On failure: as for the dev site. Delete `data/<name>-demo/` when done (after stopping the site).
+On failure: the paths must be absolute: the server resolves a relative `DATABASE_PATH` against
+`server/` (npm workspaces), so a relative one lands in `server/data/`. Otherwise as for the dev
+site. Delete `data/<name>-demo/` when done (after stopping the site).
 Verified: not yet verified.
 
 ### Stop the dev site
@@ -161,14 +163,16 @@ Output: one line per process stopped.
 On failure: stopping a background task has left Vite and the API running before. Probe the ports
 with Node (`netstat` on this PC prints German states, "ABHÖREN", not "LISTENING"):
 `node -e "require('net').createServer().once('error',e=>console.log(e.code)).once('listening',function(){console.log('free');this.close()}).listen(3800,'127.0.0.1')"`
-(likewise 5380 on `::1`), and stop a leftover by its PID.
+(likewise 5380 on `::1`). Find a leftover's PID with `netstat -ano -p tcpv6` (Vite listens on
+`::1`) and by searching saved IPv4 `netstat -ano` output (written to a file, never read whole) for
+the API port; then `taskkill //PID <pid> //T //F`.
 Verified: not yet verified.
 
 ### Create the dev admin
 
 Command: `npm run dev:admin`
 When: once per data folder, before signing in as admin. For a demo folder, prefix the same
-`DATABASE_PATH=data/<name>-demo/seasonal.db MEDIA_DIR=data/<name>-demo/media`.
+`DATABASE_PATH=$PWD/data/<name>-demo/seasonal.db MEDIA_DIR=$PWD/data/<name>-demo/media`.
 Touches: the database it is pointed at; writes `DEV-ADMIN.txt` beside that database (username
 `devadmin`, password, TOTP secret, recovery codes); adds a `SESSION_SECRET` to `.env` only if it
 has none. Needs no running server (the app runs in-process).
@@ -275,7 +279,11 @@ in the light and the dark theme.
 Touches: the demo folder or the test run's temporary folder.
 Takes: minutes.
 Output: `reports/<topic>/` (git-ignored, every folder under `reports/`), named
-`<view>-<theme>.png` or `<view>-phone.png`; never committed. Screenshots are for the owner:
+`<view>-<theme>.png` or `<view>-phone.png`; committed only when the owner asks for them on the
+branch (`git add -f reports/<topic>`) and deleted after the merge. An embedded page (a game's
+chat) is shot inside a host page: the script serves a small host page that holds the iframe, sets
+its size through the CSSOM (the CSP blocks a `style` attribute) and sends the host messages with
+`postMessage`. Screenshots are for the owner:
 checks are assertions.
 On failure: as for a browser spec.
 Verified: not yet verified.
@@ -311,10 +319,40 @@ Command: `gh run watch <run id> --exit-status > reports/logs/ci-<run id>.log 2>&
 When: right after the list above: one blocking command, no polling.
 Touches: nothing.
 Takes: as the run: a docs-only change about a minute, a full run 7 to 9 minutes.
-Output: the log; exit code 0 when green.
+Output: the exit code (0 when green) and the log. The log repeats the whole status on every refresh
+and is not to be read whole: read the result with `gh run view <run id>` (the short summary: the
+jobs and their results).
 On failure: `gh run view <run id> --log-failed > reports/logs/ci-<run id>-failed.log 2>&1`, then
 search that file for `error`, `FAIL` or `✘`; never read the whole log.
+Verified: 2026-12-09.
+
+### The nightly checks (type check, coverage, trivy, ZAP)
+
+Command: `gh workflow run nightly.yml`
+When: nightly by schedule; by hand before the owner updates the server, on `master`
+(docs/DEPLOYMENT.md, "Nightly checks"). Report only: no job fails on findings.
+Touches: nothing here; the run is on GitHub, on a throwaway data folder inside its container.
+Takes: about 15 to 25 minutes.
+Output: the run's summary (the findings per job) and the artefacts `typecheck-report`,
+`coverage-report` and `image-reports`. Start it, then list it for the id
+(`gh run list --workflow nightly.yml --limit 1`), wait for it with
+`gh run watch <run id> --exit-status > reports/logs/nightly-<run id>.log 2>&1` and read the
+findings with `gh run view <run id>` and
+`gh run download <run id> -D reports/nightly-<run id>`.
+On failure: a red job means it could not run (an install, a build); `gh run view <run id> --log-failed`.
 Verified: not yet verified.
+
+### The type check alone
+
+Command: `npx --yes -p typescript@5.9.3 tsc -p tsconfig.nightly.json --pretty false > reports/logs/tsc.txt 2>&1`
+When: to see what the nightly type check will report for a change.
+Touches: nothing (no output files; `--noEmit`).
+Takes: a few minutes.
+Output: the log, one `<file>(line,col): error TS...` line per error plus indented continuation lines (never
+read it whole: 966 errors on 2026-12-09); count per workspace with
+`grep -c "^server/.*error TS" reports/logs/tsc.txt` (likewise `client`, `shared`).
+On failure: it exits non-zero when there are errors; that is the report, not a failure.
+Verified: 2026-12-09 (966 errors: server 536, client 420).
 
 ### The installer tests
 

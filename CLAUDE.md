@@ -14,7 +14,10 @@ These rules apply to every change in this repository, by people and by agents.
 - Inline comments at the important places: the _why_, not a retelling of the code.
 - No dead code and no dead variables. ESLint treats unused variables as errors.
 - Before writing a new helper, check whether one already exists and reuse it.
-- Keep source files short. When a file grows, extract a part into its own file.
+- Keep source files short. When a file grows, extract a part into its own file. ESLint
+  `max-lines` enforces it (decided 2026-12-09, seasonal-kit HANDBOOK): at most 300 lines, 400 for
+  a test or a browser spec, blank lines and comments not counted. Stylesheets and shell scripts
+  are held to the same numbers by hand.
 
 ## Every change
 

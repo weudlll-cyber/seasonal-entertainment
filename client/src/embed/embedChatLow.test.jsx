@@ -179,8 +179,15 @@ it("opens the shown room's chat page in a new tab, from the input's row", async 
   await waitFor(() => expect(chatPage()?.getAttribute('href')).toBe('/chat?room=general'));
   expect(chatPage().getAttribute('target')).toBe('_blank');
   expect(chatPage().closest('form')).toBe(screen.getByRole('textbox').closest('form'));
-  // The picker is asked again after the rooms arrived: the element found before may have been
-  // replaced by then, and a change on a replaced one reaches nothing (a CI flake, 2026-12-06).
+  // The picker is asked again after the rooms arrived: it exists before its list of rooms does
+  // (and may be replaced when it arrives), and a change to a room it does not list yet leaves
+  // the select on General (CI flakes 2026-12-06 and under load 2026-12-09).
+  await picker();
+  await waitFor(() =>
+    expect(
+      [...screen.getByRole('combobox', { name: 'Channel' }).options].map((o) => o.value)
+    ).toContain('news')
+  );
   fireEvent.change(await picker(), { target: { value: 'race' } });
   await waitFor(() => expect(chatPage()?.getAttribute('href')).toBe('/chat?room=race'));
   // A room the member only reads: still there, beside the line that says so.
