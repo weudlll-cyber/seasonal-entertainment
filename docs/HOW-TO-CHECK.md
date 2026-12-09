@@ -361,15 +361,18 @@ Verified: 2026-12-09 (47 findings before, 9 after, all without a fix).
 
 ### The type check alone
 
-Command: `npx --yes -p typescript@5.9.3 tsc -p tsconfig.nightly.json --pretty false > reports/logs/tsc.txt 2>&1`
+Command: `npm install --prefix reports/tsc-tools --no-audit --no-fund --ignore-scripts typescript@5.9.3 @types/node@24.19.4`
+once (versions as in `nightly.yml`), then
+`node reports/tsc-tools/node_modules/typescript/bin/tsc -p tsconfig.nightly.json --pretty false > reports/logs/tsc.txt 2>&1`
 When: to see what the nightly type check will report for a change.
-Touches: nothing (no output files; `--noEmit`).
+Touches: `reports/tsc-tools/` (git-ignored) for the install; the check itself writes nothing (`--noEmit`).
 Takes: a few minutes.
 Output: the log, one `<file>(line,col): error TS...` line per error plus indented continuation lines (never
-read it whole: 966 errors on 2026-12-09); count per workspace with
+read it whole: 318 errors on 2026-12-09, 966 before the configuration was fixed); count per workspace with
 `grep -c "^server/.*error TS" reports/logs/tsc.txt` (likewise `client`, `shared`).
 On failure: it exits non-zero when there are errors; that is the report, not a failure.
-Verified: 2026-12-09 (966 errors: server 536, client 420).
+Verified: 2026-12-09 (318 errors: client 260, server 57, shared 1). tsc on Windows writes CRLF line
+ends into the log: strip `\r` before matching a line end in a script.
 
 ### The installer tests
 
