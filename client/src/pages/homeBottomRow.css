@@ -40,7 +40,8 @@
   grid-column: span 1;
   justify-content: safe center;
   padding-right: calc(var(--chat-launcher-size) + var(--space-1));
-  gap: 0.75rem;
+  /* 12px from 1280 x 720 up, 6px at the smallest window (the home page's gap, LandingPage.css). */
+  gap: calc(var(--home-gap) * 1.5);
   color: var(--color-text);
 }
 

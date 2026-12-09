@@ -260,11 +260,22 @@ When: the only content script is the game status above. Rooms, calls and polls h
 make them on the site, on a demo folder: rooms as admin on the admin page's chat rooms
 (`/api/admin/chat/rooms`), calls on `/calls` (`/api/calls`), polls on `/polls` (`/api/polls`;
 docs/POLLS.md). A browser spec that needs them makes its own (`client/e2e/`).
+A throwaway script does it faster, through the same routes as `client/e2e/globalSetup.js`:
+start the demo site with `BOOTSTRAP_TOKEN=<x> CALLS_URL=ws://127.0.0.1:7880 CALLS_API_KEY=devkey CALLS_API_SECRET=secret`
+added to its command (calls answer 503 without a configured call service; a scheduled call needs
+no running LiveKit), then in a Node script with Playwright's `request` against the Vite origin
+(`http://localhost:5381`, with `Origin` set to it, so the session cookie fits the browser):
+`POST /api/auth/bootstrap` (header `x-bootstrap-token`; body `newAccountData()` of
+`client/e2e/accountKeys.js`), `/api/2fa/setup` and `/api/2fa/enable`, then `POST /api/calls`
+(`title`, `scheduledFor` as ISO), `POST /api/polls` (`question`, `kind: 'choice'`, `options`,
+`results`, `anonymous`); a member is `POST /api/auth/register` with `newAccountData()`, and the
+context's `storageState()` is that member signed in. Run `npm run dev:bot-fixtures` first so the
+start page's bot boxes are filled.
 Touches: the demo database.
-Takes: minutes by hand.
+Takes: seconds with the script, minutes by hand.
 Output: the site.
 On failure: the route's error message shows on the page.
-Verified: not yet verified.
+Verified: 2026-12-09 (start page boxes filled: featured game, up next, poll, tiles, next call).
 
 ## Screenshots for the owner
 
@@ -287,6 +298,30 @@ its size through the CSSOM (the CSP blocks a `style` attribute) and sends the ho
 checks are assertions.
 On failure: as for a browser spec.
 Verified: not yet verified.
+
+### Does a page fit a window (overflow and spare px)
+
+Command: a throwaway Playwright script in the scratchpad against the demo site (seeded as in
+"Test content"), one browser context per window and state (signed out; signed in through the
+member's `storageState`).
+When: a rule says a page fits without scrolling (docs/DESIGN.md): the start page and the account
+page, light theme. The column that scrolls is `.shell__main`: overflow =
+`main.scrollHeight - main.clientHeight` (0 fits); the document itself never scrolls. A window of
+`W x H` at Windows 150 % is the CSS viewport `W x H` with `deviceScaleFactor: 1.5`; browser zoom
+125 % of `1280 x 720` is the viewport `1024 x 576` with `deviceScaleFactor: 1.25`. Spare px: bisect
+`page.setViewportSize` on the height (wait about 250 ms per step: "Up next" measures its whole
+entries after a resize) for the lowest height that still has overflow 0. For a window that does
+not fit, the element that sets the height is the in-flow (not `position: absolute` or `fixed`)
+element with the lowest bottom, the leaf-most of those at the same bottom (the cards of one row
+stretch to the tallest, whose own content end differs). `img.home__wash` is decoration clipped by
+its card: it reaches below the edge but adds no scroll height. Wait for `networkidle` and
+2.5 s, so the bots, call and poll boxes are filled.
+Touches: nothing (reads the page).
+Takes: about a minute for thirty window and state pairs.
+Output: the terminal and a JSON file; the table goes into a README beside the screenshots.
+On failure: a sign-in screen means the state file is for another origin (log in through
+`http://localhost:5381`, not 127.0.0.1).
+Verified: 2026-12-09 (start page, `reports/start-fit` of the branch `fix/start-fit`).
 
 ## The full checks
 

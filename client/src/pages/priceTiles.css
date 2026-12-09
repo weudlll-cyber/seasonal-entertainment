@@ -65,7 +65,8 @@
   column-gap: var(--mark-gap);
   row-gap: 0.125rem;
   height: 100%;
-  padding: 1.125rem var(--pad-x);
+  /* The home page's spacing follows the window (LandingPage.css): 18px from 1280 x 720 up. */
+  padding: var(--home-tile-pad-y) var(--pad-x);
   border-radius: inherit;
   color: inherit;
   text-decoration: none;

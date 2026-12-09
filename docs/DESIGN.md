@@ -258,6 +258,17 @@ call (no Next call box). **No box is ever cut**, and **nothing a box shows lies 
 floating chat button**. `client/e2e/layout.spec.js` checks all three, in both cases, at
 1280 x 720, 1440 x 900 and 1920 x 1080. Below 1000px the page stacks and scrolls.
 
+**Its spacing follows the window** (2026-12-09, owner rule 2026-10-21 restated: the page fits
+without scrolling on every normal desktop window from 1024 x 600 up, at any display scale or
+zoom): the page's and the boxes' padding, the gaps and the price tiles' padding are straight-line
+functions of the viewport (`--home-*` in `LandingPage.css`, no breakpoint, no scaling): the
+reference values from 1280 x 720 up (sides 24px from 1280px wide), 6px / 6px / 4px (sides 12px) at
+1024 x 600 and below. No font size, text or 44px control changes; the stacked layout below 1000px
+keeps the reference spacing. Measured (`reports/start-fit` on the PR's branch): fits at 1024 x 600,
+1280 x 630 and 1279 x 663 at 150 %, 1280 x 720, 1366 x 768, 1920 x 1080 and 8 random windows;
+1280 x 720 at 125 % zoom (a 1024 x 576 viewport) still overflows by 18 to 22px, set by the Fair
+price box, whose text wraps in its narrow column.
+
 **The Poll box** (2026-11-10, docs/POLLS.md): while an open poll exists, it takes one column of
 the top row and "Up next" the other (it shows only whole entries); its question is clamped at 2
 lines and its vote is a dropdown and "Vote" on one line, so the fullest box (a long question,
@@ -291,8 +302,8 @@ minimum window:
 - **No row is lower than its boxes' content** (`minmax(min-content, …fr)`); the featured game's
   label was cut at the top. Its label stays on the first line and the game is centred below it
   with auto margins, which are 0 when it does not fit (nothing cut; 2026-11-04).
-  Where even the content does not fit (below 1280 x 720), the main column scrolls; the rows keep
-  their proportions above that.
+  Where even the content does not fit (below about 1024 x 600), the main column scrolls; the rows
+  keep their proportions above that.
 - **"Up next" shows only whole entries** (`useWholeItems.js`): an entry that does not fit is
   hidden and out of reach (`inert`), never shown cut. The list does not make its row taller.
 - **The price never runs under the season mark**: the mark has a column of its own, and the
