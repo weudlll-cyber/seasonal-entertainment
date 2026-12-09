@@ -23,11 +23,11 @@
 }
 
 .chat-count--room {
-  background: var(--color-winter, #04aaf7);
+  background: var(--color-winter);
 }
 
 .chat-count--direct {
-  background: var(--color-summer, #e06e22);
+  background: var(--color-summer);
 }
 
 .chat-count--dim {

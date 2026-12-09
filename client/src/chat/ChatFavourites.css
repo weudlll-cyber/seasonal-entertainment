@@ -26,13 +26,13 @@
   border-radius: 14px;
   background: none;
   background-clip: content-box;
-  color: var(--color-text-muted, #59606b);
+  color: var(--color-text-muted);
   cursor: pointer;
 }
 
 .chat-toggle:hover {
-  background-color: var(--color-surface-2, #f1f3f6);
-  color: var(--color-text, #12161c);
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
 }
 
 .chat-toggle:focus-visible {
@@ -40,7 +40,7 @@
 }
 
 .chat-toggle--star.chat-toggle--on {
-  color: var(--color-autumn, #f9a825);
+  color: var(--color-autumn);
 }
 
 .se-chat .chat-rooms-nav {
@@ -68,13 +68,13 @@
 }
 
 .se-chat .chat-rooms__item:hover {
-  background: var(--color-surface-2, #f1f3f6);
+  background: var(--color-surface-2);
 }
 
 /* The current room: the whole row, like the sidebar's active item. */
 .se-chat .chat-rooms__item--current,
 .se-chat .chat-rooms__item--current:hover {
-  background: var(--color-active-bg, #eaf6fe);
+  background: var(--color-active-bg);
   font-weight: var(--chat-strong);
 }
 
@@ -110,11 +110,11 @@
 .se-chat .chat-mention {
   padding: 0 0.25rem;
   border-radius: 0.375rem;
-  background: var(--color-active-bg, #eaf6fe);
+  background: var(--color-active-bg);
 }
 
 /* A message that mentions the reader. */
 .se-chat .chat-message--mention {
-  border-left: 3px solid var(--color-winter, #04aaf7);
-  background: var(--color-active-bg, #eaf6fe);
+  border-left: 3px solid var(--color-winter);
+  background: var(--color-active-bg);
 }

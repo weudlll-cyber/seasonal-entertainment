@@ -107,7 +107,7 @@
 }
 
 .se-chat .chat-mentions__option--active {
-  background: var(--color-active-bg, #eaf6fe);
+  background: var(--color-active-bg);
 }
 
 /* --- buttons: icon and text --------------------------------------------------------- */

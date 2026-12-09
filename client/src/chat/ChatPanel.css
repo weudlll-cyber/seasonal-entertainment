@@ -4,20 +4,20 @@
    Project:     Seasonal Entertainment
    Description: The chat module's styles, all under the .se-chat root class, so a panel looks
                 the same on any page and nothing leaks out. Colours and spacing come from the
-                site's tokens when present, with built-in fallbacks for other hosts. The compact
+                site's tokens only (client/src/styles/tokens.css), no built-in fallbacks. The compact
                 and full variants are in ChatPanelVariants.css.
    ============================================================ */
 
 .se-chat {
-  --chat-text: var(--color-text, #1f2328);
-  --chat-muted: var(--color-text-muted, #59606b);
-  --chat-border: var(--color-border, #e3e6ea);
-  --chat-border-strong: var(--color-border-strong, #b8bec7);
-  --chat-bg: var(--color-surface, var(--color-background, #ffffff));
+  --chat-text: var(--color-text);
+  --chat-muted: var(--color-text-muted);
+  --chat-border: var(--color-border);
+  --chat-border-strong: var(--color-border-strong);
+  --chat-bg: var(--color-surface);
   --chat-shadow: var(--shadow-raised, 0 2px 6px rgb(0 0 0 / 15%));
-  --chat-accent: var(--color-accent, #04aaf7);
-  --chat-danger: var(--color-danger, #b42318);
-  --chat-success: var(--color-success, #1d7a46);
+  --chat-accent: var(--color-accent);
+  --chat-danger: var(--color-danger);
+  --chat-success: var(--color-success);
   --chat-strong: var(--font-weight-strong, 700);
   --chat-radius: var(--radius, 6px);
   --chat-space-1: var(--space-1, 0.5rem);

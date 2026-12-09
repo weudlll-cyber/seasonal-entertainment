@@ -120,11 +120,11 @@
    coin colours: far from the four season colours and the plain Guest / Site badges, readable on
    both themes (tokens.css has a light and a dark value for each). */
 .se-chat .chat-message__meta--admin {
-  --chat-role: var(--color-coin-eth, #6d4fd6);
+  --chat-role: var(--color-coin-eth);
 }
 
 .se-chat .chat-message__meta--organiser {
-  --chat-role: var(--color-coin-pol, #c0368a);
+  --chat-role: var(--color-coin-pol);
 }
 
 .se-chat .chat-message__meta--admin :is(strong, .chat-name),
