@@ -37,6 +37,7 @@ env:
   TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:latest@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
   ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
   TYPESCRIPT: typescript@5.9.3
+  NODE_TYPES: '@types/node@24.19.4'
 
 jobs:
   typecheck:
@@ -58,7 +59,10 @@ jobs:
       # A finding is not a failure: the exit code is kept out of the way, the counts are the result.
       - name: tsc --noEmit
         run: |
-          npx --yes -p "$TYPESCRIPT" tsc -p tsconfig.nightly.json --pretty false > tsc.txt || true
+          # tsc and the node types sit in a folder of their own (git-ignored): the repository has no
+          # @types/node, and its package files stay as they are.
+          npm install --prefix reports/tsc-tools --no-audit --no-fund --ignore-scripts "$TYPESCRIPT" "$NODE_TYPES"
+          node reports/tsc-tools/node_modules/typescript/bin/tsc -p tsconfig.nightly.json --pretty false > tsc.txt || true
           {
             echo '### Type check (report only)'
             echo

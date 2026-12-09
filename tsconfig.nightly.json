@@ -7,7 +7,11 @@
 //              JavaScript of server, client and shared with checkJs, report only. Used by that job
 //              alone: no build, test or editor reads it, so the code needs no type annotations and
 //              the build is unchanged. Not strict: the first goal is a count per workspace that
-//              can be watched, not a wall of errors.
+//              can be watched, not a wall of errors. Types: node (from reports/tsc-tools, where
+//              the job installs tsc and @types/node; the repository has no @types/node) and
+//              Vite's client types (tsconfig.nightly.d.ts). Test files are left out: with
+//              their types they still fail (mocks, DOM casts that plain JavaScript cannot write),
+//              so a configuration alone cannot make them clean (decided 2026-12-09).
 // ============================================================
 {
   "compilerOptions": {
@@ -19,8 +23,24 @@
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "skipLibCheck": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "types": ["node"],
+    "typeRoots": ["./reports/tsc-tools/node_modules/@types"]
   },
-  "include": ["server/**/*.js", "shared/**/*.js", "client/src/**/*.js", "client/src/**/*.jsx"],
-  "exclude": ["**/node_modules", "client/dist", "coverage"]
+  "include": [
+    "tsconfig.nightly.d.ts",
+    "server/**/*.js",
+    "shared/**/*.js",
+    "client/src/**/*.js",
+    "client/src/**/*.jsx"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "client/dist",
+    "coverage",
+    "**/*.test.js",
+    "**/*.test.jsx",
+    "server/test/**",
+    "client/src/test/**"
+  ]
 }
