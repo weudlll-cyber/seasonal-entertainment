@@ -83,4 +83,4 @@ lettering `min(..., 7vh)`); its minimum is the height of its content, so it was 
 - "Up next" and its "All events" link overlap at 1024x600 (a narrow column): also as before.
 
 Files: `start-<signed-in|signed-out>-<window>.png` for the seven named windows (the zoom window is
-`1280x720_zoom_125%`).
+`1280x720_zoom_125_`).
