@@ -1,0 +1,181 @@
+# ============================================================
+# File:        nightly.yml
+# Path:        .github/workflows/nightly.yml
+# Project:     Seasonal Entertainment
+# Description: Nightly security and quality checks, report only (decided 2026-12-06: nightly and
+#              before production, never per change). Runs on a schedule and by hand
+#              (`gh workflow run nightly.yml`), never on a push or a pull request. No job fails
+#              the workflow on findings: each writes its findings to the run's summary and
+#              uploads the full report as an artefact (kept 14 days). A job fails only when it
+#              could not run at all (an install, a build).
+#              Jobs: typecheck (tsc --noEmit --allowJs --checkJs with tsconfig.nightly.json, the
+#              errors counted per workspace); coverage (scripts/coverage.mjs, lines covered per
+#              workspace); image (the production image built from deploy/site/Dockerfile and
+#              scanned by trivy for HIGH and CRITICAL, then started on a throwaway data folder, the
+#              container's own, and scanned by the ZAP baseline against the site's own URLs only).
+#              docs/DEPLOYMENT.md, "Nightly checks".
+# ============================================================
+
+name: Nightly
+
+on:
+  schedule:
+    # 02:23 UTC, off the hour so it does not meet everyone else's schedules.
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+# Scanner images pinned by digest, like the actions by commit SHA (taken 2026-12-09; the
+# digests are the tags' multi-platform indexes).
+env:
+  TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:latest@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+  TYPESCRIPT: typescript@5.9.3
+
+jobs:
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.23.0
+          cache: npm
+
+      # The dependencies, so imports resolve and the errors are about the code.
+      - name: Install dependencies (no scripts)
+        run: npm ci --ignore-scripts
+
+      # A finding is not a failure: the exit code is kept out of the way, the counts are the result.
+      - name: tsc --noEmit
+        run: |
+          npx --yes -p "$TYPESCRIPT" tsc -p tsconfig.nightly.json --pretty false > tsc.txt || true
+          {
+            echo '### Type check (report only)'
+            echo
+            echo '| Workspace | Errors |'
+            echo '| --- | ---: |'
+            for w in server client shared; do
+              echo "| $w | $(grep -c "^$w/.*error TS" tsc.txt || true) |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: typecheck-report
+          path: tsc.txt
+          retention-days: 14
+
+  coverage:
+    name: coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.23.0
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Failing tests are not what this job reports (verify does); the summary says so.
+      - name: Unit tests with coverage
+        run: node scripts/coverage.mjs > coverage.txt 2>&1 || true
+
+      - name: Summary
+        run: |
+          {
+            echo '### Coverage (report only)'
+            echo
+            echo '```'
+            sed -n '/=== lines covered ===/,$p' coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-report
+          path: |
+            coverage.txt
+            coverage/
+          retention-days: 14
+
+  image:
+    name: trivy and ZAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the production image (no push)
+        run: >-
+          docker build -f deploy/site/Dockerfile --build-arg COMMIT_SHA=${{ github.sha }}
+          -t seasonal-site:nightly .
+
+      # --exit-code 0: findings never fail the run. The JSON is the full report; the table is the
+      # summary's.
+      - name: trivy (HIGH and CRITICAL)
+        run: |
+          mkdir -p reports
+          run_trivy() {
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/reports:/out" \
+              "$TRIVY_IMAGE" image --severity HIGH,CRITICAL --exit-code 0 "$@" seasonal-site:nightly
+          }
+          run_trivy --format json --output /out/trivy.json
+          {
+            echo '### trivy: HIGH and CRITICAL in the production image (report only)'
+            echo
+            echo '```'
+            run_trivy --format table
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The site as CI's deployment job starts it, on the container's own throwaway data folder.
+      - name: Start the site
+        run: |
+          docker run -d --name site --network host \
+            -e SESSION_SECRET="$(openssl rand -hex 32)" -e TRUST_PROXY=1 -e HOST=127.0.0.1 \
+            -e SECRET_ENCRYPTION_KEY="$(openssl rand -base64 32)" \
+            -e RECOVERY_CODE_KEY="$(openssl rand -base64 32)" \
+            -e PUBLIC_ORIGIN=https://site.example seasonal-site:nightly
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3800/api/health && exit 0; sleep 1; done
+          docker logs site
+          exit 1
+
+      # The baseline is passive: it spiders the target's own pages (two minutes at most) and
+      # reads the answers. -I: warnings and failures do not set the exit code.
+      - name: ZAP baseline
+        run: |
+          mkdir -p zap && chmod 777 zap
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
+            zap-baseline.py -t http://127.0.0.1:3800 -m 2 -I -J zap.json -w zap.md -r zap.html || true
+          {
+            echo '### ZAP baseline against the site (report only)'
+            echo
+            cat zap/zap.md 2> /dev/null || echo 'No report: the scan did not run.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stop the site
+        if: always()
+        run: docker rm -f site
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: image-reports
+          path: |
+            reports/trivy.json
+            zap/
+          retention-days: 14

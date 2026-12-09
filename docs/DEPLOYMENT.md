@@ -1313,6 +1313,25 @@ deploy/test/server-hardening.test.sh` checks the hardening of 2026-11-04 (the bo
 headers, the logs without secret queries, LiveKit on 127.0.0.1, the refusal of a checkout
 others could change, the backup folder 750; as root also the folder's rules for real).
 
+## Nightly checks
+
+`.github/workflows/nightly.yml` (decided 2026-12-06: nightly and before production, never per
+change) runs at 02:23 UTC and by hand, on `master` (`gh workflow run nightly.yml`). It reports and
+never fails on findings; each job writes its findings to the run's summary and uploads the full
+report as an artefact (14 days). It does not run on a push or a pull request, and it never
+touches the server.
+
+| Job             | What                                                                                                                                                                                                                       | Artefact                       |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `typecheck`     | `tsc --noEmit` over server, client and shared with `tsconfig.nightly.json` (checkJs, not strict, used by this job alone); the errors counted per workspace                                                                 | `typecheck-report` (`tsc.txt`) |
+| `coverage`      | `scripts/coverage.mjs`: the unit tests with line coverage, lines covered per workspace                                                                                                                                     | `coverage-report`              |
+| `trivy and ZAP` | The production image built from `deploy/site/Dockerfile`, scanned by trivy for HIGH and CRITICAL; then started on its own throwaway data folder and scanned by the ZAP baseline (the site's own URLs only, a passive scan) | `image-reports`                |
+
+Trivy and ZAP run from images pinned by digest (taken 2026-12-09). Before the owner updates the
+server, start it once by hand and read the summary: a HIGH or CRITICAL finding that a
+dependency update or a header fixes gets a branch of its own; any other is a question for the
+owner.
+
 ## Reference: the manual steps
 
 What the installer does, by hand, for a server where it cannot run or for understanding it.

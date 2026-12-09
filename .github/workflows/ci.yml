@@ -33,6 +33,7 @@
 #              over the full history (accepted findings by fingerprint in .gitleaksignore), npm
 #              audit of the production dependencies (fails on high or critical) and osv-scanner
 #              on package-lock.json (fails from CVSS 7). CodeQL runs in codeql.yml.
+#              nightly.yml: the nightly report-only checks (docs/DEPLOYMENT.md, "Nightly checks").
 #              Docs-only changes (decided 2026-12-06): a first job, "changed paths", diffs the
 #              change against its base (a pull request's base branch, a push's previous commit,
 #              or the commit given by hand). When only Markdown files at the root, docs/**,
@@ -53,7 +54,7 @@ on:
   workflow_dispatch:
     inputs:
       base:
-        description: Compare against this commit and run only the docs job when only docs changed; empty runs every job
+        description: Compare against this commit (the full 40-character SHA; a short one cannot be fetched with --depth=1) and run only the docs job when only docs changed; empty runs every job
         required: false
         default: ''
 

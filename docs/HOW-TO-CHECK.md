@@ -311,10 +311,40 @@ Command: `gh run watch <run id> --exit-status > reports/logs/ci-<run id>.log 2>&
 When: right after the list above: one blocking command, no polling.
 Touches: nothing.
 Takes: as the run: a docs-only change about a minute, a full run 7 to 9 minutes.
-Output: the log; exit code 0 when green.
+Output: the exit code (0 when green) and the log. The log repeats the whole status on every refresh
+and is not to be read whole: read the result with `gh run view <run id>` (the short summary: the
+jobs and their results).
 On failure: `gh run view <run id> --log-failed > reports/logs/ci-<run id>-failed.log 2>&1`, then
 search that file for `error`, `FAIL` or `✘`; never read the whole log.
+Verified: 2026-12-09.
+
+### The nightly checks (type check, coverage, trivy, ZAP)
+
+Command: `gh workflow run nightly.yml`
+When: nightly by schedule; by hand before the owner updates the server, on `master`
+(docs/DEPLOYMENT.md, "Nightly checks"). Report only: no job fails on findings.
+Touches: nothing here; the run is on GitHub, on a throwaway data folder inside its container.
+Takes: about 15 to 25 minutes.
+Output: the run's summary (the findings per job) and the artefacts `typecheck-report`,
+`coverage-report` and `image-reports`. Start it, then list it for the id
+(`gh run list --workflow nightly.yml --limit 1`), wait for it with
+`gh run watch <run id> --exit-status > reports/logs/nightly-<run id>.log 2>&1` and read the
+findings with `gh run view <run id>` and
+`gh run download <run id> -D reports/nightly-<run id>`.
+On failure: a red job means it could not run (an install, a build); `gh run view <run id> --log-failed`.
 Verified: not yet verified.
+
+### The type check alone
+
+Command: `npx --yes -p typescript@5.9.3 tsc -p tsconfig.nightly.json --pretty false > reports/logs/tsc.txt 2>&1`
+When: to see what the nightly type check will report for a change.
+Touches: nothing (no output files; `--noEmit`).
+Takes: a few minutes.
+Output: the log, one `<file>(line,col): error TS...` line per error plus indented continuation lines (never
+read it whole: 966 errors on 2026-12-09); count per workspace with
+`grep -c "^server/.*error TS" reports/logs/tsc.txt` (likewise `client`, `shared`).
+On failure: it exits non-zero when there are errors; that is the report, not a failure.
+Verified: 2026-12-09 (966 errors: server 536, client 420).
 
 ### The installer tests
 
