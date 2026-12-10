@@ -6,33 +6,18 @@
 //              docs/DESIGN.md "Shell", client/src/app/SidebarCompact.css): from 760px up to,
 //              not including, 75rem (1200px) of window width the sidebar is a 96px column of
 //              icons, each link keeping its label as the tooltip (title) and as its accessible
-//              name, the current page marked, the avatar and the theme switch for a member, and
-//              the three legal links as readable text inside the window ("Not financial advice"
-//              included). At 1200px the menu is the full 248px one with its labels.
+//              name, the current page marked, and the three legal links as readable text inside
+//              the window ("Not financial advice" included). At 1200px the menu is the full
+//              248px one with its labels. The member's card (avatar and theme switch) is checked
+//              in accountDesktop.spec.js through menuChecks.js, on a login that spec makes anyway.
 // ============================================================
 
 import { expect, test } from '@playwright/test';
-import { memberPage } from './members.js';
+import { expectLegalInside } from './menuChecks.js';
 
 const ITEMS = ['Home', 'Games', 'Events', 'Chat', 'Polls', 'Seasonal Tokens'];
-const LEGAL = ['Imprint', 'Privacy', 'Not financial advice'];
 
 const widthOf = async (locator) => (await locator.boundingBox()).width;
-
-// Every legal link readable and whole: inside the window and inside the sidebar's column.
-async function expectLegalInside(page) {
-  const viewport = page.viewportSize();
-  const column = await page.locator('.sidebar').boundingBox();
-  for (const name of LEGAL) {
-    const link = page.getByRole('navigation', { name: 'Legal' }).getByRole('link', { name });
-    await expect(link).toBeVisible();
-    const box = await link.boundingBox();
-    expect(box.y, name).toBeGreaterThanOrEqual(0);
-    expect(box.y + box.height, name).toBeLessThanOrEqual(viewport.height);
-    expect(box.x, name).toBeGreaterThanOrEqual(column.x);
-    expect(box.x + box.width, name).toBeLessThanOrEqual(column.x + column.width);
-  }
-}
 
 test.describe('icons-only menu below 75rem', () => {
   test.use({ viewport: { width: 1024, height: 600 } });
@@ -76,27 +61,6 @@ test.describe('icons-only menu below 75rem', () => {
       'aria-current',
       'page'
     );
-  });
-
-  test('a member: the avatar names the account, the theme switch beside it, the legal links whole', async ({
-    browser,
-  }) => {
-    const { page } = await memberPage(browser, 'menumember');
-    await page.setViewportSize({ width: 1024, height: 600 });
-    await page.goto('/');
-    const account = page.getByRole('link', { name: 'menumember (Member), your account' });
-    await expect(account).toBeVisible();
-    await expect(account).toHaveAttribute('title', 'menumember (Member)');
-    await expect(page.locator('.account-card .icon-button')).toBeVisible();
-    // The name and role texts are not shown beside the avatar.
-    await expect(page.locator('.account-card__text')).toBeHidden();
-    await expectLegalInside(page);
-    // Short windows scroll the icons, never the legal links: the sidebar's panel stays still.
-    expect(
-      await page
-        .locator('.sidebar__panel')
-        .evaluate((panel) => panel.scrollHeight - panel.clientHeight)
-    ).toBe(0);
   });
 
   test('the widest compact window is 1199px; at 1200px the full menu with its labels', async ({

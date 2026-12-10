@@ -7,12 +7,14 @@
 //              window without a vertical scrollbar, the home page's yardstick, at 1280 x 720,
 //              1440 x 900, 1915 x 913 and 1920 x 1080, light and dark, for a member and for an
 //              admin (the longest status lines: two-factor on, Discord). Every status line is
-//              known before measuring, so the page is at its tallest.
+//              known before measuring, so the page is at its tallest. The member's run ends
+//              with the icons-only left menu at 1024 x 600 (menuChecks.js).
 // ============================================================
 
 import { expect, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
 import { memberPage } from './members.js';
+import { expectMemberCompactMenu } from './menuChecks.js';
 
 const SIZES = [
   [1280, 720],
@@ -55,5 +57,7 @@ for (const [who, open] of Object.entries(pages)) {
           .toBeLessThanOrEqual(0);
       }
     }
+    // The member's icons-only menu (below 75rem) rides on this login: no extra one.
+    if (who === 'member') await expectMemberCompactMenu(page, 'accountdesk');
   });
 }
