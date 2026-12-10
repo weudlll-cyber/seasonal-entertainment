@@ -154,10 +154,9 @@
   gap: var(--home-gap);
 }
 
-/* Compact, so the home page fits its window with the tallest box (docs/DESIGN.md): the name and
-   the description in one line each (both whole in their tooltip). */
-.home__game-name,
-.home__game-description {
+/* The name in one line (whole in its tooltip); the description wraps whole, never ended with an
+   ellipsis (decided 2026-12-10). */
+.home__game-name {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;

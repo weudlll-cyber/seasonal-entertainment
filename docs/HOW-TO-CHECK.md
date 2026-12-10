@@ -81,6 +81,11 @@ The browser tests start their own servers (`playwright.config.js`): the built cl
 Discord-on server on 3811, Vite on 5390, LiveKit on 7890, all with a fresh temporary data folder
 (`scripts/e2e.mjs`). They never touch `data/` or `.env`. Only Chromium is configured.
 
+Stop a demo site (Vite on 5381, next entries) before a browser spec: the test server refuses to
+start while another Vite dev process of this project runs. Run the fast unit tests and a browser
+spec one after the other, not at the same time: under that load dynamic imports fail and the
+key tests time out.
+
 ### Build before a browser spec
 
 Command: `npm run build > reports/logs/build.log 2>&1`

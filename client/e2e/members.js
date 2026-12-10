@@ -65,6 +65,7 @@ const MEMBERS = [
   'stripspeaker',
   'voicespeaker',
   'voicelistener',
+  'menumember',
 ];
 
 async function insertMember(db, username) {

@@ -2,7 +2,9 @@
 // File:        Sidebar.jsx
 // Path:        client/src/app/Sidebar.jsx
 // Project:     Seasonal Entertainment
-// Description: The site's navigation (docs/DESIGN.md, "Shell"). From 760px a 248px sidebar:
+// Description: The site's navigation (docs/DESIGN.md, "Shell"). From 760px a 248px sidebar (below
+//              75rem of window width icons only, with the labels as tooltips and names:
+//              SidebarCompact.css; the markup is the same):
 //              the emblem and wordmark, main items as pills with icons and their quarter's
 //              season dot (Calls with its LIVE badge after Chat; Polls with a dot while open
 //              polls wait for the member's vote), the staff
@@ -31,6 +33,7 @@ import UnreadDots, { unreadSummary } from './UnreadDots.jsx';
 import { useRail } from './useRail.js';
 import './Sidebar.css';
 import './SidebarRail.css';
+import './SidebarCompact.css';
 
 // label: the link's accessible name when it says more than its text; extra: shown after it.
 // The title is the rail's tooltip (the text is hidden there; the name stays the link's).

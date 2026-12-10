@@ -8,6 +8,21 @@
                 after, as they did in one file.
    ============================================================ */
 
+/* The box's heading and "All events" (out of the flow, on the first line, LandingPage.css) share a
+   line while the box's content is at least 11rem wide (the two texts take 164px at 16px, and a
+   gap); narrower, the link takes a line of its own below the heading, so the two never overlap
+   (decided 2026-12-10). */
+.home__upnext {
+  container-type: inline-size;
+}
+
+@container (max-width: 11rem) {
+  .home__upnext .home__card-more {
+    position: static;
+    align-self: flex-start;
+  }
+}
+
 /* "Up next": one row per occurrence, a dot (or the event's image), name and time. */
 .home__events {
   display: grid;
