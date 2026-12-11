@@ -64,6 +64,8 @@ entry waits for.
 
 ### Known limits
 
+- **Guests at 1024x600 scroll the icon menu** by about 75 px to reach the last two icons (Log in
+  and Register take the room); accepted 2026-12-11.
 - **No export of one's own data** — the privacy page offers a copy of one's data on request
   ("Your rights"); the site has no self-service export. When one is built, it includes the
   player figure's code (`member_profiles.figure`; noted 2026-12-07).

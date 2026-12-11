@@ -323,10 +323,11 @@ its card: it reaches below the edge but adds no scroll height. Wait for `network
 2.5 s, so the bots, call and poll boxes are filled.
 Touches: nothing (reads the page).
 Takes: about a minute for thirty window and state pairs.
-Output: the terminal and a JSON file; the table goes into a README beside the screenshots.
+Output: the terminal and a JSON file; the table goes into the pull request's description (the
+screenshots are not kept after the merge).
 On failure: a sign-in screen means the state file is for another origin (log in through
 `http://localhost:5381`, not 127.0.0.1).
-Verified: 2026-12-09 (start page, `reports/start-fit` of the branch `fix/start-fit`).
+Verified: 2026-12-10 (start page, pull request #127).
 
 ## The full checks
 

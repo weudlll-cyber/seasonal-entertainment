@@ -281,8 +281,8 @@ banner is never lower than its content (`min-height: min-content`); "Up next" an
 overlap (the link takes its own line below the heading when the box's content is under 11rem); the
 fair-price box keeps its text clear of the round chat button whatever the page's side padding is
 (its right padding is the button's size and distance minus that padding), so the notice and its
-Disclaimer link are always whole and clickable. Measured (`reports/start-fit` on the PR's branch,
-with the icons-only menu below 75rem): fits at 1024 x 600, 1280 x 630 and 1279 x 663 at 150 %,
+Disclaimer link are always whole and clickable. Measured (2026-12-10, with the
+icons-only menu below 75rem): fits at 1024 x 600, 1280 x 630 and 1279 x 663 at 150 %,
 1280 x 720, 1366 x 768, 1920 x 1080 and 8 random windows, and at 1280 x 720 at 125 % zoom (a
 1024 x 576 viewport).
 
