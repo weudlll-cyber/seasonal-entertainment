@@ -5,7 +5,8 @@
 // Description: The bottom of the sidebar: the signed-in account (player figure as a bust,
 //              decided 2026-12-07: the saved one or the account's random one; name, role; a link
 //              to /account) or, for guests, "Log in" and "Register"; with the theme toggle.
-//              roleName is the role as shown ("Member"), also in the account page's summary.
+//              roleName is the role as shown ("Member"), also in the account page's summary. The
+//              link's title is its tooltip where only the avatar shows (icons-only sidebar).
 // ============================================================
 
 import { Figure } from '@seasonal/kit/react';
@@ -27,6 +28,7 @@ export default function AccountCard() {
           to="/account"
           className="account-card__user"
           aria-label={`${user.username} (${role}), your account`}
+          title={`${user.username} (${role})`}
         >
           <span className="account-card__avatar" aria-hidden="true">
             <Figure

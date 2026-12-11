@@ -1,0 +1,116 @@
+/* ============================================================
+   File:        SidebarCompact.css
+   Path:        client/src/app/SidebarCompact.css
+   Project:     Seasonal Entertainment
+   Description: The sidebar with icons only in a narrow desktop window (decided 2026-12-10):
+                from 760px (the shell's one breakpoint) up to, not including, 75rem of window
+                width, the sidebar is a 6rem column instead of the 248px one, so the page beside
+                it has the room it needs at 1024px. The nav items keep their icons, season dots
+                and count badges; their label is the link's tooltip (title) and its accessible
+                name; the account card is the avatar (or Log in and Register) and the theme
+                switch; the legal links stay text, stacked. The call page's own icon rail
+                (SidebarRail.css) is unchanged. At 75rem and up nothing here applies.
+   ============================================================ */
+
+@media (min-width: 760px) and (width < 75rem) {
+  .shell:not(.shell--rail) {
+    grid-template-columns: var(--sidebar-icons-width) minmax(0, 1fr);
+  }
+
+  .sidebar:not([data-rail]) .sidebar__bar {
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.25rem 0;
+  }
+
+  .sidebar:not([data-rail]) .sidebar__wordmark {
+    display: none;
+  }
+
+  /* Tight, so a member's menu, avatar, theme switch and the three legal links fit a 600px
+     window; on a shorter one only the list of icons scrolls, never the legal links. */
+  .sidebar:not([data-rail]) .sidebar__panel {
+    gap: 0.25rem;
+    padding: 0 0.25rem 0.25rem;
+    overflow-y: hidden;
+  }
+
+  .sidebar:not([data-rail]) .sidebar__nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar:not([data-rail]) .account-card,
+  .sidebar:not([data-rail]) .sidebar__legal {
+    flex: none;
+  }
+
+  .sidebar:not([data-rail]) .nav-item {
+    position: relative;
+    justify-content: center;
+    padding: 0;
+  }
+
+  /* The text stays the link's name, out of sight (as in the call page's rail). */
+  .sidebar:not([data-rail]) .nav-item > span:not(.live-badge, .unread-dots) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The LIVE badge and the unread dots shrink to dots on the icon's corner. */
+  .sidebar:not([data-rail]) .live-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .sidebar:not([data-rail]) .unread-dots {
+    position: absolute;
+    top: 4px;
+    right: 2px;
+    transform: scale(0.75);
+  }
+
+  /* The avatar (its link names the account) beside the theme switch; guests: Log in, Register
+     and the switch in a column. */
+  .sidebar:not([data-rail]) .account-card {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .sidebar:not([data-rail]) .account-card:has(.account-card__user) {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .sidebar:not([data-rail]) .account-card__user {
+    flex: none;
+    justify-content: center;
+    min-width: var(--hit-target);
+  }
+
+  .sidebar:not([data-rail]) .account-card__text {
+    display: none;
+  }
+
+  .sidebar:not([data-rail]) .account-card__guest {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  /* One link under the other, centred: each stays a 44px target and readable text. */
+  .sidebar:not([data-rail]) .sidebar__legal {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}

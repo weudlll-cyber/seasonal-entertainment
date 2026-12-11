@@ -6,16 +6,30 @@
                 grid: featured game and "Up next" (two columns each), the four season price
                 tiles in one row (priceTiles.css), then Community, Next call and the fair-price
                 box (homeBottomRow.css). From 1000px wide the page fits the window without
-                scrolling from 1280 x 720 on, and no box is ever cut (on a shorter window the
-                main column scrolls instead; "Up next" shows only whole entries); narrower, the
+                scrolling from 1024 x 600 on (its spacing follows the window in a straight
+                line, --home-* below), and no box is ever cut (on a shorter window the main
+                column scrolls instead; "Up next" shows only whole entries); narrower, the
                 boxes stack two columns wide and the main column scrolls. The banner is in
                 homeBanner.css and "Up next" in homeEvents.css (the 300-line rule).
    ============================================================ */
 
 .home {
+  /* The spacing follows the window continuously, with no breakpoint (decided 2026-12-09): the
+     values of the reference from 1280 x 720 up (16px box and page padding, 18px tile padding,
+     8px gaps; 24px sides from 1280 wide), shrinking in a straight line to 6px / 6px / 4px
+     (sides 12px) at 1024 x 600 and below, so a short or narrow desktop window (a laptop at 150 %) needs
+     no scrollbar. Only spacing: no text, size or control changes. --home-room-*: how far the
+     window is above its smallest size, 0 up to the span (120px high, 256px wide). */
+  --home-room-h: clamp(0px, 100vh - 600px, 120px);
+  --home-room-w: clamp(0px, 100vw - 1024px, 256px);
+  --home-gap: calc(0.25rem + var(--home-room-h) * 0.0333333);
+  --home-pad-y: calc(0.375rem + var(--home-room-h) * 0.0833333);
+  --home-pad-x: calc(0.75rem + var(--home-room-w) * 0.046875);
+  --home-tile-pad-y: calc(0.375rem + var(--home-room-h) * 0.1);
+
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--space-1);
+  gap: var(--home-gap);
   /* The main column's room below any banner (Layout.css), not its whole height: home still
      fits the window with the site banner on. */
   flex: 1 0 0;
@@ -23,7 +37,7 @@
   min-height: 0;
   max-width: 80rem;
   margin: 0 auto;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--home-pad-y) var(--home-pad-x);
 }
 
 .home__grid {
@@ -39,7 +53,7 @@
   grid-template-rows:
     minmax(min-content, 1.05fr) minmax(min-content, 0.8fr)
     minmax(min-content, 1.15fr);
-  gap: var(--space-1);
+  gap: var(--home-gap) var(--space-1);
   min-height: 0;
 }
 
@@ -50,9 +64,9 @@
   display: flex;
   grid-column: span 2;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--home-gap);
   min-height: 0;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--home-pad-y) var(--home-pad-x);
   overflow: hidden;
 }
 
@@ -118,8 +132,8 @@
    the boxes hold. Out of the flow, it adds no height; its 44px target reaches into the padding. */
 .home__card-more {
   position: absolute;
-  top: calc(var(--space-2) - (var(--hit-target) - 1lh) / 2);
-  inset-inline-end: var(--space-3);
+  top: calc(var(--home-pad-y) - (var(--hit-target) - 1lh) / 2);
+  inset-inline-end: var(--home-pad-x);
   display: inline-flex;
   align-items: center;
   min-height: var(--hit-target);
@@ -137,13 +151,12 @@
 .home__game-slide {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--home-gap);
 }
 
-/* Compact, so the home page fits its window with the tallest box (docs/DESIGN.md): the name and
-   the description in one line each (both whole in their tooltip). */
-.home__game-name,
-.home__game-description {
+/* The name in one line (whole in its tooltip); the description wraps whole, never ended with an
+   ellipsis (decided 2026-12-10). */
+.home__game-name {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -250,6 +263,9 @@
 @media (max-width: 999.98px) {
   .home {
     flex: none;
+    /* The stacked (narrow) layout keeps the reference spacing: it may scroll. */
+    --home-room-h: 120px;
+    --home-room-w: 256px;
   }
 
   .home__grid {

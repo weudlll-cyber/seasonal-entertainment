@@ -39,8 +39,14 @@
   container-type: inline-size;
   grid-column: span 1;
   justify-content: safe center;
-  padding-right: calc(var(--chat-launcher-size) + var(--space-1));
-  gap: 0.75rem;
+  /* From the window's edge: the button (right and bottom --space-3) and a gap, less the page's
+     side padding that this box's own edge is already in by (64px at 24px, as before; 76px at
+     12px), so the text never reaches under the button (decided 2026-12-10). */
+  padding-right: calc(
+    var(--chat-launcher-size) + var(--space-3) + var(--space-1) - var(--home-pad-x)
+  );
+  /* 12px from 1280 x 720 up, 6px at the smallest window (the home page's gap, LandingPage.css). */
+  gap: calc(var(--home-gap) * 1.5);
   color: var(--color-text);
 }
 

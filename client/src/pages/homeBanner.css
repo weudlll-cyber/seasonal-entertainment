@@ -17,6 +17,9 @@
   gap: clamp(var(--space-2), 2vw, 1.75rem);
   /* Low enough that the boxes below keep their room at 1280 x 720 (15 % of the window). */
   height: clamp(96px, 15vh, 160px);
+  /* Never below its content (decided 2026-12-10): where the greeting wraps, the lettering's top
+     was cut. The emblem's share stays that of the height above. */
+  min-height: min-content;
   padding: 0 var(--space-3);
   border-radius: var(--radius-card);
 }

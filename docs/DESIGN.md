@@ -187,6 +187,18 @@ taller. `client/e2e/layout.spec.js` checks this on every main page at 1440 x 900
 
 **From 760px wide** (the shell's one breakpoint): two columns.
 
+**Icons only below 75rem** (one rule, in rem: 1200px at a 16px root font; decided 2026-12-10,
+`SidebarCompact.css`): from 760px up to, not including, 75rem of window width, the sidebar is a 6rem
+column (`--sidebar-icons-width`) instead of the 248px one, so the page beside it has the room it
+needs at 1024px. Nav items keep their icons, season dots and count badges; the label is the tooltip
+(`title`) and stays the link's accessible name; the current page stays marked (`aria-current`); the
+markup and so the keyboard order are the same. The account card is the avatar (its link names the
+account) beside the theme switch, for guests "Log in" and "Register" above it; the three legal links
+stay readable text, stacked, "Not financial advice" included, always inside the window (on a window
+shorter than the menu only the list of icons scrolls). At 75rem and up the sidebar is exactly the one
+below. The call page's own icon rail (below) is unchanged. `client/e2e/menuCompact.spec.js` checks
+it.
+
 1. **Sidebar**, 248px (`--sidebar-width`), on the seasons' gradient: the emblem with the
    "SEASONAL / ENTERTAINMENT" wordmark; nav items as pills with stroke icons (Home, Start here
    (2026-10-23, a flag), Games, Events, Chat, Calls, Seasonal Tokens = the info
@@ -258,9 +270,26 @@ call (no Next call box). **No box is ever cut**, and **nothing a box shows lies 
 floating chat button**. `client/e2e/layout.spec.js` checks all three, in both cases, at
 1280 x 720, 1440 x 900 and 1920 x 1080. Below 1000px the page stacks and scrolls.
 
+**Its spacing follows the window** (2026-12-09, owner rule 2026-10-21 restated: the page fits
+without scrolling on every normal desktop window from 1024 x 600 up, at any display scale or
+zoom): the page's and the boxes' padding, the gaps and the price tiles' padding are straight-line
+functions of the viewport (`--home-*` in `LandingPage.css`, no breakpoint, no scaling): the
+reference values from 1280 x 720 up (sides 24px from 1280px wide), 6px / 6px / 4px (sides 12px) at
+1024 x 600 and below. No font size, text or 44px control changes; the stacked layout below 1000px
+keeps the reference spacing. Also from 2026-12-10, at every desktop window from 1024 x 600 up: the
+banner is never lower than its content (`min-height: min-content`); "Up next" and "All events" never
+overlap (the link takes its own line below the heading when the box's content is under 11rem); the
+fair-price box keeps its text clear of the round chat button whatever the page's side padding is
+(its right padding is the button's size and distance minus that padding), so the notice and its
+Disclaimer link are always whole and clickable. Measured (2026-12-10, with the
+icons-only menu below 75rem): fits at 1024 x 600, 1280 x 630 and 1279 x 663 at 150 %,
+1280 x 720, 1366 x 768, 1920 x 1080 and 8 random windows, and at 1280 x 720 at 125 % zoom (a
+1024 x 576 viewport).
+
 **The Poll box** (2026-11-10, docs/POLLS.md): while an open poll exists, it takes one column of
-the top row and "Up next" the other (it shows only whole entries); its question is clamped at 2
-lines and its vote is a dropdown and "Vote" on one line, so the fullest box (a long question,
+the top row and "Up next" the other (it shows only whole entries); its question wraps whole (no
+ellipsis; 2026-12-10) and its vote is a dropdown and "Vote" on one line, "Vote" going below it where
+the dropdown's whole text does not leave room, so the fullest box (a long question,
 not anonymous, a call planned) still fits 1280 x 720, 1440 x 900 and 1920 x 1080 with nothing
 cut (`layout.spec.js`, "Home with a call and a poll").
 
@@ -291,8 +320,8 @@ minimum window:
 - **No row is lower than its boxes' content** (`minmax(min-content, …fr)`); the featured game's
   label was cut at the top. Its label stays on the first line and the game is centred below it
   with auto margins, which are 0 when it does not fit (nothing cut; 2026-11-04).
-  Where even the content does not fit (below 1280 x 720), the main column scrolls; the rows keep
-  their proportions above that.
+  Where even the content does not fit (below about 1024 x 600), the main column scrolls; the rows
+  keep their proportions above that.
 - **"Up next" shows only whole entries** (`useWholeItems.js`): an entry that does not fit is
   hidden and out of reach (`inert`), never shown cut. The list does not make its row taller.
 - **The price never runs under the season mark**: the mark has a column of its own, and the
@@ -338,8 +367,9 @@ for an organiser, light and dark, without a scrollbar, also at 1915 x 913, 1920 
    controls. A game with an open sign-up shows "Sign-up open", the soonest round's title, its
    start in the site's date format, players / max players and "+N more" in one line. The box is
    compact so the page still fits its window with the longest name and round title (2026-11-04,
-   checked at 1280 x 720, 1366 x 768, 1920 x 937 and 1277 x 609): the name, the description and
-   the round line one line each, cut with "…" and whole in their tooltip. "All games" (to the
+   checked at 1280 x 720, 1366 x 768, 1920 x 937 and 1277 x 609): the name and the round line one
+   line each, cut with "…" and whole in their tooltip; the description wraps whole (no ellipsis;
+   2026-12-10). "All games" (to the
    games page) is always at its top right, on the line of "Featured game", and "All events" in
    Up next the same way: one link style (`.home__card-more`), side by side on one line whatever
    the boxes hold, without adding height (2026-11-04; `client/e2e/layout.spec.js` checks it).

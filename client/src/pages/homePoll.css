@@ -14,16 +14,12 @@
   grid-column: span 1;
 }
 
+/* Whole: it wraps and is never ended with an ellipsis (decided 2026-12-10); its tooltip stays. */
 .home__poll-question {
-  display: -webkit-box;
   flex: none;
   margin: 0;
-  overflow: hidden;
   font-size: 1.125rem;
   line-height: 1.2;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
 }
 
 .home__poll p {
@@ -43,15 +39,26 @@
   gap: 0.25rem;
 }
 
-/* The dropdown takes the room "Vote" leaves. */
+/* The dropdown takes the room "Vote" leaves; where that is less than the dropdown's text needs
+   ("Choose…" or the chosen answer, whole), "Vote" goes below it (decided 2026-12-10). */
 .home__poll-row {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
 }
 
+/* 8px less padding on each side than a button's 20px: with the whole dropdown (107px) and the gap,
+   "Vote" then fits the 190px row of a 1280px window on one line (194px did not). Still 44px high. */
+.home__poll-row .button {
+  padding-inline: 1rem;
+}
+
 .home__poll-row select {
-  flex: 1;
-  min-width: 0;
+  /* As wide as its text (the placeholder or the chosen answer) and its arrow, never less: the
+     row wraps instead of shortening it. */
+  flex: 1 1 auto;
+  max-width: 100%;
+  field-sizing: content;
 }
 
 /* Stacked (below 1000px), the box comes last: it arrives with its own answer, and placed

@@ -124,7 +124,7 @@ a vote and answers in words at both sizes.
 
 - **The Poll box** on the home page (`client/src/pages/HomePollCard.jsx`, `homePoll.css`): the
   newest open poll the viewer sees, in the top row beside "Up next", which then takes one column
-  (it shows only the entries that fit). The question is clamped at 2 lines. A single-choice poll
+  (it shows only the entries that fit). The question wraps whole, never ended with an ellipsis (2026-12-10). A single-choice poll
   without a written answer is voted right in the box: a dropdown of the answers and "Vote" on
   one line, with "Not anonymous: signed-in members see your name." above when it is not anonymous. A poll
   with several answers or a written answer links to the Polls page ("Vote"): its form would not
