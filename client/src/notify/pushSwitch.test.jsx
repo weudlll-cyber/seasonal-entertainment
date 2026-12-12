@@ -17,7 +17,7 @@
 //              for it and for Notification.
 // ============================================================
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from '../app/App.jsx';
@@ -121,7 +121,7 @@ const pushStatus = () =>
 
 it('hidden where the site has no push keys', async () => {
   const calls = await page({ publicKey: null });
-  await vi.waitFor(() => expect(calls.some((c) => c.key === 'GET /push')).toBe(true));
+  await waitFor(() => expect(calls.some((c) => c.key === 'GET /push')).toBe(true));
   expect(screen.queryByRole('switch', SWITCH)).toBeNull();
 });
 
@@ -143,15 +143,17 @@ it("off for another account's subscription in this browser", async () => {
 
 it('the section heading says whether push is on for this device, once known', async () => {
   await page({ known: false });
-  await vi.waitFor(() => expect(pushStatus()).toBe('Push on this device: off'));
+  await waitFor(() => expect(pushStatus()).toBe('Push on this device: off'));
   fireEvent.click(screen.getByRole('switch', SWITCH));
-  await vi.waitFor(() => expect(pushStatus()).toBe('Push on this device: on'));
+  await waitFor(() => expect(pushStatus()).toBe('Push on this device: on'));
+  // The turn-on runs on in module state (pushPending.js): not into the next test.
+  await waitFor(() => expect(screen.queryByText(PUSH_FINISHING)).toBeNull());
 });
 
 it('on for a device the server knows for this account', async () => {
   browserSub = subscriptionFor(KEY);
   await page({ known: true });
-  await vi.waitFor(() => expect(screen.getByRole('switch', SWITCH)).toBeChecked());
+  await waitFor(() => expect(screen.getByRole('switch', SWITCH)).toBeChecked());
 });
 
 // A browser that takes its time, as Chrome's push service did (23-62 s on the owner's PC):
@@ -179,9 +181,9 @@ it('on at once with a slow browser, finished in the background, the page usable;
   expect(screen.getByRole('switch', { name: 'Weekly recap' })).toBeEnabled();
   expect(screen.queryByRole('alert')).toBeNull();
 
-  await vi.waitFor(() => expect(browser.answer).toBeTypeOf('function'));
+  await waitFor(() => expect(browser.answer).toBeTypeOf('function'));
   browser.answer();
-  await vi.waitFor(() => expect(screen.queryByText(PUSH_FINISHING)).toBeNull());
+  await waitFor(() => expect(screen.queryByText(PUSH_FINISHING)).toBeNull());
   expect(screen.getByRole('switch', SWITCH)).toBeChecked();
   expect(screen.queryByRole('alert')).toBeNull();
   expect(Notification.requestPermission).toHaveBeenCalledOnce();
@@ -196,7 +198,7 @@ it('on at once with a slow browser, finished in the background, the page usable;
 
   const held = browserSub;
   fireEvent.click(screen.getByRole('switch', SWITCH));
-  await vi.waitFor(() => expect(screen.getByRole('switch', SWITCH)).not.toBeChecked());
+  await waitFor(() => expect(screen.getByRole('switch', SWITCH)).not.toBeChecked());
   expect(calls.find((c) => c.key === 'DELETE /push/subscriptions').body).toEqual({
     endpoint: ENDPOINT,
   });
@@ -208,7 +210,7 @@ it('a late failure turns it back off, with its reason', async () => {
   const calls = await page();
   fireEvent.click(await screen.findByRole('switch', SWITCH));
   expect(screen.getByRole('switch', SWITCH)).toBeChecked();
-  await vi.waitFor(() => expect(browser.fail).toBeTypeOf('function'));
+  await waitFor(() => expect(browser.fail).toBeTypeOf('function'));
   browser.fail(new DOMException('Registration failed - push service error', 'AbortError'));
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'could not set up push (Registration failed - push service error)'
@@ -225,12 +227,12 @@ it('leaving the page and coming back keeps a turn-on that is still finishing', a
   expect(screen.getByRole('switch', SWITCH)).toBeChecked();
   cleanup(); // the account page is left; the turn-on goes on
 
-  await vi.waitFor(() => expect(browser.answer).toBeTypeOf('function'));
+  await waitFor(() => expect(browser.answer).toBeTypeOf('function'));
   const calls = await page();
   expect(await screen.findByRole('switch', SWITCH)).toBeChecked();
   expect(screen.getByText(PUSH_FINISHING)).toBeInTheDocument();
   browser.answer();
-  await vi.waitFor(() => expect(screen.queryByText(PUSH_FINISHING)).toBeNull());
+  await waitFor(() => expect(screen.queryByText(PUSH_FINISHING)).toBeNull());
   expect(screen.getByRole('switch', SWITCH)).toBeChecked();
   expect(calls.some((c) => c.key === 'POST /push/subscriptions')).toBe(true);
 });
@@ -250,10 +252,8 @@ it('a turn-on that a closed page left unfinished is finished on the next page lo
       <App />
     </MemoryRouter>
   );
-  await vi.waitFor(() =>
-    expect(calls.some((c) => c.key === 'POST /push/subscriptions')).toBe(true)
-  );
-  await vi.waitFor(() => expect(localStorage.getItem(PENDING_KEY)).toBeNull());
+  await waitFor(() => expect(calls.some((c) => c.key === 'POST /push/subscriptions')).toBe(true));
+  await waitFor(() => expect(localStorage.getItem(PENDING_KEY)).toBeNull());
   expect(pushManager.subscribe).not.toHaveBeenCalled(); // the browser's subscription is used
 });
 
@@ -289,7 +289,7 @@ it('a browser that never answers: back off after SUBSCRIBE_MS, with a line', asy
   try {
     fireEvent.click(await screen.findByRole('switch', SWITCH));
     expect(screen.getByText(PUSH_FINISHING)).toBeInTheDocument();
-    await vi.waitFor(() => expect(pushManager.subscribe).toHaveBeenCalled());
+    await waitFor(() => expect(pushManager.subscribe).toHaveBeenCalled());
     await act(() => vi.advanceTimersByTimeAsync(SUBSCRIBE_MS));
     expect(await screen.findByRole('alert')).toHaveTextContent('did not answer in time');
     expect(screen.getByRole('switch', SWITCH)).not.toBeChecked();
@@ -302,13 +302,13 @@ it('a browser that never answers: back off after SUBSCRIBE_MS, with a line', asy
 async function logOutThen(calls, nextUser) {
   calls.signedInNow = nextUser;
   fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
-  await vi.waitFor(() => expect(calls.some((c) => c.key === 'POST /auth/logout')).toBe(true));
+  await waitFor(() => expect(calls.some((c) => c.key === 'POST /auth/logout')).toBe(true));
 }
 
 it("logging out turns this device's push off on the server and in the browser", async () => {
   browserSub = subscriptionFor(KEY);
   const calls = await page({ known: true });
-  await vi.waitFor(() => expect(screen.getByRole('switch', SWITCH)).toBeChecked());
+  await waitFor(() => expect(screen.getByRole('switch', SWITCH)).toBeChecked());
   const held = browserSub;
   await logOutThen(calls, null);
   const keys = calls.map((c) => c.key);
@@ -327,13 +327,13 @@ it('a turn-on still finishing at logout never finishes, not under the next accou
   const browser = slowBrowser();
   const calls = await page();
   fireEvent.click(await screen.findByRole('switch', SWITCH));
-  await vi.waitFor(() => expect(browser.answer).toBeTypeOf('function'));
+  await waitFor(() => expect(browser.answer).toBeTypeOf('function'));
   await logOutThen(calls, { id: 2, username: 'tom', role: 'member' });
   expect(localStorage.getItem(PENDING_KEY)).toBeNull();
   // Tom signs in in this tab; then the browser answers mia's turn-on.
   browser.answer();
-  await vi.waitFor(() => expect(pushManager.subscribe).toHaveBeenCalled());
-  await vi.waitFor(() => expect(browserSub).toBeNull());
+  await waitFor(() => expect(pushManager.subscribe).toHaveBeenCalled());
+  await waitFor(() => expect(browserSub).toBeNull());
   expect(calls.some((c) => c.key === 'POST /push/subscriptions')).toBe(false);
 });
 

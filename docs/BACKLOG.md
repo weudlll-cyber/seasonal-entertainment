@@ -133,6 +133,17 @@ entry waits for.
 
 ## PART TWO — closed
 
+- **Flaky client tests under load** — closed by `chore/clean-up-2026-12-12` (2026-12-12). Ten
+  runs of the whole client suite on `master` before: `deviceHandover.test.jsx` red in 6,
+  `quickStart.test.jsx` in 2, `callPolls.test.jsx` in 1, `pushSwitch.test.jsx` in 1. The causes,
+  by file: two real 2 s polls inside a 15 s limit (now the test's clock); the call page's first
+  load on first use inside a test's wait (now loaded with the test file); a poll's end set on a
+  running clock when the file loaded (now a clock that stands still); `vi.waitFor`'s 1 s default
+  instead of the suite's wait (now testing-library's `waitFor`).
+- **Type error in the chat drawer** — closed by the same branch: `onDirectRequest`'s stop
+  function returned a boolean (TS2322 in the nightly type check, in the drawer, the chat page and
+  the embedded chat); 318 errors before, 315 after.
+
 - **The player figure** — built on `feat/player-figure` (decided 2026-12-07 and 2026-12-08;
   docs/AUTH.md, "Member profiles"): members build it on the account page (no gender asked,
   Shuffle, Save, Cancel, a PNG to download); without a saved one, the account's random figure.
