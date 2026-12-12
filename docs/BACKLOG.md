@@ -61,6 +61,11 @@ entry waits for.
 - **Nightly mutation testing** — planned (decided 2026-12-06; CLAUDE.md, "Every change"): a
   nightly workflow mutates the code and reports surviving mutants, so the tests outside the
   security areas are shown able to fail without a sabotage run per change. Not built yet.
+- **Three whole-app client tests can pass 45 s under load** — seen 2026-12-12, once in ten runs of
+  the whole client suite (the slowest run, 805 s): `unlock.test.jsx` ("create one, replace it,
+  remove it"), `accountSections.test.jsx` ("opens and closes, several at once") and
+  `sessionEnded.test.jsx` ("drops the member"). In the other nine runs they took 12 to 38 s. Each
+  renders the whole app on the account page; not yet measured step by step.
 
 ### Known limits
 
