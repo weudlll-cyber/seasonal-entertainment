@@ -8,8 +8,8 @@ These rules apply to every change in this repository, by people and by agents.
 
 ## Working principles
 
-The five principles of seasonal-kit DECISIONS K169, for every topic (decided 2026-12-10; the
-wording is the kit's HANDBOOK, "Working principles"):
+The five principles of seasonal-kit DECISIONS K169, for every topic (decided 2026-12-10,
+principle 3 amended 2026-12-12 by K171; the wording is the kit's HANDBOOK, "Working principles"):
 
 1. **One solution for everyone.** A need that more than one project has is solved once, in the
    kit (or in the website, for the website's own things). No project builds its own workaround;
@@ -17,9 +17,10 @@ wording is the kit's HANDBOOK, "Working principles"):
 2. **The goal in numbers first.** A recurring topic first gets a measurable target the owner
    sets (for example: text at least 14 px; the docked strip 100 to 190 px; fits from 1024 x 600
    up). Then it is built, and everyone measures against the same target.
-3. **Compute, do not look.** A solution holds by construction. The kit proves it once, with
-   seeded samples and the hard cases; a project only checks that it uses the solution. Ever
-   longer scans of cases are not a fix.
+3. **Compute and look.** A solution holds by construction: numbers say whether a rule holds.
+   The kit proves it once, with seeded samples and the hard cases; a project checks that it uses
+   the solution. A person looking at the full-size picture says whether it makes sense, and a
+   green measurement never replaces that look. Ever longer scans of cases are not a fix.
 4. **Cause before fix.** A finding is traced to its cause before anything changes; the same
    symptom is not patched in several places.
 5. **Done means frozen.** When the target is met and the owner has seen it, the topic is frozen:
@@ -70,6 +71,26 @@ wording is the kit's HANDBOOK, "Working principles"):
 - Before a task's first push, and after every red security job, run `npm audit --audit-level=high`
   locally and fix what it reports in the same push (K132 of seasonal-kit v0.44.1, decided
   2026-12-01).
+
+## How we check screens
+
+The rule of seasonal-kit DECISIONS K172 for the website (decided 2026-12-12). How to run it:
+[docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md), "Pictures of the filled state".
+
+- A change that can alter a screen is proven by pictures of the **filled** state, never of an
+  empty page: signed in and signed out; the chat with many messages, the longest allowed names
+  and a pinned message; polls with long questions and answers; a full events list; a running call
+  with speakers; the start page with live data. Made-up data only.
+- Windows: 1280 x 630 at 150 %, 1279 x 663 at 150 % and 390 x 844, captured as the page really
+  renders there.
+- Every picture is looked at at full size by the author, then by the planner, before the owner
+  tests. A green measurement never replaces that look.
+- Every rule that lets a part shrink or grow states where it stops (the website's own are listed
+  in the check sheet). A rule without a stop point is a defect of the rule.
+- Only the last run's pictures are kept: a new run deletes the earlier ones, on the owner's disk
+  and on GitHub. Pictures are never committed.
+- Long sweeps run only at night, never as the daytime proof.
+- A docs-only change, or one that cannot alter a screen, needs no pictures; the report says why.
 
 ## Git
 
@@ -125,8 +146,8 @@ Spend fewer tokens without testing or checking less: the saving rules of Seasona
 - Long logs (`npm run verify`, the installer tests in `deploy/test/`, rehearsals, load checks
   such as `deploy/calls/loadtest.sh`, CI job logs) go to a file in `reports/logs/` (git-ignored
   through `reports/*/`); read only the failing part (search or tail), never the whole log.
-- Screenshots are taken for the owner, not for checking: check with assertions, and open an
-  image yourself only when an assertion cannot decide it.
+- Behaviour is checked with assertions. Pictures are for a change that can alter a screen
+  ("How we check screens"): there the look at the picture is part of the proof.
 - Wait for CI with one blocking command (`gh run watch <id> --exit-status`, output to a file),
   not by polling.
 - Read large files by searching first and reading only the lines needed.

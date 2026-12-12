@@ -349,6 +349,26 @@ On failure: a sign-in screen means the state file is for another origin (log in 
 `http://localhost:5381`, not 127.0.0.1).
 Verified: 2026-12-10 (start page, pull request #127).
 
+## Pictures of the filled state
+
+The proof for a change that can alter a screen (CLAUDE.md, "How we check screens").
+
+### Where the website's parts stop shrinking or growing
+
+Each rule that lets a part shrink or grow, and where it stops. Look at these in the pictures.
+
+| Part                                             | Shrinks or grows           | Stops at                                                                                          |
+| ------------------------------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------- |
+| Left menu (`SidebarCompact.css`)                 | labels give way            | 248px from 75rem of width; icons only (6rem) from 760px; under 760px a drawer                     |
+| Start page spacing (`LandingPage.css`, --home-*) | with the window, both ways | full from 1280 x 720; 6px / 6px / 4px, sides 12px, at 1024 x 600 and below; no text or control    |
+| Start page banner (`homeBanner.css`)             | with the window            | 96 to 160px high, never below its content                                                         |
+| Banner title and subtitle (`homeBanner.css`)     | with the window            | at most 4.75rem and 1.875rem; **no least size**: the 7vh and 3vh terms keep shrinking (a finding) |
+| Start page price (`priceTiles.css`)              | with the width             | 1.25 to 1.75rem                                                                                   |
+| Chat drawer (`ChatDrawer.css`)                   | with the window            | 400px wide, the full width under 760px; its height is the window's, the message list takes what   |
+|                                                  |                            | is left, with **no least height** (a finding)                                                     |
+| Chat page's room list (`ChatPanelVariants.css`)  | with the width             | 15 to 18rem                                                                                       |
+| Embedded strip's composer (`ChatLow.css`)        | with the width             | 164 to 384px                                                                                      |
+
 ## The full checks
 
 ### The full verify
