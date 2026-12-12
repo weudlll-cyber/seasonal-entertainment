@@ -12,7 +12,8 @@ import { afterEach, vi } from 'vitest';
 
 // findBy* and waitFor wait up to 15 s instead of 1 s: tests derive keys with Argon2id, and a
 // heavily loaded machine (the full verify, other work running beside it) must not turn a correct
-// screen into a failure. A real failure still fails, just later.
+// screen into a failure. A real failure still fails, just later. vi.waitFor does not read this
+// (it gives up after 1 s): use testing-library's waitFor.
 configure({ asyncUtilTimeout: 15_000 });
 
 afterEach(async () => {

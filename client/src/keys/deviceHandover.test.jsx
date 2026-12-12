@@ -10,9 +10,9 @@
 //              sealed to the one-time key, Reject sends nothing; a locked device is not asked.
 // ============================================================
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   deriveAccountKeys,
   handoverCode,
@@ -20,27 +20,55 @@ import {
   openFromDevice,
   sealForDevice,
 } from '@seasonal-entertainment/shared/crypto.js';
-import App from '../app/App.jsx';
+import RequireUser from '../session/RequireUser.jsx';
+import { SessionProvider } from '../session/SessionContext.jsx';
 import { FakeSocket } from '../test/fakeSocket.js';
 import { browserKey, keyServer } from '../test/keyServer.js';
 import { deviceEntry, resetDevice } from '../test/memoryDeviceKey.js';
 import { PRELOGIN, PRELOGIN_SALT, mockApi, signedIn } from '../test/mockApi.js';
+import DeviceRequestPrompt from './DeviceRequestPrompt.jsx';
+import { KeyProvider } from './KeyContext.jsx';
+import PrivateMessagesSection from './PrivateMessagesSection.jsx';
 
 vi.mock('./deviceKey.js', () => import('../test/memoryDeviceKey.js'));
 
 const anna = { id: 1, username: 'anna', email: 'anna@example.org', role: 'member' };
+// Derived once, outside any test's clock: Argon2id takes seconds on a loaded machine, and the
+// first call also loads libsodium.
+const { wrapKey: WRAP_KEY } = await deriveAccountKeys('correct-horse-1', PRELOGIN_SALT);
+// How often the new device asks for the answer (DeviceUnlock.jsx).
+const POLL_MS = 2000;
 
 beforeEach(() => {
   resetDevice();
   FakeSocket.reset();
   vi.stubGlobal('WebSocket', FakeSocket);
 });
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+// The two parts of the app these tests are about, with the app's providers: the account page's
+// private-messages section, and the request dialog Layout.jsx mounts for a signed-in member.
+// Not the whole App: its first render took 8 of a test's 15 seconds in the full suite.
+const renderKeys = () =>
+  render(
+    <MemoryRouter>
+      <SessionProvider>
+        <KeyProvider>
+          <RequireUser>
+            <PrivateMessagesSection />
+            <DeviceRequestPrompt />
+          </RequireUser>
+        </KeyProvider>
+      </SessionProvider>
+    </MemoryRouter>
+  );
 
 // anna's key on the server; answer(sentPublicKey): what GET /keys/handover/h1 says, given the
 // one-time public key the device sent.
 async function newDevice(answer) {
-  const { wrapKey } = await deriveAccountKeys('correct-horse-1', PRELOGIN_SALT);
-  const { key, privateKey } = await browserKey(wrapKey);
+  const { key, privateKey } = await browserKey(WRAP_KEY);
   const server = keyServer('unused', key);
   let sentPublicKey;
   const calls = mockApi({
@@ -53,17 +81,17 @@ async function newDevice(answer) {
     },
     'GET /keys/handover/h1': async () => answer(sentPublicKey, privateKey),
   });
-  render(
-    <MemoryRouter initialEntries={['/account#private-messages']}>
-      <App />
-    </MemoryRouter>
-  );
-  const region = await screen.findByRole('region', { name: 'Private messages' });
-  fireEvent.click(await within(region).findByRole('button', { name: 'Confirm on another device' }));
-  fireEvent.click(within(region).getByRole('button', { name: 'Ask my other device' }));
-  const code = await within(region).findByText(/^\d{3} \d{3}$/);
-  return { key, privateKey, calls, region, code, sentPublicKey: () => sentPublicKey };
+  renderKeys();
+  fireEvent.click(await screen.findByRole('button', { name: 'Confirm on another device' }));
+  // The test moves the clock of the 2 s polls itself (answerPolls) instead of waiting it out.
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  fireEvent.click(screen.getByRole('button', { name: 'Ask my other device' }));
+  const code = await screen.findByText(/^\d{3} \d{3}$/);
+  return { key, privateKey, calls, code, sentPublicKey: () => sentPublicKey };
 }
+
+// Time for the new device's next two polls (no case here needs more).
+const answerPolls = () => act(() => vi.advanceTimersByTimeAsync(2 * POLL_MS));
 
 describe('the new device', () => {
   it('shows the code of its one-time key; once confirmed, the key is open here', async () => {
@@ -76,6 +104,7 @@ describe('the new device', () => {
       };
     });
     expect(device.code).toHaveTextContent(await handoverCode(device.sentPublicKey()));
+    await answerPolls();
     expect(await screen.findByText(/unlocked on this device/, {}, { timeout: 8000 })).toBeVisible();
     expect(deviceEntry()).toMatchObject({ userId: 1, keyId: device.key.keyId });
     expect(deviceEntry().privateKey).toEqual(device.privateKey);
@@ -87,10 +116,9 @@ describe('the new device', () => {
   ])(
     '%s: nothing is unlocked',
     async (_what, reply, text) => {
-      const device = await newDevice(async () => reply);
-      expect(
-        await within(device.region).findByText(new RegExp(text), {}, { timeout: 8000 })
-      ).toBeVisible();
+      await newDevice(async () => reply);
+      await answerPolls();
+      expect(await screen.findByText(new RegExp(text), {}, { timeout: 8000 })).toBeVisible();
       expect(deviceEntry()).toBeNull();
     },
     15_000
@@ -98,16 +126,15 @@ describe('the new device', () => {
 
   it("a key that is not the account's is refused", async () => {
     const stranger = await newKeyPair();
-    const device = await newDevice(async (publicKey) => ({
+    await newDevice(async (publicKey) => ({
       body: {
         ok: true,
         status: 'confirmed',
         sealed: await sealForDevice(stranger.privateKey, publicKey),
       },
     }));
-    expect(
-      await within(device.region).findByText(/did not fit/, {}, { timeout: 8000 })
-    ).toBeVisible();
+    await answerPolls();
+    expect(await screen.findByText(/did not fit/, {}, { timeout: 8000 })).toBeVisible();
     expect(deviceEntry()).toBeNull();
   }, 15_000);
 });
@@ -115,24 +142,17 @@ describe('the new device', () => {
 describe('the unlocked device', () => {
   // anna with her key open on this device; returns the calls and the key.
   async function unlockedPage() {
-    const { wrapKey } = await deriveAccountKeys('correct-horse-1', PRELOGIN_SALT);
-    const { key, privateKey } = await browserKey(wrapKey);
+    const { key, privateKey } = await browserKey(WRAP_KEY);
     resetDevice({ userId: 1, keyId: key.keyId, privateKey });
     const calls = mockApi({
       ...signedIn(anna),
       ...keyServer('unused', key).answers,
       'POST /keys/handover/h1/confirm': { body: { ok: true } },
       'POST /keys/handover/h1/reject': { body: { ok: true } },
-      'GET /calls/summary': { body: { ok: true, configured: false, live: false } },
-      'GET /chat/unread': { body: { ok: true, rooms: [], direct: [] } },
     });
-    render(
-      <MemoryRouter initialEntries={['/account#private-messages']}>
-        <App />
-      </MemoryRouter>
-    );
+    renderKeys();
     await screen.findByText(/unlocked on this device/);
-    await vi.waitFor(() => expect(FakeSocket.all.length).toBeGreaterThan(0));
+    await waitFor(() => expect(FakeSocket.all.length).toBeGreaterThan(0));
     return { calls, privateKey };
   }
   const ask = async (deviceKeys) =>
@@ -167,7 +187,7 @@ describe('the unlocked device', () => {
       `A new device wants access to your direct messages — code ${await handoverCode(deviceKeys.publicKey)}. Is this you?`
     );
     fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(calls.some((c) => c.key === 'POST /keys/handover/h1/confirm')).toBe(true)
     );
     const { sealed } = calls.find((c) => c.key === 'POST /keys/handover/h1/confirm').body;
@@ -176,27 +196,20 @@ describe('the unlocked device', () => {
     );
     expect(await openFromDevice(sealed, deviceKeys)).toEqual(privateKey);
     // The dialog closes once the server has answered (the request above was only sent).
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'A new device wants access' })).toBeNull()
     );
   });
 
   it('a device where the key is locked is not asked', async () => {
-    const { wrapKey } = await deriveAccountKeys('correct-horse-1', PRELOGIN_SALT);
-    const { key } = await browserKey(wrapKey);
+    const { key } = await browserKey(WRAP_KEY);
     mockApi({
       ...signedIn(anna),
       ...keyServer('unused', key).answers,
-      'GET /calls/summary': { body: { ok: true, configured: false, live: false } },
-      'GET /chat/unread': { body: { ok: true, rooms: [], direct: [] } },
     });
-    render(
-      <MemoryRouter initialEntries={['/account#private-messages']}>
-        <App />
-      </MemoryRouter>
-    );
+    renderKeys();
     await screen.findByRole('button', { name: 'Unlock private messages' });
-    await vi.waitFor(() => expect(FakeSocket.all.length).toBeGreaterThan(0));
+    await waitFor(() => expect(FakeSocket.all.length).toBeGreaterThan(0));
     await ask(await newKeyPair());
     await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
     expect(screen.queryByRole('dialog', { name: 'A new device wants access' })).toBeNull();
@@ -207,7 +220,7 @@ describe('the unlocked device', () => {
     await askUntilShown(await newKeyPair());
     const dialog = screen.getByRole('dialog', { name: 'A new device wants access' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Reject' }));
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(calls.some((c) => c.key === 'POST /keys/handover/h1/reject')).toBe(true)
     );
     expect(calls.some((c) => c.key === 'POST /keys/handover/h1/confirm')).toBe(false);

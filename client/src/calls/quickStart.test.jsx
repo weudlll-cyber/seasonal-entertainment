@@ -23,6 +23,8 @@ import { FakeSocket } from '../test/fakeSocket.js';
 import { rooms } from '../test/fakeLiveKit.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
+// The page is loaded on first use (App.jsx): loaded here, so no test's wait pays for it.
+import '../pages/CallPage.jsx';
 
 vi.mock('livekit-client', () => import('../test/fakeLiveKit.js'));
 
