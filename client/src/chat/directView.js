@@ -36,5 +36,9 @@ export function requestDirect(next) {
 // callback(partner) on every request; returns the function that stops listening.
 export function onDirectRequest(callback) {
   requestListeners.add(callback);
-  return () => requestListeners.delete(callback);
+  // No return value: hosts hand this straight to useEffect, which takes a cleanup that returns
+  // nothing (Set.delete answers with a boolean).
+  return () => {
+    requestListeners.delete(callback);
+  };
 }
