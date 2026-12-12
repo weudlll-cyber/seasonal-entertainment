@@ -67,6 +67,23 @@ Output: the terminal; "found 0 vulnerabilities" when clean.
 On failure: fix what it lists in the same push (`npm audit fix`, or a pin in `overrides`).
 Verified: 2026-12-09.
 
+### Move to a new kit version
+
+Command: `sed -i "s/seasonal-kit#v<old>/seasonal-kit#v<new>/" client/package.json server/package.json`,
+then `npm install > reports/logs/npm-install.log 2>&1`.
+When: a task asks for another `@seasonal/kit` release; both workspaces pin it.
+Touches: the two package files, `package-lock.json`, `node_modules/`.
+Takes: a few minutes.
+Output: `git diff --stat` should show a few lines only.
+On failure: npm may replace the one shared copy (`node_modules/@seasonal/kit`) by two,
+`client/node_modules/` and `server/node_modules/`. Then take master's lockfile, change in it only
+the two specs, the kit entry's `version` and its `resolved` commit (`git ls-remote
+https://github.com/weudlll-cyber/seasonal-kit v<new>^{}`), and run `npm install` again. Then the
+figure tests: `npm test --workspace client -- --reporter=dot src/profiles
+src/calls/speakerFigure.test.jsx src/chat/chatFigure.test.jsx` and
+`npm test --workspace server -- --reporter=dot test/profileFigure.test.js test/profiles.test.js`.
+Verified: 2026-12-12 (v0.57.0 to v0.61.0).
+
 ### Coverage
 
 Command: `npm run test:coverage > reports/logs/coverage.log 2>&1`
