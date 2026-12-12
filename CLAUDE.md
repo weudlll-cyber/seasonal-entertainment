@@ -6,6 +6,25 @@ These rules apply to every change in this repository, by people and by agents.
 
 - English everywhere: code, comments, docs, commit messages, UI text.
 
+## Working principles
+
+The five principles of seasonal-kit DECISIONS K169, for every topic (decided 2026-12-10; the
+wording is the kit's HANDBOOK, "Working principles"):
+
+1. **One solution for everyone.** A need that more than one project has is solved once, in the
+   kit (or in the website, for the website's own things). No project builds its own workaround;
+   a missing piece is reported as a "Kit finding", not built.
+2. **The goal in numbers first.** A recurring topic first gets a measurable target the owner
+   sets (for example: text at least 14 px; the docked strip 100 to 190 px; fits from 1024 x 600
+   up). Then it is built, and everyone measures against the same target.
+3. **Compute, do not look.** A solution holds by construction. The kit proves it once, with
+   seeded samples and the hard cases; a project only checks that it uses the solution. Ever
+   longer scans of cases are not a fix.
+4. **Cause before fix.** A finding is traced to its cause before anything changes; the same
+   symptom is not patched in several places.
+5. **Done means frozen.** When the target is met and the owner has seen it, the topic is frozen:
+   new wishes are collected, and only a defect the owner sees is fixed.
+
 ## Source files
 
 - Every source file starts with a header comment: what it does and where it belongs

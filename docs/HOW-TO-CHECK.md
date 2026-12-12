@@ -51,8 +51,11 @@ When: while working on one file; the path is relative to the workspace (`server/
 Touches: nothing.
 Takes: a few seconds.
 Output: the terminal.
-On failure: as above.
-Verified: 2026-12-09 (50 tests, 3 s).
+On failure: as above. Many client tests failing with "Invalid Chai property: toBeInTheDocument"
+means the shell stands in `c:\...` with a lower-case drive letter (an agent's shell in VS Code
+starts so), which loads the matchers twice: `cd C:/Users/...` to the repository (capital `C`),
+then run again.
+Verified: 2026-12-09 (50 tests, 3 s); the drive letter 2026-12-12.
 
 ### npm audit
 
