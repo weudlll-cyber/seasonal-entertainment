@@ -128,6 +128,11 @@ const problems = [];
 // and a call has been joined, then give the last layout a moment.
 async function filled(page) {
   await page.waitForLoadState('networkidle');
+  // The featured game stays on its first slide: a rotating one gives each run other findings.
+  await page
+    .getByRole('button', { name: 'Pause rotation' })
+    .click({ timeout: 500 })
+    .catch(() => {});
   await page.getByText(/^Joining/).waitFor({ state: 'hidden' });
   await page.waitForTimeout(2500);
 }
@@ -192,6 +197,8 @@ async function shoot(own, window, state, screen) {
     console.log(`[pictures] ${label}`);
   } catch (err) {
     problems.push(`${label}: ${err.message.split('\n')[0]}`);
+    // What the screen showed when the step failed.
+    await page.screenshot({ path: `${file}-FAILED.png` }).catch(() => {});
   }
   await page.close();
 }
