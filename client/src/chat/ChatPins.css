@@ -39,6 +39,11 @@
   cursor: pointer;
 }
 
+/* The pin never gives way to a long message (it shrank to a sliver). */
+.se-chat .chat-pins__jump > svg {
+  flex: none;
+}
+
 .se-chat .chat-pins__count {
   flex: none;
   color: var(--chat-muted);

@@ -47,7 +47,11 @@ const scrollUp = (list) =>
 
 // Scrolls the room's list up, lets a message arrive and waits for the button.
 export async function newMessages(page, post) {
-  await scrollUp(page.getByRole('list', { name: 'Messages in General' }).last());
+  const list = page.getByRole('list', { name: 'Messages in General' }).last();
+  // Filled first: a list scrolled while still empty jumps to the newest once it fills.
+  await list.getByRole('listitem').first().waitFor();
+  await page.waitForTimeout(1500);
+  await scrollUp(list);
   await page.waitForTimeout(500);
   await post('A message that arrives while you read further up.');
   await page.getByRole('button', { name: 'New messages' }).last().waitFor();
@@ -73,11 +77,14 @@ async function openWith(page, name) {
 
 // Conversations of the viewer with the longest-named members; returns the partner's page, which
 // stays open so that a new message can arrive during a picture.
-export async function privateMessages(browser, signIn) {
+export async function privateMessages(browser, logIn) {
   const open = async (name) => {
-    const own = await browser.newContext({ baseURL: ORIGIN, storageState: await signIn(name) });
+    const own = await browser.newContext({ baseURL: ORIGIN });
+    await logIn(own, name);
     return own.newPage();
   };
+  // The viewer logs in once first: without a key of their own nobody can write to them.
+  await open(VIEWER);
   const other = await open(MEMBERS[2]);
   await openWith(other, VIEWER);
   await write(other, ['A short one.']);

@@ -179,6 +179,13 @@
   grid-column: span 1;
 }
 
+/* Its parts stand close: with a planned call (title, date, two buttons) it is the tallest of the
+   row, and at the home page's gap the page was a few px too high for a 150 % window
+   (2026-12-13). */
+.home__card.home__next-call {
+  gap: 0.125rem;
+}
+
 .home__call-title {
   /* Never squeezed by the box (it would cut the letters). */
   flex: none;

@@ -35,24 +35,33 @@ const browser = await chromium.launch({
   ignoreDefaultArgs: ['--hide-scrollbars'],
 });
 
-// The viewer signs in once; the saved state keeps the cookie and this device's message key.
-async function signIn(name) {
-  const own = await browser.newContext({ baseURL: ORIGIN });
+// Signs a member in, in the given browser context. The device's key for private messages lives
+// in that context only: a saved storage state cannot carry it.
+async function logIn(own, name) {
   const page = await own.newPage();
   await page.goto('/login');
   const main = page.getByRole('main');
   await main.getByLabel('Username').fill(name);
   await main.getByLabel('Password').fill(MEMBER_PASSWORD);
   await main.getByRole('button', { name: 'Log in' }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
-  const state = await own.storageState({ indexedDB: true });
+  // The recovery-code offer comes only where the key pair was made: the first login.
+  await page.waitForURL((url) => url.pathname !== '/login');
+  const skip = page.getByRole('button', { name: 'Skip' });
+  await skip.click({ timeout: 8000 }).catch(() => {});
+  await page.close();
+}
+
+// The session alone (cookie), for the people in the call.
+async function signIn(name) {
+  const own = await browser.newContext({ baseURL: ORIGIN });
+  await logIn(own, name);
+  const state = await own.storageState();
   await own.close();
   return state;
 }
 
-const viewerState = await signIn(VIEWER);
 const post = await chat.posters();
-const dm = await chat.privateMessages(browser, signIn);
+const dm = await chat.privateMessages(browser, logIn);
 const stage = await joinCall(browser, liveCall, signIn, MEMBERS);
 
 const SCREENS = [
@@ -167,6 +176,24 @@ async function shoot(own, window, state, screen) {
   await page.close();
 }
 
+// One browser per window and state, kept across the rounds: a member logs in once.
+const contexts = new Map();
+async function contextFor(window, state) {
+  const key = `${window.name} ${state}`;
+  if (!contexts.has(key)) {
+    const own = await browser.newContext({
+      baseURL: ORIGIN,
+      viewport: { width: window.width, height: window.height },
+      deviceScaleFactor: window.scale,
+      isMobile: Boolean(window.phone),
+      hasTouch: Boolean(window.phone),
+    });
+    if (state === 'member') await logIn(own, VIEWER);
+    contexts.set(key, own);
+  }
+  return contexts.get(key);
+}
+
 // Every given screen, per window, signed out and signed in.
 async function round(screensFor) {
   for (const window of WINDOWS) {
@@ -179,16 +206,8 @@ async function round(screensFor) {
           !(screen.phone && !window.phone)
       );
       if (screens.length === 0) continue;
-      const own = await browser.newContext({
-        baseURL: ORIGIN,
-        viewport: { width: window.width, height: window.height },
-        deviceScaleFactor: window.scale,
-        isMobile: Boolean(window.phone),
-        hasTouch: Boolean(window.phone),
-        ...(state === 'member' ? { storageState: viewerState } : {}),
-      });
+      const own = await contextFor(window, state);
       for (const screen of screens) await shoot(own, window, state, screen);
-      await own.close();
     }
   }
 }

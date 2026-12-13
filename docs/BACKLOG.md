@@ -9,9 +9,12 @@ entry waits for.
 
 ### For the next order
 
-Left over from the fixes of the filled-state check (2026-12-13, PR #130).
+Seen in the pictures of `fix/chat-home-rest` (2026-12-13):
 
-- **Home with only a planned call** — no live one: not rechecked after the scrollbar fix.
+- **In-game call picture with speaker tiles** — in the 338 x 190 frame of `/embed/call/<id>` the
+  view's controls lie over the speakers' tiles and names, and the grid is higher than the frame,
+  so it scrolls. The controls over the picture are the view's design
+  (docs/GAME-INTEGRATION.md, section 9), which suits a video, not audio-only tiles.
 
 ### Needs the owner's decision
 
@@ -148,6 +151,8 @@ Left over from the fixes of the filled-state check (2026-12-13, PR #130).
   - The "New messages" button (and "Back to latest") stands in its own place between the list and the message field; the list's 8rem floor is now the list with its button.
   - Private, low and embedded chat views: names in the conversation list, the member search and a conversation's header wrap to two lines; a game strip's messages wrap to two lines, only whole ones showing; the channel picker writes its choice on two lines; the call strip's name takes two.
   - Home column: it keeps the room of an 8px scrollbar in place of the end padding, so a bar shows exactly where the content does not fit, and the fit from 600px high is unchanged.
+  - Home with only a planned call: it was 3 to 5px too high at 150 % (its card is the tallest of the bottom row; the banner is higher with a long name or for a guest); its parts stand closer, and the layout test now has a signed-out case.
+  - Found in the pictures on the way: the pinned bar's pin had shrunk to a sliver; the member search's names without a key had no width; a long speaker name in a game's call row broke mid-word.
 - **Findings of the first filled-state check** — fixed on `fix/filled-state` (2026-12-13):
   - Calls and buttons (1, 2, 8, 9, 10, 16): the speaker tiles are as high as their content and stand two side by side on a phone; a link button is one box and a wrapped label a rounded box, not an oval; the call chat's title ends before its collapse button and its field takes its own line; speaker and listener names wrap to two lines; a new call's chat room carries the whole call title.
   - Chat (4, 5, 17, and the planner's 18 and 19): the "…" button has its own room beside each message; a long name wraps; room names wrap inside their tab and the phone's room row shows a shade where rooms are hidden; the chat page's title ends before its menu; the message list stops shrinking at 8rem (part of 20). The pinned bar did not overlap: the list below it is scrolled to its newest message, and its own scrollbar shows that (the pictures now show scrollbars).
