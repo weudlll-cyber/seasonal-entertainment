@@ -21,8 +21,12 @@ import { expect, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
 import { PAGES, SHORT, sidebarScrolls, windowFits } from './layoutShared.js';
 
-// Signed in as the run's admin, so Account and Admin are reachable too.
-test.use({ storageState: ADMIN_STATE });
+// Signed in as the run's admin, so Account and Admin are reachable too. Scrollbars stay
+// (headless Chromium hides them): their width changes what fits (Layout.css).
+test.use({
+  storageState: ADMIN_STATE,
+  launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
+});
 
 const DESKTOP = [
   [1440, 900],

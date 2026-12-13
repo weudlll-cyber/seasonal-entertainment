@@ -24,6 +24,17 @@
   overflow: auto;
 }
 
+/* The home fits its window (LandingPage.css). A classic scrollbar (15px, as on Windows) would
+   break that: Chrome put one in during layout although everything fitted, its width made lines
+   wrap, and the wrapped page then needed it (measured 2026-12-13 at 630 to 720 high). So the
+   home's column has no scrollbar width; where it cannot fit, it still scrolls (wheel, touch,
+   keys). */
+@media (min-width: 1000px) {
+  .shell__main:has(> .home) {
+    scrollbar-width: none;
+  }
+}
+
 @media (max-width: 759.98px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
