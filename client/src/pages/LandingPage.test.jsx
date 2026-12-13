@@ -21,7 +21,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SessionProvider } from '../session/SessionContext.jsx';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import LandingPage from './LandingPage.jsx';
-import { wholeItemCount } from '../components/useWholeItems.js';
+import { wholeCountFromEnd, wholeItemCount } from '../components/useWholeItems.js';
 
 const game = (overrides) => ({
   id: 1,
@@ -254,6 +254,14 @@ describe('wholeItemCount', () => {
     expect(wholeItemCount(100, [40, 100.4])).toBe(2); // rounding, not a cut
     expect(wholeItemCount(100, [120, 60])).toBe(0); // the first does not fit: none shown
     expect(wholeItemCount(100, [])).toBe(0);
+  });
+
+  it('from the end: the trailing items whose heights and gaps fit', () => {
+    expect(wholeCountFromEnd(100, [40, 40, 40], 4)).toBe(2);
+    expect(wholeCountFromEnd(100, [10, 48, 48], 4)).toBe(2); // the gap to a third one counts too
+    expect(wholeCountFromEnd(88, [40, 40, 40], 8)).toBe(2); // exactly full
+    expect(wholeCountFromEnd(100, [20, 120], 4)).toBe(0); // the newest does not fit: none shown
+    expect(wholeCountFromEnd(100, [], 4)).toBe(0);
   });
 });
 

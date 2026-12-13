@@ -23,8 +23,8 @@ import SpeakerStandIn from './SpeakerStandIn.jsx';
 import { TrackVideo, aspectOf, hasMicrophoneOn, trackOf } from './TrackMedia.jsx';
 import './speakerTile.css';
 
-// person: stageModel.personOf(); menu: the "…" menu's items, or null; large: the only tile
-// on the stage (it fills the stage).
+// person: stageModel.personOf(); menu: the "…" menu's items, or null; large: the tile takes
+// the height it is given (the only one on the stage, or a row of the small picture in a game).
 export default function SpeakerTile({ person, room, talking, menu, large = false }) {
   const screen = trackOf(room, person.identity, Track.Source.ScreenShare);
   const camera = trackOf(room, person.identity, Track.Source.Camera);

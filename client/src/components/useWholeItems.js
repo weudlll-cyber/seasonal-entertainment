@@ -18,8 +18,21 @@ export function wholeItemCount(listBottom, itemBottoms) {
   return first === -1 ? itemBottoms.length : first;
 }
 
-// listRef: the list element; itemCount: how many items it renders. fromEnd: the list is filled
-// from its bottom, so the count is of the trailing items below the list's top. version: any
+// The number of trailing items whose heights, with the gaps between them, fit the height. From
+// their sizes, not their places: a hidden item may then stand anywhere.
+export function wholeCountFromEnd(height, itemHeights, gap) {
+  let used = -gap;
+  let count = 0;
+  for (let index = itemHeights.length - 1; index >= 0; index -= 1) {
+    used += itemHeights[index] + gap;
+    if (used > height + 0.5) break;
+    count += 1;
+  }
+  return count;
+}
+
+// listRef: the list element; itemCount: how many items it renders. fromEnd: the newest are the
+// last, so the count is of the trailing items that fit the list's height. version: any
 // value that changes when other items are rendered in the same number. Measured again when the
 // list or an item changes size. Without layout (no ResizeObserver: tests) every item counts.
 export function useWholeItems(listRef, itemCount, { fromEnd = false, version } = {}) {
@@ -33,12 +46,12 @@ export function useWholeItems(listRef, itemCount, { fromEnd = false, version } =
     const measure = () => {
       const box = list.getBoundingClientRect();
       const items = [...list.children].map((item) => item.getBoundingClientRect());
-      // From the end it is the same count, upside down.
       setWhole(
         fromEnd
-          ? wholeItemCount(
-              -box.top,
-              items.reverse().map((item) => -item.top)
+          ? wholeCountFromEnd(
+              box.height,
+              items.map((item) => item.height),
+              parseFloat(getComputedStyle(list).rowGap) || 0
             )
           : wholeItemCount(
               box.bottom,

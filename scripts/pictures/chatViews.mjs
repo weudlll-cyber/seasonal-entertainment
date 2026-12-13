@@ -22,7 +22,8 @@ const DM_LINES = [
   'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
 ];
 
-// Logged-in request contexts for the members who post while a picture is taken, in turn.
+// Logged-in request contexts for the members who post while a picture is taken: in turn, or the
+// one named by as (its place among them: 0 the longest name, 3 to 5 the short ones).
 export async function posters() {
   const apis = [];
   for (const name of MEMBERS.slice(1, 7)) {
@@ -32,8 +33,8 @@ export async function posters() {
     apis.push(api);
   }
   let next = 0;
-  return async (body) => {
-    const api = apis[next++ % apis.length];
+  return async (body, as) => {
+    const api = apis[as ?? next++ % apis.length];
     const res = await api.post('/api/chat/rooms/general/messages', { data: { body } });
     if (!res.ok()) throw new Error(`post: ${res.status()} ${await res.text()}`);
   };

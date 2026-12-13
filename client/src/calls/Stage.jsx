@@ -11,7 +11,8 @@
 //              in a strip below. Over its top left a row of chips: "<name> is sharing the
 //              screen" (a sound icon when the share carries audio), "Show all speakers" for
 //              organisers, and a speaker's own spotlight switch; top right the full-screen
-//              button.
+//              button. fit (the small picture inside a game, embed/EmbedCallView.jsx): every
+//              tile takes the height it is given, and the strip of other speakers is left out.
 // ============================================================
 
 import { useRef } from 'react';
@@ -87,7 +88,7 @@ function StageChips({ highlighted, room, me, onAllSpeakers, onHighlightSelf }) {
 }
 
 // me: oneself (stageModel person); tileMenu(person): a speaker tile's menu items or null;
-// onAllSpeakers: organisers only; onHighlightSelf(on): speakers only.
+// onAllSpeakers: organisers only; onHighlightSelf(on): speakers only; fit: tiles fill their row.
 export default function Stage({
   speakers,
   room,
@@ -97,6 +98,7 @@ export default function Stage({
   tileMenu,
   onAllSpeakers,
   onHighlightSelf,
+  fit = false,
 }) {
   const element = useRef(null);
   const sharers = speakers
@@ -110,7 +112,7 @@ export default function Stage({
       room={room}
       talking={talking.has(person.identity)}
       menu={tileMenu(person)}
-      large={!highlighted && speakers.length === 1}
+      large={fit || (!highlighted && speakers.length === 1)}
     />
   );
   let content;
@@ -124,7 +126,7 @@ export default function Stage({
     content = (
       <>
         <Highlighted person={highlighted} room={room} />
-        {others.length > 0 && (
+        {others.length > 0 && !fit && (
           <ul className="stage-strip" aria-label="Other speakers">
             {others.map(tile)}
           </ul>

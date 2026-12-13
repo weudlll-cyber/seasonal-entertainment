@@ -32,6 +32,9 @@
 .speaker-tile__picture {
   position: relative;
   display: grid;
+  /* A row of the box's own height, not of its content's: what stands in for a camera can then
+     be capped to it (.speaker-tile__figure). */
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   min-height: 0;
   overflow: hidden;

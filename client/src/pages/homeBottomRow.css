@@ -120,13 +120,12 @@
 }
 
 /* The newest messages: an initial in a season colour, name and text, the time at the end. */
-/* Filled from the bottom: where the box has no room for all, the oldest is beyond the top and
-   hidden whole (useWholeItems.js). */
+/* The newest are the last: where the box has no room for all, the older ones are hidden whole
+   (useWholeItems.js) and take no room, so the shown ones start at the top. */
 .home__messages {
   display: flex;
   flex: none;
   flex-direction: column;
-  justify-content: flex-end;
   gap: 0.25rem;
   min-height: 0;
   margin: 0;
@@ -139,9 +138,17 @@
    the box has left and stops at one message of two lines (3rem). */
 @media (min-width: 1000px) {
   .home__messages {
+    position: relative;
     flex: 1 1 0;
     min-height: 3rem;
     contain: size;
+  }
+
+  /* Out of the flow only here, where the list's height does not come from its content: below
+     1000px a list without them would stay as low as the rest and never show them again. */
+  .home__messages li.home__item--cut {
+    position: absolute;
+    inset-inline: 0;
   }
 }
 

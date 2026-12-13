@@ -100,6 +100,16 @@ describe('layouts', () => {
     ).toHaveLength(1);
   });
 
+  it('fit: every tile takes its row whole, and a spotlight shows without the others', () => {
+    const { unmount } = stage(fakeRoom({ 'p-mia': {}, 'p-olga': {} }), null, { fit: true });
+    for (const tile of screen.getAllByRole('listitem')) {
+      expect(tile).toHaveClass('speaker-tile--large');
+    }
+    unmount();
+    stage(sharing(), { identity: 'p-mia', by: 'share' }, { fit: true });
+    expect(screen.queryByRole('list', { name: 'Other speakers' })).toBeNull();
+  });
+
   it('shows a share large even without a spotlight (its update failed)', () => {
     stage(sharing(), null);
     expect(screen.getByText('mia is sharing the screen')).toBeInTheDocument();

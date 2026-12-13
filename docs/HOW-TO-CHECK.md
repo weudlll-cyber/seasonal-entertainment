@@ -55,7 +55,10 @@ On failure: as above. Many client tests failing with "Invalid Chai property: toB
 means the shell stands in `c:\...` with a lower-case drive letter (an agent's shell in VS Code
 starts so), which loads the matchers twice: `cd C:/Users/...` to the repository (capital `C`),
 then run again. The agent's shell can fall back to `c:` later in the same session: `cd` again.
-Verified: 2026-12-09 (50 tests, 3 s); the drive letter 2026-12-12.
+"Failed to start forks worker … Timeout waiting for worker to respond" (client) means a loaded
+machine: the test process did not come up within Vitest's fixed 60 s, so **none of that file's
+tests ran**. Add `--pool=threads --maxWorkers=1`: a thread starts much faster.
+Verified: 2026-12-09 (50 tests, 3 s); the drive letter 2026-12-12; the threads 2026-12-13.
 
 ### npm audit
 
@@ -364,15 +367,41 @@ screens, the chat with "New messages", private messages, the chat and call insid
 (`embedViews.mjs`) and the home with only a planned call. Names after the command limit the run
 to screens containing one of them (`node scripts/pictures/shoot.mjs embed home-planned`).
 Touches: deletes `data/pictures-demo` and the last run's `reports/pictures`; ports 3801 (API), 5381
-(pages) and 7885 (LiveKit). The dev site on 5380 may stay up.
+(pages) and 7885 (LiveKit). The dev site on 5380 may stay up. These ports and folders are this
+project's own on the shared machine (CLAUDE.md): check they are free first; a port another session
+holds means no run, and a note in the report.
 Takes: about 15 minutes.
-Output: `reports/pictures/<window>/<screen>-<state>[-n].png` (git-ignored, never committed) and
-`candidates.json` beside them: text that is cut and boxes that scroll, as hints. The pictures are
-looked at one by one at full size; the list of hints does not replace that.
+Output: `reports/pictures/<window>/<screen>-<state>[-n].png` (git-ignored, never committed) and, at
+the end of the log, the comparison below. The pictures are looked at one by one at full size; the
+table does not replace that.
 Afterwards: stop the demo task (by its task id); all three ports are then free.
 On failure: a `NOT TAKEN` line names the screen. The demo site is seeded once: restart it before
 a second run.
 Verified: 2026-12-13.
+
+### Compared with the previous run
+
+Every picture run is compared with the previous run of the same branch (decided 2026-12-13: a
+repair must not create a new fault). The run collects findings in the page (`candidates.mjs`): text
+or a control lying under another one, cut text, boxes that scroll. Small text is not a finding:
+the website has no minimum text size (decided 2026-12-14). It prints a NEW / GONE / STAYED table
+per screen, sign-in state and window, the counts by kind (overlap, cut, scroll, other) and each
+NEW and GONE finding, and it **exits non-zero on a NEW finding**. FIRST counts screens the branch
+never pictured before.
+
+- A finding is the same across runs by screen, sign-in state, window, kind and the element's stable
+  selector, never by pixel values (`findings.mjs`, tests in `server/test/pictureFindings.test.js`).
+- The data lies in `reports/pictures-data/findings-<branch>.json` (git-ignored). Do not delete it
+  with the pictures. A run limited by names compares only the screens it took and keeps the rest.
+- A NEW finding counts as caused by a change since that run (the table names its commit; "+"
+  marks a tree with uncommitted changes). Name the commit and line and rework that change so that
+  both the old and the new fault are fixed: no second patch on top.
+- The report of every run that can alter a screen carries the table, the causes of the NEW findings
+  and the counts by kind.
+- The owner tests only a state whose last run has no NEW finding and no known fault at the owner's
+  windows.
+- A list of hints, never a verdict: it cannot tell intent (a wanted ellipsis, a wanted scrolling
+  list), and it does not see what only a person sees.
 
 ### Where the website's parts stop shrinking or growing
 

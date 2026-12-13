@@ -301,7 +301,8 @@ bar shows exactly where the home cannot fit, which says that it scrolls.
 - The **chat button** has room of its own (`Layout.css`): from 760px a strip at the window's
   right, the button at its foot; below, a place in the top bar.
 - **Community** shows only the messages that fit whole, the newest first to keep
-  (`components/useWholeItems.js`). Below 600px, where the page scrolls, the featured game's round line and
+  (`components/useWholeItems.js`); they start at the top of their room, and a hidden older one takes none
+  of it (2026-12-13). Below 600px, where the page scrolls, the featured game's round line and
   the community messages show in full.
 - The **call page's title** takes at most two lines, so a long one leaves the speakers their room
   on a phone; there the stage scrolls when not every speaker fits.
@@ -650,6 +651,8 @@ under the button; `client/src/app/ChatDrawer.jsx`):
   `<ChatPanel variant="compact">` for that room, from the chat module's `index.js` (the module's
   `useChatRooms` gives the picker its rooms; the panel follows its `room` input). Rooms have no
   colour of their own: each gets a season colour by its place in the list.
+- The chat button is not there while the drawer is open (decided 2026-12-13): no part of it shows
+  beside the drawer.
 - Closes by its close button or Escape. Focus moves into the drawer when the reader opens it, and
   back to the chat button when it closes; there is no focus trap (the page stays usable).
 - This browser remembers, with the never-throwing storage helper, whether the drawer was open and

@@ -493,13 +493,14 @@ How the site does it:
   - **Desktop: bottom right.** The view is its own box at the right end of the game's docked
     chat strip, at the strip's full height; the chat sits beside it on the left. The 190 px are
     Seasonal Mini Games' strip, the reference layout; the low strip is under "The low strip".
-  - **No control bar below the picture.** The controls sit over the 16:9 picture, letterboxed as
-    on the call page:
-    - top left: the Recording mark;
-    - top right: Open the call page and Collapse;
+  - **No control lies over a tile or a name** (decided 2026-12-13). The 16:9 picture, letterboxed
+    as on the call page, is a row of controls and below it the speakers:
+    - the row: the Recording mark at its start (under 320 px wide only its sign); at its end Mute
+      and Leave while listening, Open the call page and Collapse, all 44 px;
     - in the middle before listening: **Listen**;
-    - bottom right while listening: Mute and Leave;
-    - all of them 44 px.
+    - below the row each row of speaker tiles is as high as the room left, so a tile shows whole;
+      more speakers scroll from row to row, with a visible scrollbar. With a spotlight or a shared
+      screen only that one shows.
   - **Smaller than 267 × 150** (and at least 96 px high, or narrower than high) the view shows
     only its collapsed form: a 48 px column with the LIVE and recording marks, Listen or Mute
     (with a ring while someone talks) and Expand.

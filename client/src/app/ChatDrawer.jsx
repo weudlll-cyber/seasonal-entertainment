@@ -8,10 +8,11 @@
 //              NotificationsMenu), a close button and, for members,
 //              the tabs "Rooms" (DrawerRooms: room picker and a compact chat panel) and
 //              "Direct" (DirectTab: private messages); guests see the rooms only. "Send private
-//              message" in a name menu opens the drawer on the Direct tab. Closes by its close
-//              button or Escape; focus moves in when opened and back to the button when closed.
-//              This browser remembers whether it was open and the last room. The chat button
-//              carries the unread counters (UnreadDots), also in its accessible name.
+//              message" in a name menu opens the drawer on the Direct tab. The chat button is
+//              there while the drawer is closed only. The drawer closes by its close button or
+//              Escape; focus moves in when opened and back to the button when closed. This
+//              browser remembers whether it was open and the last room. The chat button carries
+//              the unread counters (UnreadDots), also in its accessible name.
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
@@ -35,18 +36,18 @@ export default function ChatDrawer() {
   const [tab, setTab] = useState('rooms');
   const launcher = useRef(null);
   const drawer = useRef(null);
-  // Focus moves in only when the reader opened it, not when it is open after a reload.
-  const focusWhenOpen = useRef(false);
+  // Focus moves only when the reader opened or closed it, not when it is open after a reload.
+  const moveFocus = useRef(false);
 
+  // Into the drawer, or back to the button, which exists again only once the drawer is gone.
   useEffect(() => {
-    if (open && focusWhenOpen.current) {
-      focusWhenOpen.current = false;
-      drawer.current?.focus();
-    }
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (open ? drawer : launcher).current?.focus();
   }, [open]);
 
   function openDrawer() {
-    focusWhenOpen.current = true;
+    moveFocus.current = true;
     setOpen(true);
     rememberDrawerOpen(true);
   }
@@ -63,9 +64,9 @@ export default function ChatDrawer() {
   );
 
   function closeDrawer() {
+    moveFocus.current = true;
     setOpen(false);
     rememberDrawerOpen(false);
-    launcher.current?.focus();
   }
 
   // Guests have no direct messages: for them there are only rooms.
@@ -73,21 +74,22 @@ export default function ChatDrawer() {
 
   return (
     <>
-      <button
-        ref={launcher}
-        type="button"
-        className="chat-launcher"
-        aria-label={`Chat${unreadSummary(unread)}`}
-        title={open ? 'Close chat' : 'Open chat'}
-        aria-expanded={open}
-        aria-controls="chat-drawer"
-        onClick={open ? closeDrawer : openDrawer}
-      >
-        <Icon name="chat" size={24} />
-        <span className="chat-launcher__counts">
-          <UnreadDots />
-        </span>
-      </button>
+      {!open && (
+        <button
+          ref={launcher}
+          type="button"
+          className="chat-launcher"
+          aria-label={`Chat${unreadSummary(unread)}`}
+          title="Open chat"
+          aria-haspopup="dialog"
+          onClick={openDrawer}
+        >
+          <Icon name="chat" size={24} />
+          <span className="chat-launcher__counts">
+            <UnreadDots />
+          </span>
+        </button>
+      )}
       {open && (
         <section
           ref={drawer}
