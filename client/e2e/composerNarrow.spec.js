@@ -132,6 +132,24 @@ test("a room's composer with the Poll button fits a phone", async ({ browser }) 
   const panel = await page.locator('#chat-picker-panel').boundingBox();
   const field = await page.getByLabel('Message', { exact: true }).boundingBox();
   expect(Math.abs(panel.width - field.width)).toBeLessThanOrEqual(2);
+  await page.getByRole('button', { name: /^Emoji/ }).click();
+
+  // "New messages" takes its own place between the list and the composer, also in the short
+  // window where the list is at its floor: it lies over neither.
+  await page.setViewportSize({ width: 375, height: 548 });
+  const list = page.getByRole('list', { name: 'Messages in General' });
+  await list.evaluate((el) => {
+    el.scrollTop = 0;
+  });
+  await writer.getByLabel('Message', { exact: true }).fill(`one more ${Date.now()}`);
+  await writer.getByRole('button', { name: 'Send' }).click();
+  const fresh = page.getByRole('button', { name: 'New messages' });
+  await expect(fresh).toBeVisible();
+  const [above, button, below] = await Promise.all(
+    [list, fresh, page.locator('form.chat-composer')].map((part) => part.boundingBox())
+  );
+  expect(button.y).toBeGreaterThanOrEqual(above.y + above.height - 0.5);
+  expect(button.y + button.height).toBeLessThanOrEqual(below.y + 0.5);
 });
 
 test("a direct message's composer fits a phone", async ({ browser }) => {

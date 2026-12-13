@@ -82,8 +82,9 @@
   flex: 1;
 }
 
-/* The message list stops shrinking at 8rem, a few messages in sight (as on the chat page). */
-.chat-drawer .chat-messages {
+/* The message list (with its "New messages" button) stops shrinking at 8rem, a few messages in
+   sight (as on the chat page). */
+.chat-drawer .chat-messages-frame {
   min-height: 8rem;
 }
 

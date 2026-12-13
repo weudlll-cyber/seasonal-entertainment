@@ -141,12 +141,14 @@
   border-radius: var(--chat-radius);
 }
 
-/* The list's frame holds the "New messages" button over the bottom of the list. */
+/* The list's frame holds the "New messages" button below the list, in a place of its own: the
+   list gives up that room while the button shows, so it never lies over a message. */
 .se-chat .chat-messages-frame {
   position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
+  gap: var(--chat-space-1);
   min-height: 0;
 }
 
@@ -160,10 +162,8 @@
 }
 
 .se-chat .chat-new-messages {
-  position: absolute;
-  bottom: var(--chat-space-1);
-  left: 50%;
-  transform: translateX(-50%);
+  flex: none;
+  align-self: center;
   padding: 0.25rem var(--chat-space-2);
   border: 1px solid var(--chat-accent);
   border-radius: 999px;
@@ -172,5 +172,4 @@
   font: inherit;
   font-weight: var(--chat-strong);
   cursor: pointer;
-  box-shadow: var(--chat-shadow);
 }

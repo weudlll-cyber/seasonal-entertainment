@@ -62,11 +62,14 @@
   max-height: var(--chat-list-max-height, 18rem);
 }
 
-/* The list gives the composer its room down to 8rem, a few messages in sight; below that the
-   /chat page grows and scrolls (styles/base.css). Its size ignores its messages, so a long
-   conversation scrolls inside the list, not the page. */
+/* The list (with its "New messages" button) gives the composer its room down to 8rem, a few
+   messages in sight; below that the /chat page grows and scrolls (styles/base.css). The list's
+   size ignores its messages, so a long conversation scrolls inside the list, not the page. */
+.se-chat--full .chat-messages-frame {
+  min-height: 8rem;
+}
+
 .se-chat--full .chat-messages {
   max-height: none;
-  min-height: 8rem;
   contain: size;
 }
