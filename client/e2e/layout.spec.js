@@ -357,6 +357,12 @@ for (const [width, height] of FROM_600) {
       await expect(page.getByText(LONG_NAMES.at(-1))).toBeVisible();
       await page.waitForLoadState('networkidle');
       expect(await homeState(page)).toEqual(state === 'filled' ? HOME_OK : HOME_TALLEST);
+      // The column keeps its scrollbar's room, so a bar can show that it scrolls and its
+      // coming or going changes no width (Layout.css).
+      const room = await page
+        .locator('.shell__main')
+        .evaluate((main) => main.offsetWidth - main.clientWidth);
+      expect(room).toBeGreaterThan(0);
     });
   }
 }

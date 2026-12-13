@@ -287,9 +287,10 @@ icons-only menu below 75rem): fits at 1024 x 600, 1280 x 630 and 1279 x 663 at 1
 1280 x 720, 1366 x 768, 1920 x 1080 and 8 random windows, and at 1280 x 720 at 125 % zoom (a
 1024 x 576 viewport).
 
-**The home's column has no scrollbar width** from 1000px wide (`Layout.css`; 2026-12-13): at
-630 to 720 high Chrome put a classic scrollbar in although everything fitted, and its width then
-made the lines wrap. A home that cannot fit still scrolls by wheel, touch and keys, without a bar.
+**The home's column keeps a slim scrollbar's room** from 1000px wide (`Layout.css`;
+2026-12-13; 8px, in place of the home's end padding): at 630 to 720 high Chrome put a classic scrollbar in although everything fitted, and
+its width then made the lines wrap. With the room always kept the width cannot change, and the
+bar shows exactly where the home cannot fit, which says that it scrolls.
 
 **Nothing is cut and nothing lies over content** (decided 2026-12-13):
 

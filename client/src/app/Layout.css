@@ -24,14 +24,36 @@
   overflow: auto;
 }
 
-/* The home fits its window (LandingPage.css). A classic scrollbar (15px, as on Windows) would
-   break that: Chrome put one in during layout although everything fitted, its width made lines
-   wrap, and the wrapped page then needed it (measured 2026-12-13 at 630 to 720 high). So the
-   home's column has no scrollbar width; where it cannot fit, it still scrolls (wheel, touch,
-   keys). */
+/* The home fits its window (LandingPage.css). A classic scrollbar (15px, as on Windows) that
+   comes and goes would break that: Chrome put one in during layout although everything fitted,
+   its width made lines wrap, and the wrapped page then needed it (measured 2026-12-13 at 630 to
+   720 high). So the home's column keeps the room of a slim scrollbar at all times: the width
+   never changes, and the bar shows exactly where the content does not fit. The room is as wide
+   as the home's end padding and takes its place, so the content is as wide as without it. */
 @media (min-width: 1000px) {
   .shell__main:has(> .home) {
-    scrollbar-width: none;
+    scrollbar-gutter: stable;
+  }
+
+  .shell__main:has(> .home) > .home {
+    padding-inline-end: 0;
+  }
+
+  .shell__main:has(> .home)::-webkit-scrollbar {
+    width: var(--space-1);
+  }
+
+  .shell__main:has(> .home)::-webkit-scrollbar-thumb {
+    border-radius: var(--radius-pill);
+    background: var(--color-border-strong);
+  }
+
+  /* Browsers without that selector (Firefox): their thinnest standard bar. */
+  @supports not selector(::-webkit-scrollbar) {
+    .shell__main:has(> .home) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-border-strong) transparent;
+    }
   }
 }
 
