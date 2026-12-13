@@ -3,7 +3,7 @@
 // Path:        scripts/pictures/settings.mjs
 // Project:     Seasonal Entertainment
 // Description: What the picture scripts share: the demo folder, its ports and environment, the
-//              output folder, the windows pictures are taken in and the made-up members.
+//              output folders, the windows pictures are taken in and the made-up members.
 // ============================================================
 
 import path from 'node:path';
@@ -12,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const DEMO = path.join(ROOT, 'data', 'pictures-demo');
 export const OUTPUT = path.join(ROOT, 'reports', 'pictures');
+// The runs' findings (findings.mjs): outside OUTPUT, which every run empties.
+export const DATA = path.join(ROOT, 'reports', 'pictures-data');
 export const ORIGIN = 'http://localhost:5381';
 export const BOT_DIR = path.join(DEMO, 'bots');
 

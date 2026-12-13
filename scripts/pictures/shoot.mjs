@@ -6,25 +6,35 @@
 //              run's, fills the demo site (seed.mjs), puts speakers and listeners into the live
 //              call, then captures each screen signed out and signed in, in the check's windows,
 //              page by page where the main column scrolls; then the views inside a game
-//              (embedViews.mjs) and, last, the home with only a planned call. Beside the
-//              pictures, candidates.json names text that is cut and boxes that scroll: hints for
-//              the eye, never a verdict. Named arguments limit the run to screens containing one
-//              of them (the data is made afresh either way).
+//              (embedViews.mjs) and, last, the home with only a planned call. What each page holds
+//              that could be a fault (candidates.mjs) is compared with the previous run of the
+//              branch (findings.mjs): the run prints NEW / GONE / STAYED and fails on a NEW
+//              finding. Named arguments limit the run to screens containing one of them (the data
+//              is made afresh either way).
 // ============================================================
 
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
 import { findCandidates } from './candidates.mjs';
 import * as chat from './chatViews.mjs';
 import { embedViews, frameIn } from './embedViews.mjs';
+import { carryOver, compare, readRun, report, scopeOf, writeRun } from './findings.mjs';
 import { joinCall } from './stage.mjs';
 import { seed } from './seed.mjs';
-import { MEMBERS, ORIGIN, OUTPUT, VIEWER, WINDOWS } from './settings.mjs';
+import { DATA, MEMBERS, ORIGIN, OUTPUT, VIEWER, WINDOWS } from './settings.mjs';
 
 /* global document */
 
 const { MEMBER_PASSWORD } = await import('../../client/e2e/members.js');
+
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
+// "+" marks a run of a tree with changes not yet committed.
+const dirty = git('status', '--porcelain', '--untracked-files=no') ? '+' : '';
+const commit = `${git('rev-parse', '--short', 'HEAD')}${dirty}`;
+const previous = readRun(DATA, branch);
 
 rmSync(OUTPUT, { recursive: true, force: true });
 mkdirSync(OUTPUT, { recursive: true });
@@ -110,7 +120,7 @@ const SCREENS = [
   },
 ];
 
-const candidates = [];
+const run = { when: new Date().toISOString().slice(0, 16), commit, scopes: [], findings: [] };
 const problems = [];
 
 // A picture of a page that is still loading proves nothing: wait until the requests have stopped
@@ -122,7 +132,9 @@ async function filled(page) {
 }
 
 // One picture of the window, then one per further page of the scrolling main column (4 at most).
-async function capture(page, file) {
+// look() reads the findings of what each picture shows.
+async function capture(page, file, look) {
+  await look();
   await page.screenshot({ path: `${file}.png` });
   for (let n = 2; n <= 5; n += 1) {
     const moved = await page.evaluate(() => {
@@ -132,6 +144,7 @@ async function capture(page, file) {
       return true;
     });
     if (!moved) return;
+    await look();
     await page.screenshot({ path: `${file}-${n}.png` });
   }
 }
@@ -160,13 +173,19 @@ async function shoot(own, window, state, screen) {
         await filled(page);
       }
     }
-    for (const found of await inner.evaluate(findCandidates)) {
-      candidates.push({ window: window.name, screen: screen.name, state, ...found });
-    }
+    const where = { window: window.name, screen: screen.name, state };
+    const found = [];
+    const look = async () => {
+      for (const one of await inner.evaluate(findCandidates)) found.push({ ...where, ...one });
+    };
     // A layer over the page (drawer, menu) is one picture: the page behind it stays put.
-    if (element) await element.screenshot({ path: `${file}.png` });
-    else if (screen.single) await page.screenshot({ path: `${file}.png` });
-    else await capture(page, file);
+    if (element || screen.single) {
+      await look();
+      await (element ?? page).screenshot({ path: `${file}.png` });
+    } else await capture(page, file, look);
+    // Only a screen that was taken counts in the comparison.
+    run.scopes.push(scopeOf(where));
+    run.findings.push(...found);
     // The site remembers an open drawer: the next screen starts with it closed.
     await page.evaluate(() => localStorage.setItem('se.chatDrawer.open', 'false'));
     console.log(`[pictures] ${label}`);
@@ -221,9 +240,11 @@ await round(() => [{ name: 'home-planned', url: '/' }]);
 await stage.endNext();
 await round(() => [{ name: 'home-planned-long', url: '/' }]);
 
-writeFileSync(path.join(OUTPUT, 'candidates.json'), JSON.stringify(candidates, null, 2));
 await stage.close();
 await browser.close();
-console.log(`[pictures] done: ${OUTPUT}, ${candidates.length} candidates`);
+const result = compare(previous, run);
+writeRun(DATA, branch, carryOver(previous, run));
+console.log(report(previous, result));
+console.log(`[pictures] done: ${OUTPUT}, ${result.new.length} new findings`);
 for (const problem of problems) console.log(`[pictures] NOT TAKEN ${problem}`);
-process.exit(problems.length ? 1 : 0);
+process.exit(problems.length || result.new.length ? 1 : 0);

@@ -366,13 +366,36 @@ to screens containing one of them (`node scripts/pictures/shoot.mjs embed home-p
 Touches: deletes `data/pictures-demo` and the last run's `reports/pictures`; ports 3801 (API), 5381
 (pages) and 7885 (LiveKit). The dev site on 5380 may stay up.
 Takes: about 15 minutes.
-Output: `reports/pictures/<window>/<screen>-<state>[-n].png` (git-ignored, never committed) and
-`candidates.json` beside them: text that is cut and boxes that scroll, as hints. The pictures are
-looked at one by one at full size; the list of hints does not replace that.
+Output: `reports/pictures/<window>/<screen>-<state>[-n].png` (git-ignored, never committed) and, at
+the end of the log, the comparison below. The pictures are looked at one by one at full size; the
+table does not replace that.
 Afterwards: stop the demo task (by its task id); all three ports are then free.
 On failure: a `NOT TAKEN` line names the screen. The demo site is seeded once: restart it before
 a second run.
 Verified: 2026-12-13.
+
+### Compared with the previous run
+
+Every picture run is compared with the previous run of the same branch (decided 2026-12-13: a
+repair must not create a new fault). The run collects findings in the page (`candidates.mjs`): text
+under 14px, text or a control lying under another one, cut text, boxes that scroll. It prints a
+NEW / GONE / STAYED table per screen, sign-in state and window, the counts by kind (text size,
+overlap, cut, scroll, other) and each NEW and GONE finding, and it **exits non-zero on a NEW
+finding**. FIRST counts screens the branch never pictured before.
+
+- A finding is the same across runs by screen, sign-in state, window, kind and the element's stable
+  selector, never by pixel values (`findings.mjs`, tests in `server/test/pictureFindings.test.js`).
+- The data lies in `reports/pictures-data/findings-<branch>.json` (git-ignored). Do not delete it
+  with the pictures. A run limited by names compares only the screens it took and keeps the rest.
+- A NEW finding counts as caused by a change since that run (the table names its commit; "+"
+  marks a tree with uncommitted changes). Name the commit and line and rework that change so that
+  both the old and the new fault are fixed: no second patch on top.
+- The report of every run that can alter a screen carries the table, the causes of the NEW findings
+  and the counts by kind.
+- The owner tests only a state whose last run has no NEW finding and no known fault at the owner's
+  windows.
+- A list of hints, never a verdict: it cannot tell intent (a wanted ellipsis, a wanted scrolling
+  list), and it does not see what only a person sees.
 
 ### Where the website's parts stop shrinking or growing
 

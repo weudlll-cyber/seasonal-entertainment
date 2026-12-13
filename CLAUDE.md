@@ -89,6 +89,13 @@ The rule of seasonal-kit DECISIONS K172 for the website (decided 2026-12-12). Ho
   in the check sheet). A rule without a stop point is a defect of the rule.
 - Only the last run's pictures are kept: a new run deletes the earlier ones, on the owner's disk
   and on GitHub. Pictures are never committed.
+- A repair must not create a new fault (decided 2026-12-13). Every picture run is compared with the
+  previous run of the same branch; a NEW finding counts as caused by a change since that run: name
+  the commit and line and rework that change so that both the old and the new fault are fixed, with
+  no second patch on top. The report of every run that can alter a screen carries the NEW / GONE /
+  STAYED table, the causes of the NEW findings and the counts by kind. The owner tests only a state
+  whose last run has no NEW finding and no known fault at the owner's windows. How:
+  [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md), "Compared with the previous run".
 - Long sweeps run only at night, never as the daytime proof.
 - A docs-only change, or one that cannot alter a screen, needs no pictures; the report says why.
 
