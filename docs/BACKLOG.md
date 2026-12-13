@@ -9,12 +9,7 @@ entry waits for.
 
 ### For the next order
 
-Seen in the pictures of `fix/chat-home-rest` (2026-12-13):
-
-- **In-game call picture with speaker tiles** — in the 338 x 190 frame of `/embed/call/<id>` the
-  view's controls lie over the speakers' tiles and names, and the grid is higher than the frame,
-  so it scrolls. The controls over the picture are the view's design
-  (docs/GAME-INTEGRATION.md, section 9), which suits a video, not audio-only tiles.
+Nothing open.
 
 ### Needs the owner's decision
 
@@ -147,6 +142,8 @@ Seen in the pictures of `fix/chat-home-rest` (2026-12-13):
 
 ## PART TWO — closed
 
+- **Call picture, Community box, chat button** — on `fix/call-picture-home` (2026-12-13):
+  - In-game call picture: the view's controls have a row of their own above the stage, so none lies over a tile or a name; each row of speaker tiles is as high as the room left, so tiles show whole, and more scroll with a visible scrollbar. With a spotlight or a shared screen only that one shows.
 - **What the filled-state check left** — on `fix/chat-home-rest` (2026-12-13):
   - The "New messages" button (and "Back to latest") stands in its own place between the list and the message field; the list's 8rem floor is now the list with its button.
   - Private, low and embedded chat views: names in the conversation list, the member search and a conversation's header wrap to two lines; a game strip's messages wrap to two lines, only whole ones showing; the channel picker writes its choice on two lines; the call strip's name takes two.

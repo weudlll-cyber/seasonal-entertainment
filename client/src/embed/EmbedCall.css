@@ -3,11 +3,12 @@
    Path:        client/src/embed/EmbedCall.css
    Project:     Seasonal Entertainment
    Description: The call view inside a game (/embed/call/<id>, EmbedCallView.jsx;
-                docs/GAME-INTEGRATION.md section 9): it fills its frame. The picture is the
-                call page's stage, letterboxed 16:9 on black, without the stage's own chips and
-                full-screen button (its controls sit over it here: top row, the Listen pill in
-                the middle, bottom row; a dark translucent backing keeps text and icons at
-                4.5:1). The collapsed 48 px column, the phone's 48 px strip and the low row of
+                docs/GAME-INTEGRATION.md section 9): it fills its frame. The picture is
+                letterboxed 16:9 on black: a row of the view's controls, below it the call
+                page's stage without its own chips and full-screen button, each row of tiles as
+                high as the room left, so no control lies over a tile or a name. Before
+                listening, the Listen pill and the call's state stand in the middle (a dark
+                translucent backing keeps text at 4.5:1). The collapsed 48 px column, the phone's 48 px strip and the low row of
                 a desktop's docked strip. Every control is 44 px. Tokens only, so both themes
                 work.
    ============================================================ */
@@ -58,7 +59,7 @@
   box-shadow: 0 0 0 3px var(--color-accent);
 }
 
-/* The picture: 16:9 inside the frame, letterboxed, the controls over it. */
+/* The picture: 16:9 inside the frame, letterboxed, the controls in a row above the stage. */
 .embed-call--picture {
   display: grid;
   place-items: center;
@@ -67,14 +68,16 @@
 
 .embed-call__picture {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: min(100vw, calc(100vh * 16 / 9));
   aspect-ratio: 16 / 9;
   background: var(--color-surface-2);
 }
 
 .embed-call__picture > .stage {
-  position: absolute;
-  inset: 0;
+  flex: 1 1 0;
+  grid-template-rows: minmax(0, 1fr);
   border-radius: 0;
 }
 
@@ -84,31 +87,50 @@
   display: none;
 }
 
-.embed-call__top,
-.embed-call__bottom {
-  position: absolute;
-  right: 8px;
-  left: 8px;
-  display: flex;
-  gap: 8px;
-  align-items: center;
+/* Each row of tiles is the room left, so a tile always shows whole; with more rows the grid
+   scrolls from tile to tile and its scrollbar says so. Spacing in px: the frame is small. */
+.embed-call__picture .stage-grid {
+  grid-auto-rows: 100%;
+  align-content: start;
+  gap: 4px;
+  padding: 4px;
+  overflow-y: auto;
+  scroll-padding: 4px;
+  scroll-snap-type: y mandatory;
+  scrollbar-color: var(--color-text-muted) transparent;
+  scrollbar-width: thin;
 }
 
+.embed-call__picture .speaker-tile {
+  scroll-snap-align: start;
+  padding: 4px;
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+/* The view's controls: the Recording mark at the start, the buttons at the end. */
 .embed-call__top {
-  top: 8px;
-}
-
-.embed-call__bottom {
-  bottom: 8px;
+  display: flex;
+  flex: none;
+  gap: 8px;
   justify-content: flex-end;
+  align-items: center;
+  padding: 4px 8px;
 }
 
 .embed-call__top .call-recording-mark {
-  margin: 0;
+  margin: 0 auto 0 0;
 }
 
-.embed-call__gap {
-  flex: 1;
+/* A narrow picture has room for the mark's sign only; its words stay for a screen reader. */
+@media (max-width: 319.98px) {
+  .embed-call__mark-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 .embed-call__middle {

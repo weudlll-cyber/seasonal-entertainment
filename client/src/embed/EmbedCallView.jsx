@@ -4,9 +4,10 @@
 // Project:     Seasonal Entertainment
 // Description: What the call view inside a game shows (EmbedCallPage.jsx holds its state;
 //              docs/GAME-INTEGRATION.md section 9). Four forms by the frame's size
-//              (callView.js formOf): the 16:9 picture (the call page's Stage, letterboxed, with
-//              the controls over it: the Recording mark top left, Open the call page and Collapse
-//              top right, Listen in the middle, Mute and Leave bottom right, all 44 px); the
+//              (callView.js formOf): the 16:9 picture (letterboxed: a row of controls — the
+//              Recording mark, Mute or Listen again, Leave, Open the call page, Collapse, all
+//              44 px — above the call page's Stage, so nothing lies over a tile or a name; while
+//              not listening, Listen and the call's state in the middle); the
 //              48 px column (LIVE and recording marks, Listen or Mute with a ring while someone
 //              on the stage talks, Expand); the phone's 48 px strip (the same, with the name of
 //              who speaks); the low row of a desktop's 100 px docked strip (the marks over the
@@ -147,6 +148,21 @@ export default function EmbedCallView({
   if (form === 'picture') {
     content = (
       <div className="embed-call__picture">
+        <div className="embed-call__top">
+          {recording && (
+            <span className="call-recording-mark" role="status">
+              <Icon name="record" size={16} />
+              <span className="embed-call__mark-words">
+                {recordingLabel(recordingState, 'Recording')}
+              </span>
+            </span>
+          )}
+          {joined && listenOrMute}
+          {leave}
+          <OpenCallPage id={id} />
+          <ViewButton icon="shrink" label="Collapse" onClick={() => onCollapse(true)} />
+        </div>
+        {joined && <FormMessage error={live.error} />}
         {joined && visible && (
           <Stage
             speakers={speakers}
@@ -155,37 +171,23 @@ export default function EmbedCallView({
             talking={live.activeSpeakers}
             me={live.people.find((p) => p.isLocal)}
             tileMenu={NO_MENU}
+            fit
           />
         )}
-        <div className="embed-call__top">
-          {recording && (
-            <span className="call-recording-mark" role="status">
-              <Icon name="record" size={16} />
-              {recordingLabel(recordingState, 'Recording')}
-            </span>
-          )}
-          <span className="embed-call__gap" />
-          <OpenCallPage id={id} />
-          <ViewButton icon="shrink" label="Collapse" onClick={() => onCollapse(true)} />
-        </div>
-        <div className="embed-call__middle">
-          {canListen && (
-            <button type="button" className="button embed-call__listen" onClick={onListen}>
-              <Icon name="volume" size={20} /> Listen
-            </button>
-          )}
-          {elsewhere && (
-            <p>
-              <strong>{call?.title}</strong>
-            </p>
-          )}
-          {text && <p role="status">{text}</p>}
-          <FormMessage error={live.error} />
-        </div>
-        {joined && (
-          <div className="embed-call__bottom">
-            {!blocked && listenOrMute}
-            {leave}
+        {(!joined || text) && (
+          <div className="embed-call__middle">
+            {canListen && (
+              <button type="button" className="button embed-call__listen" onClick={onListen}>
+                <Icon name="volume" size={20} /> Listen
+              </button>
+            )}
+            {elsewhere && (
+              <p>
+                <strong>{call?.title}</strong>
+              </p>
+            )}
+            {text && <p role="status">{text}</p>}
+            {!joined && <FormMessage error={live.error} />}
           </div>
         )}
       </div>
