@@ -367,9 +367,17 @@
   }
 
   /* Half a phone is too narrow for their text: each takes the whole width. */
-  .home__next-call,
+  .home__grid .home__next-call,
   .home__grid .home__fair {
     grid-column: span 2;
+  }
+
+  /* The page scrolls here, so no preview has to end early: the round's line and the community
+     messages show in full. */
+  .home__game .open-round,
+  .home__messages .two-lines {
+    -webkit-line-clamp: none;
+    line-clamp: none;
   }
 
   /* Still on the first content line with the phone's padding. */

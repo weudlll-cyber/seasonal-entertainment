@@ -14,6 +14,7 @@
 import { useRef } from 'react';
 import { Link } from 'react-router';
 import { QUARTERS } from '../brand/brand.js';
+import Breakable from '../components/Breakable.jsx';
 import { useRoomGlimpse } from '../chat/index.js';
 import { Wash } from './homeCards.jsx';
 import { useWholeItems } from './useWholeItems.js';
@@ -78,7 +79,10 @@ export default function CommunityCard({ now = Date.now }) {
                 {m.author.slice(0, 1).toUpperCase()}
               </span>
               <span className="two-lines" title={`${m.author}: ${glimpseText(m)}`}>
-                <strong>{m.author}</strong> <span className="home__said">{glimpseText(m)}</span>
+                <strong>
+                  <Breakable text={m.author} />
+                </strong>{' '}
+                <span className="home__said">{glimpseText(m)}</span>
               </span>
               <time dateTime={m.createdAt}>{time(m.createdAt)}</time>
             </li>
