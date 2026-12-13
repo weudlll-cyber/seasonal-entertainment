@@ -67,6 +67,23 @@ Output: the terminal; "found 0 vulnerabilities" when clean.
 On failure: fix what it lists in the same push (`npm audit fix`, or a pin in `overrides`).
 Verified: 2026-12-09.
 
+### Move to a new kit version
+
+Command: `sed -i "s/seasonal-kit#v<old>/seasonal-kit#v<new>/" client/package.json server/package.json`,
+then `npm install > reports/logs/npm-install.log 2>&1`.
+When: a task asks for another `@seasonal/kit` release; both workspaces pin it.
+Touches: the two package files, `package-lock.json`, `node_modules/`.
+Takes: a few minutes.
+Output: `git diff --stat` should show a few lines only.
+On failure: npm may replace the one shared copy (`node_modules/@seasonal/kit`) by two,
+`client/node_modules/` and `server/node_modules/`. Then take master's lockfile, change in it only
+the two specs, the kit entry's `version` and its `resolved` commit (`git ls-remote
+https://github.com/weudlll-cyber/seasonal-kit v<new>^{}`), and run `npm install` again. Then the
+figure tests: `npm test --workspace client -- --reporter=dot src/profiles
+src/calls/speakerFigure.test.jsx src/chat/chatFigure.test.jsx` and
+`npm test --workspace server -- --reporter=dot test/profileFigure.test.js test/profiles.test.js`.
+Verified: 2026-12-12 (v0.57.0 to v0.61.0).
+
 ### Coverage
 
 Command: `npm run test:coverage > reports/logs/coverage.log 2>&1`
@@ -290,10 +307,10 @@ Verified: 2026-12-09 (start page boxes filled: featured game, up next, poll, til
 ### Screenshots of all check sizes
 
 Command: `SE_E2E_DEV_PROXY_PORT=5391 npm run test:e2e -- client/e2e/layout.spec.js --reporter=dot > reports/logs/e2e-layout.log 2>&1`
-When: the owner wants to see a change. There is no screenshot script: write a throwaway
-Playwright script in the session's scratchpad (never in the repository) against a running demo
-site, or add `page.screenshot` to a local copy of the spec. The check sizes are phone 390 x 844
-and 360 x 740, desktop 1280 x 720, 1440 x 900 and 1920 x 1080 (`client/e2e/layout.spec.js`), each
+When: the owner wants to see one screen or window the picture set ("Pictures of the filled
+state", below) does not hold. Write a throwaway Playwright script in the session's scratchpad
+(never in the repository) against a running demo site, or add `page.screenshot` to a local copy of
+the spec. The check sizes are phone 390 x 844 and 360 x 740, desktop 1280 x 720, 1440 x 900 and 1920 x 1080 (`client/e2e/layout.spec.js`), each
 in the light and the dark theme.
 Touches: the demo folder or the test run's temporary folder.
 Takes: minutes.
@@ -331,6 +348,44 @@ screenshots are not kept after the merge).
 On failure: a sign-in screen means the state file is for another origin (log in through
 `http://localhost:5381`, not 127.0.0.1).
 Verified: 2026-12-10 (start page, pull request #127).
+
+## Pictures of the filled state
+
+The proof for a change that can alter a screen (CLAUDE.md, "How we check screens").
+
+### Taking the pictures
+
+Command: first `node scripts/pictures/demo.mjs > reports/logs/pictures-demo.log 2>&1` (in the
+background; it stays running), then `node scripts/pictures/shoot.mjs > reports/logs/pictures.log 2>&1`
+(in the background too: longer than the 10-minute limit of one foreground call).
+When: a change can alter a screen. The set covers 1280 x 630 and 1279 x 663 at 150 % and
+390 x 844, signed out and signed in, with made-up data (`scripts/pictures/seed.mjs`).
+Touches: deletes `data/pictures-demo` and the last run's `reports/pictures`; ports 3801 (API), 5381
+(pages) and 7885 (LiveKit). The dev site on 5380 may stay up.
+Takes: about 15 minutes.
+Output: `reports/pictures/<window>/<screen>-<state>[-n].png` (git-ignored, never committed) and
+`candidates.json` beside them: text that is cut and boxes that scroll, as hints. The pictures are
+looked at one by one at full size; the list of hints does not replace that.
+Afterwards: stop the demo task (by its task id); all three ports are then free.
+On failure: a `NOT TAKEN` line names the screen. The demo site is seeded once: restart it before
+a second run.
+Verified: 2026-12-13.
+
+### Where the website's parts stop shrinking or growing
+
+Each rule that lets a part shrink or grow, and where it stops. Look at these in the pictures.
+
+| Part                                             | Shrinks or grows           | Stops at                                                                                          |
+| ------------------------------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------- |
+| Left menu (`SidebarCompact.css`)                 | labels give way            | 248px from 75rem of width; icons only (6rem) from 760px; under 760px a drawer                     |
+| Start page spacing (`LandingPage.css`, --home-*) | with the window, both ways | full from 1280 x 720; 6px / 6px / 4px, sides 12px, at 1024 x 600 and below; no text or control    |
+| Start page banner (`homeBanner.css`)             | with the window            | 96 to 160px high, never below its content                                                         |
+| Banner title and subtitle (`homeBanner.css`)     | with the window            | at most 4.75rem and 1.875rem; **no least size**: the 7vh and 3vh terms keep shrinking (a finding) |
+| Start page price (`priceTiles.css`)              | with the width             | 1.25 to 1.75rem                                                                                   |
+| Chat drawer (`ChatDrawer.css`)                   | with the window            | 400px wide, the full width under 760px; its height is the window's, the message list takes what   |
+|                                                  |                            | is left, with **no least height** (a finding)                                                     |
+| Chat page's room list (`ChatPanelVariants.css`)  | with the width             | 15 to 18rem                                                                                       |
+| Embedded strip's composer (`ChatLow.css`)        | with the width             | 164 to 384px                                                                                      |
 
 ## The full checks
 
