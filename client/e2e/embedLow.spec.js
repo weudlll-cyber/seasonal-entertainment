@@ -20,7 +20,7 @@ import axe from 'axe-core';
 import { ADMIN_STATE } from './adminState.js';
 import { frameView } from './embeddedCall.js';
 import { frameOf } from './frames.js';
-import { memberPage } from './members.js';
+import { addMember, memberPage } from './members.js';
 import { DEV_PROXY_URL } from './ports.js';
 
 // As callEmbed.spec.js: the fake media UI lets Chrome offer its real local addresses, which
@@ -339,6 +339,26 @@ test('the low chat and call fit a 100 px docked strip at 16 and 32 px', async ({
   await whole(newest);
   expect((await newest.boundingBox()).height).toBeLessThanOrEqual(2 * 18 + 2);
   await expect(newest).toHaveAttribute('title', new RegExp(`: ${long.trim()}$`));
+
+  // The longest name, with no place to wrap: it starts beside the figure, and the text still shows.
+  await addMember('M'.repeat(24));
+  const wide = (await memberPage(browser, 'M'.repeat(24))).page;
+  const named = await wide.request.post('/api/chat/rooms/general/messages', {
+    data: { body: 'still to be read' },
+    headers: { Origin: baseURL },
+  });
+  expect(named.status()).toBe(201);
+  const wideRow = rows.filter({ hasText: 'still to be read' });
+  await whole(wideRow);
+  const lines = await wideRow.evaluate((row) => {
+    const first = (part) => row.querySelector(part).getClientRects()[0];
+    return {
+      nameBeside: first('.chat-low-message__author').top < first('.author-figure').bottom,
+      textShows:
+        first('.chat-low-message__text').bottom <= row.getBoundingClientRect().bottom + 0.5,
+    };
+  });
+  expect(lines).toEqual({ nameBeside: true, textShows: true });
 
   // The picker by keyboard: two steps back from the input (past "Open the chat page"), and it
   // switches the room.

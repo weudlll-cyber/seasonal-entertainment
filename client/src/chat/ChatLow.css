@@ -82,6 +82,12 @@
   line-height: 0.875rem;
 }
 
+/* A long name starts beside the figure and runs on. Moved below it as one word, it would get one
+   line only, cut, and leave none for the text. */
+.se-chat.se-chat--low .chat-low-message__author {
+  word-break: break-all;
+}
+
 /* Room for one line only: one line, the rest in the tooltip. */
 @container chat-low (height < 2.25rem) {
   .se-chat.se-chat--low .chat-low-message__body {
