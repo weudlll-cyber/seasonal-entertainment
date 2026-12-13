@@ -14,7 +14,8 @@
 // Self-contained: the function is sent to the browser as source.
 export function findCandidates() {
   const CONTROL = 'button, a[href], input, select, textarea';
-  const LAYER = '[role="dialog"], [aria-modal="true"]';
+  // Layers meant to lie over the page: dialogs, the chat drawer, the phone's menu.
+  const LAYER = '[role="dialog"], [aria-modal="true"], .sidebar__panel';
   const found = [];
   // Stable across runs: the first class of up to four boxes (modifiers come after it), no
   // position among siblings, so like rows share one name.
@@ -29,10 +30,20 @@ export function findCandidates() {
   };
   const hasText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
   const isContent = (el) => hasText(el) || el.matches(`${CONTROL}, img, svg[role="img"]`);
-  // The part of a rectangle the window and every clipping box around the element show.
+  // What a box paints as a whole: a picture, a field, a background or a border.
+  const paintsBox = (el) => {
+    const { backgroundColor, backgroundImage, borderTopWidth } = getComputedStyle(el);
+    return (
+      el.matches('img, svg, input, textarea') ||
+      backgroundImage !== 'none' ||
+      !/^(transparent|rgba\(.*, 0\))$/.test(backgroundColor) ||
+      parseFloat(borderTopWidth) > 0
+    );
+  };
+  // The part of a rectangle the window and every clipping box from the element up show.
   const shown = (el, rect) => {
     let { left, top, right, bottom } = rect;
-    for (let at = el.parentElement; at; at = at.parentElement) {
+    for (let at = el; at; at = at.parentElement) {
       const { overflowX, overflowY } = getComputedStyle(at);
       if (overflowX === 'visible' && overflowY === 'visible') continue;
       const box = at.getBoundingClientRect();
@@ -48,11 +59,28 @@ export function findCandidates() {
       bottom: Math.min(bottom, innerHeight),
     };
   };
-  // The content lying over this element, asked at its middle and just inside its four edges. A
-  // dialog over the page is meant to cover it, except what floats there itself (position fixed).
+  // Where an element is seen: its box if it paints one, else its lines of text and pictures (a
+  // link's invisible tap area around its words is not seen).
+  const seen = (el) => {
+    if (paintsBox(el)) return [...el.getClientRects()].map((rect) => shown(el, rect));
+    const rects = [];
+    for (const child of el.childNodes) {
+      if (child.nodeType === 1) rects.push(...seen(child));
+      else if (child.nodeType === 3 && child.textContent.trim()) {
+        const range = document.createRange();
+        range.selectNodeContents(child);
+        rects.push(...[...range.getClientRects()].map((rect) => shown(el, rect)));
+      }
+    }
+    return rects;
+  };
+  const holds = ({ left, top, right, bottom }, x, y) =>
+    x >= left && x <= right && y >= top && y <= bottom;
+  // What is seen lying over this element, asked at the middle and just inside the four edges of
+  // each of its seen parts. A layer over the page is meant to cover it, except what floats there
+  // itself (position fixed).
   const covering = (el) => {
-    for (const rect of el.getClientRects()) {
-      const { left, top, right, bottom } = shown(el, rect);
+    for (const { left, top, right, bottom } of seen(el)) {
       if (right - left < 6 || bottom - top < 6) continue;
       const x = (left + right) / 2;
       const y = (top + bottom) / 2;
@@ -66,10 +94,13 @@ export function findCandidates() {
       for (const [px, py] of points) {
         const hit = document.elementFromPoint(px, py);
         if (!hit || el.contains(hit) || hit.contains(el)) continue;
+        // The menu's backdrop covers everything on purpose.
+        if (hit.matches('.sidebar__backdrop')) continue;
         const over = hit.closest(CONTROL) ?? hit;
         const layer = hit.closest(LAYER);
         if (layer && !layer.contains(el) && getComputedStyle(el).position !== 'fixed') continue;
-        if (isContent(over) || (layer && !layer.contains(el))) return over;
+        if (getComputedStyle(hit).opacity === '0') continue;
+        if (seen(over).some((rect) => holds(rect, px, py))) return over;
       }
     }
     return null;

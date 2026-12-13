@@ -208,6 +208,8 @@ async function contextFor(window, state) {
       isMobile: Boolean(window.phone),
       hasTouch: Boolean(window.phone),
     });
+    // Other projects run on this machine: the dev server can take more than the 30 s default.
+    own.setDefaultTimeout(90_000);
     if (state === 'member') await logIn(own, VIEWER);
     contexts.set(key, own);
   }
