@@ -22,6 +22,7 @@ import { findCandidates } from './candidates.mjs';
 import * as chat from './chatViews.mjs';
 import { embedViews, frameIn } from './embedViews.mjs';
 import { carryOver, compare, readRun, report, scopeOf, writeRun } from './findings.mjs';
+import { watchRequests } from './requests.mjs';
 import { joinCall } from './stage.mjs';
 import { seed } from './seed.mjs';
 import { DATA, MEMBERS, ORIGIN, OUTPUT, VIEWER, WINDOWS } from './settings.mjs';
@@ -124,17 +125,23 @@ const SCREENS = [
 const run = { when: new Date().toISOString().slice(0, 16), commit, scopes: [], findings: [] };
 const problems = [];
 
-// A picture of a page that is still loading proves nothing: wait until the requests have stopped
-// and a call has been joined, then give the last layout a moment.
-async function filled(page) {
+// A picture of a page that is still loading proves nothing: wait until every request has been
+// answered (requests.mjs) and a call has been joined, then give the last layout a moment.
+async function filled(page, answered) {
   await page.waitForLoadState('networkidle');
-  // The featured game stays on its first slide: a rotating one gives each run other findings.
-  await page
-    .getByRole('button', { name: 'Pause rotation' })
-    .click({ timeout: 500 })
-    .catch(() => {});
+  await answered();
+  // The featured game stands on its first slide: a rotating one gives each run other findings.
+  // Paused first, then back to the first: on a slow run it has turned before the pause.
+  for (const control of [
+    page.getByRole('button', { name: 'Pause rotation' }),
+    page.locator('.home__game-dot').first(),
+  ]) {
+    await control.click({ timeout: 500 }).catch(() => {});
+  }
   await page.getByText(/^Joining/).waitFor({ state: 'hidden' });
   await page.waitForTimeout(2500);
+  // What the last step asked for in the meantime.
+  await answered();
 }
 
 // One picture of the window, then one per further page of the scrolling main column (4 at most).
@@ -164,6 +171,7 @@ async function shoot(own, window, state, screen) {
   const label = `${window.name} ${screen.name} ${state}`;
   const page = await own.newPage();
   const file = path.join(OUTPUT, window.name, `${screen.name}-${state}`);
+  const answered = watchRequests(page);
   try {
     let inner = page;
     let element = null;
@@ -171,12 +179,13 @@ async function shoot(own, window, state, screen) {
       ({ element, frame: inner } = await frameIn(page, screen));
       if (screen.inside) await screen.inside(inner);
       await page.waitForTimeout(2500);
+      await answered();
     } else {
       await page.goto(screen.url);
-      await filled(page);
+      await filled(page, answered);
       if (screen.open) {
         await screen.open(page);
-        await filled(page);
+        await filled(page, answered);
       }
     }
     const where = { window: window.name, screen: screen.name, state };
