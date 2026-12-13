@@ -376,8 +376,9 @@
      messages show in full. */
   .home__game .open-round,
   .home__messages .two-lines {
-    -webkit-line-clamp: none;
-    line-clamp: none;
+    /* A plain block ends the clamp; the clamp's box without a limit loses the spaces between
+       its parts. */
+    display: block;
   }
 
   /* Still on the first content line with the phone's padding. */
