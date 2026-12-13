@@ -221,7 +221,7 @@ export function callRoutes(db, config, service, chat, wentLive) {
       const callId = createCall(db, input, req.user.id);
       const room = chat.rooms.createUnlisted({
         slug: callRoomSlug(callId),
-        name: `Call: ${input.title}`.slice(0, 40),
+        name: `Call: ${input.title}`,
         readAccess: level,
         writeAccess: level,
         guestWritable: !input.teamOnly && Boolean(general?.guestWritable),

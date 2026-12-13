@@ -3,7 +3,7 @@
    Path:        client/src/calls/audience.css
    Project:     Seasonal Entertainment
    Description: The listener panel (Audience.jsx, design "Community Call – Bühne"): collapsed
-                one row of chips with "+N", expanded the search (the shared .search-input look)
+                the raised hands and a few more (wrapping, never cut) with "+N", expanded the search (the shared .search-input look)
                 and the whole list scrolling inside a capped height; chips — initial circle and
                 name, raised hands marked in autumn orange, guest tags, a compact Invite button
                 inside the chip. Tokens only: both themes.
@@ -59,15 +59,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/* Collapsed: one row; raised hands that do not fit scroll sideways, never hidden. One row
-   can never need a vertical scrollbar, so that axis is closed (overflow-x: auto alone would
-   make the other axis auto too). */
-.audience:not(.audience--expanded) .audience__list {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
 }
 
 .audience-chip {
@@ -130,10 +121,7 @@
 }
 
 .audience-chip__name {
-  overflow: hidden;
   max-width: 12rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .audience-chip__hand {

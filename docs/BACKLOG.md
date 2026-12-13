@@ -76,22 +76,16 @@ Windows: **desktop** = 1280 x 630 and 1279 x 663 at 150 %; **phone** = 390 x 844
 
 | #   | Screen                   | Window     | What the pictures show                                                                                            | Where                                                                                            |
 | --- | ------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 1   | Live call                | phone      | The speaker tiles lie on top of each other: only hair and hats show, names and microphones are hidden. Worst.     | `client/src/calls/stage.css:45`, `stage.css:12`, `speakerTile.css:32`                            |
-| 2   | Calls list               | phone      | The "Open <long title>" button is drawn broken, as an inline pill over several lines.                             | `client/src/calls/CallCard.jsx:56`, `client/src/styles/forms.css:128`                            |
 | 3   | Home                     | desktop    | The page does not fit: it scrolls, and Community, Live now and Fair price are cut at the bottom (Disclaimer too). | `docs/DESIGN.md:266` (fits from 1024 x 600), `client/src/pages/LandingPage.css`                  |
 | 4   | Chat drawer, chat page   | phone      | The "…" button lies over message text and over the time.                                                          | `client/src/chat/ChatMessage.css:70`                                                             |
 | 5   | Chat drawer, chat page   | all        | A 24-character name runs off the right edge and pushes the time to its own line.                                  | `client/src/chat/ChatMessage.css:21`                                                             |
 | 6   | Prices, fair price table | phone      | Cut at the right: the Price column reads "und", Rank is hidden, nothing says it scrolls.                          | `client/src/prices/prices.css:276`                                                               |
 | 7   | Calls list               | 1280 x 630 | The floating chat button covers description text.                                                                 | `client/src/app/ChatDrawer.css:11`                                                               |
-| 8   | Live call                | desktop    | The chat's collapse button lies over the top of the message list; a member's message field is very narrow.        | `client/src/calls/callPage.css:83`                                                               |
-| 9   | Live call                | desktop    | Speaker and listener names are cut with "…".                                                                      | `client/src/calls/speakerTile.css:70`, `audience.css:135`                                        |
-| 10  | Live call chat           | all        | The chat's title is cut after 40 characters, without "…".                                                         | `server/src/calls/routes.js:224`                                                                 |
 | 11  | Home                     | all        | "Up next" titles, the round line, "Live now" and Community rows are cut; a long name leaves no message text.      | `client/src/pages/homeEvents.css:49`, `games/openRounds.css:13`, `homeBottomRow.css:131`, `:186` |
 | 12  | Home                     | phone      | "7 online" and "Open the chat" wrap to two lines; the Fair price box is very narrow.                              | `client/src/pages/homeBottomRow.css:101`                                                         |
 | 13  | Games                    | phone      | The round's start line is cut with "…".                                                                           | `client/src/games/openRounds.css:13`                                                             |
 | 14  | Sidebar account card     | desktop    | A long user name is cut with "…".                                                                                 | `client/src/app/AccountCard.css:48`                                                              |
 | 15  | Profile, Account         | phone      | A long user name breaks inside the word, an email address inside the domain.                                      | `client/src/profiles/profile.css:24`, `client/src/pages/AccountPage.css:30`                      |
-| 16  | Start here               | phone      | A long "next call" button becomes a large oval.                                                                   | `client/src/pages/StartPage.jsx:50`                                                              |
 | 17  | Chat page, room tabs     | phone      | A room name is cut at the edge of the row (the row scrolls).                                                      | `client/src/chat/ChatPanelVariants.css:54`                                                       |
 
 Two rules shrink a part and state no stop point, which "How we check screens" calls a defect of
@@ -176,6 +170,9 @@ profile and start on desktop.
   restore runs in the Linux container and is not affected; listed only.
 
 ## PART TWO — closed
+
+- **Findings of the first filled-state check** — fixed on `fix/filled-state` (2026-12-13):
+  - Calls and buttons (1, 2, 8, 9, 10, 16): the speaker tiles are as high as their content and stand two side by side on a phone; a link button is one box and a wrapped label a rounded box, not an oval; the call chat's title ends before its collapse button and its field takes its own line; speaker and listener names wrap to two lines; a new call's chat room carries the whole call title.
 
 - **Flaky client tests under load** — closed by `chore/clean-up-2026-12-12` (2026-12-12). Ten
   runs of the whole client suite on `master` before: `deviceHandover.test.jsx` red in 6,

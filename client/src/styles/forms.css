@@ -124,18 +124,26 @@
   font: inherit;
 }
 
-/* The primary button: a solid pill (dark on light, light on dark). */
+/* The primary button: a solid pill (dark on light, light on dark). The corners are half the
+   least height, so one line is a pill and a wrapped label a rounded box, never an oval. */
 .button {
   min-height: var(--hit-target);
   font: inherit;
   font-weight: var(--font-weight-strong);
   padding: var(--space-1) 1.25rem;
   border: 1px solid var(--color-solid);
-  border-radius: var(--radius-pill);
+  border-radius: calc(var(--hit-target) / 2);
   background: var(--color-solid);
   color: var(--color-on-solid);
   cursor: pointer;
   justify-self: start;
+}
+
+/* A link drawn as a button is one box, however many lines its label takes. */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
 }
 
 /* A light pill for secondary actions next to a main one. */
