@@ -144,6 +144,7 @@ Nothing open.
 
 - **Call picture, Community box, chat button** — on `fix/call-picture-home` (2026-12-13):
   - In-game call picture: the view's controls have a row of their own above the stage, so none lies over a tile or a name; each row of speaker tiles is as high as the room left, so tiles show whole, and more scroll with a visible scrollbar. With a spotlight or a shared screen only that one shows.
+  - Home, Community box: the messages that fit whole start at the top; the hidden older ones take no room, so no gap stands above a single message.
 - **What the filled-state check left** — on `fix/chat-home-rest` (2026-12-13):
   - The "New messages" button (and "Back to latest") stands in its own place between the list and the message field; the list's 8rem floor is now the list with its button.
   - Private, low and embedded chat views: names in the conversation list, the member search and a conversation's header wrap to two lines; a game strip's messages wrap to two lines, only whole ones showing; the channel picker writes its choice on two lines; the call strip's name takes two.

@@ -301,7 +301,8 @@ bar shows exactly where the home cannot fit, which says that it scrolls.
 - The **chat button** has room of its own (`Layout.css`): from 760px a strip at the window's
   right, the button at its foot; below, a place in the top bar.
 - **Community** shows only the messages that fit whole, the newest first to keep
-  (`components/useWholeItems.js`). Below 600px, where the page scrolls, the featured game's round line and
+  (`components/useWholeItems.js`); they start at the top of their room, and a hidden older one takes none
+  of it (2026-12-13). Below 600px, where the page scrolls, the featured game's round line and
   the community messages show in full.
 - The **call page's title** takes at most two lines, so a long one leaves the speakers their room
   on a phone; there the stage scrolls when not every speaker fits.
