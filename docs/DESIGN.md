@@ -362,7 +362,9 @@ minimum window:
   scrolls).
 - **A narrow Fair price box** (one column of a 1280px window, beside Next call) drops its four
   marks and takes the title on one line; its text wrapped so far that the Disclaimer link was
-  cut.
+  cut. Its text is 14px at line-height 1.3, as the date in Next call: where a wider system font
+  wraps it to three lines (Linux), at full size it made the page too high for a 150 % window
+  (2026-12-13).
 
 `client/e2e/layout.spec.js` checks this at 1200 x 650, 1366 x 768 and 1500 x 940 (no box cut, no
 price under its mark, the admin's sidebar without a scrollbar), with the widest prices on the
