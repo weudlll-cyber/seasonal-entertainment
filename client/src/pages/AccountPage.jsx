@@ -19,6 +19,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { roleName } from '../app/AccountCard.jsx';
+import Breakable from '../components/Breakable.jsx';
 import DeleteAccountForm from '../components/DeleteAccountForm.jsx';
 import Disclosure from '../components/Disclosure.jsx';
 import PrivacySettings from '../components/PrivacySettings.jsx';
@@ -118,11 +119,15 @@ export default function AccountPage() {
       <div className="account-summary card">
         <dl className="details">
           <dt>Username</dt>
-          <dd>{user.username}</dd>
+          <dd>
+            <Breakable text={user.username} />
+          </dd>
           <dt>Role</dt>
           <dd>{roleName(user.role)}</dd>
           <dt>Email</dt>
-          <dd>{user.email ?? 'none (signed up with Discord)'}</dd>
+          <dd>
+            <Breakable text={user.email ?? 'none (signed up with Discord)'} />
+          </dd>
         </dl>
         <button className="button button--secondary" type="button" onClick={onLogout}>
           Log out

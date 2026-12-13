@@ -74,16 +74,12 @@ The first run of "How we check screens" (CLAUDE.md), 2026-12-13, on the screens 
 titles and texts. Nothing was fixed with the check; each entry waits for the owner to choose.
 Windows: **desktop** = 1280 x 630 and 1279 x 663 at 150 %; **phone** = 390 x 844.
 
-| #   | Screen                   | Window     | What the pictures show                                                                                            | Where                                                                                            |
-| --- | ------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 3   | Home                     | desktop    | The page does not fit: it scrolls, and Community, Live now and Fair price are cut at the bottom (Disclaimer too). | `docs/DESIGN.md:266` (fits from 1024 x 600), `client/src/pages/LandingPage.css`                  |
-| 6   | Prices, fair price table | phone      | Cut at the right: the Price column reads "und", Rank is hidden, nothing says it scrolls.                          | `client/src/prices/prices.css:276`                                                               |
-| 7   | Calls list               | 1280 x 630 | The floating chat button covers description text.                                                                 | `client/src/app/ChatDrawer.css:11`                                                               |
-| 11  | Home                     | all        | "Up next" titles, the round line, "Live now" and Community rows are cut; a long name leaves no message text.      | `client/src/pages/homeEvents.css:49`, `games/openRounds.css:13`, `homeBottomRow.css:131`, `:186` |
-| 12  | Home                     | phone      | "7 online" and "Open the chat" wrap to two lines; the Fair price box is very narrow.                              | `client/src/pages/homeBottomRow.css:101`                                                         |
-| 13  | Games                    | phone      | The round's start line is cut with "…".                                                                           | `client/src/games/openRounds.css:13`                                                             |
-| 14  | Sidebar account card     | desktop    | A long user name is cut with "…".                                                                                 | `client/src/app/AccountCard.css:48`                                                              |
-| 15  | Profile, Account         | phone      | A long user name breaks inside the word, an email address inside the domain.                                      | `client/src/profiles/profile.css:24`, `client/src/pages/AccountPage.css:30`                      |
+| #   | Screen     | Window     | What the pictures show                                                                                            | Where                                                                                            |
+| --- | ---------- | ---------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 3   | Home       | desktop    | The page does not fit: it scrolls, and Community, Live now and Fair price are cut at the bottom (Disclaimer too). | `docs/DESIGN.md:266` (fits from 1024 x 600), `client/src/pages/LandingPage.css`                  |
+| 7   | Calls list | 1280 x 630 | The floating chat button covers description text.                                                                 | `client/src/app/ChatDrawer.css:11`                                                               |
+| 11  | Home       | all        | "Up next" titles, the round line, "Live now" and Community rows are cut; a long name leaves no message text.      | `client/src/pages/homeEvents.css:49`, `games/openRounds.css:13`, `homeBottomRow.css:131`, `:186` |
+| 12  | Home       | phone      | "7 online" and "Open the chat" wrap to two lines; the Fair price box is very narrow.                              | `client/src/pages/homeBottomRow.css:101`                                                         |
 
 Two rules shrink a part and state no stop point, which "How we check screens" calls a defect of
 the rule:
@@ -171,6 +167,7 @@ profile and start on desktop.
 - **Findings of the first filled-state check** — fixed on `fix/filled-state` (2026-12-13):
   - Calls and buttons (1, 2, 8, 9, 10, 16): the speaker tiles are as high as their content and stand two side by side on a phone; a link button is one box and a wrapped label a rounded box, not an oval; the call chat's title ends before its collapse button and its field takes its own line; speaker and listener names wrap to two lines; a new call's chat room carries the whole call title.
   - Chat (4, 5, 17, and the planner's 18 and 19): the "…" button has its own room beside each message; a long name wraps; room names wrap instead of scrolling out of view; the chat page's title ends before its menu; the message list stops shrinking at 8rem (part of 20). The pinned bar did not overlap: the list below it is scrolled to its newest message, and its own scrollbar shows that (the pictures now show scrollbars).
+  - Prices, games, account (6, 13, 14, 15): the fair price table scrolls with a shade where columns are hidden; the round line and the sidebar's user name wrap to two lines; a long name or email address breaks at its "_", "." or before "@".
 
 - **Flaky client tests under load** — closed by `chore/clean-up-2026-12-12` (2026-12-12). Ten
   runs of the whole client suite on `master` before: `deviceHandover.test.jsx` red in 6,

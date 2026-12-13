@@ -32,32 +32,41 @@ export default function FairPriceTable({ actual, rates }) {
             A season mined at half the rate is worth twice as much: fair price = K ÷ mining rate,
             with K = average market price ÷ average of 1 ÷ mining rate over the priced seasons.
           </p>
-          <table className="fair-table">
-            <thead>
-              <tr>
-                <th scope="col">Season</th>
-                <th scope="col">Actual</th>
-                <th scope="col">Fair</th>
-                <th scope="col">Deviation</th>
-                <th scope="col">Price</th>
-                <th scope="col">Rank (vs. fair price)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.season}>
-                  <th scope="row">{nameOf[row.season]}</th>
-                  <td>{formatUsd(row.actual)}</td>
-                  <td>{formatUsd(row.fair)}</td>
-                  <td>{signed(row.deviation)}</td>
-                  <td className={row.underpriced ? 'price-change--up' : 'price-change--down'}>
-                    {row.underpriced ? 'underpriced' : 'overpriced'}
-                  </td>
-                  <td>{row.rank}</td>
+          {/* Wider than a phone: it scrolls sideways, with a shade where more is (base.css);
+              focusable, so the keyboard can scroll it. */}
+          <div
+            className="fair-table__scroll scroll-hint"
+            role="group"
+            aria-label="Fair price table"
+            tabIndex={0}
+          >
+            <table className="fair-table">
+              <thead>
+                <tr>
+                  <th scope="col">Season</th>
+                  <th scope="col">Actual</th>
+                  <th scope="col">Fair</th>
+                  <th scope="col">Deviation</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Rank (vs. fair price)</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.season}>
+                    <th scope="row">{nameOf[row.season]}</th>
+                    <td>{formatUsd(row.actual)}</td>
+                    <td>{formatUsd(row.fair)}</td>
+                    <td>{signed(row.deviation)}</td>
+                    <td className={row.underpriced ? 'price-change--up' : 'price-change--down'}>
+                      {row.underpriced ? 'underpriced' : 'overpriced'}
+                    </td>
+                    <td>{row.rank}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="not-advice">
             The rank only shows how far each price is below or above its calculated fair price.
             Information only — <Link to={DISCLAIMER_PATH}>not financial advice</Link>.

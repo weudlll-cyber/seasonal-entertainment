@@ -21,6 +21,7 @@ import { Link, useParams } from 'react-router';
 import { api } from '../api/http.js';
 import { formatDate } from '../app/dates.js';
 import { StepList, requestDirect } from '../chat/index.js';
+import Breakable from '../components/Breakable.jsx';
 import { FormMessage } from '../components/FormField.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import GameResults from './GameResults.jsx';
@@ -89,7 +90,9 @@ export default function MemberProfilePage() {
           decorative
         />
         <div>
-          <h1 id="member-name">{profile.username}</h1>
+          <h1 id="member-name">
+            <Breakable text={profile.username} />
+          </h1>
           {ROLE_LABEL[profile.role] && (
             <p className="member-profile__role">{ROLE_LABEL[profile.role]}</p>
           )}
