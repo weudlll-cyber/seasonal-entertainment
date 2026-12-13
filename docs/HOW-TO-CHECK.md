@@ -307,10 +307,10 @@ Verified: 2026-12-09 (start page boxes filled: featured game, up next, poll, til
 ### Screenshots of all check sizes
 
 Command: `SE_E2E_DEV_PROXY_PORT=5391 npm run test:e2e -- client/e2e/layout.spec.js --reporter=dot > reports/logs/e2e-layout.log 2>&1`
-When: the owner wants to see a change. There is no screenshot script: write a throwaway
-Playwright script in the session's scratchpad (never in the repository) against a running demo
-site, or add `page.screenshot` to a local copy of the spec. The check sizes are phone 390 x 844
-and 360 x 740, desktop 1280 x 720, 1440 x 900 and 1920 x 1080 (`client/e2e/layout.spec.js`), each
+When: the owner wants to see one screen or window the picture set ("Pictures of the filled
+state", below) does not hold. Write a throwaway Playwright script in the session's scratchpad
+(never in the repository) against a running demo site, or add `page.screenshot` to a local copy of
+the spec. The check sizes are phone 390 x 844 and 360 x 740, desktop 1280 x 720, 1440 x 900 and 1920 x 1080 (`client/e2e/layout.spec.js`), each
 in the light and the dark theme.
 Touches: the demo folder or the test run's temporary folder.
 Takes: minutes.
@@ -352,6 +352,24 @@ Verified: 2026-12-10 (start page, pull request #127).
 ## Pictures of the filled state
 
 The proof for a change that can alter a screen (CLAUDE.md, "How we check screens").
+
+### Taking the pictures
+
+Command: first `node scripts/pictures/demo.mjs > reports/logs/pictures-demo.log 2>&1` (in the
+background; it stays running), then `node scripts/pictures/shoot.mjs > reports/logs/pictures.log 2>&1`
+(in the background too: longer than the 10-minute limit of one foreground call).
+When: a change can alter a screen. The set covers 1280 x 630 and 1279 x 663 at 150 % and
+390 x 844, signed out and signed in, with made-up data (`scripts/pictures/seed.mjs`).
+Touches: deletes `data/pictures-demo` and the last run's `reports/pictures`; ports 3801 (API), 5381
+(pages) and 7885 (LiveKit). The dev site on 5380 may stay up.
+Takes: about 15 minutes.
+Output: `reports/pictures/<window>/<screen>-<state>[-n].png` (git-ignored, never committed) and
+`candidates.json` beside them: text that is cut and boxes that scroll, as hints. The pictures are
+looked at one by one at full size; the list of hints does not replace that.
+Afterwards: stop the demo task (by its task id); all three ports are then free.
+On failure: a `NOT TAKEN` line names the screen. The demo site is seeded once: restart it before
+a second run.
+Verified: 2026-12-13.
 
 ### Where the website's parts stop shrinking or growing
 

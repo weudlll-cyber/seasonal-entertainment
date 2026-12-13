@@ -67,6 +67,45 @@ entry waits for.
   `sessionEnded.test.jsx` ("drops the member"). In the other nine runs they took 12 to 38 s. Each
   renders the whole app on the account page; not yet measured step by step.
 
+### Found by the first picture check
+
+The first run of "How we check screens" (CLAUDE.md), 2026-12-13, on the screens of `master`
+(docs/HOW-TO-CHECK.md, "Taking the pictures"). Made-up data with the longest allowed names,
+titles and texts. Nothing was fixed with the check; each entry waits for the owner to choose.
+Windows: **desktop** = 1280 x 630 and 1279 x 663 at 150 %; **phone** = 390 x 844.
+
+| #   | Screen                   | Window     | What the pictures show                                                                                            | Where                                                                                            |
+| --- | ------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | Live call                | phone      | The speaker tiles lie on top of each other: only hair and hats show, names and microphones are hidden. Worst.     | `client/src/calls/stage.css:45`, `stage.css:12`, `speakerTile.css:32`                            |
+| 2   | Calls list               | phone      | The "Open <long title>" button is drawn broken, as an inline pill over several lines.                             | `client/src/calls/CallCard.jsx:56`, `client/src/styles/forms.css:128`                            |
+| 3   | Home                     | desktop    | The page does not fit: it scrolls, and Community, Live now and Fair price are cut at the bottom (Disclaimer too). | `docs/DESIGN.md:266` (fits from 1024 x 600), `client/src/pages/LandingPage.css`                  |
+| 4   | Chat drawer, chat page   | phone      | The "…" button lies over message text and over the time.                                                          | `client/src/chat/ChatMessage.css:70`                                                             |
+| 5   | Chat drawer, chat page   | all        | A 24-character name runs off the right edge and pushes the time to its own line.                                  | `client/src/chat/ChatMessage.css:21`                                                             |
+| 6   | Prices, fair price table | phone      | Cut at the right: the Price column reads "und", Rank is hidden, nothing says it scrolls.                          | `client/src/prices/prices.css:276`                                                               |
+| 7   | Calls list               | 1280 x 630 | The floating chat button covers description text.                                                                 | `client/src/app/ChatDrawer.css:11`                                                               |
+| 8   | Live call                | desktop    | The chat's collapse button lies over the top of the message list; a member's message field is very narrow.        | `client/src/calls/callPage.css:83`                                                               |
+| 9   | Live call                | desktop    | Speaker and listener names are cut with "…".                                                                      | `client/src/calls/speakerTile.css:70`, `audience.css:135`                                        |
+| 10  | Live call chat           | all        | The chat's title is cut after 40 characters, without "…".                                                         | `server/src/calls/routes.js:224`                                                                 |
+| 11  | Home                     | all        | "Up next" titles, the round line, "Live now" and Community rows are cut; a long name leaves no message text.      | `client/src/pages/homeEvents.css:49`, `games/openRounds.css:13`, `homeBottomRow.css:131`, `:186` |
+| 12  | Home                     | phone      | "7 online" and "Open the chat" wrap to two lines; the Fair price box is very narrow.                              | `client/src/pages/homeBottomRow.css:101`                                                         |
+| 13  | Games                    | phone      | The round's start line is cut with "…".                                                                           | `client/src/games/openRounds.css:13`                                                             |
+| 14  | Sidebar account card     | desktop    | A long user name is cut with "…".                                                                                 | `client/src/app/AccountCard.css:48`                                                              |
+| 15  | Profile, Account         | phone      | A long user name breaks inside the word, an email address inside the domain.                                      | `client/src/profiles/profile.css:24`, `client/src/pages/AccountPage.css:30`                      |
+| 16  | Start here               | phone      | A long "next call" button becomes a large oval.                                                                   | `client/src/pages/StartPage.jsx:50`                                                              |
+| 17  | Chat page, room tabs     | phone      | A room name is cut at the edge of the row (the row scrolls).                                                      | `client/src/chat/ChatPanelVariants.css:54`                                                       |
+
+Two rules shrink a part and state no stop point, which "How we check screens" calls a defect of
+the rule:
+
+- The home banner's title and subtitle follow the window height (`7vh`, `3vh`) with no least
+  size: `client/src/pages/homeBanner.css:45` and `:52`.
+- The chat's message list has no least height, in the drawer (`client/src/app/ChatDrawer.css:39`)
+  and on the chat page (`client/src/styles/base.css:200`, `client/src/chat/ChatPanel.css:130`):
+  on desktop it shows only one or two messages to a member.
+
+No problem seen on polls, events and the menu on any window, nor on games, prices, account,
+profile and start on desktop.
+
 ### Known limits
 
 - **Guests at 1024x600 scroll the icon menu** by about 75 px to reach the last two icons (Log in
