@@ -11,7 +11,10 @@
 //              a first login and a later one alike, also when two browsers log the same member
 //              in at once (--repeat-each runs a file's repeats in parallel workers).
 //              E2E_DATABASE: the run's database, for specs that look into it.
-//              addMember() adds one more the same way, for a spec that uses one up (deletes it);
+//              addMember() adds one more the same way, for a spec that uses one up (deletes it)
+//              or needs a name of its own, and returns the key that signs it in by the API.
+//              The whole run has 60 logins in the browser (each asks for the salt first, limited
+//              per address, config.js): a member that only has to write signs in by the API.
 //              postInChat() writes a message as that member, stored() says what the database
 //              still holds of the account (its row, its room messages).
 // ============================================================
@@ -73,6 +76,7 @@ async function insertMember(db, username) {
   db.prepare(
     'INSERT INTO users (username, email, password_hash, kdf_salt) VALUES (?, ?, ?, ?)'
   ).run(username, `${username}@example.org`, await hashPassword(authKey, 4), salt);
+  return authKey;
 }
 
 export async function seedMembers(databasePath) {
@@ -87,7 +91,7 @@ export async function seedMembers(databasePath) {
 export async function addMember(username) {
   const db = new Database(E2E_DATABASE);
   try {
-    await insertMember(db, username);
+    return await insertMember(db, username);
   } finally {
     db.close();
   }

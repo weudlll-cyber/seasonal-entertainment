@@ -341,13 +341,16 @@ test('the low chat and call fit a 100 px docked strip at 16 and 32 px', async ({
   await expect(newest).toHaveAttribute('title', new RegExp(`: ${long.trim()}$`));
 
   // The longest name, with no place to wrap: it starts beside the figure, and the text still shows.
-  await addMember('M'.repeat(24));
-  const wide = (await memberPage(browser, 'M'.repeat(24))).page;
-  const named = await wide.request.post('/api/chat/rooms/general/messages', {
+  const name = 'M'.repeat(24);
+  const authKey = await addMember(name);
+  const wide = await newRequest.newContext({ baseURL, extraHTTPHeaders: { Origin: baseURL } });
+  const signedIn = await wide.post('/api/auth/login', { data: { username: name, authKey } });
+  expect(signedIn.status()).toBe(200);
+  const named = await wide.post('/api/chat/rooms/general/messages', {
     data: { body: 'still to be read' },
-    headers: { Origin: baseURL },
   });
   expect(named.status()).toBe(201);
+  await wide.dispose();
   const wideRow = rows.filter({ hasText: 'still to be read' });
   await whole(wideRow);
   const lines = await wideRow.evaluate((row) => {
