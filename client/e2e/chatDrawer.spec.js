@@ -39,6 +39,8 @@ test('open, switch room, Escape, reload', async ({ page, playwright }) => {
   await button.click();
   const drawer = page.getByRole('dialog', { name: 'Chat' });
   await expect(drawer).toBeFocused();
+  // The button does not stand behind the open drawer.
+  await expect(button).toHaveCount(0);
   // Over the page: the main column keeps its size and place.
   expect(await main.boundingBox()).toEqual(before);
   await expect(drawer.getByText(hello)).toHaveCount(0);

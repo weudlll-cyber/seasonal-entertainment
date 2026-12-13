@@ -55,7 +55,10 @@ On failure: as above. Many client tests failing with "Invalid Chai property: toB
 means the shell stands in `c:\...` with a lower-case drive letter (an agent's shell in VS Code
 starts so), which loads the matchers twice: `cd C:/Users/...` to the repository (capital `C`),
 then run again. The agent's shell can fall back to `c:` later in the same session: `cd` again.
-Verified: 2026-12-09 (50 tests, 3 s); the drive letter 2026-12-12.
+"Failed to start forks worker … Timeout waiting for worker to respond" (client) means a loaded
+machine: the test process did not come up within Vitest's fixed 60 s, so **none of that file's
+tests ran**. Add `--pool=threads --maxWorkers=1`: a thread starts much faster.
+Verified: 2026-12-09 (50 tests, 3 s); the drive letter 2026-12-12; the threads 2026-12-13.
 
 ### npm audit
 

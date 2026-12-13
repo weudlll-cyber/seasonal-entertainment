@@ -651,6 +651,8 @@ under the button; `client/src/app/ChatDrawer.jsx`):
   `<ChatPanel variant="compact">` for that room, from the chat module's `index.js` (the module's
   `useChatRooms` gives the picker its rooms; the panel follows its `room` input). Rooms have no
   colour of their own: each gets a season colour by its place in the list.
+- The chat button is not there while the drawer is open (decided 2026-12-13): no part of it shows
+  beside the drawer.
 - Closes by its close button or Escape. Focus moves into the drawer when the reader opens it, and
   back to the chat button when it closes; there is no focus trap (the page stays usable).
 - This browser remembers, with the never-throwing storage helper, whether the drawer was open and

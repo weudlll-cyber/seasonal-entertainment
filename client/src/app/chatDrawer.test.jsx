@@ -97,8 +97,8 @@ describe('the drawer', () => {
     expect(launcher()).toHaveAttribute('title', 'Open chat');
     fireEvent.click(launcher());
     expect(drawer()).toHaveFocus();
-    expect(launcher()).toHaveAttribute('aria-expanded', 'true');
-    expect(launcher()).toHaveAttribute('title', 'Close chat');
+    // No button behind or beside the open drawer.
+    expect(screen.queryByRole('button', { name: 'Chat' })).toBeNull();
     expect(await within(drawer()).findByText('hello from general')).toBeInTheDocument();
     // The compact composer hides its buttons' texts: they are their tooltips there.
     expect(within(drawer()).getByRole('button', { name: 'Send' })).toHaveAttribute('title', 'Send');

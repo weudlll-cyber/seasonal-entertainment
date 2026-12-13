@@ -146,10 +146,12 @@ it('"Send private message" opens that conversation on the Direct tab', async () 
 });
 
 it('the unread count clears once the conversation was read', async () => {
-  const { drawer, calls } = await drawerFor(signedIn(MIA), { unlocked: true, unread: 3 });
-  expect(
-    await screen.findByRole('button', { name: 'Chat: 3 unread private messages' })
-  ).toBeInTheDocument();
+  const first = await drawerFor(signedIn(MIA), { unlocked: true, unread: 3 });
+  const { calls } = first;
+  // The count stands on the chat button, which is there while the drawer is closed.
+  fireEvent.click(within(first.drawer).getByRole('button', { name: 'Close chat' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Chat: 3 unread private messages' }));
+  const drawer = screen.getByRole('dialog', { name: 'Chat' });
   fireEvent.click(await within(drawer).findByRole('tab', { name: /Direct/ }));
   expect(within(drawer).getByRole('tab', { name: /^Direct ?3 unread$/ })).toBeInTheDocument();
   const row = await within(drawer).findByRole('button', { name: /^zoe/ });
@@ -160,8 +162,10 @@ it('the unread count clears once the conversation was read', async () => {
   );
   // The server tells all of the member's sockets; every counter on the page recounts.
   act(() => FakeSocket.all.at(-1).push({ type: 'read' }));
-  expect(await screen.findByRole('button', { name: 'Chat' })).toBeInTheDocument();
+  expect(await within(drawer).findByRole('tab', { name: 'Direct' })).toBeInTheDocument();
   fireEvent.click(within(drawer).getByRole('button', { name: 'All private conversations' }));
   const again = await within(drawer).findByRole('button', { name: /^zoe/ });
   expect(within(again).queryByRole('img')).toBeNull();
+  fireEvent.click(within(drawer).getByRole('button', { name: 'Close chat' }));
+  expect(screen.getByRole('button', { name: 'Chat' })).toBeInTheDocument();
 });
