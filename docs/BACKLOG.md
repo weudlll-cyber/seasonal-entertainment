@@ -7,6 +7,17 @@ An entry moves from part one to part two only when its branch is merged into `ma
 Checked against the code by the project audit of 2026-10-23 (SE-AUDIT-1); grouped by what each
 entry waits for.
 
+### For the next order
+
+Left over from the fixes of the filled-state check (2026-12-13, PR #130).
+
+- **"New messages" button** — it floats over the bottom of the chat list while it shows.
+- **Private, low and embedded chat views** — they still shorten text with "..." (ChatDirect,
+  ChatLow, EmbedChat and EmbedCall styles).
+- **Home column in a short window** — when the fullest content does not fit, nothing shows that
+  the column scrolls.
+- **Home with only a planned call** — no live one: not rechecked after the scrollbar fix.
+
 ### Needs the owner's decision
 
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
