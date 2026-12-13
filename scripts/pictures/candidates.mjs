@@ -2,8 +2,8 @@
 // File:        candidates.mjs
 // Path:        scripts/pictures/candidates.mjs
 // Project:     Seasonal Entertainment
-// Description: Runs inside the page (shoot.mjs, page.evaluate): names small text, text or
-//              controls lying under other ones, cut text and boxes that scroll, as findings for
+// Description: Runs inside the page (shoot.mjs, page.evaluate): names text or controls lying
+//              under other ones, cut text and boxes that scroll, as findings for
 //              the person looking at the picture and for the comparison between runs
 //              (findings.mjs). It cannot tell intent: an ellipsis or a scrolling list may be
 //              wanted, so what counts is a finding the last run did not have.
@@ -116,8 +116,6 @@ export function findCandidates() {
     const text = el.textContent.trim().slice(0, 60);
     const add = (kind, what, by) => found.push({ kind, what, element: nameOf(el), by, text });
     const px = (value) => `${Math.round(value)}px`;
-    const size = parseFloat(style.fontSize);
-    if (ownText && size < 14) add('text size', 'under 14px', `${Math.round(size * 10) / 10}px`);
     if (ownText && style.overflowX !== 'visible' && wide > 1) add('cut', 'at the side', px(wide));
     if (ownText && style.overflowY === 'hidden' && high > 2) add('cut', 'below', px(high));
     if (ownText && box.right > innerWidth + 1) {

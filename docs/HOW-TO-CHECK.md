@@ -367,7 +367,9 @@ screens, the chat with "New messages", private messages, the chat and call insid
 (`embedViews.mjs`) and the home with only a planned call. Names after the command limit the run
 to screens containing one of them (`node scripts/pictures/shoot.mjs embed home-planned`).
 Touches: deletes `data/pictures-demo` and the last run's `reports/pictures`; ports 3801 (API), 5381
-(pages) and 7885 (LiveKit). The dev site on 5380 may stay up.
+(pages) and 7885 (LiveKit). The dev site on 5380 may stay up. These ports and folders are this
+project's own on the shared machine (CLAUDE.md): check they are free first; a port another session
+holds means no run, and a note in the report.
 Takes: about 15 minutes.
 Output: `reports/pictures/<window>/<screen>-<state>[-n].png` (git-ignored, never committed) and, at
 the end of the log, the comparison below. The pictures are looked at one by one at full size; the
@@ -381,10 +383,11 @@ Verified: 2026-12-13.
 
 Every picture run is compared with the previous run of the same branch (decided 2026-12-13: a
 repair must not create a new fault). The run collects findings in the page (`candidates.mjs`): text
-under 14px, text or a control lying under another one, cut text, boxes that scroll. It prints a
-NEW / GONE / STAYED table per screen, sign-in state and window, the counts by kind (text size,
-overlap, cut, scroll, other) and each NEW and GONE finding, and it **exits non-zero on a NEW
-finding**. FIRST counts screens the branch never pictured before.
+or a control lying under another one, cut text, boxes that scroll. Small text is not a finding:
+the website has no minimum text size (decided 2026-12-14). It prints a NEW / GONE / STAYED table
+per screen, sign-in state and window, the counts by kind (overlap, cut, scroll, other) and each
+NEW and GONE finding, and it **exits non-zero on a NEW finding**. FIRST counts screens the branch
+never pictured before.
 
 - A finding is the same across runs by screen, sign-in state, window, kind and the element's stable
   selector, never by pixel values (`findings.mjs`, tests in `server/test/pictureFindings.test.js`).

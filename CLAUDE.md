@@ -96,6 +96,12 @@ The rule of seasonal-kit DECISIONS K172 for the website (decided 2026-12-12). Ho
   STAYED table, the causes of the NEW findings and the counts by kind. The owner tests only a state
   whose last run has no NEW finding and no known fault at the owner's windows. How:
   [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md), "Compared with the previous run".
+- The picture run's own ports and folders (decided 2026-12-14: other projects run their own
+  night orders on the same machine): pages **5381**, API 3801, call server 7885; pictures in
+  `reports/pictures/`, their findings in `reports/pictures-data/`, demo data in
+  `data/pictures-demo/`. Check that the ports are free before starting. A port another session
+  holds: do not start, never stop that program, and say so in the report.
+- The website has no minimum text size (decided 2026-12-14: its approved layout stays).
 - Long sweeps run only at night, never as the daytime proof.
 - A docs-only change, or one that cannot alter a screen, needs no pictures; the report says why.
 
