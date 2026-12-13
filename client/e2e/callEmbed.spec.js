@@ -5,14 +5,15 @@
 // Description: The call view inside a game (/embed/call/<id>; docs/GAME-INTEGRATION.md
 //              section 9) in a real browser against the run's own LiveKit, under the server's
 //              real headers: a page under /games/<slug>/ frames it at 338 x 190 as a game will;
-//              a guest listens (the call server confirms the view cannot publish), mutes,
-//              collapses to the 48 px column and expands, leaves, listens again and sees the
-//              call end; the game hears ready, live, resize and ended. Another page of the site
+//              a guest listens (the call server confirms the view cannot publish), sees the
+//              host's face whole in a low slot, mutes, collapses to the 48 px column and expands,
+//              leaves, listens again and sees the call end; the game hears ready, live, resize and ended. Another page of the site
 //              gets only the link to the call page, and another origin cannot frame it at all.
 // ============================================================
 
 import { expect, request as newRequest, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
+import { openCall } from './callPage.js';
 import { frameView, messages, participant } from './embeddedCall.js';
 import { refused } from './frames.js';
 import { DEV_PROXY_URL, SERVER_PORT } from './ports.js';
@@ -60,6 +61,23 @@ test('a game frames the view: listen, mute, collapse, leave, the end', async ({
   await expect
     .poll(() => messages(page, 'live'))
     .toEqual([{ source: 'seasonal-call', type: 'live', listening: true }]);
+
+  // The host comes on stage, the game's slot a little low: the face shrinks, never cropped.
+  const host = await (await browser.newContext({ storageState: ADMIN_STATE })).newPage();
+  await openCall(host, call.id);
+  await host.getByRole('button', { name: 'Join call' }).click();
+  await element.evaluate((slot) => (slot.style.height = '165px'));
+  const face = frame.locator('.speaker-tile__picture > *');
+  await expect(face).toBeVisible();
+  const outside = () =>
+    face.evaluate((el) => {
+      const own = el.getBoundingClientRect();
+      const box = el.parentElement.getBoundingClientRect();
+      return Math.round(Math.max(box.top - own.top, own.bottom - box.bottom, 0));
+    });
+  await expect.poll(outside).toBe(0);
+  await element.evaluate((slot) => (slot.style.height = '190px'));
+  await host.context().close();
 
   // Mute: the call's sound only; still in the call.
   await frame.getByRole('button', { name: 'Mute the call' }).click();

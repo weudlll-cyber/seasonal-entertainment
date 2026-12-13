@@ -132,12 +132,12 @@ async function filled(page, answered) {
   await answered();
   // The featured game stands on its first slide: a rotating one gives each run other findings.
   // Paused first, then back to the first: on a slow run it has turned before the pause.
-  for (const control of [
-    page.getByRole('button', { name: 'Pause rotation' }),
-    page.locator('.home__game-dot').first(),
-  ]) {
-    await control.click({ timeout: 500 }).catch(() => {});
-  }
+  // Clicked in the page: no waiting for the control to be reachable, which a loaded machine
+  // missed, and none where a drawer lies over it.
+  await page.evaluate(() => {
+    document.querySelector('[aria-label="Pause rotation"]')?.click();
+    document.querySelector('.home__game-dot')?.click();
+  });
   await page.getByText(/^Joining/).waitFor({ state: 'hidden' });
   await page.waitForTimeout(2500);
   // What the last step asked for in the meantime.
