@@ -86,7 +86,7 @@ describe('the figure beside a sender', () => {
     expect(figures()).toHaveLength(0);
   });
 
-  it('the compact in-game list: the bust in the one-line row', () => {
+  it('the compact in-game list: the bust in its row', () => {
     render(
       <LowMessageList
         roomName="Bingo"
@@ -95,7 +95,7 @@ describe('the figure beside a sender', () => {
       />
     );
     const [bust] = figures();
-    expect(bust.parentElement).toHaveClass('chat-low-message');
+    expect(bust.closest('li')).toHaveClass('chat-low-message');
     expect(bust).toHaveAttribute('src', bustOf(randomFigure('a chosen figure')));
     expect(screen.getByRole('listitem')).toHaveAttribute('title', 'adele: hello');
   });

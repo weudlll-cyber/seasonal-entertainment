@@ -21,7 +21,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SessionProvider } from '../session/SessionContext.jsx';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import LandingPage from './LandingPage.jsx';
-import { wholeItemCount } from './useWholeItems.js';
+import { wholeItemCount } from '../components/useWholeItems.js';
 
 const game = (overrides) => ({
   id: 1,

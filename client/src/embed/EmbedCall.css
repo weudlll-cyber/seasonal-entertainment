@@ -178,12 +178,10 @@
   color: var(--color-danger);
 }
 
+/* Two lines (.two-lines, styles/base.css), which the 48px strip holds. */
 .embed-call__name {
   flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.2;
 }
 
 /* The low row of a desktop's 100 px docked strip (267 × 94): the marks over the words, then

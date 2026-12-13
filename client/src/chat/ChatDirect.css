@@ -32,13 +32,15 @@
   cursor: pointer;
 }
 
+/* Names wrap to two lines (.two-lines, styles/base.css): both lines fit a 44px row. */
 .se-chat .chat-direct-list__name {
-  overflow: hidden;
   flex: 1;
-  min-width: 0;
   font-weight: var(--chat-strong);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.se-chat .chat-direct__name {
+  line-height: 1.35;
 }
 
 .se-chat .chat-online {

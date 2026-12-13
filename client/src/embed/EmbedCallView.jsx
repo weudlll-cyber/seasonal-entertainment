@@ -214,7 +214,10 @@ export default function EmbedCallView({
       <div className={`embed-call__bar embed-call__bar--${form}`}>
         <span className="embed-call__marks">{marks}</span>
         {form === 'strip' && (
-          <span className="embed-call__name" title={joined ? undefined : (text ?? undefined)}>
+          <span
+            className="embed-call__name two-lines"
+            title={(joined ? speaking?.name : text) ?? undefined}
+          >
             {joined ? speaking?.name : text}
           </span>
         )}

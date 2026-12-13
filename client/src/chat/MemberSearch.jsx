@@ -15,6 +15,7 @@
 
 import { useId, useState } from 'react';
 import Icon from '../app/icons.jsx';
+import Breakable from '../components/Breakable.jsx';
 import { openProfile } from '../profiles/profilePath.js';
 import { showDirect } from './directView.js';
 import { StepMarks } from './StepBadge.jsx';
@@ -94,7 +95,9 @@ export default function MemberSearch() {
                 className={`chat-member-search__option${i === at ? ' chat-member-search__option--active' : ''}`}
                 onClick={() => choose(m)}
               >
-                <span className="chat-direct-list__name">{m.username}</span>
+                <span className="chat-direct-list__name two-lines" title={m.username}>
+                  <Breakable text={m.username} />
+                </span>
                 <StepMarks steps={m.steps} />
                 {m.online && <span className="chat-online">online</span>}
                 {!m.canReceive && <span className="chat-note">{NO_KEY_NOTE}</span>}

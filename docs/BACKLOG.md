@@ -11,8 +11,6 @@ entry waits for.
 
 Left over from the fixes of the filled-state check (2026-12-13, PR #130).
 
-- **Private, low and embedded chat views** — they still shorten text with "..." (ChatDirect,
-  ChatLow, EmbedChat and EmbedCall styles).
 - **Home column in a short window** — when the fullest content does not fit, nothing shows that
   the column scrolls.
 - **Home with only a planned call** — no live one: not rechecked after the scrollbar fix.
@@ -150,6 +148,7 @@ Left over from the fixes of the filled-state check (2026-12-13, PR #130).
 
 - **What the filled-state check left** — on `fix/chat-home-rest` (2026-12-13):
   - The "New messages" button (and "Back to latest") stands in its own place between the list and the message field; the list's 8rem floor is now the list with its button.
+  - Private, low and embedded chat views: names in the conversation list, the member search and a conversation's header wrap to two lines; a game strip's messages wrap to two lines, only whole ones showing; the channel picker writes its choice on two lines; the call strip's name takes two.
 - **Findings of the first filled-state check** — fixed on `fix/filled-state` (2026-12-13):
   - Calls and buttons (1, 2, 8, 9, 10, 16): the speaker tiles are as high as their content and stand two side by side on a phone; a link button is one box and a wrapped label a rounded box, not an oval; the call chat's title ends before its collapse button and its field takes its own line; speaker and listener names wrap to two lines; a new call's chat room carries the whole call title.
   - Chat (4, 5, 17, and the planner's 18 and 19): the "…" button has its own room beside each message; a long name wraps; room names wrap inside their tab and the phone's room row shows a shade where rooms are hidden; the chat page's title ends before its menu; the message list stops shrinking at 8rem (part of 20). The pinned bar did not overlap: the list below it is scrolled to its newest message, and its own scrollbar shows that (the pictures now show scrollbars).

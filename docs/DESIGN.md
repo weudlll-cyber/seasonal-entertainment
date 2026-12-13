@@ -300,7 +300,7 @@ made the lines wrap. A home that cannot fit still scrolls by wheel, touch and ke
 - The **chat button** has room of its own (`Layout.css`): from 760px a strip at the window's
   right, the button at its foot; below, a place in the top bar.
 - **Community** shows only the messages that fit whole, the newest first to keep
-  (`useWholeItems.js`). Below 600px, where the page scrolls, the featured game's round line and
+  (`components/useWholeItems.js`). Below 600px, where the page scrolls, the featured game's round line and
   the community messages show in full.
 - The **call page's title** takes at most two lines, so a long one leaves the speakers their room
   on a phone; there the stage scrolls when not every speaker fits.

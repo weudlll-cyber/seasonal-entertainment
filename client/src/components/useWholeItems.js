@@ -1,12 +1,13 @@
 // ============================================================
 // File:        useWholeItems.js
-// Path:        client/src/pages/useWholeItems.js
+// Path:        client/src/components/useWholeItems.js
 // Project:     Seasonal Entertainment
 // Description: How many items of a list fit wholly into the list's own height, kept up to date
 //              as the list is resized (a ResizeObserver). For a box of fixed height that must
 //              never show an item cut in half: home's "Up next" (homeCards.jsx) hides the items
 //              from this count on, its Community box (CommunityCard.jsx, fromEnd) the oldest
-//              messages beyond the count from the newest (docs/DESIGN.md, "Home").
+//              messages beyond the count from the newest (docs/DESIGN.md, "Home"); so does the
+//              low chat of a game's strip (chat/LowMessageList.jsx).
 // ============================================================
 
 import { useLayoutEffect, useState } from 'react';

@@ -17,7 +17,7 @@ import { QUARTERS } from '../brand/brand.js';
 import Breakable from '../components/Breakable.jsx';
 import { useRoomGlimpse } from '../chat/index.js';
 import { Wash } from './homeCards.jsx';
-import { useWholeItems } from './useWholeItems.js';
+import { useWholeItems } from '../components/useWholeItems.js';
 
 const DAY_MS = 24 * 60 * 60_000;
 const SHORT = 80; // characters of a message's text
