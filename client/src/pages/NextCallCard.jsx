@@ -33,7 +33,9 @@ export default function NextCallCard({ calls, timeZone }) {
       {live && (
         <>
           <h2 className="home__call-title">
-            <span className="home__call-text">{live.title}</span>
+            <span className="home__call-text" title={live.title}>
+              {live.title}
+            </span>
           </h2>
           <p className="home__actions">
             <Link

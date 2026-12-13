@@ -16,6 +16,7 @@
 
 import { useState } from 'react';
 import Icon from '../app/icons.jsx';
+import Breakable from '../components/Breakable.jsx';
 import ProfileName from '../profiles/ProfileName.jsx';
 import {
   audienceOrder,
@@ -36,8 +37,10 @@ function Chip({ person, inviteName, onInvite }) {
       >
         {hidden ? <Icon name="person" size={16} /> : person.name.charAt(0).toUpperCase()}
       </span>
-      <span className="audience-chip__name">
-        <ProfileName person={person}>{person.name}</ProfileName>
+      <span className="audience-chip__name two-lines" title={person.name}>
+        <ProfileName person={person}>
+          <Breakable text={person.name} />
+        </ProfileName>
         {person.isLocal && ' (you)'}
       </span>
       {person.hand && (

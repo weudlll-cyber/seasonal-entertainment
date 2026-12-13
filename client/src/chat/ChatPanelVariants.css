@@ -4,9 +4,10 @@
    Project:     Seasonal Entertainment
    Description: The chat panel's two variants: compact (a box beside other content, or the
                 chat drawer) and full (fills its container; with room tabs the rooms stand in
-                a column on the left; below 600px they stand side by side above, and the full
-                panel's message list keeps 8rem while the composer stays whole). Loaded after
-                ChatPanel.css, so these rules win over the base rules of the same weight.
+                a column on the left; below 600px they stand side by side in one row above that
+                scrolls sideways, and the full panel's message list keeps 8rem at any width while
+                the composer stays whole). Loaded after ChatPanel.css, so these rules win over the
+                base rules of the same weight.
    ============================================================ */
 
 /* Compact: a box beside other content; full: a page of its own. */
@@ -22,7 +23,7 @@
 
 /* The room column: wide enough for a name like "Announcements" next to its count, star and
    bell (about 9rem of name); 28% of the panel between 15rem and 18rem, so the message list
-   keeps its room in the shell's narrow two-column range. Longer names get an ellipsis. */
+   keeps its room in the shell's narrow two-column range. Longer names take a second line. */
 .se-chat--full.se-chat--rooms {
   display: grid;
   grid-template-columns: clamp(15rem, 28%, 18rem) minmax(0, 1fr);
@@ -41,23 +42,17 @@
     grid-template-rows: auto minmax(0, 1fr);
   }
 
-  /* The list gives the composer its room down to 8rem, a few messages in sight; below that
-     the /chat page grows and scrolls (styles/base.css). Its size ignores its messages, so a
-     long conversation scrolls inside the list, not the page. */
-  .se-chat--full .chat-messages {
-    min-height: 8rem;
-    contain: size;
-  }
-
+  /* Side by side in one row, so the rooms never push the composer out of the window. The row
+     scrolls sideways and shows a shade where rooms are hidden (.scroll-hint, styles/base.css). */
   .se-chat--rooms .chat-rooms {
     flex-direction: row;
-    overflow-x: auto;
   }
 
   /* Side by side the rows need not line up: each takes its name's width. */
   .se-chat--rooms .chat-rooms__item {
     flex: none;
-    grid-template-columns: auto 2.75rem 44px 44px;
+    max-width: 100%;
+    grid-template-columns: minmax(0, auto) 2.75rem 44px 44px;
   }
 }
 
@@ -67,6 +62,11 @@
   max-height: var(--chat-list-max-height, 18rem);
 }
 
+/* The list gives the composer its room down to 8rem, a few messages in sight; below that the
+   /chat page grows and scrolls (styles/base.css). Its size ignores its messages, so a long
+   conversation scrolls inside the list, not the page. */
 .se-chat--full .chat-messages {
   max-height: none;
+  min-height: 8rem;
+  contain: size;
 }

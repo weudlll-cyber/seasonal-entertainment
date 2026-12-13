@@ -283,6 +283,10 @@
   color: var(--color-text-muted);
 }
 
+.fair-table__scroll {
+  border-radius: var(--radius);
+}
+
 /* Every cell on one line, so all rows have the same height. */
 .fair-table {
   border-collapse: collapse;

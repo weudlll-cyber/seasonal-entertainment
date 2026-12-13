@@ -44,7 +44,7 @@ export default function PinBar({ pins, onJump }) {
         onClick={() => onJump(message.id)}
       >
         <Icon name="pin" size={16} />
-        <span className="chat-pins__line">
+        <span className="chat-pins__line two-lines">
           <strong>{message.author}</strong> {text}
         </span>
       </button>

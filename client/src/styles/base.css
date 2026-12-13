@@ -177,7 +177,6 @@ a {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  height: 100%;
   padding: var(--space-3);
 }
 
@@ -190,6 +189,11 @@ a {
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
+}
+
+/* The menu's corner is its own: the title and its line end before it. */
+.chat-page:has(.chat-page__bar > *) .page-header {
+  padding-inline-end: calc(var(--hit-target) + var(--space-1));
 }
 
 /* The panel follows the header closely: the page's gap is enough. */
@@ -216,16 +220,42 @@ a {
   border-radius: var(--radius-card);
 }
 
-/* On a phone (the panel's own breakpoint, ChatPanelVariants.css) the page is at least the main
-   column's height and grows with the chat card's content: the composer's wrapped button rows
-   and the message list's least height (8rem). A window too short for that scrolls the main
-   column instead of the composer hanging out of the card (2026-11-11). */
-@media (max-width: 599.98px) {
-  .chat-page {
-    flex-shrink: 0;
-    height: auto;
-    min-height: 100%;
-  }
+/* The page is at least the main column's height and grows with the chat card's content: the
+   composer's button rows and the message list's least height (8rem, ChatPanelVariants.css). A
+   window too short for that scrolls the main column instead of the composer hanging out of the
+   card (2026-11-11). */
+.chat-page {
+  flex-shrink: 0;
+  height: auto;
+  min-height: 100%;
+}
+
+/* A name or a title: at most two lines, then an ellipsis. The whole text stays the element's
+   text (so its accessible name) and is given as its tooltip. A word breaks inside only when it
+   is longer than the line. */
+.two-lines {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* A box that scrolls sideways shows a shade at the side where more is hidden; at that end of
+   the scroll the shade is covered. Backgrounds only: nothing lies over the content, no script. */
+.scroll-hint {
+  --scroll-cover: var(--color-surface);
+  --scroll-shade: var(--color-border-strong);
+
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--scroll-cover) 40%, transparent) left / 3rem 100% no-repeat local,
+    linear-gradient(to left, var(--scroll-cover) 40%, transparent) right / 3rem 100% no-repeat local,
+    linear-gradient(to right, var(--scroll-shade), transparent) left / 1rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--scroll-shade), transparent) right / 1rem 100% no-repeat scroll,
+    var(--scroll-cover);
 }
 
 /* The two unread counters side by side (UnreadDots). */

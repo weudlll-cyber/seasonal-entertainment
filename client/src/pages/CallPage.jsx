@@ -171,7 +171,11 @@ export default function CallPage() {
     >
       <header className="call-page__header">
         <h1>
-          {info.title} {info.status === 'live' && <LiveBadge />}
+          {/* At most two lines, so a long title leaves the stage its room on a phone. */}
+          <span className="two-lines" title={info.title}>
+            {info.title}
+          </span>{' '}
+          {info.status === 'live' && <LiveBadge />}
           {info.teamOnly && <TeamOnlyBadge />}
           {joined && recording && (
             <span className="call-recording-mark" role="status">

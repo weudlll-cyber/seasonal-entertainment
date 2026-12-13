@@ -54,12 +54,15 @@
   grid-template-rows: minmax(0, 1fr);
 }
 
-/* Up to 10 speakers in as many columns as fit (at least 12rem each); every picture keeps its
-   camera's shape (SpeakerTile), so cover crops a thin edge at most. A scrollbar only when ten
-   tiles need more than the stage's height. */
+/* Up to 10 speakers in as many columns as fit: at least 12rem each, or half the stage where
+   that is less, so a phone shows two side by side. Every picture keeps its camera's shape
+   (SpeakerTile), so cover crops a thin edge at most. A row is as high as its tiles (never
+   squeezed, which laid them over each other on a phone); where the rows need more than the
+   stage's height, the grid scrolls from its top. */
 .stage-grid--many {
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  align-content: center;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 50% - var(--space-1)), 1fr));
+  grid-auto-rows: min-content;
+  align-content: safe center;
   overflow-y: auto;
 }
 

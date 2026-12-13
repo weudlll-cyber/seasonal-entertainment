@@ -103,6 +103,7 @@
   color: inherit;
   font: inherit;
   font-weight: var(--chat-strong);
+  text-align: start;
   cursor: pointer;
 }
 

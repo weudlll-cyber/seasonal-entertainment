@@ -24,10 +24,40 @@
   overflow: auto;
 }
 
+/* The home fits its window (LandingPage.css). A classic scrollbar (15px, as on Windows) would
+   break that: Chrome put one in during layout although everything fitted, its width made lines
+   wrap, and the wrapped page then needed it (measured 2026-12-13 at 630 to 720 high). So the
+   home's column has no scrollbar width; where it cannot fit, it still scrolls (wheel, touch,
+   keys). */
+@media (min-width: 1000px) {
+  .shell__main:has(> .home) {
+    scrollbar-width: none;
+  }
+}
+
 @media (max-width: 759.98px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+/* The chat button never lies over content (decided 2026-12-13): where it shows, it has room of
+   its own. From 760px a strip at the window's right, the button at its foot; below, a place at
+   the end of the top bar (ChatDrawer.css puts the button there). */
+@media (min-width: 760px) {
+  .shell--chat {
+    padding-right: calc(var(--chat-launcher-size) + var(--space-1));
+  }
+}
+
+@media (max-width: 759.98px) {
+  .shell--chat .sidebar__bar {
+    padding-right: calc(var(--space-2) + var(--hit-target) + 0.25rem);
+  }
+
+  .shell--chat .sidebar__bar-actions {
+    gap: 0.25rem;
   }
 }
 

@@ -40,6 +40,13 @@
   padding: var(--home-pad-y) var(--home-pad-x);
 }
 
+/* The chat button's strip (Layout.css) is this side's margin already. */
+@media (min-width: 760px) {
+  .shell--chat .home {
+    padding-inline-end: var(--space-1);
+  }
+}
+
 .home__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -154,14 +161,14 @@
   gap: var(--home-gap);
 }
 
-/* The name in one line (whole in its tooltip); the description wraps whole, never ended with an
+/* The name in at most two lines (whole in its tooltip); the description wraps whole, never ended with an
    ellipsis (decided 2026-12-10). */
 .home__game-name {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 /* Join and Play side by side, then the controls in the same row while they fit (pushed to its
@@ -357,6 +364,21 @@
 
   .home__card {
     padding: 1.125rem 1.25rem;
+  }
+
+  /* Half a phone is too narrow for their text: each takes the whole width. */
+  .home__grid .home__next-call,
+  .home__grid .home__fair {
+    grid-column: span 2;
+  }
+
+  /* The page scrolls here, so no preview has to end early: the round's line and the community
+     messages show in full. */
+  .home__game .open-round,
+  .home__messages .two-lines {
+    /* A plain block ends the clamp; the clamp's box without a limit loses the spaces between
+       its parts. */
+    display: block;
   }
 
   /* Still on the first content line with the phone's padding. */

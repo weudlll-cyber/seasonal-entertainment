@@ -8,15 +8,15 @@
                 dark alike.
    ============================================================ */
 
-/* One line: the title may be 80 characters; the whole line is in its tooltip, the rest on the
-   round's own page. */
+/* At most two lines: the title may be 80 characters; the whole line is in its tooltip, the rest
+   on the round's own page. */
 .open-round {
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   font-size: 0.875rem;
   line-height: 1.5;
 }

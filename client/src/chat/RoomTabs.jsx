@@ -21,13 +21,14 @@ function RoomGroup({ title, rooms, current, onPick }) {
   return (
     <>
       {title && <h2 className="chat-rooms__heading">{title}</h2>}
-      <ul className="chat-rooms">
+      <ul className="chat-rooms scroll-hint">
         {rooms.map((r) => (
           <li
             key={r.slug}
             className={`chat-rooms__item${r.slug === current ? ' chat-rooms__item--current' : ''}`}
           >
-            {/* The text holds the full name (the accessible name); the ellipsis is CSS only. */}
+            {/* The text holds the full name (the accessible name); the two-line limit is CSS
+                only. */}
             <button
               type="button"
               className="chat-room"
@@ -35,7 +36,7 @@ function RoomGroup({ title, rooms, current, onPick }) {
               aria-current={r.slug === current ? 'page' : undefined}
               onClick={() => onPick(r.slug)}
             >
-              {r.name}
+              <span className="two-lines">{r.name}</span>
             </button>
             <UnreadCount
               count={unread.room(r.slug)}

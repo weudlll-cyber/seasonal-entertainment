@@ -46,10 +46,7 @@
 }
 
 .account-card__name {
-  overflow: hidden;
   font-weight: var(--font-weight-strong);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .account-card__role {

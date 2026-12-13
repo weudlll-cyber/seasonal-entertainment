@@ -80,6 +80,28 @@
   min-height: 0;
 }
 
+/* The collapse button's corner is its own: the title ends before it. */
+.call-page__chat .chat-panel__title {
+  min-height: 2rem;
+  padding-inline-end: calc(2rem + var(--space-1));
+}
+
+/* In the column's width a one-row composer leaves the field a few letters: the field takes a
+   line of its own, its buttons the next. */
+.call-page__chat .se-chat--compact .chat-composer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.call-page__chat .se-chat--compact .chat-composer > label {
+  flex: 1 1 10rem;
+}
+
+.call-page__chat .se-chat--compact .chat-composer > :not(label, .chat-composer__actions) {
+  flex: 1 0 100%;
+}
+
 .call-chat__collapse {
   position: absolute;
   top: 0;
@@ -131,6 +153,11 @@
 
   .call-chat__collapse {
     display: none;
+  }
+
+  /* No button to keep clear of in the drawer. */
+  .call-page__chat .chat-panel__title {
+    padding-inline-end: 0;
   }
 
   /* The chat as a drawer over the page, like the site's chat drawer. */

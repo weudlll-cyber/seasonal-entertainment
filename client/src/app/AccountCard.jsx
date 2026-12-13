@@ -11,6 +11,7 @@
 
 import { Figure } from '@seasonal/kit/react';
 import { Link } from 'react-router';
+import Breakable from '../components/Breakable.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import ThemeToggle from '../theme/ThemeToggle.jsx';
 import './AccountCard.css';
@@ -40,7 +41,9 @@ export default function AccountCard() {
             />
           </span>
           <span className="account-card__text">
-            <span className="account-card__name">{user.username}</span>
+            <span className="account-card__name two-lines">
+              <Breakable text={user.username} />
+            </span>
             <span className="account-card__role">{role}</span>
           </span>
         </Link>

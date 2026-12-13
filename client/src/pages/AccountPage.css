@@ -24,7 +24,8 @@
   min-width: 0;
 }
 
-/* A long email address breaks instead of widening the page at 360px. */
+/* A long email address breaks (before "@" first, Breakable.jsx) instead of widening the page
+   at 360px. */
 .account-summary dd {
   min-width: 0;
   overflow-wrap: anywhere;

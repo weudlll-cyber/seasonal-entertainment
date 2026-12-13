@@ -33,7 +33,7 @@
 }
 
 /* An entry that does not fit whole (useWholeItems.js): hidden, never shown cut. */
-.home__event--cut {
+.home__item--cut {
   visibility: hidden;
 }
 
@@ -44,14 +44,6 @@
   column-gap: var(--space-1);
   padding: 0.375rem 0;
   border-top: 1px solid var(--color-border);
-}
-
-/* A site call's title in "Up next": one line, the rest as an ellipsis (homeCards.jsx). */
-.home__event-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .home__event-image,

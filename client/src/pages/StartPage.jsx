@@ -66,8 +66,8 @@ export default function StartPage() {
             <p>{step.text}</p>
             <p className="start__links">
               {step.links.map(([to, label]) => (
-                <Link key={to} className="button" to={to}>
-                  {label}
+                <Link key={to} className="button" to={to} title={label}>
+                  <span className="two-lines">{label}</span>
                 </Link>
               ))}
             </p>

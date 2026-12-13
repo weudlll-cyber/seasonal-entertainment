@@ -189,7 +189,7 @@ Decided 2026-12-07. Pins belong to a room: everyone who may read the room sees t
   (deleted at the next run if older). The privacy page says so.
 - **The pin bar** (`client/src/chat/PinBar.jsx`, `usePins.js`, `ChatPins.css`): a slim bar over
   an opened room's messages while it has pins: the current pin's sender and the start of its
-  text on one line, "n of m", and previous / next arrows (they go round). Activating it jumps to
+  text in at most two lines, "n of m", and previous / next arrows (they go round). Activating it jumps to
   the message. A pinned message shows a small pin mark beside its time (no extra height).
 - **Jumping** (`useMessageJump.js`): a message already in the list is scrolled into view and
   outlined; an older one loads the page around it

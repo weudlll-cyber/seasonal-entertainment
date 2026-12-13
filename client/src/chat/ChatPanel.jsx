@@ -95,7 +95,9 @@ export default function ChatPanel({
         {showRoomTabs ? (
           <RoomTabs rooms={info?.rooms ?? []} current={room} onPick={chat.setRoom} />
         ) : (
-          <p className="chat-panel__title">{roomName}</p>
+          <p className="chat-panel__title two-lines" title={roomName}>
+            {roomName}
+          </p>
         )}
         <div className="chat-conversation">
           <PinBar key={room} pins={pins} onJump={chat.jumpTo} />

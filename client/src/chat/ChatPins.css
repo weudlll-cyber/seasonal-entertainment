@@ -3,7 +3,8 @@
    Path:        client/src/chat/ChatPins.css
    Project:     Seasonal Entertainment
    Description: Pinned messages (docs/CHAT.md, "Pinned messages"): the slim pin bar under an
-                opened room's header (PinBar.jsx), one line high with its arrows; the small pin
+                opened room's header (PinBar.jsx), at most two lines of the message
+                beside its arrows; the small pin
                 mark beside a pinned message's time (inline, no extra height); and the message
                 a jump landed on, outlined for a moment. Colours from the chat's tokens
                 (ChatPanel.css), so light and dark follow the site.
@@ -36,13 +37,6 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-}
-
-.se-chat .chat-pins__line {
-  overflow: hidden;
-  min-width: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .se-chat .chat-pins__count {

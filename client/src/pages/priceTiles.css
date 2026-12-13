@@ -52,7 +52,8 @@
 .price-tile__body {
   /* The text column and the mark's column side by side: the price can never run under the
      mark, however short or narrow the tile (a short window, large text settings). */
-  --pad-x: 1.375rem;
+  /* Follows the window as the page's padding does (LandingPage.css): 22px from 1280 wide. */
+  --pad-x: calc(var(--home-pad-x) - 0.125rem);
   --mark: 62px;
   --mark-gap: var(--space-1);
   display: grid;
@@ -67,6 +68,7 @@
   height: 100%;
   /* The home page's spacing follows the window (LandingPage.css): 18px from 1280 x 720 up. */
   padding: var(--home-tile-pad-y) var(--pad-x);
+  line-height: 1.3;
   border-radius: inherit;
   color: inherit;
   text-decoration: none;
@@ -109,7 +111,7 @@
   place-items: center;
   width: var(--mark);
   height: var(--mark);
-  margin: 0 calc(1rem - var(--pad-x)) -0.25rem 0;
+  margin: 0 min(0px, calc(1rem - var(--pad-x))) -0.25rem 0;
   border-radius: 50%;
   background: rgb(255 255 255 / 88%);
 }

@@ -5,7 +5,8 @@
 // Description: How many items of a list fit wholly into the list's own height, kept up to date
 //              as the list is resized (a ResizeObserver). For a box of fixed height that must
 //              never show an item cut in half: home's "Up next" (homeCards.jsx) hides the items
-//              from this count on (docs/DESIGN.md, "Home").
+//              from this count on, its Community box (CommunityCard.jsx, fromEnd) the oldest
+//              messages beyond the count from the newest (docs/DESIGN.md, "Home").
 // ============================================================
 
 import { useLayoutEffect, useState } from 'react';
@@ -16,9 +17,11 @@ export function wholeItemCount(listBottom, itemBottoms) {
   return first === -1 ? itemBottoms.length : first;
 }
 
-// listRef: the list element; itemCount: how many items it renders (measured again when it
-// changes). Without layout (no ResizeObserver: tests) every item counts as whole.
-export function useWholeItems(listRef, itemCount) {
+// listRef: the list element; itemCount: how many items it renders. fromEnd: the list is filled
+// from its bottom, so the count is of the trailing items below the list's top. version: any
+// value that changes when other items are rendered in the same number. Measured again when the
+// list or an item changes size. Without layout (no ResizeObserver: tests) every item counts.
+export function useWholeItems(listRef, itemCount, { fromEnd = false, version } = {}) {
   const [whole, setWhole] = useState(itemCount);
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -26,17 +29,26 @@ export function useWholeItems(listRef, itemCount) {
       setWhole(itemCount);
       return undefined;
     }
-    const measure = () =>
+    const measure = () => {
+      const box = list.getBoundingClientRect();
+      const items = [...list.children].map((item) => item.getBoundingClientRect());
+      // From the end it is the same count, upside down.
       setWhole(
-        wholeItemCount(
-          list.getBoundingClientRect().bottom,
-          [...list.children].map((item) => item.getBoundingClientRect().bottom)
-        )
+        fromEnd
+          ? wholeItemCount(
+              -box.top,
+              items.reverse().map((item) => -item.top)
+            )
+          : wholeItemCount(
+              box.bottom,
+              items.map((item) => item.bottom)
+            )
       );
+    };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(list);
+    for (const element of [list, ...list.children]) observer.observe(element);
     return () => observer.disconnect();
-  }, [listRef, itemCount]);
+  }, [listRef, itemCount, fromEnd, version]);
   return whole;
 }

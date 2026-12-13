@@ -17,6 +17,7 @@
 import { Track } from 'livekit-client';
 import Icon from '../app/icons.jsx';
 import { MenuButton } from '../chat/index.js';
+import Breakable from '../components/Breakable.jsx';
 import ProfileName from '../profiles/ProfileName.jsx';
 import SpeakerStandIn from './SpeakerStandIn.jsx';
 import { TrackVideo, aspectOf, hasMicrophoneOn, trackOf } from './TrackMedia.jsx';
@@ -52,8 +53,10 @@ export default function SpeakerTile({ person, room, talking, menu, large = false
         )}
       </div>
       <div className="speaker-tile__line">
-        <span className="speaker-tile__name">
-          <ProfileName person={person}>{name}</ProfileName>
+        <span className="speaker-tile__name two-lines" title={name}>
+          <ProfileName person={person}>
+            <Breakable text={name} />
+          </ProfileName>
         </span>
         <span className="speaker-tile__role">{person.kind === 'host' ? 'Host' : 'Speaker'}</span>
         <span

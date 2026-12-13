@@ -4,9 +4,9 @@
 // Project:     Seasonal Entertainment
 // Description: The full chat's room list in a real browser (docs/DESIGN.md, "Chat page"): at
 //              1440 x 900 and 1280 x 720 every room is one row — the stars of all rows share
-//              one x position, the bells another, no row is taller than one line (a long name
-//              is cut with an ellipsis, not wrapped) and no toggle reaches into the message
-//              panel. Besides the seeded rooms (General, Seasonal Race, Organisers,
+//              one x position, the bells another, no row is taller than its 44px hit areas (a
+//              long name takes two lines inside them, then an ellipsis) and no toggle reaches
+//              into the message panel. Besides the seeded rooms (General, Seasonal Race, Organisers,
 //              Announcements) it makes one with a name too long for the column (admin API).
 // ============================================================
 
@@ -21,7 +21,7 @@ const SIZES = [
   [1440, 900],
   [1280, 720],
 ];
-// A row is one line: the 44px hit areas, plus a pixel of rounding.
+// A row is as high as its 44px hit areas, plus a pixel of rounding.
 const ROW_MAX = 45;
 
 // One test for both sizes: the room is made once (a second worker would get a conflict).
@@ -66,7 +66,7 @@ test('room rows line up at 1440 x 900 and 1280 x 720', async ({ page, baseURL })
       expect(r.star.right).toBeLessThanOrEqual(boxes.messages.left);
       expect(r.bell.right).toBeLessThanOrEqual(boxes.messages.left);
     }
-    // The long name is cut, and the full name stays in its title and accessible name.
+    // However the long name ends, the full name stays in its title and accessible name.
     const long = rooms.getByRole('button', { name: LONG_ROOM.name, exact: true });
     await expect(long).toHaveAttribute('title', LONG_ROOM.name);
   }

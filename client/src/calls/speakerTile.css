@@ -60,19 +60,19 @@
   border: 1px solid var(--color-border);
 }
 
+/* The name takes the room it needs, at most two lines; role and microphone go below it where
+   the tile is too narrow for one line. */
 .speaker-tile__line {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem;
   min-width: 0;
 }
 
 .speaker-tile__name {
-  overflow: hidden;
-  flex: 1;
+  flex: 1 1 auto;
   font-weight: var(--font-weight-strong);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .speaker-tile__role {

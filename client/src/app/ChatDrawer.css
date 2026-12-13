@@ -2,7 +2,8 @@
    File:        ChatDrawer.css
    Path:        client/src/app/ChatDrawer.css
    Project:     Seasonal Entertainment
-   Description: The floating chat button (56px, its icon and unread badges scaled with it) and
+   Description: The chat button (from 760px 56px at the bottom of its own strip at the window's
+                right, below that in the top bar; Layout.css keeps the room) and
                 the chat drawer over the page (400px wide, 16px from the window's top, right and
                 bottom; the full width below 760px), and the row holding the room picker
                 (RoomPicker.css) with its star and bell. The page underneath is never resized.
@@ -10,7 +11,7 @@
 
 .chat-launcher {
   position: fixed;
-  right: var(--space-3);
+  right: var(--space-1);
   bottom: var(--space-3);
   z-index: 20;
   display: grid;
@@ -23,6 +24,18 @@
   color: var(--color-on-season);
   box-shadow: var(--shadow-raised);
   cursor: pointer;
+}
+
+/* On a phone it stands in the top bar, in the room Layout.css keeps for it. */
+@media (max-width: 759.98px) {
+  .chat-launcher {
+    top: var(--space-1);
+    right: var(--space-2);
+    bottom: auto;
+    width: var(--hit-target);
+    height: var(--hit-target);
+    box-shadow: none;
+  }
 }
 
 /* The unread counters sit on the button's upper edge. */
@@ -67,6 +80,11 @@
 .chat-drawer .se-chat {
   --chat-list-max-height: none;
   flex: 1;
+}
+
+/* The message list stops shrinking at 8rem, a few messages in sight (as on the chat page). */
+.chat-drawer .chat-messages {
+  min-height: 8rem;
 }
 
 .chat-drawer__header {

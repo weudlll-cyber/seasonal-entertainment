@@ -203,7 +203,7 @@ export function UpNextCard({ next, timeZone }) {
 
 // An entry that does not fit the box (cut): kept in the layout for measuring, but invisible
 // and out of reach of focus and screen readers.
-const cutProps = (cut) => (cut ? { className: 'home__event--cut', inert: true } : {});
+const cutProps = (cut) => (cut ? { className: 'home__item--cut', inert: true } : {});
 
 // A bot event; with a call linked to it (listen), "Listen on this site" and, while that call
 // is live, "Live now" instead of the date.
@@ -236,9 +236,9 @@ function CallEntry({ entry: { id, name, start, live, teamOnly }, timeZone, cut }
   return (
     <li {...cutProps(cut)}>
       <img className="home__event-image" src={QUARTERS.calls} alt="" loading="lazy" />
-      {/* One line (ellipsis), so a long title never pushes the box past the window; the
-          whole title stays the link's text and is its tooltip. */}
-      <strong className="home__event-name">
+      {/* At most two lines, so a long title never takes the whole box; the whole title stays
+          the link's text and is its tooltip. */}
+      <strong className="two-lines">
         <Link to={`/calls/${id}`} title={name}>
           {name}
         </Link>

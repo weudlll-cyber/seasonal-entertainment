@@ -54,9 +54,13 @@ export default function CallCard(props) {
       {call.description && <p>{call.description}</p>}
       {call.createdBy && <p className="call-card__by">Created by {call.createdBy}</p>}
       <p>
-        <Link to={`/calls/${call.id}`} className={call.status === 'live' ? 'button' : undefined}>
-          {call.status === 'live' ? `Open ${call.title}` : `Details of ${call.title}`}
-        </Link>
+        {call.status === 'live' ? (
+          <Link to={`/calls/${call.id}`} className="button" title={`Open ${call.title}`}>
+            <span className="two-lines">Open {call.title}</span>
+          </Link>
+        ) : (
+          <Link to={`/calls/${call.id}`}>Details of {call.title}</Link>
+        )}
       </p>
       <CallActions call={call} reminded={reminded} />
       {onLink && call.status === 'scheduled' && (

@@ -46,11 +46,8 @@
 }
 
 .room-picker__name {
-  overflow: hidden;
   flex: 1;
   text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .room-mark {
@@ -112,10 +109,7 @@
 }
 
 .room-picker__option-name {
-  overflow: hidden;
   grid-area: name;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .room-picker__option-star {
