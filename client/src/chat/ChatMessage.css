@@ -8,9 +8,12 @@
                 screens).
    ============================================================ */
 
+/* The end of the message is the "…" button's own room (its size and its distance from the
+   edge), so it never lies over the name, the time or the text. */
 .se-chat .chat-message {
   position: relative;
-  padding: var(--chat-space-1) var(--chat-space-2);
+  padding: var(--chat-space-1) calc(var(--hit-target, 44px) + var(--chat-space-1))
+    var(--chat-space-1) var(--chat-space-2);
   border-bottom: 1px solid var(--chat-border);
 }
 
@@ -29,6 +32,12 @@
 
 .se-chat .chat-message__meta strong {
   color: var(--chat-text);
+}
+
+/* A long name wraps inside the line instead of running past the panel. */
+.se-chat .chat-message__meta > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .se-chat .chat-message__text {

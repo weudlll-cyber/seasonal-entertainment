@@ -110,7 +110,7 @@ export default function RoomPicker({
         }}
       >
         <span className={`room-mark room-mark--${current.season}`} aria-hidden="true" />
-        <span className="room-picker__name"># {current.name}</span>
+        <span className="room-picker__name two-lines"># {current.name}</span>
         <Icon name="chevron" size={18} />
       </button>
       {open && (
@@ -142,7 +142,7 @@ export default function RoomPicker({
                     onClick={() => pick(room.slug)}
                   >
                     <span className={`room-mark room-mark--${room.season}`} aria-hidden="true" />
-                    <span className="room-picker__option-name"># {room.name}</span>
+                    <span className="room-picker__option-name two-lines"># {room.name}</span>
                     {/* The group's name already says so to screen readers (Icon is hidden). */}
                     {offset + j < favouriteCount && (
                       <span className="room-picker__option-star">
