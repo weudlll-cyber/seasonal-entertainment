@@ -8,7 +8,8 @@
 //              accounts without 2FA, and members while the site requires 2FA for everyone, see
 //              a banner leading them to set it up. Every page except /chat, a call page, /admin,
 //              /manage-events, /manage-price-bot and the login or registration page inside the chat's login popup
-//              (?next=/embed-login…) gets the chat button and drawer (ChatDrawer).
+//              (?next=/embed-login…) gets the chat button and drawer (ChatDrawer), and room for the
+//              button (Layout.css).
 //              On a call page the sidebar is an icon rail (more room for the stage). Right
 //              after a member's key pair was made, the recovery-code offer opens over the page.
 //              A newer version of the site than this page's comes first (UpdateNotice), then
@@ -60,7 +61,7 @@ export default function Layout() {
     !pathname.startsWith('/admin') &&
     !inEmbedLoginFlow(search);
   return (
-    <div className={`shell${rail ? ' shell--rail' : ''}`}>
+    <div className={`shell${rail ? ' shell--rail' : ''}${chatButton ? ' shell--chat' : ''}`}>
       <Sidebar rail={rail} />
       <main className="shell__main">
         <SessionEndedNotice />

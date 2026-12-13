@@ -7,13 +7,16 @@
 //              short text, time), kept live through the chat module's public useRoomGlimpse; "Open
 //              the chat" in its head row. When the newest message is more than 24 hours old, only
 //              the count and the button (decided 2026-10-21). Text only: an attachment shows as
-//              [image], [GIF], [voice message] or [file].
+//              [image], [GIF], [voice message] or [file]. Only the messages that fit whole
+//              (useWholeItems.js, from the newest).
 // ============================================================
 
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import { QUARTERS } from '../brand/brand.js';
 import { useRoomGlimpse } from '../chat/index.js';
 import { Wash } from './homeCards.jsx';
+import { useWholeItems } from './useWholeItems.js';
 
 const DAY_MS = 24 * 60 * 60_000;
 const SHORT = 80; // characters of a message's text
@@ -41,6 +44,13 @@ export default function CommunityCard({ now = Date.now }) {
   const { loaded, online, messages } = useRoomGlimpse();
   const newest = messages.at(-1);
   const recent = newest && now() - Date.parse(newest.createdAt) <= DAY_MS;
+  // Only whole messages, the newest first to keep: an older one that does not fit the box's
+  // height is hidden, never shown cut.
+  const list = useRef(null);
+  const whole = useWholeItems(list, recent ? messages.length : 0, {
+    fromEnd: true,
+    version: newest?.id,
+  });
 
   return (
     <section className="home__card home__community" aria-label="Community">
@@ -55,13 +65,19 @@ export default function CommunityCard({ now = Date.now }) {
       </div>
       {/* Older than a day: only the count and the button. */}
       {recent && (
-        <ul className="home__messages" aria-label="Newest messages in General">
-          {messages.map((m) => (
-            <li key={m.id}>
+        <ul className="home__messages" aria-label="Newest messages in General" ref={list}>
+          {messages.map((m, index) => (
+            <li
+              key={m.id}
+              {...(index < messages.length - whole && {
+                className: 'home__item--cut',
+                inert: true,
+              })}
+            >
               <span className="home__initial" aria-hidden="true">
                 {m.author.slice(0, 1).toUpperCase()}
               </span>
-              <span>
+              <span className="two-lines" title={`${m.author}: ${glimpseText(m)}`}>
                 <strong>{m.author}</strong> <span className="home__said">{glimpseText(m)}</span>
               </span>
               <time dateTime={m.createdAt}>{time(m.createdAt)}</time>

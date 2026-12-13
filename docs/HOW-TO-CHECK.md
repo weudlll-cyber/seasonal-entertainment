@@ -375,17 +375,19 @@ Verified: 2026-12-13.
 
 Each rule that lets a part shrink or grow, and where it stops. Look at these in the pictures.
 
-| Part                                             | Shrinks or grows           | Stops at                                                                                          |
-| ------------------------------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------- |
-| Left menu (`SidebarCompact.css`)                 | labels give way            | 248px from 75rem of width; icons only (6rem) from 760px; under 760px a drawer                     |
-| Start page spacing (`LandingPage.css`, --home-*) | with the window, both ways | full from 1280 x 720; 6px / 6px / 4px, sides 12px, at 1024 x 600 and below; no text or control    |
-| Start page banner (`homeBanner.css`)             | with the window            | 96 to 160px high, never below its content                                                         |
-| Banner title and subtitle (`homeBanner.css`)     | with the window            | at most 4.75rem and 1.875rem; **no least size**: the 7vh and 3vh terms keep shrinking (a finding) |
-| Start page price (`priceTiles.css`)              | with the width             | 1.25 to 1.75rem                                                                                   |
-| Chat drawer (`ChatDrawer.css`)                   | with the window            | 400px wide, the full width under 760px; its height is the window's, the message list takes what   |
-|                                                  |                            | is left, with **no least height** (a finding)                                                     |
-| Chat page's room list (`ChatPanelVariants.css`)  | with the width             | 15 to 18rem                                                                                       |
-| Embedded strip's composer (`ChatLow.css`)        | with the width             | 164 to 384px                                                                                      |
+| Part                                               | Shrinks or grows | Stops at                                                                                          |
+| -------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------- |
+| Left menu (`SidebarCompact.css`)                   | labels give way  | 248px from 75rem of width; icons only (6rem) from 760px; under 760px a drawer                     |
+| Start page spacing (`LandingPage.css`, --home-*)   | with the window  | full from 1280 x 720; 6px / 6px / 4px, sides 12px, at 1024 x 600 and below; no text or control    |
+| Start page banner (`homeBanner.css`)               | with the window  | 96 to 160px high, never below its content                                                         |
+| Banner title and subtitle (`homeBanner.css`)       | with the window  | 2rem to 4.75rem, and 0.875rem to 1.875rem                                                         |
+| "Up next" and Community lists (`useWholeItems.js`) | with their box   | only whole entries; Community's list at least 3rem, one message of two lines                      |
+| Names and titles (`.two-lines`, `base.css`)        | with their place | two lines, then an ellipsis; the whole text stays the name and the tooltip                        |
+| Start page price (`priceTiles.css`)                | with the width   | 1.25 to 1.75rem                                                                                   |
+| Chat drawer (`ChatDrawer.css`)                     | with the window  | 400px wide, the full width under 760px; its message list at least 8rem                            |
+| Chat page (`ChatPanelVariants.css`, `base.css`)    | with the window  | message list at least 8rem; then the page scrolls. Room list 15 to 18rem                          |
+| Speaker grid (`stage.css`)                         | with the stage   | a tile 12rem wide, or half the stage where that is less; rows as high as their tiles, then scroll |
+| Embedded strip's composer (`ChatLow.css`)          | with the width   | 164 to 384px                                                                                      |
 
 ## The full checks
 

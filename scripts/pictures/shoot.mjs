@@ -24,8 +24,10 @@ const { MEMBER_PASSWORD } = await import('../../client/e2e/members.js');
 rmSync(OUTPUT, { recursive: true, force: true });
 mkdirSync(OUTPUT, { recursive: true });
 const { liveCall } = await seed();
+// Scrollbars stay (headless Chromium hides them): a picture shows where an area scrolls.
 const browser = await chromium.launch({
   args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
+  ignoreDefaultArgs: ['--hide-scrollbars'],
 });
 
 // The viewer signs in once; the saved state keeps the cookie and this device's message key.

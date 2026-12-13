@@ -241,9 +241,9 @@ describe('home: only whole entries in Up next', () => {
       'listitem',
       { hidden: true }
     );
-    await vi.waitFor(() => expect(items[1]).toHaveClass('home__event--cut'));
+    await vi.waitFor(() => expect(items[1]).toHaveClass('home__item--cut'));
     expect(items[1]).toHaveAttribute('inert');
-    expect(items[0]).not.toHaveClass('home__event--cut');
+    expect(items[0]).not.toHaveClass('home__item--cut');
     expect(items[0]).not.toHaveAttribute('inert');
   });
 });

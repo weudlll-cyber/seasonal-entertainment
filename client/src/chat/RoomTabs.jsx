@@ -21,7 +21,7 @@ function RoomGroup({ title, rooms, current, onPick }) {
   return (
     <>
       {title && <h2 className="chat-rooms__heading">{title}</h2>}
-      <ul className="chat-rooms">
+      <ul className="chat-rooms scroll-hint">
         {rooms.map((r) => (
           <li
             key={r.slug}

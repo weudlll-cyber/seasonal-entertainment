@@ -67,32 +67,6 @@ entry waits for.
   `sessionEnded.test.jsx` ("drops the member"). In the other nine runs they took 12 to 38 s. Each
   renders the whole app on the account page; not yet measured step by step.
 
-### Found by the first picture check
-
-The first run of "How we check screens" (CLAUDE.md), 2026-12-13, on the screens of `master`
-(docs/HOW-TO-CHECK.md, "Taking the pictures"). Made-up data with the longest allowed names,
-titles and texts. Nothing was fixed with the check; each entry waits for the owner to choose.
-Windows: **desktop** = 1280 x 630 and 1279 x 663 at 150 %; **phone** = 390 x 844.
-
-| #   | Screen     | Window     | What the pictures show                                                                                            | Where                                                                                            |
-| --- | ---------- | ---------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 3   | Home       | desktop    | The page does not fit: it scrolls, and Community, Live now and Fair price are cut at the bottom (Disclaimer too). | `docs/DESIGN.md:266` (fits from 1024 x 600), `client/src/pages/LandingPage.css`                  |
-| 7   | Calls list | 1280 x 630 | The floating chat button covers description text.                                                                 | `client/src/app/ChatDrawer.css:11`                                                               |
-| 11  | Home       | all        | "Up next" titles, the round line, "Live now" and Community rows are cut; a long name leaves no message text.      | `client/src/pages/homeEvents.css:49`, `games/openRounds.css:13`, `homeBottomRow.css:131`, `:186` |
-| 12  | Home       | phone      | "7 online" and "Open the chat" wrap to two lines; the Fair price box is very narrow.                              | `client/src/pages/homeBottomRow.css:101`                                                         |
-
-Two rules shrink a part and state no stop point, which "How we check screens" calls a defect of
-the rule:
-
-- The home banner's title and subtitle follow the window height (`7vh`, `3vh`) with no least
-  size: `client/src/pages/homeBanner.css:45` and `:52`.
-- The chat's message list has no least height, in the drawer (`client/src/app/ChatDrawer.css:39`)
-  and on the chat page (`client/src/styles/base.css:200`, `client/src/chat/ChatPanel.css:130`):
-  on desktop it shows only one or two messages to a member.
-
-No problem seen on polls, events and the menu on any window, nor on games, prices, account,
-profile and start on desktop.
-
 ### Known limits
 
 - **Guests at 1024x600 scroll the icon menu** by about 75 px to reach the last two icons (Log in
@@ -166,8 +140,9 @@ profile and start on desktop.
 
 - **Findings of the first filled-state check** — fixed on `fix/filled-state` (2026-12-13):
   - Calls and buttons (1, 2, 8, 9, 10, 16): the speaker tiles are as high as their content and stand two side by side on a phone; a link button is one box and a wrapped label a rounded box, not an oval; the call chat's title ends before its collapse button and its field takes its own line; speaker and listener names wrap to two lines; a new call's chat room carries the whole call title.
-  - Chat (4, 5, 17, and the planner's 18 and 19): the "…" button has its own room beside each message; a long name wraps; room names wrap instead of scrolling out of view; the chat page's title ends before its menu; the message list stops shrinking at 8rem (part of 20). The pinned bar did not overlap: the list below it is scrolled to its newest message, and its own scrollbar shows that (the pictures now show scrollbars).
+  - Chat (4, 5, 17, and the planner's 18 and 19): the "…" button has its own room beside each message; a long name wraps; room names wrap inside their tab and the phone's room row shows a shade where rooms are hidden; the chat page's title ends before its menu; the message list stops shrinking at 8rem (part of 20). The pinned bar did not overlap: the list below it is scrolled to its newest message, and its own scrollbar shows that (the pictures now show scrollbars).
   - Prices, games, account (6, 13, 14, 15): the fair price table scrolls with a shade where columns are hidden; the round line and the sidebar's user name wrap to two lines; a long name or email address breaks at its "_", "." or before "@".
+  - Home and the chat button (3, 7, 11, 12, and the rest of 20): the home fits again from 1024 x 600 for the filled state and the layout test checks from 600; nothing lies under the chat button (its own strip from 760px, in the top bar on a phone); home titles, the round line, call names and community messages wrap to two lines and only whole entries show; on a phone the Community head fits and the Fair price box takes a full row; the banner's title and subtitle and the message list have stated stop points (docs/HOW-TO-CHECK.md).
 
 - **Flaky client tests under load** — closed by `chore/clean-up-2026-12-12` (2026-12-12). Ten
   runs of the whole client suite on `master` before: `deviceHandover.test.jsx` red in 6,

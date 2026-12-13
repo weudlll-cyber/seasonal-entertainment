@@ -31,6 +31,25 @@
   }
 }
 
+/* The chat button never lies over content (decided 2026-12-13): where it shows, it has room of
+   its own. From 760px a strip at the window's right, the button at its foot; below, a place at
+   the end of the top bar (ChatDrawer.css puts the button there). */
+@media (min-width: 760px) {
+  .shell--chat {
+    padding-right: calc(var(--chat-launcher-size) + var(--space-1));
+  }
+}
+
+@media (max-width: 759.98px) {
+  .shell--chat .sidebar__bar {
+    padding-right: calc(var(--space-2) + var(--hit-target) + 0.25rem);
+  }
+
+  .shell--chat .sidebar__bar-actions {
+    gap: 0.25rem;
+  }
+}
+
 .banner {
   margin: 0;
   padding: var(--space-1) var(--space-2);

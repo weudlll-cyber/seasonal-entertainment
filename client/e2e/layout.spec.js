@@ -294,6 +294,69 @@ for (const [width, height] of DESKTOP) {
   });
 }
 
+// From 600px high (docs/DESIGN.md, "Home"; decided 2026-12-13): 1024 x 600, and 1280 x 630 and
+// 1279 x 663, the check's windows at 150 %. Three messages from names of the longest length (24).
+// "filled" is the state of the check's pictures (scripts/pictures): it fits. "fullest" has the
+// longest game name, description, round and poll question at once: there the column may scroll,
+// and still nothing is cut or under the chat button.
+const FROM_600 = [
+  [1024, 600],
+  [1280, 630],
+  [1279, 663],
+];
+const LONG_NAMES = ['W'.repeat(24), 'Bartholomew.Featherstone', 'Persephone-Vandersloot22'];
+const FILLED_GAME = {
+  ...FULL_GAMES[0],
+  name: 'Open rounds test',
+  description: 'A test game with a fake sign-up status (scripts/dev-game-status.mjs).',
+  openRounds: [ROUND('r1', 'Evening Royale')],
+};
+const FILLED_POLL = {
+  ...POLL,
+  question: 'Which day for the call?',
+  options: POLL.options.slice(0, 2),
+};
+
+async function longNamedHome(page, filled) {
+  await fullestHome(page, true, true);
+  if (filled) {
+    await page.route('**/api/games', (route) =>
+      route.fulfill({ json: { ok: true, games: [FILLED_GAME, FULL_GAMES[1]] } })
+    );
+    await page.route('**/api/polls/summary', (route) =>
+      route.fulfill({ json: { ok: true, unvoted: 1, newest: FILLED_POLL } })
+    );
+  }
+  const messages = LONG_NAMES.map((author, id) => ({
+    id,
+    author,
+    body: longest('Two things about the plans for the season, ', 120),
+    kind: 'text',
+    file: null,
+    createdAt: new Date().toISOString(),
+  }));
+  await page.route('**/api/chat/glimpse', (route) =>
+    route.fulfill({ json: { ok: true, online: 8, room: 'general', messages } })
+  );
+}
+
+for (const [width, height] of FROM_600) {
+  for (const state of ['filled', 'fullest']) {
+    test(`${width} x ${height}: the ${state} home, nothing cut or under the chat button`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await longNamedHome(page, state === 'filled');
+      await page.goto('/');
+      await expect(page.getByRole('combobox', { name: 'Your answer' })).toBeVisible();
+      // The newest message is always shown whole.
+      await expect(page.getByText(LONG_NAMES.at(-1))).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      expect(await homeState(page)).toEqual(state === 'filled' ? HOME_OK : HOME_TALLEST);
+    });
+  }
+}
+
 // The owner's windows with the tallest Featured game box (2026-11-04): a 1917 x 936 browser
 // window leaves about 1920 x 937, and at 150 % zoom 1277 x 609 (below 720 high the column may
 // scroll; nothing may be cut). Light and dark.

@@ -263,12 +263,16 @@ this background, sidebar, cards and buttons (info, login, register, account, adm
 call stage, 404).
 
 **Home** (`LandingPage.jsx`, `homeCards.jsx`; reference `StyleBlocks2.dc.html`). Real data only.
-**From 1000px wide, home fits the window without scrolling from 1280 x 720 on** (owner decision
-2026-10-17, confirmed 2026-10-21), also at its fullest: a planned call with a long title (in
+**From 1000px wide, home fits the window without scrolling** (from 1024 x 600 up; decided
+2026-12-13 for the check's filled state: three messages from 24-character names, a live call, a
+poll, a game with an open sign-up). With the longest game name, description and poll question at
+once the column may scroll below 720 high, with nothing cut. From 1280 x 720 on it fits (owner
+decision 2026-10-17, confirmed 2026-10-21), also at its fullest: a planned call with a long title (in
 "Up next" and in Next call), a member's two call buttons, 3 Community messages; and with no
 call (no Next call box). **No box is ever cut**, and **nothing a box shows lies under the
-floating chat button**. `client/e2e/layout.spec.js` checks all three, in both cases, at
-1280 x 720, 1440 x 900 and 1920 x 1080. Below 1000px the page stacks and scrolls.
+chat button**. `client/e2e/layout.spec.js` checks all three, in both cases, at
+1280 x 720, 1440 x 900 and 1920 x 1080, and the long-named home at 1024 x 600, 1280 x 630 and
+1279 x 663. Below 1000px the page stacks and scrolls.
 
 **Its spacing follows the window** (2026-12-09, owner rule 2026-10-21 restated: the page fits
 without scrolling on every normal desktop window from 1024 x 600 up, at any display scale or
@@ -278,13 +282,23 @@ reference values from 1280 x 720 up (sides 24px from 1280px wide), 6px / 6px / 4
 1024 x 600 and below. No font size, text or 44px control changes; the stacked layout below 1000px
 keeps the reference spacing. Also from 2026-12-10, at every desktop window from 1024 x 600 up: the
 banner is never lower than its content (`min-height: min-content`); "Up next" and "All events" never
-overlap (the link takes its own line below the heading when the box's content is under 11rem); the
-fair-price box keeps its text clear of the round chat button whatever the page's side padding is
-(its right padding is the button's size and distance minus that padding), so the notice and its
-Disclaimer link are always whole and clickable. Measured (2026-12-10, with the
+overlap (the link takes its own line below the heading when the box's content is under 11rem). Measured (2026-12-10, with the
 icons-only menu below 75rem): fits at 1024 x 600, 1280 x 630 and 1279 x 663 at 150 %,
 1280 x 720, 1366 x 768, 1920 x 1080 and 8 random windows, and at 1280 x 720 at 125 % zoom (a
 1024 x 576 viewport).
+
+**Nothing is cut and nothing lies over content** (decided 2026-12-13):
+
+- A name or a title wraps to at most two lines, then ends with an ellipsis; the whole text stays
+  its accessible name and tooltip (`.two-lines`, `base.css`). A word breaks inside only when it is
+  longer than its line; user names and email addresses first at `_`, `.`, `-` and before `@`
+  (`Breakable.jsx`).
+- The **chat button** has room of its own (`Layout.css`): from 760px a strip at the window's
+  right, the button at its foot; below, a place in the top bar.
+- **Community** shows only the messages that fit whole, the newest first to keep
+  (`useWholeItems.js`).
+- A box that scrolls sideways shows a shade at the side where more is hidden (`.scroll-hint`: the
+  fair price table, the phone's row of chat rooms).
 
 **The Poll box** (2026-11-10, docs/POLLS.md): while an open poll exists, it takes one column of
 the top row and "Up next" the other (it shows only whole entries); its question wraps whole (no
@@ -304,14 +318,11 @@ To make room (2026-10-21), in this order:
   two need 289px where the box has 190px at 1280 x 720;
 - **d)** the Next call title clamped at 2 lines.
 
-A site call's title in "Up next" stays on one line, the rest an ellipsis (the whole title its
-link's text and tooltip; 2026-10-21): wrapped, the long title cut "Up next" at 1280 x 720.
+A site call's title in "Up next" takes at most two lines, then an ellipsis (the whole title its
+link's text and tooltip; 2026-12-13); "Up next" shows only whole entries.
 
 With all four, the top row gets a little more of the height than the bottom one (rows 1.05 :
 0.8 : 1.15) for "Up next"'s two pictured events.
-
-The bottom-right box (Fair price) keeps its content left of the chat button: its right padding is
-the button's size (`--chat-launcher-size`, also used by `ChatDrawer.css`) plus a gap.
 
 **Shorter and narrower windows** (2026-11-01; a 1500 x 940 window at 125 % display scaling
 leaves about 1200 x 650 for the page). Boxes were cut there, so the layout now holds without a
@@ -367,8 +378,8 @@ for an organiser, light and dark, without a scrollbar, also at 1915 x 913, 1920 
    controls. A game with an open sign-up shows "Sign-up open", the soonest round's title, its
    start in the site's date format, players / max players and "+N more" in one line. The box is
    compact so the page still fits its window with the longest name and round title (2026-11-04,
-   checked at 1280 x 720, 1366 x 768, 1920 x 937 and 1277 x 609): the name and the round line one
-   line each, cut with "…" and whole in their tooltip; the description wraps whole (no ellipsis;
+   checked at 1280 x 720, 1366 x 768, 1920 x 937 and 1277 x 609): the name and the round line two
+   lines each at most, then "…", whole in their tooltip; the description wraps whole (no ellipsis;
    2026-12-10). "All games" (to the
    games page) is always at its top right, on the line of "Featured game", and "All events" in
    Up next the same way: one link style (`.home__card-more`), side by side on one line whatever
@@ -395,7 +406,7 @@ for an organiser, light and dark, without a scrollbar, also at 1915 x 913, 1920 
    the season mark 48px in a white 62px circle at the bottom right, in a column of its own. With prices each tile opens its coin's chart (`/info/prices?coins=<id>`).
 4. The bottom row (2026-10-21, `homeBottomRow.css`):
    - **Community** (two columns, night blue; `CommunityCard.jsx`): "● N online" in the Spring
-     colour and the newest 3 messages of General, live (docs/CHAT.md, "Community box"); only
+     colour and the newest of General, live, up to 3 whole ones of two lines each (docs/CHAT.md, "Community box"); only
      the count and "Open the chat" when the newest message is over a day old.
    - **Next call** (one column; `NextCallCard.jsx`): a live call ("Live now", Listen), else the
      next planned one (title wrapped, never cut with an ellipsis before 2 lines, then clamped,
@@ -442,7 +453,8 @@ a smaller night-blue banner with the season pattern and the four season marks on
 the coin cards wrap in rows; from 1100px the fair price table and the converter stand side by
 side — the table's column at least as wide as the table, the converter taking the rest — below
 that stacked. Every table cell stays on one line, so all rows have the same height; narrower, the
-table scrolls inside its section, never the page.
+table scrolls inside its own box, never the page, with a shade at the side where columns are
+hidden (`.scroll-hint`).
 
 **Member profile** (`/members/<name>`, `client/src/profiles/`, 2026-11-11; docs/AUTH.md,
 "Member profiles"): a page like the account page. At its head the round picture (7rem, cover
@@ -514,14 +526,14 @@ mode (`client/src/brand/FormLogo.jsx`; the dark lettering would vanish on night 
 in the chat's small login popup.
 
 **Room list** (`client/src/chat/RoomTabs.jsx`, layout 2026-10-18): each room is one grid row of
-fixed columns — the room name (flexible, one line, cut with an ellipsis; the full name stays in
+fixed columns — the room name (flexible, at most two lines; the full name stays in
 its text, so in the accessible name, and in its `title`), the unread count (2.75rem), the star
 (44px) and the bell (44px). Named grid areas keep a column empty when its part is absent (no
 count at 0, no toggles for guests), so every row's star and bell stand at the same x. The column
 is 28% of the panel, at least 15rem and at most 18rem: "Announcements" fits beside its count and
-toggles, longer names get the ellipsis, and nothing reaches into the message panel. The current
+toggles, longer names take a second line, and nothing reaches into the message panel. The current
 room highlights its whole row with the active background and bold text; the
-name button stays the click target. Below 600px the rooms stand side by side and scroll
+name button stays the click target. Below 600px the rooms stand side by side and scroll, with the shade of `.scroll-hint`,
 sideways. The drawer's room picker uses the same columns in its options (mark, name, favourite
 star, count), and the Direct list keeps its stars in one column. `client/e2e/roomRows.spec.js`
 checks the alignment, the one-line rows and the overlap at 1440 x 900 and 1280 x 720.
@@ -614,7 +626,8 @@ the Poll button) and a direct message's at 360 x 740, 390 x 844 and 375 x 548, l
 On every page except `/chat`, `/admin/*` and `/manage-events` (the event bot's page would sit
 under the button; `client/src/app/ChatDrawer.jsx`):
 
-- A round **chat button** bottom right: 56px, autumn colour, a 24px chat icon
+- A round **chat button** bottom right, in a strip of its own (below 760px 44px in the top bar;
+  `Layout.css`): 56px, autumn colour, a 24px chat icon
   (`--color-on-season`), with the unread dots scaled with the button (blue rooms, orange private
   messages; docs/CHAT.md, "Unread counters").
 - It opens a **drawer over the page**, on the right: 400px wide, 16px from the window's top,

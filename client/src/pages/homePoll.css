@@ -44,13 +44,13 @@
 .home__poll-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: 0.25rem;
 }
 
-/* 8px less padding on each side than a button's 20px: with the whole dropdown (107px) and the gap,
-   "Vote" then fits the 190px row of a 1280px window on one line (194px did not). Still 44px high. */
+/* Less side padding than a button's 20px, so "Vote" stands beside the whole dropdown (107px) in
+   the narrow column of a 1280px window. Still 44px high. */
 .home__poll-row .button {
-  padding-inline: 1rem;
+  padding-inline: 0.75rem;
 }
 
 .home__poll-row select {

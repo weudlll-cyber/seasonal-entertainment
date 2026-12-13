@@ -54,10 +54,11 @@ export default function HomePollCard() {
   return (
     <section className="card home__card home__poll" aria-label={`Poll: ${poll.question}`}>
       <Wash src={QUARTERS.chat} />
-      <div className="home__card-head">
-        <p className="home__eyebrow">Poll</p>
-        <Link to="/polls">All polls</Link>
-      </div>
+      <p className="home__eyebrow">Poll</p>
+      {/* The corner link, as "All games" and "All events": it adds no height. */}
+      <Link className="home__card-more" to="/polls">
+        All polls
+      </Link>
       <h2 className="home__poll-question" title={poll.question}>
         {poll.question}
       </h2>
