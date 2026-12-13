@@ -6,7 +6,8 @@
 //              run's, fills the demo site (seed.mjs), puts speakers and listeners into the live
 //              call, then captures each screen signed out and signed in, in the check's windows,
 //              page by page where the main column scrolls; then the views inside a game
-//              (embedViews.mjs) and, last, the home with only a planned call. What each page holds
+//              (embedViews.mjs), the home with only a planned call and, last, the home's Community
+//              box with three short and with three long messages. What each page holds
 //              that could be a fault (candidates.mjs) is compared with the previous run of the
 //              branch (findings.mjs): the run prints NEW / GONE / STAYED and fails on a NEW
 //              finding. Named arguments limit the run to screens containing one of them (the data
@@ -239,6 +240,13 @@ await stage.endCall(liveCall);
 await round(() => [{ name: 'home-planned', url: '/' }]);
 await stage.endNext();
 await round(() => [{ name: 'home-planned-long', url: '/' }]);
+
+// The Community box at its two ends: three short messages fit, three long ones leave room for one.
+for (const as of [3, 4, 5]) await post('Yes.', as);
+await round(() => [{ name: 'home-messages-short', url: '/' }]);
+const long = 'A long message about the plans for the season that takes all the room it is given.';
+for (const as of [0, 1, 2]) await post(long, as);
+await round(() => [{ name: 'home-messages-long', url: '/' }]);
 
 await stage.close();
 await browser.close();
