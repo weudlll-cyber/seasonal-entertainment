@@ -34,8 +34,9 @@
   color: var(--chat-text);
 }
 
-/* A long name wraps inside the line instead of running past the panel. */
-.se-chat .chat-message__meta > * {
+/* A long name wraps inside the line instead of running past the panel. The Discord steps' button
+   keeps its 44px touch target (StepBadge.css). */
+.se-chat .chat-message__meta > :not(.step-badge) {
   min-width: 0;
   overflow-wrap: anywhere;
 }

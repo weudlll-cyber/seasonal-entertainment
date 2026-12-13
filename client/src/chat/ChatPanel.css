@@ -119,6 +119,11 @@
   cursor: pointer;
 }
 
+/* Two lines stay inside the row's 44px, so every row keeps one height. */
+.se-chat .chat-room .two-lines {
+  line-height: 1.35;
+}
+
 .se-chat .chat-note {
   margin: 0;
   color: var(--chat-muted);

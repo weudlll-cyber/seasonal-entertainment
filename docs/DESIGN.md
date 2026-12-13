@@ -543,7 +543,7 @@ room highlights its whole row with the active background and bold text; the
 name button stays the click target. Below 600px the rooms stand side by side and scroll, with the shade of `.scroll-hint`,
 sideways. The drawer's room picker uses the same columns in its options (mark, name, favourite
 star, count), and the Direct list keeps its stars in one column. `client/e2e/roomRows.spec.js`
-checks the alignment, the one-line rows and the overlap at 1440 x 900 and 1280 x 720.
+checks the alignment, the one height of the rows and the overlap at 1440 x 900 and 1280 x 720.
 
 ## Icons
 
