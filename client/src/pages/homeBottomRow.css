@@ -60,7 +60,9 @@
 
 /* A narrow box (one column of a 1280px window, beside the Next call box): its text wraps to
    so many lines that the row cannot hold them all, and the Disclaimer link was cut (seen
-   2026-11-01). There the decorative marks give way and the title takes one line. */
+   2026-11-01). There the decorative marks give way, the title takes one line and the text is as
+   small and close as the Next call box's date: with a wider system font it takes three lines,
+   and at full size the box then made the page too high for a 150 % window (2026-12-13). */
 @container (max-width: 260px) {
   .home__fair .home__icons {
     display: none;
@@ -68,6 +70,11 @@
 
   .home__fair-title {
     font-size: 1.125rem;
+  }
+
+  .home__fair .home__text {
+    font-size: 0.875rem;
+    line-height: 1.3;
   }
 }
 
@@ -177,6 +184,13 @@
 /* Next call: one column; the play-button quarter behind it. */
 .home__next-call {
   grid-column: span 1;
+}
+
+/* Its parts stand close: with a planned call (title, date, two buttons) it is the tallest of the
+   row, and at the home page's gap the page was a few px too high for a 150 % window
+   (2026-12-13). */
+.home__card.home__next-call {
+  gap: 0.125rem;
 }
 
 .home__call-title {

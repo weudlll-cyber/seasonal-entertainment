@@ -5,14 +5,19 @@
 // Description: Takes the pictures of the filled state (docs/HOW-TO-CHECK.md): deletes the last
 //              run's, fills the demo site (seed.mjs), puts speakers and listeners into the live
 //              call, then captures each screen signed out and signed in, in the check's windows,
-//              page by page where the main column scrolls. Beside the pictures, candidates.json
-//              names text that is cut and boxes that scroll: hints for the eye, never a verdict.
+//              page by page where the main column scrolls; then the views inside a game
+//              (embedViews.mjs) and, last, the home with only a planned call. Beside the
+//              pictures, candidates.json names text that is cut and boxes that scroll: hints for
+//              the eye, never a verdict. Named arguments limit the run to screens containing one
+//              of them (the data is made afresh either way).
 // ============================================================
 
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
 import { findCandidates } from './candidates.mjs';
+import * as chat from './chatViews.mjs';
+import { embedViews, frameIn } from './embedViews.mjs';
 import { joinCall } from './stage.mjs';
 import { seed } from './seed.mjs';
 import { MEMBERS, ORIGIN, OUTPUT, VIEWER, WINDOWS } from './settings.mjs';
@@ -30,22 +35,33 @@ const browser = await chromium.launch({
   ignoreDefaultArgs: ['--hide-scrollbars'],
 });
 
-// The viewer signs in once; the saved state keeps the cookie and this device's message key.
-async function signIn(name) {
-  const own = await browser.newContext({ baseURL: ORIGIN });
+// Signs a member in, in the given browser context. The device's key for private messages lives
+// in that context only: a saved storage state cannot carry it.
+async function logIn(own, name) {
   const page = await own.newPage();
   await page.goto('/login');
   const main = page.getByRole('main');
   await main.getByLabel('Username').fill(name);
   await main.getByLabel('Password').fill(MEMBER_PASSWORD);
   await main.getByRole('button', { name: 'Log in' }).click();
-  await page.getByRole('button', { name: 'Skip' }).click();
-  const state = await own.storageState({ indexedDB: true });
+  // The recovery-code offer comes only where the key pair was made: the first login.
+  await page.waitForURL((url) => url.pathname !== '/login');
+  const skip = page.getByRole('button', { name: 'Skip' });
+  await skip.click({ timeout: 8000 }).catch(() => {});
+  await page.close();
+}
+
+// The session alone (cookie), for the people in the call.
+async function signIn(name) {
+  const own = await browser.newContext({ baseURL: ORIGIN });
+  await logIn(own, name);
+  const state = await own.storageState();
   await own.close();
   return state;
 }
 
-const viewerState = await signIn(VIEWER);
+const post = await chat.posters();
+const dm = await chat.privateMessages(browser, logIn);
 const stage = await joinCall(browser, liveCall, signIn, MEMBERS);
 
 const SCREENS = [
@@ -56,7 +72,22 @@ const SCREENS = [
     open: (page) => page.locator('.chat-launcher').click(),
     single: true,
   },
+  {
+    name: 'home-chat-new',
+    url: '/',
+    open: async (page) => {
+      await page.locator('.chat-launcher').click();
+      await chat.newMessages(page, post);
+    },
+    single: true,
+    member: true,
+  },
   { name: 'chat', url: '/chat' },
+  { name: 'chat-new', url: '/chat', open: (page) => chat.newMessages(page, post) },
+  { name: 'direct-list', url: '/chat', open: chat.directList, member: true },
+  { name: 'direct-search', url: '/chat', open: chat.memberSearch, member: true },
+  { name: 'direct', url: '/chat', open: chat.directConversation, member: true },
+  { name: 'direct-new', url: '/chat', open: (page) => chat.directNew(page, dm.send), member: true },
   { name: 'polls', url: '/polls' },
   { name: 'events', url: '/events' },
   { name: 'calls', url: '/calls' },
@@ -105,47 +136,90 @@ async function capture(page, file) {
   }
 }
 
-for (const window of WINDOWS) {
-  const folder = path.join(OUTPUT, window.name);
-  mkdirSync(folder, { recursive: true });
-  for (const state of ['guest', 'member']) {
+const only = process.argv.slice(2);
+const wanted = (name) => only.length === 0 || only.some((part) => name.includes(part));
+const { desktop, phone } = embedViews(liveCall);
+
+// One screen's pictures in an open browser context.
+async function shoot(own, window, state, screen) {
+  const label = `${window.name} ${screen.name} ${state}`;
+  const page = await own.newPage();
+  const file = path.join(OUTPUT, window.name, `${screen.name}-${state}`);
+  try {
+    let inner = page;
+    let element = null;
+    if (screen.src) {
+      ({ element, frame: inner } = await frameIn(page, screen));
+      if (screen.inside) await screen.inside(inner);
+      await page.waitForTimeout(2500);
+    } else {
+      await page.goto(screen.url);
+      await filled(page);
+      if (screen.open) {
+        await screen.open(page);
+        await filled(page);
+      }
+    }
+    for (const found of await inner.evaluate(findCandidates)) {
+      candidates.push({ window: window.name, screen: screen.name, state, ...found });
+    }
+    // A layer over the page (drawer, menu) is one picture: the page behind it stays put.
+    if (element) await element.screenshot({ path: `${file}.png` });
+    else if (screen.single) await page.screenshot({ path: `${file}.png` });
+    else await capture(page, file);
+    // The site remembers an open drawer: the next screen starts with it closed.
+    await page.evaluate(() => localStorage.setItem('se.chatDrawer.open', 'false'));
+    console.log(`[pictures] ${label}`);
+  } catch (err) {
+    problems.push(`${label}: ${err.message.split('\n')[0]}`);
+  }
+  await page.close();
+}
+
+// One browser per window and state, kept across the rounds: a member logs in once.
+const contexts = new Map();
+async function contextFor(window, state) {
+  const key = `${window.name} ${state}`;
+  if (!contexts.has(key)) {
     const own = await browser.newContext({
       baseURL: ORIGIN,
       viewport: { width: window.width, height: window.height },
       deviceScaleFactor: window.scale,
       isMobile: Boolean(window.phone),
       hasTouch: Boolean(window.phone),
-      ...(state === 'member' ? { storageState: viewerState } : {}),
     });
-    for (const screen of SCREENS) {
-      if ((screen.member && state === 'guest') || (screen.phone && !window.phone)) continue;
-      const label = `${window.name} ${screen.name} ${state}`;
-      const page = await own.newPage();
-      try {
-        await page.goto(screen.url);
-        await filled(page);
-        if (screen.open) {
-          await screen.open(page);
-          await filled(page);
-        }
-        for (const found of await page.evaluate(findCandidates)) {
-          candidates.push({ window: window.name, screen: screen.name, state, ...found });
-        }
-        const file = path.join(folder, `${screen.name}-${state}`);
-        // A layer over the page (drawer, menu) is one picture: the page behind it stays put.
-        if (screen.single) await page.screenshot({ path: `${file}.png` });
-        else await capture(page, file);
-        // The site remembers an open drawer: the next screen starts with it closed.
-        await page.evaluate(() => localStorage.setItem('se.chatDrawer.open', 'false'));
-        console.log(`[pictures] ${label}`);
-      } catch (err) {
-        problems.push(`${label}: ${err.message.split('\n')[0]}`);
-      }
-      await page.close();
+    if (state === 'member') await logIn(own, VIEWER);
+    contexts.set(key, own);
+  }
+  return contexts.get(key);
+}
+
+// Every given screen, per window, signed out and signed in.
+async function round(screensFor) {
+  for (const window of WINDOWS) {
+    mkdirSync(path.join(OUTPUT, window.name), { recursive: true });
+    for (const state of ['guest', 'member']) {
+      const screens = screensFor(window).filter(
+        (screen) =>
+          wanted(screen.name) &&
+          !(screen.member && state === 'guest') &&
+          !(screen.phone && !window.phone)
+      );
+      if (screens.length === 0) continue;
+      const own = await contextFor(window, state);
+      for (const screen of screens) await shoot(own, window, state, screen);
     }
-    await own.close();
   }
 }
+
+await round((window) => [...SCREENS, ...(window.phone ? phone : desktop)]);
+
+// Only planned calls left: the live one ends. Then the next planned one too, so the card shows
+// the call with the longest title.
+await stage.endCall(liveCall);
+await round(() => [{ name: 'home-planned', url: '/' }]);
+await stage.endNext();
+await round(() => [{ name: 'home-planned-long', url: '/' }]);
 
 writeFileSync(path.join(OUTPUT, 'candidates.json'), JSON.stringify(candidates, null, 2));
 await stage.close();

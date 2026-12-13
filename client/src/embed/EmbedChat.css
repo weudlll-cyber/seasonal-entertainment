@@ -55,24 +55,55 @@
 }
 
 /* The channel picker: 44 px high, 88 px wide, 32 px where the composer stands beside the
-   messages; never under the 24 px target minimum. */
+   messages; never under the 24 px target minimum. The choice and a chevron are drawn, the
+   select lies invisible over them. */
 .embed-channel {
   position: relative;
   display: flex;
+  width: 88px;
+  height: 44px;
 }
 
-.embed-channel select {
+.embed-channel__shown {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
-  width: 88px;
-  min-width: 24px;
-  height: 44px;
+  min-width: 0;
   padding: 0 2px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
   background: var(--color-surface);
   color: var(--color-text);
+}
+
+.embed-channel__shown::after {
+  flex: none;
+  content: '▾';
+}
+
+.embed-channel__name {
+  font-size: 0.875rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.embed-channel select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
   font: inherit;
-  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* The select's own ring cannot be seen: the drawn box takes it. */
+.embed-channel:has(select:focus-visible) .embed-channel__shown {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -3px;
 }
 
 /* "Open the chat page", beside the picker: never under the 24 px target minimum. */
@@ -89,8 +120,13 @@
 }
 
 @container chat-low (height < calc(2.25rem + 46px)) {
-  .embed-channel select {
+  .embed-channel {
     width: 32px;
+  }
+
+  /* Too narrow for a name: the chevron alone, the name is the tooltip. */
+  .embed-channel__name {
+    display: none;
   }
 
   .embed-chat-page {

@@ -3,16 +3,18 @@
 // Path:        client/src/chat/LowMessageList.jsx
 // Project:     Seasonal Entertainment
 // Description: The messages of a low chat panel (ChatPanel with low; the 100 px strip of a game):
-//              the newest three, one line each — the author's figure bust (AuthorFigure, one line
-//              high), author, Guest or staff badge, text, cut with an
-//              ellipsis and whole in the tooltip; an attachment or poll without text is named; a
+//              the newest ones — the author's figure bust (AuthorFigure, one line high), author,
+//              Guest or staff badge and text, wrapping to at most two lines (then an ellipsis,
+//              whole in the tooltip); an attachment or poll without text is named; a
 //              voice message also has its play button (ChatLowVoice.css: at least 24 px high).
-//              ChatLow.css shows two or three of them, by the room there is. Plain text only: no
+//              Up to three show, as many as fit whole (useWholeItems.js). Plain text only: no
 //              links, name menus or "…" menu, which have no room here. Showing the newest moves
 //              the read marker, as MessageList does.
 // ============================================================
 
-import { useEffect } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
+import Breakable from '../components/Breakable.jsx';
+import { useWholeItems } from '../components/useWholeItems.js';
 import { useSession } from '../session/SessionContext.jsx';
 import AuthorFigure from './AuthorFigure.jsx';
 import { STAFF_BADGES } from './staffBadges.js';
@@ -38,24 +40,45 @@ function LowVoice({ file }) {
   return linked && <VoicePlayer compact src={linked.audioUrl} seconds={file.seconds} />;
 }
 
-function LowMessage({ message, mentionsMe }) {
+// The parts before the text, each with a place to wrap after it (no space: the text stays as
+// written).
+function parts(message) {
   const staff = STAFF_BADGES[message.authorRole];
+  return [
+    <span
+      className={`chat-low-message__author${staff ? ` chat-message__meta--${message.authorRole}` : ''}`}
+    >
+      <strong>
+        <Breakable text={message.author} />
+      </strong>
+    </span>,
+    staff && <span className={`chat-badge chat-badge--${message.authorRole}`}>{staff}</span>,
+    message.isGuest && <span className="chat-badge">Guest</span>,
+    message.isSystem && <span className="chat-badge">Site</span>,
+  ].filter(Boolean);
+}
+
+function LowMessage({ message, mentionsMe, cut }) {
   const text = message.body || stands(message);
   return (
     <li
-      className={`chat-low-message${message.hiddenAt ? ' chat-message--hidden' : ''}${mentionsMe ? ' chat-message--mention' : ''}`}
+      className={`chat-low-message${message.hiddenAt ? ' chat-message--hidden' : ''}${mentionsMe ? ' chat-message--mention' : ''}${cut ? ' chat-low-message--cut' : ''}`}
       title={`${message.author}: ${text}`}
+      inert={cut}
     >
-      <AuthorFigure figure={message.authorFigure} authorId={message.authorId} />
-      <span
-        className={`chat-low-message__author${staff ? ` chat-message__meta--${message.authorRole}` : ''}`}
-      >
-        <strong>{message.author}</strong>
+      {/* One child inside the clamped box, so its parts flow as one text. */}
+      <span className="chat-low-message__body two-lines">
+        <span>
+          <AuthorFigure figure={message.authorFigure} authorId={message.authorId} />
+          {parts(message).map((part, i) => (
+            <Fragment key={i}>
+              {part}
+              <wbr />
+            </Fragment>
+          ))}
+          <span className="chat-low-message__text">{text}</span>
+        </span>
       </span>
-      {staff && <span className={`chat-badge chat-badge--${message.authorRole}`}>{staff}</span>}
-      {message.isGuest && <span className="chat-badge">Guest</span>}
-      {message.isSystem && <span className="chat-badge">Site</span>}
-      <span className="chat-low-message__text">{text}</span>
       {message.file?.kind === 'voice' && <LowVoice file={message.file} />}
     </li>
   );
@@ -67,12 +90,18 @@ export default function LowMessageList({ roomName, messages, onSeen }) {
   useEffect(() => {
     if (newestId) onSeen(newestId);
   }, [newestId, onSeen]);
+  const shown = messages.slice(-SHOWN);
+  const list = useRef(null);
+  // Only whole messages, the newest first to keep; the newest stays even where the strip is
+  // lower than it.
+  const whole = useWholeItems(list, shown.length, { fromEnd: true, version: newestId });
   return (
-    <ol className="chat-low-messages" aria-label={`Messages in ${roomName}`}>
-      {messages.slice(-SHOWN).map((m) => (
+    <ol ref={list} className="chat-low-messages" aria-label={`Messages in ${roomName}`}>
+      {shown.map((m, index) => (
         <LowMessage
           key={m.id}
           message={m}
+          cut={index < shown.length - Math.max(whole, 1)}
           mentionsMe={Boolean(user) && (m.mentions ?? []).some((who) => who.id === user.id)}
         />
       ))}

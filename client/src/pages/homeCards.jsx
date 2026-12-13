@@ -27,7 +27,7 @@ import OpenComingSoon from '../games/OpenComingSoon.jsx';
 import { JoinLink, OpenRoundLine } from '../games/OpenRoundHint.jsx';
 import { formatChange, formatUsd, TOKENS } from '../prices/priceFormat.js';
 import './priceTiles.css';
-import { useWholeItems } from './useWholeItems.js';
+import { useWholeItems } from '../components/useWholeItems.js';
 
 // A box's faint logo part: decoration behind its content; lazy, as on a phone most boxes start
 // below the fold.

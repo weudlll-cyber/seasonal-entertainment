@@ -18,6 +18,7 @@
 // ============================================================
 
 import { useMemo, useRef, useState } from 'react';
+import Breakable from '../components/Breakable.jsx';
 import { useSiteSettings } from '../session/SessionContext.jsx';
 import ChatComposer from './ChatComposer.jsx';
 import ChatNotice from './ChatNotice.jsx';
@@ -119,7 +120,9 @@ export default function DirectConversation({ partner, me, keyId, privateKey, voi
         >
           ←
         </button>
-        <strong>{name}</strong>
+        <strong className="chat-direct__name two-lines" title={name}>
+          <Breakable text={name} />
+        </strong>
         {data?.partner.online && <span className="chat-online">online</span>}
         {safety.verified && <span className="chat-safety__badge">Verified</span>}
         {data?.partnerKey && (

@@ -359,7 +359,10 @@ Command: first `node scripts/pictures/demo.mjs > reports/logs/pictures-demo.log 
 background; it stays running), then `node scripts/pictures/shoot.mjs > reports/logs/pictures.log 2>&1`
 (in the background too: longer than the 10-minute limit of one foreground call).
 When: a change can alter a screen. The set covers 1280 x 630 and 1279 x 663 at 150 % and
-390 x 844, signed out and signed in, with made-up data (`scripts/pictures/seed.mjs`).
+390 x 844, signed out and signed in, with made-up data (`scripts/pictures/seed.mjs`): the site's
+screens, the chat with "New messages", private messages, the chat and call inside a game
+(`embedViews.mjs`) and the home with only a planned call. Names after the command limit the run
+to screens containing one of them (`node scripts/pictures/shoot.mjs embed home-planned`).
 Touches: deletes `data/pictures-demo` and the last run's `reports/pictures`; ports 3801 (API), 5381
 (pages) and 7885 (LiveKit). The dev site on 5380 may stay up.
 Takes: about 15 minutes.
@@ -384,8 +387,8 @@ Each rule that lets a part shrink or grow, and where it stops. Look at these in 
 | "Up next" and Community lists (`useWholeItems.js`) | with their box   | only whole entries; Community's list at least 3rem, one message of two lines                      |
 | Names and titles (`.two-lines`, `base.css`)        | with their place | two lines, then an ellipsis; the whole text stays the name and the tooltip                        |
 | Start page price (`priceTiles.css`)                | with the width   | 1.25 to 1.75rem                                                                                   |
-| Chat drawer (`ChatDrawer.css`)                     | with the window  | 400px wide, the full width under 760px; its message list at least 8rem                            |
-| Chat page (`ChatPanelVariants.css`, `base.css`)    | with the window  | message list at least 8rem; then the page scrolls. Room list 15 to 18rem                          |
+| Chat drawer (`ChatDrawer.css`)                     | with the window  | 400px wide, the full width under 760px; its list with "New messages" 8rem                         |
+| Chat page (`ChatPanelVariants.css`, `base.css`)    | with the window  | list with "New messages" 8rem, then the page scrolls. Room list 15 to 18rem                       |
 | Speaker grid (`stage.css`)                         | with the stage   | a tile 12rem wide, or half the stage where that is less; rows as high as their tiles, then scroll |
 | Embedded strip's composer (`ChatLow.css`)          | with the width   | 164 to 384px                                                                                      |
 

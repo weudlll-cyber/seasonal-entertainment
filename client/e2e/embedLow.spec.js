@@ -5,7 +5,8 @@
 // Description: The low forms of the embedded chat and call in a real browser, at the sizes a
 //              game's 100 px docked strip gives them (/embed/chat in 267 x 90, /embed/call/<id>
 //              in 267 x 94; docs/GAME-INTEGRATION.md section 9), as a signed-in member at a 16
-//              and a 32 px root font: the input and at least two messages whole, the channel
+//              and a 32 px root font: the input and at least two lines of messages whole (at 16 px
+//              two messages), a long message on two lines at most, the channel
 //              picker reachable by keyboard, the call view's buttons whole (before listening and
 //              while listening, against the run's own LiveKit), no page scroll inside either
 //              frame, and no axe finding (WCAG 2.2 AA, target size included). The focused input's
@@ -19,7 +20,7 @@ import axe from 'axe-core';
 import { ADMIN_STATE } from './adminState.js';
 import { frameView } from './embeddedCall.js';
 import { frameOf } from './frames.js';
-import { memberPage } from './members.js';
+import { addMember, memberPage } from './members.js';
 import { DEV_PROXY_URL } from './ports.js';
 
 // As callEmbed.spec.js: the fake media UI lets Chrome offer its real local addresses, which
@@ -208,7 +209,8 @@ test('a voice message in the low chat has a play button of 24 px or more, the la
     await rootFont(chat, size);
     await whole(chat.getByRole('button', { name: 'Play voice message' }), 24);
     await whole(chat.getByRole('textbox', { name: 'Message' }), 44);
-    await expect.poll(() => rows.filter({ visible: true }).count()).toBeGreaterThanOrEqual(2);
+    // Name and words may take both lines, so the voice message may show alone.
+    await expect.poll(() => rows.filter({ visible: true }).count()).toBeGreaterThanOrEqual(1);
     for (const row of await rows.filter({ visible: true }).all()) await whole(row);
     expect(await noScroll(chat)).toBe(true);
     expect(await findings(chat)).toEqual([]);
@@ -290,7 +292,9 @@ test('the low chat and call fit a 100 px docked strip at 16 and 32 px', async ({
     await whole(picker, 24);
     await whole(chat.getByRole('button', { name: 'Send' }), 44);
     await whole(chat.getByRole('link', { name: 'Open the chat page' }), 24);
-    await expect.poll(() => rows.filter({ visible: true }).count()).toBeGreaterThanOrEqual(2);
+    await expect
+      .poll(() => rows.filter({ visible: true }).count())
+      .toBeGreaterThanOrEqual(size === '16px' ? 2 : 1);
     // Above the input at 16 px; at 32 px, where they would not fit there, beside it.
     const input = await picker.boundingBox();
     for (const row of await rows.filter({ visible: true }).all()) {
@@ -322,6 +326,42 @@ test('the low chat and call fit a 100 px docked strip at 16 and 32 px', async ({
     await button('Leave').click();
     await whole(view.getByText('You left the call.'));
   }
+
+  // A long message wraps to two lines and stays whole in the frame, its text in the tooltip.
+  await rootFont(chat, '16px');
+  const long = 'A long message about the plans for the season and everything after it. '.repeat(3);
+  const sent = await page.request.post('/api/chat/rooms/general/messages', {
+    data: { body: long.trim() },
+    headers: { Origin: baseURL },
+  });
+  expect(sent.status()).toBe(201);
+  const newest = rows.filter({ hasText: 'everything after it' });
+  await whole(newest);
+  expect((await newest.boundingBox()).height).toBeLessThanOrEqual(2 * 18 + 2);
+  await expect(newest).toHaveAttribute('title', new RegExp(`: ${long.trim()}$`));
+
+  // The longest name, with no place to wrap: it starts beside the figure, and the text still shows.
+  const name = 'M'.repeat(24);
+  const authKey = await addMember(name);
+  const wide = await newRequest.newContext({ baseURL, extraHTTPHeaders: { Origin: baseURL } });
+  const signedIn = await wide.post('/api/auth/login', { data: { username: name, authKey } });
+  expect(signedIn.status()).toBe(200);
+  const named = await wide.post('/api/chat/rooms/general/messages', {
+    data: { body: 'still to be read' },
+  });
+  expect(named.status()).toBe(201);
+  await wide.dispose();
+  const wideRow = rows.filter({ hasText: 'still to be read' });
+  await whole(wideRow);
+  const lines = await wideRow.evaluate((row) => {
+    const first = (part) => row.querySelector(part).getClientRects()[0];
+    return {
+      nameBeside: first('.chat-low-message__author').top < first('.author-figure').bottom,
+      textShows:
+        first('.chat-low-message__text').bottom <= row.getBoundingClientRect().bottom + 0.5,
+    };
+  });
+  expect(lines).toEqual({ nameBeside: true, textShows: true });
 
   // The picker by keyboard: two steps back from the input (past "Open the chat page"), and it
   // switches the room.

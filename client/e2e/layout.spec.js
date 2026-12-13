@@ -302,7 +302,9 @@ for (const [width, height] of DESKTOP) {
 // 1279 x 663, the check's windows at 150 %. Three messages from names of the longest length (24).
 // "filled" is the state of the check's pictures (scripts/pictures): it fits. "fullest" has the
 // longest game name, description, round and poll question at once: there the column may scroll,
-// and still nothing is cut or under the chat button.
+// and still nothing is cut or under the chat button. "signed out" is the filled state for a
+// guest, whose longer greeting makes the banner higher (as a long member name does): it fits too,
+// with the planned call's card, the tallest of the bottom row.
 const FROM_600 = [
   [1024, 600],
   [1280, 630],
@@ -313,7 +315,7 @@ const FILLED_GAME = {
   ...FULL_GAMES[0],
   name: 'Open rounds test',
   description: 'A test game with a fake sign-up status (scripts/dev-game-status.mjs).',
-  openRounds: [ROUND('r1', 'Evening Royale')],
+  openRounds: [ROUND('r1', 'Evening Royale'), ROUND('r2', 'Late Royale')],
 };
 const FILLED_POLL = {
   ...POLL,
@@ -344,19 +346,29 @@ async function longNamedHome(page, filled) {
   );
 }
 
+const filledOrNot = (state) => (state === 'fullest' ? POLL : FILLED_POLL);
+
 for (const [width, height] of FROM_600) {
-  for (const state of ['filled', 'fullest']) {
+  for (const state of ['filled', 'fullest', 'signed out']) {
     test(`${width} x ${height}: the ${state} home, nothing cut or under the chat button`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
-      await longNamedHome(page, state === 'filled');
+      if (state === 'signed out') await page.context().clearCookies();
+      await longNamedHome(page, state !== 'fullest');
       await page.goto('/');
-      await expect(page.getByRole('combobox', { name: 'Your answer' })).toBeVisible();
+      // The poll is there: a guest cannot vote, so the question stands for it.
+      await expect(page.getByText(filledOrNot(state).question)).toBeVisible();
       // The newest message is always shown whole.
       await expect(page.getByText(LONG_NAMES.at(-1))).toBeVisible();
       await page.waitForLoadState('networkidle');
-      expect(await homeState(page)).toEqual(state === 'filled' ? HOME_OK : HOME_TALLEST);
+      expect(await homeState(page)).toEqual(state === 'fullest' ? HOME_TALLEST : HOME_OK);
+      // The column keeps its scrollbar's room, so a bar can show that it scrolls and its
+      // coming or going changes no width (Layout.css).
+      const room = await page
+        .locator('.shell__main')
+        .evaluate((main) => main.offsetWidth - main.clientWidth);
+      expect(room).toBeGreaterThan(0);
     });
   }
 }

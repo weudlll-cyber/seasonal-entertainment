@@ -11,6 +11,7 @@
 //              (ConnectionLimitNotice).
 // ============================================================
 
+import Breakable from '../components/Breakable.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import { ChatVariant } from './ChatButton.jsx';
 import ChatNotice from './ChatNotice.jsx';
@@ -49,7 +50,9 @@ function ConversationList() {
             className="chat-direct-list__item"
             onClick={() => showDirect({ id: partner.id, username: partner.username })}
           >
-            <span className="chat-direct-list__name">{partner.username}</span>
+            <span className="chat-direct-list__name two-lines" title={partner.username}>
+              <Breakable text={partner.username} />
+            </span>
             {partner.online && <span className="chat-online">online</span>}
             <UnreadCount
               count={unread.direct(partner.id)}

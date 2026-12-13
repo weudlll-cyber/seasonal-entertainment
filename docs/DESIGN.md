@@ -287,9 +287,10 @@ icons-only menu below 75rem): fits at 1024 x 600, 1280 x 630 and 1279 x 663 at 1
 1280 x 720, 1366 x 768, 1920 x 1080 and 8 random windows, and at 1280 x 720 at 125 % zoom (a
 1024 x 576 viewport).
 
-**The home's column has no scrollbar width** from 1000px wide (`Layout.css`; 2026-12-13): at
-630 to 720 high Chrome put a classic scrollbar in although everything fitted, and its width then
-made the lines wrap. A home that cannot fit still scrolls by wheel, touch and keys, without a bar.
+**The home's column keeps a slim scrollbar's room** from 1000px wide (`Layout.css`;
+2026-12-13; 8px, in place of the home's end padding): at 630 to 720 high Chrome put a classic scrollbar in although everything fitted, and
+its width then made the lines wrap. With the room always kept the width cannot change, and the
+bar shows exactly where the home cannot fit, which says that it scrolls.
 
 **Nothing is cut and nothing lies over content** (decided 2026-12-13):
 
@@ -300,7 +301,7 @@ made the lines wrap. A home that cannot fit still scrolls by wheel, touch and ke
 - The **chat button** has room of its own (`Layout.css`): from 760px a strip at the window's
   right, the button at its foot; below, a place in the top bar.
 - **Community** shows only the messages that fit whole, the newest first to keep
-  (`useWholeItems.js`). Below 600px, where the page scrolls, the featured game's round line and
+  (`components/useWholeItems.js`). Below 600px, where the page scrolls, the featured game's round line and
   the community messages show in full.
 - The **call page's title** takes at most two lines, so a long one leaves the speakers their room
   on a phone; there the stage scrolls when not every speaker fits.
@@ -361,7 +362,9 @@ minimum window:
   scrolls).
 - **A narrow Fair price box** (one column of a 1280px window, beside Next call) drops its four
   marks and takes the title on one line; its text wrapped so far that the Disclaimer link was
-  cut.
+  cut. Its text is 14px at line-height 1.3, as the date in Next call: where a wider system font
+  wraps it to three lines (Linux), at full size it made the page too high for a 150 % window
+  (2026-12-13).
 
 `client/e2e/layout.spec.js` checks this at 1200 x 650, 1366 x 768 and 1500 x 940 (no box cut, no
 price under its mark, the admin's sidebar without a scrollbar), with the widest prices on the

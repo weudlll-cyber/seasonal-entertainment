@@ -88,7 +88,10 @@ a poll's card (`client/src/polls/ChatPollCard.jsx`) and the poll form
 (`client/src/polls/PollForm.jsx`), which use only the chat's `index.js` in return, and a member
 profile's address (`client/src/profiles/profilePath.js`, a leaf file; since 2026-11-11, for "View
 profile" in a name's menu and the member search; docs/AUTH.md, "Member profiles") and the kit's
-`Figure` (`@seasonal/kit/react`; since 2026-12-07, for the sender's figure bust);
+`Figure` (`@seasonal/kit/react`; since 2026-12-07, for the sender's figure bust) and two small
+helpers that import only React (since 2026-12-13): a name that wraps at "_", "." or "-"
+(`client/src/components/Breakable.jsx`) and the count of list entries that fit whole
+(`client/src/components/useWholeItems.js`, for a game strip's messages);
 `client/src/chat/chatModule.test.js` fails on any other import, and on any page
 importing a file of the module other than `index.js`.
 
@@ -143,8 +146,9 @@ importing a file of the module other than `index.js`.
   preview card or a decrypted file makes any message grow (every message is watched, not only
   the newest; 2026-10-22). Only scrolling up unpins: the list's own jumps go down, and their
   scroll events may arrive after the content grew further. A reader who scrolled up is not
-  moved and gets a "New messages" button that scrolls down. A room switch starts at the newest
-  message again. The same in both variants and in direct messages
+  moved and gets a "New messages" button that scrolls down; while it shows it has its own place
+  between the list and the message field, so it covers no message. A room switch starts at the
+  newest message again. The same in both variants and in direct messages
   (`client/src/chat/scrollPin.test.jsx`).
 - **Layout**: a panel is a column that fills the height its container gives it; the message list
   takes the room left and the composer stays at the bottom. `full` fills its container (the

@@ -32,13 +32,15 @@
   cursor: pointer;
 }
 
+/* Names wrap to two lines (.two-lines, styles/base.css): both lines fit a 44px row. */
 .se-chat .chat-direct-list__name {
-  overflow: hidden;
   flex: 1;
-  min-width: 0;
   font-weight: var(--chat-strong);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.se-chat .chat-direct__name {
+  line-height: 1.35;
 }
 
 .se-chat .chat-online {
@@ -124,16 +126,18 @@
   font: inherit;
 }
 
-.se-chat .chat-member-search__list {
-  margin: 0.25rem 0 0;
+.se-chat .chat-member-search__list,
+.se-chat .chat-member-search__stars {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .se-chat .chat-member-search__option {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--chat-space-1);
+  column-gap: var(--chat-space-1);
   min-height: 44px;
   padding: 0 var(--chat-space-1);
   border-radius: var(--chat-radius);
@@ -142,6 +146,15 @@
 
 .se-chat .chat-member-search__option--active {
   background: var(--color-active-bg);
+}
+
+/* The name keeps its room on the first line; the note about a missing key stands below. */
+.se-chat .chat-member-search__option .chat-direct-list__name {
+  flex-basis: 8rem;
+}
+
+.se-chat .chat-member-search__option .chat-note {
+  flex-basis: 100%;
 }
 
 /* Not set up for private messages yet: shown, not choosable. */
@@ -159,16 +172,32 @@
   gap: 0.25rem;
 }
 
-/* Results and their stars side by side, row for row (every row is 44px high). */
+/* Results and their stars side by side, row for row: the three lists' entries share one grid,
+   so a result that takes two lines keeps its star and button beside it ("dense" places each
+   column's entries from the first row on). */
 .se-chat .chat-member-search__results {
   display: grid;
   /* The results, then the favourite stars and the profile buttons, one per row each. */
   grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-auto-flow: row dense;
+  align-items: center;
   gap: 0.25rem;
+  margin-top: 0.25rem;
 }
 
+.se-chat .chat-member-search__list,
 .se-chat .chat-member-search__stars {
-  margin: 0.25rem 0 0;
-  padding: 0;
-  list-style: none;
+  display: contents;
+}
+
+.se-chat .chat-member-search__list > li {
+  grid-column: 1;
+}
+
+.se-chat .chat-member-search__results > ul:nth-of-type(2) > li {
+  grid-column: 2;
+}
+
+.se-chat .chat-member-search__results > ul:nth-of-type(3) > li {
+  grid-column: 3;
 }

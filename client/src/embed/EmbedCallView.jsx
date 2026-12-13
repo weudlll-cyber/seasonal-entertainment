@@ -21,6 +21,7 @@
 import Icon from '../app/icons.jsx';
 import LiveBadge from '../calls/LiveBadge.jsx';
 import RecordingConsent from '../calls/RecordingConsent.jsx';
+import Breakable from '../components/Breakable.jsx';
 import Stage from '../calls/Stage.jsx';
 import { RoomAudio } from '../calls/TrackMedia.jsx';
 import { recordingLabel } from '../calls/recordingLabel.js';
@@ -201,7 +202,7 @@ export default function EmbedCallView({
             role={live.error || !joined ? 'status' : undefined}
             title={line || undefined}
           >
-            {line}
+            {line && <Breakable text={line} />}
           </span>
         </span>
         {listenOrMute}
@@ -214,8 +215,11 @@ export default function EmbedCallView({
       <div className={`embed-call__bar embed-call__bar--${form}`}>
         <span className="embed-call__marks">{marks}</span>
         {form === 'strip' && (
-          <span className="embed-call__name" title={joined ? undefined : (text ?? undefined)}>
-            {joined ? speaking?.name : text}
+          <span
+            className="embed-call__name two-lines"
+            title={(joined ? speaking?.name : text) ?? undefined}
+          >
+            <Breakable text={(joined ? speaking?.name : text) ?? ''} />
           </span>
         )}
         {form === 'column' && text && <span className="embed-call__hidden">{text}</span>}

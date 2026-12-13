@@ -4,7 +4,9 @@
 // Project:     Seasonal Entertainment
 // Description: Puts people into the demo site's live call for the pictures: the admin and three
 //              long-named members on the stage (microphones on, their figures as tiles), three
-//              more listening with raised hands. Their pages stay open until close().
+//              more listening with raised hands. Their pages stay open until close(). endCall()
+//              and endNext() end the live call and the next planned one, for the home without
+//              a live call.
 // ============================================================
 
 import { request } from '@playwright/test';
@@ -45,7 +47,21 @@ export async function joinCall(browser, callId, signIn, members) {
     const person = await join(await signIn(name));
     await person.page.getByRole('button', { name: 'Raise hand' }).click();
   }
+  const succeed = async (request_) => {
+    const res = await request_;
+    if (!res.ok()) throw new Error(`${res.url()}: ${res.status()} ${await res.text()}`);
+    return res.json();
+  };
+  const endCall = (id) => succeed(admin.post(`/api/calls/${id}/end`));
   return {
+    endCall,
+    // Starts and ends the planned call that is next, so the one after it takes its place.
+    async endNext() {
+      const { calls } = await succeed(admin.get('/api/calls'));
+      const [next] = calls.upcoming; // soonest first
+      await succeed(admin.post(`/api/calls/${next.id}/start`));
+      await endCall(next.id);
+    },
     async close() {
       await Promise.all(contexts.map((own) => own.close()));
       await admin.dispose();
