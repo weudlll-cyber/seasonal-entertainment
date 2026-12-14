@@ -322,6 +322,15 @@ describe('the results rule and changing a vote', () => {
     expect(within(open).getByRole('button', { name: 'Change vote' })).toBeInTheDocument();
   });
 
+  it('after the vote, "Results after you vote" is no longer announced', async () => {
+    const voted = { ...OPEN, voted: true, canVote: false, votes: 3, results: ENDED.results };
+    mockApi({ ...member, ...listed([voted]) });
+    await renderApp('/polls');
+    const open = await screen.findByRole('list', { name: 'Open polls' });
+    expect(within(open).getByText('You voted.')).toBeInTheDocument();
+    expect(open).not.toHaveTextContent('Results after you vote');
+  });
+
   it('organisers read that they see live results', async () => {
     mockApi({
       ...signedIn({ username: 'olga', role: 'organiser' }),

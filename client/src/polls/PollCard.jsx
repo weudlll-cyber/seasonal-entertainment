@@ -36,6 +36,8 @@ function endLine(poll) {
 // When the results show (decided 2026-11-11: every voter sees the rule); organisers and admins
 // see them live whatever it says.
 function resultsRule(poll, canManage) {
+  // A vote has already met "after you vote": nothing left to announce to this viewer.
+  if (!canManage && poll.voted && poll.resultsWhen !== 'after_end') return null;
   const rule = poll.resultsWhen === 'after_end' ? 'after the poll ends' : 'after you vote';
   return canManage
     ? `You see live results. Members: results ${rule === 'after you vote' ? 'after their vote' : rule}.`
@@ -61,6 +63,7 @@ export default function PollCard({ poll, signedIn, canManage, canDelete, showCal
   }
 
   const votes = `${poll.votes} ${poll.votes === 1 ? 'vote' : 'votes'}`;
+  const rule = poll.open && resultsRule(poll, canManage);
   return (
     <li className="poll-card">
       <h2 className="poll-card__question">{poll.question}</h2>
@@ -81,7 +84,7 @@ export default function PollCard({ poll, signedIn, canManage, canDelete, showCal
           </>
         )}
       </p>
-      {poll.open && <p className="poll-card__rule">{resultsRule(poll, canManage)}</p>}
+      {rule && <p className="poll-card__rule">{rule}</p>}
       {poll.canVote && poll.voted && (
         <p>
           You voted. You can change your vote until the poll ends

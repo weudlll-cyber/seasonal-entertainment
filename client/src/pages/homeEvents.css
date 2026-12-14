@@ -23,6 +23,19 @@
   }
 }
 
+/* A box too narrow for a date in two lines beside the picture's column: the date takes the
+   row's whole width, below the picture and the name. */
+@container (max-width: 12.75rem) {
+  .home__events li .home__text {
+    grid-column: 1 / -1;
+  }
+
+  .home__events .home__event-image,
+  .home__events .home__event-dot {
+    grid-row: span 1;
+  }
+}
+
 /* "Up next": one row per occurrence, a dot (or the event's image), name and time. */
 .home__events {
   display: grid;

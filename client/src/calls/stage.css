@@ -41,12 +41,12 @@
   list-style: none;
 }
 
-/* The top row leaves room for the chips. */
+/* The room above the tiles for what lies over the stage is the call page's (callPage.css). */
 .stage-grid {
   display: grid;
   gap: var(--space-1);
   min-height: 0;
-  padding: 3rem var(--space-1) var(--space-1);
+  padding: var(--space-1);
 }
 
 /* A lone speaker fills the stage (the camera letterboxed, never cropped). */

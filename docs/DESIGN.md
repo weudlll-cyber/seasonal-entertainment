@@ -367,6 +367,13 @@ minimum window:
   wraps it to three lines (Linux), at full size it made the page too high for a 150 % window
   (2026-12-13).
 
+- **Rest fixes** (decided 2026-12-14): in an "Up next" box too narrow for a date in two lines
+  beside the picture's column, the date takes the row's whole width. On the call page's stage
+  the tiles' grid begins below the full-screen button, outside its scrolling. In a game's call picture every
+  tile keeps the room of the longest label, so the faces match. The embedded chat's and direct
+  chat's message list takes all the room above the composer. A poll no longer says "Results after
+  you vote." to someone who has voted.
+
 `client/e2e/layout.spec.js` checks this at 1200 x 650, 1366 x 768 and 1500 x 940 (no box cut, no
 price under its mark, the admin's sidebar without a scrollbar), with the widest prices on the
 tiles in every home test, and the full staff menu with Manage events set up, for an admin and
