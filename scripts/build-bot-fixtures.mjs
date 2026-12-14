@@ -21,7 +21,7 @@ import {
   buildPriceFixture,
 } from '../server/src/bots/fixtures.js';
 
-export const FIXTURE_DIR =
+const FIXTURE_DIR =
   process.env.BOT_FIXTURE_DIR ||
   path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'bot-fixtures');
 export const FIXTURE_FILES = {

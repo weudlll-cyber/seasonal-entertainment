@@ -20,7 +20,7 @@
 import { openLevelMeter } from './voiceLevel.js';
 import { VOICE_BITRATE, minutesText, recorderMime, stopBytes } from './voiceRules.js';
 
-export const IDLE = Object.freeze({
+const IDLE = Object.freeze({
   status: 'idle', // idle | recording | review | sending | failed
   seconds: 0,
   bytes: 0,
@@ -57,7 +57,7 @@ function guardLeaving() {
   }
 }
 
-export class VoiceDraft {
+class VoiceDraft {
   state = IDLE;
   #listeners = new Set();
   #recorder = null;

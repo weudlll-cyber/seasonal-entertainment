@@ -9,8 +9,8 @@
 //              words.
 // ============================================================
 
-export const RECORDING_STARTS = 'Recording starts…';
-export const RECORDING_WAITS = 'Recording starts when someone speaks…';
+const RECORDING_STARTS = 'Recording starts…';
+const RECORDING_WAITS = 'Recording starts when someone speaks…';
 export const RECORDING_FAILED = 'The recording did not start. Try again.';
 
 const NOT_YET = { starting: RECORDING_STARTS, waiting: RECORDING_WAITS };

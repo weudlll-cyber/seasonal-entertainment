@@ -13,8 +13,8 @@
 //              the chat handle's images.storeIcon), so afterwards nothing depends on Discord.
 // ============================================================
 
-export const ICON_LINK_HOSTS = ['cdn.discordapp.com', 'media.discordapp.net'];
-export const ICON_LINK_TIMEOUT_MS = 10_000;
+const ICON_LINK_HOSTS = ['cdn.discordapp.com', 'media.discordapp.net'];
+const ICON_LINK_TIMEOUT_MS = 10_000;
 const USER_AGENT = 'SeasonalEntertainmentIcons/1.0 (step icons for Seasonal Entertainment)';
 
 // A message for the admin.

@@ -11,14 +11,14 @@ export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 24;
 // Letters, digits, underscore, hyphen and dot; must start with a letter or digit. Uniqueness
 // is case-insensitive (enforced by the database), so "Anna" and "anna" are the same name.
-export const USERNAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+const USERNAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 export const USERNAME_HINT = `${USERNAME_MIN}-${USERNAME_MAX} characters: letters, digits, "_", "-" or "."; starting with a letter or digit.`;
 
 // Same minimum as the race game (decided there 2026-10-12); bcrypt reads at most 72 bytes.
 export const PASSWORD_MIN = 10;
-export const PASSWORD_MAX = 72;
+const PASSWORD_MAX = 72;
 
-export const EMAIL_MAX = 254;
+const EMAIL_MAX = 254;
 
 // Registration requires confirming this age; no date of birth is stored (decided 2026-10-17).
 export const MINIMUM_AGE = 14;

@@ -34,7 +34,7 @@ function fingerprint(file) {
 // changed(file): true when the file differs from the last time it was seen (or from the
 // start), and remembers it. An event that leaves content and size alone (last-access time,
 // attributes) is false.
-export function changeFilter(folders) {
+function changeFilter(folders) {
   const known = new Map();
   for (const folder of folders) {
     for (const entry of readdirSync(folder, { withFileTypes: true, recursive: true })) {
@@ -55,7 +55,7 @@ export function changeFilter(folders) {
 // Runs `node <entry>` in cwd and restarts it after a change; several events within delayMs
 // (an editor's save, a git checkout) make one restart. A crashed entry waits for the next
 // change, as node --watch did.
-export function runWatched({ entry, folders, cwd = process.cwd(), delayMs = 200 }) {
+function runWatched({ entry, folders, cwd = process.cwd(), delayMs = 200 }) {
   const absolute = folders.map((folder) => path.resolve(cwd, folder));
   const changed = changeFilter(absolute);
   let child;

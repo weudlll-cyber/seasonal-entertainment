@@ -20,7 +20,7 @@ export function TeamOnlyBadge() {
   return <span className="team-badge">Team only</span>;
 }
 
-export const openToEveryoneQuestion = (call) =>
+const openToEveryoneQuestion = (call) =>
   `Open the call "${call.title}" to everyone? Its page, recordings, polls and chat become ` +
   'visible to every visitor, and it cannot be made team only again.';
 

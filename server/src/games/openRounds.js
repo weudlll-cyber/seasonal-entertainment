@@ -33,7 +33,7 @@ const FETCH = {
 // The URL a game's sign-ups are read from, or null: the one an admin entered, else for a
 // switched-on embedded game (embedded: its slugs) the path every embedded game serves under the
 // site's own https origin. Without a public https origin (development) nothing is derived.
-export function statusUrlOf({ path, statusUrl }, { siteOrigin, embedded }) {
+function statusUrlOf({ path, statusUrl }, { siteOrigin, embedded }) {
   if (statusUrl) return statusUrl;
   const slug = /^\/games\/([a-z0-9-]+)$/.exec(path ?? '')?.[1];
   if (!slug || !embedded.includes(slug) || !siteOrigin?.startsWith('https://')) return null;

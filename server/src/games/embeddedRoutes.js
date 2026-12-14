@@ -52,7 +52,7 @@ const base64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64
 // public site address or null (decided 2026-11-04), and its player figure's code
 // (profiles/figure.js). urlOf: the chat handle's media address
 // (chat.images.url), as the account page uses it.
-export function memberHeaders(db, user, urlOf, game) {
+function memberHeaders(db, user, urlOf, game) {
   return {
     'X-Acting-User-Id': String(user.id),
     'X-Acting-User': user.username,

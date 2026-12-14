@@ -11,8 +11,8 @@
 //              never passed on.
 // ============================================================
 
-export const CONTRACT_VERSION = 1;
-export const MAX_ROUNDS = 20;
+const CONTRACT_VERSION = 1;
+const MAX_ROUNDS = 20;
 
 export class StatusInvalid extends Error {}
 
@@ -42,7 +42,7 @@ function checkRound(round, origin, now) {
 }
 
 // Soonest start first (no start last), then by title.
-export function byStart(a, b) {
+function byStart(a, b) {
   const at = (r) => (r.startsAt ? Date.parse(r.startsAt) : Infinity);
   return at(a) - at(b) || a.title.localeCompare(b.title);
 }

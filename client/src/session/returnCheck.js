@@ -15,7 +15,7 @@
 import { useEffect } from 'react';
 import { api, reportSessionEnded } from '../api/http.js';
 
-export const RETURN_CHECK_GAP_MS = 5_000;
+const RETURN_CHECK_GAP_MS = 5_000;
 
 export function useReturnCheck(signedIn) {
   useEffect(() => {

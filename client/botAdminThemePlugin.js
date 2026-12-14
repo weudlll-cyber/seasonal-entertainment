@@ -23,10 +23,10 @@ const clientDir = path.dirname(fileURLToPath(import.meta.url));
 const styles = (file) => readFileSync(path.join(clientDir, 'src', 'styles', file), 'utf8');
 const fontDir = path.join(clientDir, 'src', 'assets', 'fonts');
 
-export const THEME_FILE = 'bot-admin-theme.css';
-export const THEME_URL = `/${THEME_FILE}`;
+const THEME_FILE = 'bot-admin-theme.css';
+const THEME_URL = `/${THEME_FILE}`;
 // Where the fonts are served; the build writes them to the same place under dist/.
-export const FONT_URL = '/bot-admin-theme/fonts/';
+const FONT_URL = '/bot-admin-theme/fonts/';
 
 const fontFiles = () => readdirSync(fontDir).filter((file) => file.endsWith('.woff2'));
 

@@ -17,7 +17,7 @@ const now = () => new Date().toISOString();
 
 // Devices per account (decided 2026-11-13): enough for every real member, and a bound on what
 // one account makes the site send at each call start.
-export const MAX_PER_ACCOUNT = 10;
+const MAX_PER_ACCOUNT = 10;
 
 // sub: the browser's PushSubscription as JSON ({ endpoint, keys: { p256dh, auth } }).
 export function saveSubscription(db, userId, sub, vapidKey) {

@@ -16,7 +16,7 @@ import { joinRoom } from './connection.js';
 
 // A pushed event applied to the pins (newest first). A hidden message's pin goes for everyone:
 // the server unpins it in the same step (and says so with "unpinned" too).
-export function applyPinEvent(pins, event) {
+function applyPinEvent(pins, event) {
   switch (event.type) {
     case 'pinned':
       return [event.pin, ...pins.filter((p) => p.id !== event.pin.id)];

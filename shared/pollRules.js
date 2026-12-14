@@ -22,7 +22,7 @@ export const KINDS = ['choice', 'text'];
 export const RESULTS = ['after_vote', 'after_end'];
 // Who may vote: every member, members with one of the chosen Discord steps (or a higher one
 // in its ladder), or organisers and admins only (a team poll, seen only by them).
-export const VOTERS = ['members', 'steps', 'team'];
+const VOTERS = ['members', 'steps', 'team'];
 
 const isText = (value) => typeof value === 'string';
 
