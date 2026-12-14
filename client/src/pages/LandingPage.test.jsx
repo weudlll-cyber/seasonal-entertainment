@@ -103,15 +103,12 @@ describe('home', () => {
       'href',
       '/start'
     );
-    expect(document.querySelector('.home__banner-text--no-start')).toBeNull();
   });
 
   it('members do not', async () => {
     home({ session: signedIn({ id: 2, username: 'mia', role: 'member' }) });
     await screen.findByRole('heading', { name: 'Welcome back, mia' });
     expect(screen.queryByRole('link', { name: 'New here? Start here' })).toBeNull();
-    // The hidden link's line is taken out of the banner's flow (homeBanner.css).
-    expect(document.querySelector('.home__banner-text--no-start')).not.toBeNull();
   });
 
   it('features the first game; the badge only when it is coming soon', async () => {

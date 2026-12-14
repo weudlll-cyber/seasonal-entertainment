@@ -75,10 +75,6 @@ export default function LandingPage({ timeZone = deviceZone() }) {
   const [prices, setPrices] = useState(null); // null while loading or when it failed
   const calls = useCalls(); // as the Calls page; null while loading or failed
   const userId = user?.id;
-  // The banner's "New here? Start here": for a guest (null), where the owner has it on.
-  const showStart = user === null && settings['home.startHere'];
-  // Known not to show: while the session loads (undefined) the link still holds its place.
-  const noStart = user !== undefined && !showStart;
 
   // Visible games depend on who is signed in (members-only cards). Asked again every minute:
   // open sign-ups come and go (the server reads them as often, docs/OPEN-ROUNDS.md).
@@ -112,7 +108,7 @@ export default function LandingPage({ timeZone = deviceZone() }) {
     <div className="home">
       <div className="home__banner season-pattern">
         <img className="home__emblem" src={EMBLEM} alt="" width="206" height="166" />
-        <div className={`home__banner-text${noStart ? ' home__banner-text--no-start' : ''}`}>
+        <div className="home__banner-text">
           {/* The lettering is the logo's (read as the greeting's context, not twice). */}
           <span className="home__lettering" aria-hidden="true">
             SEASONAL
@@ -131,7 +127,9 @@ export default function LandingPage({ timeZone = deviceZone() }) {
             <Link
               className="home__start"
               to="/start"
-              style={{ visibility: showStart ? 'visible' : 'hidden' }}
+              style={{
+                visibility: user === null && settings['home.startHere'] ? 'visible' : 'hidden',
+              }}
             >
               New here? Start here
             </Link>

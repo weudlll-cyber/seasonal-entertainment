@@ -36,19 +36,6 @@
   gap: 0.125rem;
 }
 
-/* No "Start here" to show (a member; the link is out of the flow below): the line it held stays
-   as room half above and half below, so the banner keeps its height when the session answers and
-   the three lines stand in its middle. On a phone the banner follows its content. */
-@media (min-width: 600px) {
-  .home__banner-text--no-start {
-    padding-block: 0.525rem;
-  }
-
-  .home__banner-text--no-start .home__start {
-    position: absolute;
-  }
-}
-
 .home__lettering {
   /* The logo's gradient through the four seasons, as the letters' fill. */
   background: var(--logo-lettering);
@@ -91,7 +78,7 @@
   color: var(--color-on-banner);
   font-size: 0.875rem;
   font-weight: var(--font-weight-strong);
-  /* Half of it is the room a member's banner keeps above and below (above). */
+  /* Close: the banner's padding takes its room. */
   line-height: 1.2;
 }
 

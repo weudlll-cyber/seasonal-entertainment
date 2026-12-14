@@ -221,11 +221,12 @@
 .home__game-name {
   font-size: clamp(1.75rem, 1rem + 1.8vw, 2.875rem);
   letter-spacing: -0.02em;
-  line-height: 0.95;
-  /* Lines this close leave the last one's descenders outside the box, where the two-line cut
-     takes them: the room for them below, taken out of the layout again. */
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
+  /* Closer than this, the two-line cut takes the last line's descenders, and room below them
+     would show the tops of a third line. The margins take the extra out of the layout again, so
+     a one-line name stands as with lines of 0.95. */
+  line-height: 1.05;
+  padding-bottom: 0.05em;
+  margin-block: -0.05em -0.1em;
 }
 
 .home__badge {
