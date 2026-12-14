@@ -93,6 +93,7 @@
   grid-auto-rows: 100%;
   align-content: start;
   gap: 4px;
+  margin-top: 0;
   padding: 4px;
   overflow-y: auto;
   scroll-padding: 4px;
@@ -106,6 +107,13 @@
   padding: 4px;
   font-size: 0.875rem;
   line-height: 1.2;
+}
+
+/* Every tile keeps the room of the longest label (a name in two lines, the role below it), so
+   the picture boxes, and the faces in them, are the same size whatever the name. */
+.embed-call__picture .speaker-tile__line {
+  align-content: center;
+  min-height: calc(3.6em + 0.375rem);
 }
 
 /* The view's controls: the Recording mark at the start, the buttons at the end. */

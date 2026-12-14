@@ -76,6 +76,10 @@ test('a game frames the view: listen, mute, collapse, leave, the end', async ({
       return Math.round(Math.max(box.top - own.top, own.bottom - box.bottom, 0));
     });
   await expect.poll(outside).toBe(0);
+  // Room for the longest label (name in two lines, role below) is kept under every picture, so
+  // the faces in a row are the same size whatever the name.
+  const label = await frame.locator('.speaker-tile__line').boundingBox();
+  expect(label.height).toBeGreaterThanOrEqual(50);
   await element.evaluate((slot) => (slot.style.height = '190px'));
   await host.context().close();
 

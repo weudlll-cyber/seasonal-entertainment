@@ -41,12 +41,14 @@
   list-style: none;
 }
 
-/* The top row leaves room for the chips. */
+/* The tiles begin below the full-screen button and the chips: a margin, outside the grid's
+   scrolling, so no tile touches the button or passes under it. */
 .stage-grid {
   display: grid;
   gap: var(--space-1);
   min-height: 0;
-  padding: 3rem var(--space-1) var(--space-1);
+  margin-top: calc(var(--hit-target) + var(--space-1));
+  padding: var(--space-1);
 }
 
 /* A lone speaker fills the stage (the camera letterboxed, never cropped). */

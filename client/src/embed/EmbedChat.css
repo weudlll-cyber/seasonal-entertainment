@@ -32,7 +32,10 @@
   min-height: 0;
 }
 
+/* The frame's height is fixed, so the message list takes all the room above the composer (as
+   in the chat drawer), not the compact panel's own cap. */
 .embed-chat__panel > .se-chat {
+  --chat-list-max-height: none;
   flex: 1;
   min-height: 0;
 }

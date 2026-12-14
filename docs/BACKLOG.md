@@ -142,6 +142,13 @@ Nothing open.
 
 ## PART TWO — closed
 
+- **What the planner's look left** — on `fix/rest-2026-12-14` (2026-12-14):
+  - A poll no longer says "Results after you vote." to someone who has voted.
+  - The embedded chat box and direct chat: the message list takes all the room above the composer (the compact panel's 18rem cap stayed on in the frame).
+  - The stage's tile grid begins below the full-screen button, outside its scrolling (on a phone the button touched a tile).
+  - "Up next" in a narrow box: the date takes the row's whole width, two lines instead of three.
+  - In-game call picture: every tile keeps the room of the longest label, so the faces match.
+  - The "…" button at the top edge of the embedded direct chat's list is left as it is: it belongs to a message scrolled half out of the list ([docs/MORNING-2026-12-14.md](MORNING-2026-12-14.md)).
 - **Call picture, Community box, chat button** — on `fix/call-picture-home` (2026-12-13):
   - In-game call picture: the view's controls have a row of their own above the stage, so none lies over a tile or a name; each row of speaker tiles is as high as the room left, so tiles show whole, and more scroll with a visible scrollbar. With a spotlight or a shared screen only that one shows.
   - Home, Community box: the messages that fit whole start at the top; the hidden older ones take no room, so no gap stands above a single message.

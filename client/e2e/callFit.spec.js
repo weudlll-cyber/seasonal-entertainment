@@ -146,6 +146,10 @@ test('cameras keep their picture; the listener panel scrolls only when it must',
     for (const tile of await cameras(one.page)) {
       expect(tile.crop, `${tile.name} at ${width}`).toBeLessThanOrEqual(0.1);
     }
+    // The tiles' grid begins below the full-screen button: none touches it or scrolls under it.
+    const button = await one.page.locator('.stage__fullscreen').boundingBox();
+    const grid = await one.page.locator('.stage-grid').boundingBox();
+    expect(grid.y - (button.y + button.height), `at ${width}`).toBeGreaterThanOrEqual(0);
   }
 
   await api.post(`/api/calls/${call.id}/end`);

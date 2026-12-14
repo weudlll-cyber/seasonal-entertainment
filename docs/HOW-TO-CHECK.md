@@ -57,7 +57,9 @@ starts so), which loads the matchers twice: `cd C:/Users/...` to the repository 
 then run again. The agent's shell can fall back to `c:` later in the same session: `cd` again.
 "Failed to start forks worker … Timeout waiting for worker to respond" (client) means a loaded
 machine: the test process did not come up within Vitest's fixed 60 s, so **none of that file's
-tests ran**. Add `--pool=threads --maxWorkers=1`: a thread starts much faster.
+tests ran**. For **one** file add `--pool=threads --maxWorkers=1`: a thread starts much faster.
+With several files the threads lose the matchers ("Invalid Chai property" although the shell
+stands in `C:/`): run them with `--maxWorkers=1` and the default pool.
 Verified: 2026-12-09 (50 tests, 3 s); the drive letter 2026-12-12; the threads 2026-12-13.
 
 ### npm audit
