@@ -13,16 +13,6 @@ Nothing open.
 
 ### Needs the owner's decision
 
-- **A member's home banner does not stand in its middle** (seen 2026-12-14) — the hidden "New
-  here? Start here" keeps its line (`client/src/pages/homeBanner.css`), so nothing moves when the
-  session answers: a member's text sits higher than the guest's, and below 600px a gap of 44px
-  shows under the greeting. Proposed: take the line out once a member is known; the text is then
-  centred, and the page below moves up once while it loads (about 15px, 44px on a phone).
-- **The stars stand in two columns under "Find a member"** (seen 2026-12-14) — while results
-  show, each has a star and a profile button, the conversations below only a star, so their stars
-  stand one column further right, with no space between the two lists
-  (`client/src/chat/ChatDirect.css`). Proposed: the conversations keep the profile button's room,
-  so the stars line up, and a small space separates the lists.
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
   the site is live (only exact `https://` origins).
 
@@ -160,6 +150,13 @@ Nothing open.
 
 ## PART TWO — closed
 
+- **The member's home banner and the stars under "Find a member"** — on
+  `fix/banner-and-star-columns` (decided and fixed 2026-12-14):
+  - A member gets no "New here? Start here" line. A browser last signed in decides it before the
+    first paint (one flag in localStorage, `se.signedIn`), so nothing moves; a sign-in that ended
+    meanwhile brings the line in once.
+  - While results show, the conversations below stand a little apart and their stars in the
+    results' column.
 - **The repair audit's places and the faults in the pictures** — on `fix/known-faults-2026-12-14`
   (2026-12-14):
   - The "…" button of a message stays at the list's top edge while the message is partly scrolled out.
