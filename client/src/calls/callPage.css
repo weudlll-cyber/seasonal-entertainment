@@ -60,6 +60,13 @@
   overflow: hidden;
 }
 
+/* This page's stage carries the full-screen button and the chips over it: its tiles begin below
+   them, by a margin outside the grid's scrolling, so no tile touches the button or passes under
+   it. A game's picture hides both and gives no room away. */
+.call-page__main .stage-grid {
+  margin-top: calc(var(--hit-target) + var(--space-1));
+}
+
 .call-page__join {
   display: grid;
   align-content: start;

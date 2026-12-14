@@ -368,8 +368,8 @@ minimum window:
   (2026-12-13).
 
 - **Rest fixes** (decided 2026-12-14): in an "Up next" box too narrow for a date in two lines
-  beside the picture's column, the date takes the row's whole width. On the stage the tiles'
-  grid begins below the full-screen button, outside its scrolling. In a game's call picture every
+  beside the picture's column, the date takes the row's whole width. On the call page's stage
+  the tiles' grid begins below the full-screen button, outside its scrolling. In a game's call picture every
   tile keeps the room of the longest label, so the faces match. The embedded chat's and direct
   chat's message list takes all the room above the composer. A poll no longer says "Results after
   you vote." to someone who has voted.

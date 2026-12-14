@@ -41,13 +41,11 @@
   list-style: none;
 }
 
-/* The tiles begin below the full-screen button and the chips: a margin, outside the grid's
-   scrolling, so no tile touches the button or passes under it. */
+/* The room above the tiles for what lies over the stage is the call page's (callPage.css). */
 .stage-grid {
   display: grid;
   gap: var(--space-1);
   min-height: 0;
-  margin-top: calc(var(--hit-target) + var(--space-1));
   padding: var(--space-1);
 }
 

@@ -11,6 +11,25 @@ entry waits for.
 
 Nothing open.
 
+### Repair audit 2026-12-13: rework at the cause
+
+One group, to be planned later as one rework (decided 2026-12-14: no change before that).
+
+- **The "…" button at the top edge of the embedded direct chat** — `client/src/chat/ChatMessage.css`
+  (`.se-chat .chat-message__menu`): it belongs to the first message in sight, scrolled half out of
+  the list. Proposed: the list snaps to whole messages (scroll-snap).
+- **The two-line cut written five times** — `.two-lines` (`client/src/styles/base.css`) and again in
+  `client/src/pages/homeBottomRow.css` (`.home__call-text`), `client/src/games/openRounds.css`
+  (`.open-round`), `client/src/pages/LandingPage.css` (`.home__game-name`) and
+  `client/src/embed/EmbedCall.css` (`.embed-call__line`). Proposed: one class with the line count as
+  a variable; long words then break the same way everywhere.
+- **The message list's least height set twice** — `client/src/chat/ChatPanelVariants.css` and
+  `client/src/app/ChatDrawer.css` (`min-height: 8rem`). Proposed: one rule in the panel, which then
+  also acts in the call page's chat and the embeds.
+- **A low window's height budget** — the home (`client/src/pages/LandingPage.css`,
+  `homeBottomRow.css`, `homeBanner.css`) states nowhere what gives way first. Proposed: a height
+  budget per box.
+
 ### Needs the owner's decision
 
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
@@ -145,10 +164,10 @@ Nothing open.
 - **What the planner's look left** — on `fix/rest-2026-12-14` (2026-12-14):
   - A poll no longer says "Results after you vote." to someone who has voted.
   - The embedded chat box and direct chat: the message list takes all the room above the composer (the compact panel's 18rem cap stayed on in the frame).
-  - The stage's tile grid begins below the full-screen button, outside its scrolling (on a phone the button touched a tile).
+  - On the call page's stage the tile grid begins below the full-screen button, outside its scrolling (on a phone the button touched a tile); a game's call picture gives no room away.
   - "Up next" in a narrow box: the date takes the row's whole width, two lines instead of three.
   - In-game call picture: every tile keeps the room of the longest label, so the faces match.
-  - The "…" button at the top edge of the embedded direct chat's list is left as it is: it belongs to a message scrolled half out of the list ([docs/MORNING-2026-12-14.md](MORNING-2026-12-14.md)).
+  - The "…" button at the top edge of the embedded direct chat's list is left as it is for now: it is in part one, with the repair audit's other places.
 - **Call picture, Community box, chat button** — on `fix/call-picture-home` (2026-12-13):
   - In-game call picture: the view's controls have a row of their own above the stage, so none lies over a tile or a name; each row of speaker tiles is as high as the room left, so tiles show whole, and more scroll with a visible scrollbar. With a spotlight or a shared screen only that one shows.
   - Home, Community box: the messages that fit whole start at the top; the hidden older ones take no room, so no gap stands above a single message.
