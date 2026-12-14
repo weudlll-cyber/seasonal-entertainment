@@ -18,6 +18,11 @@ Nothing open.
   session answers: a member's text sits higher than the guest's, and below 600px a gap of 44px
   shows under the greeting. Proposed: take the line out once a member is known; the text is then
   centred, and the page below moves up once while it loads (about 15px, 44px on a phone).
+- **The stars stand in two columns under "Find a member"** (seen 2026-12-14) — while results
+  show, each has a star and a profile button, the conversations below only a star, so their stars
+  stand one column further right, with no space between the two lists
+  (`client/src/chat/ChatDirect.css`). Proposed: the conversations keep the profile button's room,
+  so the stars line up, and a small space separates the lists.
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
   the site is live (only exact `https://` origins).
 
@@ -166,6 +171,8 @@ Nothing open.
   - A two-line row of the private conversations keeps clear of its border.
   - The room column of the /chat page has no sideways shade lines and has rounded corners.
   - The call page's chat column is a card with room inside, as is the white panel of the embedded chat.
+  - A list of messages stays at its newest one when it gets lower (the pinned bar arriving), its last
+    divider no longer doubles the list's border, and the home page's message times are 24-hour.
   - The chat drawer's "..." and close buttons, a tab's name and its unread count, the member search's
     field and results, and a long event link and the text above it keep a gap.
 - **What the planner's look left** — on `fix/rest-2026-12-14` (2026-12-14):

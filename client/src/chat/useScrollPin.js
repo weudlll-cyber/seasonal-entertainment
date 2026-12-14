@@ -6,7 +6,8 @@
 //              near) the bottom; a reader who scrolled up stays where they are and is told about
 //              new messages instead. Opening a room starts at the newest message. Content that
 //              grows after it arrived (an image loading, a preview card, a decrypted file; in
-//              any message, not only the newest) keeps a pinned reader at the bottom too.
+//              any message, not only the newest) keeps a pinned reader at the bottom too, and
+//              so does a list that gets less height (the pinned bar arriving above it).
 //              A jump to a message (focus, useMessageJump.js) scrolls it into view instead and
 //              leaves the bottom, as if the reader had scrolled there.
 // ============================================================
@@ -66,13 +67,15 @@ export function useScrollPin(list, room, messages, focus = null) {
   }, [list, focus, messages, newestId, showNewest]);
 
   // A message growing later (an image loaded, a preview card, a direct message's file
-  // decrypted — not only the newest one) must not unpin the reader.
+  // decrypted — not only the newest one) must not unpin the reader, nor must the list itself
+  // getting lower: it keeps its scroll position, so its end would slip out of sight.
   useEffect(() => {
     const element = list.current;
     if (!element || typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(() => {
       if (pinned.current) showNewest();
     });
+    observer.observe(element);
     for (const message of element.children) observer.observe(message);
     return () => observer.disconnect();
   }, [list, messages, showNewest]);

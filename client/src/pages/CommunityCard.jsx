@@ -11,8 +11,10 @@
 //              (useWholeItems.js, from the newest).
 // ============================================================
 
+import { formatLocal } from '@seasonal-entertainment/shared/localWeek.js';
 import { useRef } from 'react';
 import { Link } from 'react-router';
+import { deviceZone } from '../app/dates.js';
 import { QUARTERS } from '../brand/brand.js';
 import Breakable from '../components/Breakable.jsx';
 import { useRoomGlimpse } from '../chat/index.js';
@@ -37,8 +39,8 @@ export function glimpseText(message) {
   return [text, attachmentWord(message)].filter(Boolean).join(' ');
 }
 
-const time = (iso) =>
-  new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+// 24 hours as everywhere on the site, never by the browser's language (app/dates.js).
+const time = (iso) => formatLocal(iso, deviceZone()).time;
 
 // now: injectable for tests (the 24-hour rule).
 export default function CommunityCard({ now = Date.now }) {

@@ -17,6 +17,11 @@
   border-bottom: 1px solid var(--chat-border);
 }
 
+/* The list's own border closes it: the last divider would double that line. */
+.se-chat .chat-message:last-child {
+  border-bottom: 0;
+}
+
 .se-chat .chat-message--hidden {
   opacity: 0.55;
 }
