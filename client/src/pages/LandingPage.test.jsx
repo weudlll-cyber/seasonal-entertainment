@@ -18,7 +18,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SessionProvider } from '../session/SessionContext.jsx';
+import { SessionProvider, SIGNED_IN_KEY } from '../session/SessionContext.jsx';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import LandingPage from './LandingPage.jsx';
 import { wholeCountFromEnd, wholeItemCount } from '../components/useWholeItems.js';
@@ -44,6 +44,7 @@ const occurrence = (id, start, status = 'scheduled') => ({
   status,
 });
 beforeEach(() => {
+  localStorage.clear();
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
 });
@@ -109,6 +110,29 @@ describe('home', () => {
     home({ session: signedIn({ id: 2, username: 'mia', role: 'member' }) });
     await screen.findByRole('heading', { name: 'Welcome back, mia' });
     expect(screen.queryByRole('link', { name: 'New here? Start here' })).toBeNull();
+  });
+
+  // jsdom: a hidden link still has its text, so the line's absence is read from the text.
+  const startLine = () => screen.queryByText('New here? Start here');
+
+  it('a browser last signed in has no such line from the first paint', () => {
+    localStorage.setItem(SIGNED_IN_KEY, '1');
+    home({ session: signedIn({ id: 2, username: 'mia', role: 'member' }) });
+    expect(startLine()).toBeNull();
+  });
+
+  it('any other browser keeps the line its place, and a guest sees it', async () => {
+    home();
+    expect(startLine()).not.toBeNull();
+    expect(startLine()).not.toBeVisible();
+    await screen.findByRole('link', { name: 'New here? Start here' });
+  });
+
+  it('a sign-in that has ended brings the line back and is forgotten', async () => {
+    localStorage.setItem(SIGNED_IN_KEY, '1');
+    home();
+    await screen.findByRole('link', { name: 'New here? Start here' });
+    expect(localStorage.getItem(SIGNED_IN_KEY)).toBeNull();
   });
 
   it('features the first game; the badge only when it is coming soon', async () => {

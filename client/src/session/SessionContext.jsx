@@ -15,16 +15,20 @@
 //              another tab), the member is dropped once and sessionEnded stays true until the
 //              next sign-in (SessionEndedNotice.jsx; docs/AUTH.md, "Sessions"). Coming back to
 //              the tab or window asks the server again (returnCheck.js), so a page that loads
-//              only public data learns it too.
+//              only public data learns it too. expectMember is the same question answered before
+//              the server has: what this browser's last answer was (one flag in localStorage).
 // ============================================================
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { PUBLIC_SETTING_DEFAULTS } from '@seasonal-entertainment/shared/siteSettings.js';
 import { api, onSessionEnded } from '../api/http.js';
+import { readStored, writeStored } from '../app/storage.js';
 import { pushOffForLogout } from '../notify/pushPending.js';
 import { useReturnCheck } from './returnCheck.js';
 
 const SessionContext = createContext(null);
+// Set while this browser is signed in: no name, nothing to sign in with.
+export const SIGNED_IN_KEY = 'se.signedIn';
 // Optional server features: all off until the session answer names them.
 const NO_FEATURES = { botAdmin: false, priceBotAdmin: false, discord: false };
 
@@ -39,6 +43,13 @@ export function SessionProvider({ children }) {
   }, []);
   const [settings, setSettings] = useState(PUBLIC_SETTING_DEFAULTS);
   const [features, setFeatures] = useState(NO_FEATURES);
+  // Until the session answers, the last answer in this browser stands in, so a page can decide
+  // what a member never sees before its first paint (decided 2026-12-14).
+  const [wasMember] = useState(() => readStored(SIGNED_IN_KEY) === '1');
+  const expectMember = user === undefined ? wasMember : Boolean(user);
+  useEffect(() => {
+    if (user !== undefined) writeStored(SIGNED_IN_KEY, user ? '1' : null);
+  }, [user]);
 
   const refresh = useCallback(
     () =>
@@ -75,8 +86,8 @@ export function SessionProvider({ children }) {
   }, [setUser]);
 
   const value = useMemo(
-    () => ({ user, setUser, refresh, logout, settings, features, sessionEnded }),
-    [user, setUser, refresh, logout, settings, features, sessionEnded]
+    () => ({ user, expectMember, setUser, refresh, logout, settings, features, sessionEnded }),
+    [user, expectMember, setUser, refresh, logout, settings, features, sessionEnded]
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

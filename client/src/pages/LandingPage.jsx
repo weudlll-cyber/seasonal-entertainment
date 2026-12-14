@@ -68,7 +68,7 @@ function merged(next, calls, to) {
 const GAMES_REFRESH_MS = 60_000;
 
 export default function LandingPage({ timeZone = deviceZone() }) {
-  const { user, settings } = useSession();
+  const { user, expectMember, settings } = useSession();
   const [games, setGames] = useState(undefined); // undefined: loading; [] when none or failed
   const [range] = useState(upNextRange); // fixed while the page is open
   const [next, setNext] = useState(null); // upNext()'s answer; null while loading
@@ -118,21 +118,23 @@ export default function LandingPage({ timeZone = deviceZone() }) {
           </span>
           {/* On the greeting's line: for guests only. It holds its place from the start and is
               shown once the session says "guest" (null; undefined while it loads), so nothing
-              moves when the session answers (speed.spec.js); for members it stays hidden,
-              out of reach of focus and screen readers. */}
+              moves when the session answers (speed.spec.js). A member gets no line at all, from
+              the first paint where this browser was last signed in (expectMember). */}
           <div className="home__greeting-row">
             <h1 className="home__greeting">
               {user ? `Welcome back, ${user.username}` : 'Welcome to Seasonal Entertainment'}
             </h1>
-            <Link
-              className="home__start"
-              to="/start"
-              style={{
-                visibility: user === null && settings['home.startHere'] ? 'visible' : 'hidden',
-              }}
-            >
-              New here? Start here
-            </Link>
+            {!expectMember && (
+              <Link
+                className="home__start"
+                to="/start"
+                style={{
+                  visibility: user === null && settings['home.startHere'] ? 'visible' : 'hidden',
+                }}
+              >
+                New here? Start here
+              </Link>
+            )}
           </div>
         </div>
         {settings['home.seasonClock'] && <SeasonClock timeZone={timeZone} />}

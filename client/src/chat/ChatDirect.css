@@ -188,6 +188,16 @@
   margin-top: var(--chat-space-1);
 }
 
+/* While results show, the conversations below stand a little apart and keep the profile
+   button's room, so every star is in one column (decided 2026-12-14). */
+.se-chat .chat-member-search__results:not([hidden]) {
+  margin-bottom: var(--chat-space-1);
+}
+
+.se-chat:has(.chat-member-search__results:not([hidden])) .chat-direct-list__row {
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+}
+
 .se-chat .chat-member-search__list,
 .se-chat .chat-member-search__stars {
   display: contents;
