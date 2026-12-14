@@ -24,7 +24,27 @@ principle 3 amended 2026-12-12 by K171; the wording is the kit's HANDBOOK, "Work
 4. **Cause before fix.** A finding is traced to its cause before anything changes; the same
    symptom is not patched in several places.
 5. **Done means frozen.** When the target is met and the owner has seen it, the topic is frozen:
-   new wishes are collected, and only a defect the owner sees is fixed.
+   new wishes are collected, and only a defect the owner sees is fixed. A fault is not a wish
+   (see "Working routine", rule 1).
+
+## Working routine
+
+Decided 2026-12-14, for every order; how each step is run: [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md),
+"The working routine".
+
+1. A fault found during the work is fixed right away, not reported. A report comes only when no
+   known fault is left. A cosmetic fault is a fault and is fixed too.
+2. When a fault appears, first check whether the last change caused it. If so, that change is
+   reworked so that the old fault stays fixed and the new one is gone; never a patch on top.
+3. Before a spot is repaired, the git history is searched for earlier repairs of it. If it was
+   repaired more than once, it is reworked at its cause.
+4. After each change, a small test of exactly what changed: the unit tests of the touched files
+   and the changed screen at the three windows. Only when all small tests pass, one larger test
+   at the end of the order: the picture run of every screen touched. No long runs.
+5. Whatever needs the owner (whether something is meant, or a change to how a screen looks or
+   feels by design) does not stop the work: that item is left, everything else is finished, and
+   it is listed at the end as a question with a picture and a proposal.
+6. The owner's windows: 1280 x 630 at 150 %, 1279 x 663 at 150 % and 390 x 844.
 
 ## Source files
 

@@ -10,6 +10,20 @@ line. `VAR=value command` sets a variable for that one command. Long output goes
 `reports/logs/` (git-ignored); read only the failing part (`grep -n -i "fail\|error" <log>` or
 `tail -n 60 <log>`). "Verified" means the command was run as written on that date.
 
+## The working routine
+
+The rules are in CLAUDE.md, "Working routine" (decided 2026-12-14). Their order of work:
+
+1. A fault appears: is it from the last change (`git diff`, `git log -1`)? Then rework that
+   change.
+2. Before repairing: `git log --format="%h %ad %s" --date=short -- <file>`, and for one rule
+   `git log -L "/^<selector> {/,+8:<file>"`. Repaired more than once: rework at the cause.
+3. Change, then the small test: that workspace's tests of the touched files ("One test file
+   alone") and the changed screen at the three windows ("Pictures of one screen").
+4. All small tests pass: the larger test, once ("Taking the pictures", limited to the touched
+   screens), every picture looked at full size. A fault found there goes back to step 1.
+5. An item that needs the owner is left and written down with its picture and a proposal.
+
 ## Fast checks before a push
 
 ### Lint of the touched files
@@ -394,6 +408,24 @@ Afterwards: stop the demo task (by its task id); all three ports are then free.
 On failure: a `NOT TAKEN` line names the screen. The demo site is seeded once: restart it before
 a second run.
 Verified: 2026-12-13.
+
+### Pictures of one screen
+
+Command: with the demo site running, `node scripts/pictures/shoot.mjs <screen name> > reports/logs/pictures.log 2>&1`
+When: the small test of a change that alters a screen; the names are in `shoot.mjs` (`SCREENS`)
+and `embedViews.mjs`.
+Touches: as "Taking the pictures", so the earlier pictures are deleted: copy `reports/pictures`
+to the scratchpad first when they are still needed to compare.
+Takes: a few minutes (the seeding, then the named screens). A second run needs a restarted demo
+site.
+Output: as "Taking the pictures".
+On failure: as there.
+Verified: 2026-12-14.
+
+A measurement instead of a picture: a throwaway Playwright script in the scratchpad against the
+seeded demo site (sign in through `/login` as the demo viewer, `scripts/pictures/settings.mjs`),
+`page.evaluate` for the boxes' `getBoundingClientRect`. It can be run again and again without
+reseeding.
 
 ### Compared with the previous run
 
