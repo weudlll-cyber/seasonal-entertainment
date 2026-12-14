@@ -35,6 +35,14 @@ One group, to be planned later as one rework (decided 2026-12-14: no change befo
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
   the site is live (only exact `https://` origins).
 
+### Waiting for a dependency's release
+
+- **3 moderate `npm audit` findings: `css-what`, `css-select`, `svgo`** — seen 2026-12-14.
+  `svgo` is a development tool only (`npm run marks:build`, run by hand on the repository's own
+  SVG files; not part of the site). No non-breaking fix exists: `svgo` 4.1.0, the newest release,
+  requires the flagged ranges, and npm's forced "fix" goes back to `svgo` 3. Decided 2026-12-14:
+  no change now; take the fix along when `svgo` releases one.
+
 ### Waiting for the games
 
 - **The player figure through each game's proxy** — the site sends `X-Acting-User-Figure` with

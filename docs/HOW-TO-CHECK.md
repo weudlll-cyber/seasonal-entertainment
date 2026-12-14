@@ -62,6 +62,20 @@ With several files the threads lose the matchers ("Invalid Chai property" althou
 stands in `C:/`): run them with `--maxWorkers=1` and the default pool.
 Verified: 2026-12-09 (50 tests, 3 s); the drive letter 2026-12-12; the threads 2026-12-13.
 
+### Install the packages on this PC
+
+Command: `npm ci --ignore-scripts`
+When: after a change of `package-lock.json` (a dependency update's branch, or back on `master`).
+This PC has no Visual Studio C++ tools, so a plain `npm ci` stops at `better-sqlite3`'s native
+build; `better-sqlite3` and `bcrypt` load their bundled prebuilt binaries without it
+(docs/DEPLOYMENT.md, the restore rehearsal).
+Touches: `node_modules/` (removed and installed anew); stop your own dev servers first.
+Takes: a few minutes.
+Output: the terminal.
+On failure: a plain `npm ci` that failed leaves `node_modules/` incomplete; run the command
+above again.
+Verified: 2026-12-14.
+
 ### npm audit
 
 Command: `npm audit --audit-level=high`
