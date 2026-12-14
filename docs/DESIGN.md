@@ -274,6 +274,17 @@ chat button**. `client/e2e/layout.spec.js` checks all three, in both cases, at
 1280 x 720, 1440 x 900 and 1920 x 1080, and the long-named home at 1024 x 600, 1280 x 630 and
 1279 x 663. Below 1000px the page stacks and scrolls.
 
+**What gives way on a low window, in this order** (written down 2026-12-14; each step stops where
+it says, and the next one begins):
+
+1. The spacing (`--home-*`, next paragraph), from 1280 x 720 down to 1024 x 600.
+2. The banner (15 % of the window's height, 96 to 160px) and with it the lettering (stops at
+   2rem); never below its content.
+3. The two lists, by whole entries only: "Up next" shows fewer events, Community fewer messages
+   (at least one of two lines).
+4. Nothing else shrinks: every other box keeps its content's height, and the main column
+   scrolls.
+
 **Its spacing follows the window** (2026-12-09, owner rule 2026-10-21 restated: the page fits
 without scrolling on every normal desktop window from 1024 x 600 up, at any display scale or
 zoom): the page's and the boxes' padding, the gaps and the price tiles' padding are straight-line

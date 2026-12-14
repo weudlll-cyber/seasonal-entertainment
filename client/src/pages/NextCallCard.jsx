@@ -33,7 +33,7 @@ export default function NextCallCard({ calls, timeZone }) {
       {live && (
         <>
           <h2 className="home__call-title">
-            <span className="home__call-text" title={live.title}>
+            <span className="home__call-text two-lines" title={live.title}>
               {live.title}
             </span>
           </h2>
@@ -58,7 +58,7 @@ export default function NextCallCard({ calls, timeZone }) {
               aria-label={next.title}
               title={next.title}
             >
-              <span className="home__call-text">{next.title}</span>
+              <span className="home__call-text two-lines">{next.title}</span>
             </Link>
           </h2>
           <p className="home__text">

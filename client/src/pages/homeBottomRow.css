@@ -107,10 +107,6 @@
   white-space: nowrap;
 }
 
-.home__community .home__card-head .button {
-  text-decoration: none;
-}
-
 .home__online {
   /* The Spring colour: 6.0:1 on the Community blue (light), 7.7:1 (dark). */
   margin-left: auto;
@@ -205,16 +201,6 @@
   flex: none;
   font-size: 1.375rem;
   line-height: 1.15;
-}
-
-/* The title wraps, at most 2 lines, then it is clamped (the full title stays the link's name
-   and tooltip). */
-.home__call-text {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
 }
 
 /* Small and close: the date takes two lines in this narrow column. */

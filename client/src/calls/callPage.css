@@ -79,6 +79,11 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  /* A card like the stage beside it: nothing of the chat touches its edges. The column is
+     narrow: a small step, or a long @name breaks before its last letter. */
+  padding: var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
   --chat-list-max-height: none;
 }
 
@@ -111,8 +116,8 @@
 
 .call-chat__collapse {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: var(--space-1);
+  right: var(--space-1);
   z-index: 2;
   display: grid;
   place-items: center;
@@ -177,8 +182,6 @@
     display: none;
     width: min(400px, calc(100vw - 2 * var(--space-2)));
     padding: var(--space-2);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
     box-shadow: var(--shadow-raised);
   }
 

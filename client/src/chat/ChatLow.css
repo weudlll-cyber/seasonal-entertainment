@@ -91,8 +91,7 @@
 /* Room for one line only: one line, the rest in the tooltip. */
 @container chat-low (height < 2.25rem) {
   .se-chat.se-chat--low .chat-low-message__body {
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
+    --clamp-lines: 1;
   }
 }
 

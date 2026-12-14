@@ -40,6 +40,13 @@
   min-height: 0;
 }
 
+/* The panel is a white box on the frame's background: its content keeps clear of the edges.
+   Not in the low form, where every pixel counts. */
+.embed-chat:not(.embed-chat--low) .embed-chat__panel > .se-chat {
+  padding: var(--space-1);
+  border-radius: var(--radius);
+}
+
 /* The low form (under 120 px, useLowFrame.js): every pixel to the messages and the input
    (the panel's own low rules: chat/ChatLow.css). Sizes in px, so a large root font takes
    none of the room. */

@@ -232,14 +232,15 @@ a {
 
 /* A name or a title: at most two lines, then an ellipsis. The whole text stays the element's
    text (so its accessible name) and is given as its tooltip. A word breaks inside only when it
-   is longer than the line. */
+   is longer than the line. The one cut of the site: a place that shows one line sets
+   --clamp-lines. */
 .two-lines {
   display: -webkit-box;
   min-width: 0;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: var(--clamp-lines, 2);
+  line-clamp: var(--clamp-lines, 2);
   overflow-wrap: anywhere;
 }
 

@@ -17,6 +17,11 @@
   border-bottom: 1px solid var(--chat-border);
 }
 
+/* The list's own border closes it: the last divider would double that line. */
+.se-chat .chat-message:last-child {
+  border-bottom: 0;
+}
+
 .se-chat .chat-message--hidden {
   opacity: 0.55;
 }
@@ -77,12 +82,27 @@
   color: var(--chat-muted);
 }
 
-/* The "…" button: out of the way until the message is pointed at or focused. */
+/* The "…" button: out of the way until the message is pointed at or focused. Its column runs the
+   message's height, and the button stays at the list's top edge while its message is partly
+   scrolled out: it is never cut in half there. */
 .se-chat .chat-message__menu {
   position: absolute;
   top: 0.25rem;
+  bottom: 0.25rem;
   right: 0.25rem;
   opacity: 0;
+}
+
+.se-chat .chat-message__menu > .chat-menu {
+  display: block;
+  position: sticky;
+  top: 0.25rem;
+}
+
+/* A sticky box stacks what it holds by itself: the one in use, with its open menu, lies above
+   the messages after it. */
+.se-chat .chat-message__menu > .chat-menu:focus-within {
+  z-index: 2;
 }
 
 .se-chat .chat-message:hover .chat-message__menu,

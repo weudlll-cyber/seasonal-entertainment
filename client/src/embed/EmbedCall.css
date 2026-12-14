@@ -235,18 +235,13 @@
 }
 
 .embed-call__line {
-  display: -webkit-box;
-  overflow: hidden;
   line-height: 1.2;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 /* A large root font: the marks and one line. */
 @container embed-call-low (height < 4.5rem) {
   .embed-call__line {
-    -webkit-line-clamp: 1;
+    --clamp-lines: 1;
   }
 }
 

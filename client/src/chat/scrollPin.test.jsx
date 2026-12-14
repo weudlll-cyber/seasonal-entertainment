@@ -59,6 +59,8 @@ it('every message is watched; one growing above the newest keeps the reader at t
   const [first, newest] = list.children;
   expect(active.watched.has(first)).toBe(true);
   expect(active.watched.has(newest)).toBe(true);
+  // The list itself too: the pinned bar arriving above it takes height from it.
+  expect(active.watched.has(list)).toBe(true);
   // The picture in the first message decrypts: the list grows to 900px.
   Object.defineProperty(list, 'scrollHeight', { configurable: true, value: 900 });
   act(() => active.callback([{ target: first }]));

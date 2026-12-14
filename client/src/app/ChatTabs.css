@@ -25,6 +25,10 @@
   cursor: pointer;
 }
 
+.chat-tabs__tab .chat-count {
+  margin-inline-start: 0.375rem;
+}
+
 .chat-tabs__tab[aria-selected='true'] {
   background: var(--color-surface);
   color: var(--color-text);

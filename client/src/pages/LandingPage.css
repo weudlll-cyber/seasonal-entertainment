@@ -8,7 +8,8 @@
                 box (homeBottomRow.css). From 1000px wide the page fits the window without
                 scrolling from 1024 x 600 on (its spacing follows the window in a straight
                 line, --home-* below), and no box is ever cut (on a shorter window the main
-                column scrolls instead; "Up next" shows only whole entries); narrower, the
+                column scrolls instead; "Up next" shows only whole entries; what gives way
+               first: docs/DESIGN.md, "Home"); narrower, the
                 boxes stack two columns wide and the main column scrolls. The banner is in
                 homeBanner.css and "Up next" in homeEvents.css (the 300-line rule).
    ============================================================ */
@@ -162,16 +163,6 @@
   gap: var(--home-gap);
 }
 
-/* The name in at most two lines (whole in its tooltip); the description wraps whole, never ended with an
-   ellipsis (decided 2026-12-10). */
-.home__game-name {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
 /* Join and Play side by side, then the controls in the same row while they fit (pushed to its
    end), else on the line below. */
 .home__game-row {
@@ -185,7 +176,6 @@
 .home__game-row .button {
   display: inline-flex;
   align-items: center;
-  text-decoration: none;
 }
 
 /* Previous, the dots, next and pause: each a 44px target, drawn small. */
@@ -228,10 +218,16 @@
   background: var(--color-text);
 }
 
-.home__game-name {
+/* Two classes: .home__card h2 takes a heading's margins away and would win over one. */
+.home__card .home__game-name {
   font-size: clamp(1.75rem, 1rem + 1.8vw, 2.875rem);
   letter-spacing: -0.02em;
-  line-height: 0.95;
+  /* Closer than this, the two-line cut takes the last line's descenders, and room below them
+     would show the tops of a third line. The margins take the extra out of the layout again, so
+     a one-line name stands as with lines of 0.95. */
+  line-height: 1.05;
+  padding-bottom: 0.05em;
+  margin-block: -0.05em -0.1em;
 }
 
 .home__badge {
@@ -254,7 +250,6 @@
 .home__actions .button {
   display: inline-flex;
   align-items: center;
-  text-decoration: none;
 }
 
 /* Side by side, the box has the row's height: the list takes what is left below the heading
