@@ -36,7 +36,7 @@ const escapeHtml = (value) =>
   );
 
 // The meta tags of a found recording (findListedRecording's shape); origin: the site's.
-export function shareTags(recording, origin) {
+function shareTags(recording, origin) {
   const url = `${origin}/recordings/${recording.id}`;
   const video = `${origin}/api/calls/${recording.callId}/recordings/${recording.id}/video`;
   // In UTC with its label: the card is read by everyone it is posted to, in any zone.

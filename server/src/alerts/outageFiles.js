@@ -14,9 +14,9 @@
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-export const ADDRESS_FILE = 'outage-alert-address';
-export const REQUEST_FILE = 'outage-test-request';
-export const RESULT_FILE = 'outage-test-result';
+const ADDRESS_FILE = 'outage-alert-address';
+const REQUEST_FILE = 'outage-test-request';
+const RESULT_FILE = 'outage-test-result';
 
 const inDataFolder = (config, name) => path.join(path.dirname(config.databasePath), name);
 

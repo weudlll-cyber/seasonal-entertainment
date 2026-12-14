@@ -21,7 +21,7 @@ export const keyOf = (finding) =>
   [scopeOf(finding), finding.kind, finding.what, finding.element].join(' | ');
 
 // One entry per key: a list of like rows is one finding, not one per row.
-export function distinct(findings) {
+function distinct(findings) {
   return [...new Map(findings.map((finding) => [keyOf(finding), finding])).values()];
 }
 

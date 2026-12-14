@@ -15,7 +15,7 @@
 export const READ_EVERY_MS = 55;
 // Below this RMS (of samples between -1 and 1) nothing is coming in: a quiet room is about 0.002,
 // the faintest speech well above 0.01.
-export const SILENCE_RMS = 0.004;
+const SILENCE_RMS = 0.004;
 export const SILENCE_AFTER_MS = 3000;
 // The bar falls by this share of its height per reading and rises at once, so it does not flicker.
 const FALL = 0.82;
@@ -28,7 +28,7 @@ export function rmsOf(bytes) {
 }
 
 // The bar's height (0..1) for an RMS: a square root, so that quiet speech still moves it.
-export const barOf = (rms) => Math.min(1, Math.sqrt(rms) * 1.8);
+const barOf = (rms) => Math.min(1, Math.sqrt(rms) * 1.8);
 
 // Turns readings into { level, silent }: the smoothed bar, and whether the input has been silent
 // for SILENCE_AFTER_MS (gone with the first sound).

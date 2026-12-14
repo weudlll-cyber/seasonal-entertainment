@@ -120,7 +120,7 @@ export function mayVoteIn(poll, viewer) {
   return true;
 }
 
-export const hasVoted = (db, pollId, userId) =>
+const hasVoted = (db, pollId, userId) =>
   Boolean(
     db.prepare('SELECT 1 FROM poll_voters WHERE poll_id = ? AND user_id = ?').get(pollId, userId)
   );
@@ -131,8 +131,7 @@ const voteCount = (db, pollId) =>
 // A vote may be changed: results after the end, still open, and a ballot that names its account.
 // Results after the end, still open: anonymous or not (decided 2026-11-11; an anonymous one
 // finds the earlier ballot through poll_ballot_links while it is open).
-export const mayChange = (poll, at = Date.now()) =>
-  poll.results === 'after_end' && isOpen(poll, at);
+const mayChange = (poll, at = Date.now()) => poll.results === 'after_end' && isOpen(poll, at);
 
 // Anonymous with results after the end: its ballots are linked to their accounts while open.
 const linksBallots = (poll) => poll.anonymous && poll.results === 'after_end';

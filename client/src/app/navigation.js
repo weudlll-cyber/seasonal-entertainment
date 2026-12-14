@@ -36,7 +36,7 @@ const ADMIN_ITEM = { to: '/admin', label: 'Admin', icon: 'admin' };
 const BANNER_ITEM = { to: '/banner', label: 'Site banner', icon: 'megaphone' };
 // The event bot's admin page inside the site (decided 2026-10-20), for organisers and admins
 // (2026-11-01); only while the server is set up for it (features.botAdmin, the session answer).
-export const MANAGE_EVENTS_ITEM = {
+const MANAGE_EVENTS_ITEM = {
   to: '/manage-events',
   label: 'Manage events',
   icon: 'manageEvents',
@@ -44,7 +44,7 @@ export const MANAGE_EVENTS_ITEM = {
 
 // The price bot's admin page, for admins only (decided 2026-12-06: organisers may not), while
 // the server is set up for it (features.priceBotAdmin).
-export const MANAGE_PRICE_BOT_ITEM = {
+const MANAGE_PRICE_BOT_ITEM = {
   to: '/manage-price-bot',
   label: 'Manage price bot',
   icon: 'managePriceBot',

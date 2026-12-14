@@ -31,7 +31,7 @@ export const findLinkByDiscordId = (db, discordId) =>
 
 // The next daily read: a day on, plus up to an hour at random, so reads made at the same
 // moment (a busy evening of logins) drift apart over the following days.
-export const nextDailyRead = (now) => iso(now + DAY_MS + Math.floor(Math.random() * 60 * 60_000));
+const nextDailyRead = (now) => iso(now + DAY_MS + Math.floor(Math.random() * 60 * 60_000));
 
 export class DiscordTakenError extends Error {}
 

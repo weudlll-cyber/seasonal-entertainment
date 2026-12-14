@@ -16,11 +16,11 @@ export const CALL_SOURCE = 'seasonal-call'; // on every message the view sends
 export const CALL_HOST_SOURCE = 'seasonal-call-host'; // required on every message the game sends
 
 // The smallest picture (16:9).
-export const SMALLEST = { width: 267, height: 150 };
+const SMALLEST = { width: 267, height: 150 };
 // The collapsed form's width on a desktop, and the phone strip's height.
-export const BAR = 48;
+const BAR = 48;
 // Below the site's own breakpoint (min-width: 760px) the game is laid out for a phone.
-export const PHONE_MAX_WIDTH = 759;
+const PHONE_MAX_WIDTH = 759;
 
 // The game whose page frames the view: its slug when the parent is this site's own page under
 // /games/<slug>/ (a parent on another origin cannot even be read), else null.

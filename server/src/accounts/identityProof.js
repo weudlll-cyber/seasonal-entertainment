@@ -16,7 +16,7 @@ import { provesPassword } from './passwordProof.js';
 
 export const DISCORD_PROOF_MS = 10 * 60_000;
 
-export const freshDiscordProof = (session) =>
+const freshDiscordProof = (session) =>
   typeof session?.discordProofAt === 'number' &&
   Date.now() - session.discordProofAt < DISCORD_PROOF_MS;
 

@@ -14,7 +14,7 @@ import ChatNotice from './ChatNotice.jsx';
 import ChatPanel from './ChatPanel.jsx';
 import { useRoomToShow } from './useRoomToShow.js';
 
-export const ROOM_UNAVAILABLE = "This room isn't available.";
+const ROOM_UNAVAILABLE = "This room isn't available.";
 
 // Where a room would be: the calm empty state (or the list's load error), in the panel's look.
 export function NoRooms({ variant = 'compact', error = null }) {

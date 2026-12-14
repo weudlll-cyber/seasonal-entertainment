@@ -87,7 +87,7 @@ export async function pushOffForLogout() {
 }
 
 // For this account: still finishing, and the last failure's words (null: none).
-export function pushProgress(userId) {
+function pushProgress(userId) {
   const failed = readJson(FAILED_KEY);
   return {
     finishing: job?.userId === userId || (!job && readJson(PENDING_KEY)?.userId === userId),

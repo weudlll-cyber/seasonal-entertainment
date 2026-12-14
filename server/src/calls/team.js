@@ -15,7 +15,7 @@
 import { roleAtLeast } from '@seasonal-entertainment/shared/accountRules.js';
 
 // An account (not a request): the push and the chat room use this one.
-export const isTeamUser = (user) => Boolean(user) && roleAtLeast(user.role, 'organiser');
+const isTeamUser = (user) => Boolean(user) && roleAtLeast(user.role, 'organiser');
 
 // The asking request: organisers and admins with 2FA in order.
 export const isTeam = (req) => isTeamUser(req.user) && !req.staffRefusal;

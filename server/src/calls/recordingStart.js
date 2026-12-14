@@ -77,7 +77,7 @@ async function failed(db, service, call, running, why) {
 
 // Watches recording `recordingId` of `call` ({ id, roomName }) until it is active or given up.
 // The limit runs from the row's start time, so a watch picked up after a restart keeps it.
-export function watchRecordingStart(db, service, call, recordingId) {
+function watchRecordingStart(db, service, call, recordingId) {
   const tick = async () => {
     try {
       const running = activeRecording(db, call.id);

@@ -15,7 +15,7 @@ import { useEffect, useRef } from 'react';
 const CHANNEL = 'seasonal-call-left';
 // The call server needs a moment to drop a connection (0.1 to 0.2 s, measured 2026-11-24): a
 // question asked on the announcement may come too early, so it is asked once more.
-export const ASK_ONCE_MORE_MS = 500;
+const ASK_ONCE_MORE_MS = 500;
 
 export function announceLeft(callId) {
   const channel = new BroadcastChannel(CHANNEL);

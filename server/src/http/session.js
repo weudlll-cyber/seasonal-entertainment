@@ -21,7 +21,7 @@ import { getSetting } from '../settings/store.js';
 const SqliteStore = sqliteStoreFactory(session);
 const DAY_MS = 24 * 60 * 60 * 1000;
 // How long a signed-in session may go unused: the "Sign out after" setting (7 days by default).
-export const idleLimitMs = (db) => getSetting(db, 'accounts.sessionIdleDays') * DAY_MS;
+const idleLimitMs = (db) => getSetting(db, 'accounts.sessionIdleDays') * DAY_MS;
 const GUEST_SESSION_MS = 30 * DAY_MS;
 const RENEW_EVERY_MS = 60_000;
 const SWEEP_MS = 15 * 60_000;

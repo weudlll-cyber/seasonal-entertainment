@@ -16,7 +16,7 @@ import sharp from 'sharp';
 import { saveMediaFile } from './files.js';
 import { ImageRejected, checkImage } from './imageCheck.js';
 
-export const ICON_SIDE = 64;
+const ICON_SIDE = 64;
 export const ICON_MAX_BYTES = 256 * 1024;
 // Also the answer when an icon from a link is cut at this size (discord/iconLink.js).
 export const ICON_TOO_LARGE = `The file is larger than ${ICON_MAX_BYTES / 1024} KB.`;

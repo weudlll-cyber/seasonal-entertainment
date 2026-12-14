@@ -19,7 +19,7 @@ const ACCEPT = { sticker: 'image/webp,image/png', gif: 'image/gif,image/webp' };
 const NAME_MAX = 60; // the server's limit for an item name (server/src/media/adminRoutes.js)
 
 // "wave.final.gif" -> "wave.final"; a name without the dot part keeps it whole.
-export const nameFromFile = (fileName) =>
+const nameFromFile = (fileName) =>
   (fileName.replace(/\.[^.]*$/, '') || fileName).trim().slice(0, NAME_MAX);
 
 // refused: [{ file, reason }] of the last upload; onUploaded(refused) when all are done.

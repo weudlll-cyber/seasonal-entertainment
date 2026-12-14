@@ -14,7 +14,7 @@
 
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 
-export const ISSUED_SUFFIX = '.issued-account-ids';
+const ISSUED_SUFFIX = '.issued-account-ids';
 
 // The file beside the database file; none for an in-memory database.
 const fileOf = (db) => (db.memory ? null : `${db.name}${ISSUED_SUFFIX}`);

@@ -40,7 +40,8 @@
   padding: var(--home-pad-y) var(--home-pad-x);
 }
 
-/* The chat button's strip (Layout.css) is this side's margin already. */
+/* The chat button's strip (Layout.css) is this side's margin already. Acts from 760 to 999px:
+   from 1000px Layout.css gives this side to the scrollbar's room. */
 @media (min-width: 760px) {
   .shell--chat .home {
     padding-inline-end: var(--space-1);

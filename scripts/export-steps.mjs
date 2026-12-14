@@ -24,7 +24,7 @@ const DESCRIPTION =
   "The Discord steps the site starts with (server/src/discord/steps.js, seedSteps): inserted once, into a database that never had a step, so admins' edits are never undone. Written from a database by scripts/export-steps.mjs (npm run steps:export); icons are the files in icons/ beside this one. Steps only: ladder, name, position (lowest first), Discord role id (or null) and icon file (or null). No accounts, tokens, client or server ids, nothing secret.";
 
 // Returns { holder: n, farmer: n, investor: n }. outDir gets steps.json and icons/ (replaced).
-export function exportSteps({ dbPath, mediaDir, outDir }) {
+function exportSteps({ dbPath, mediaDir, outDir }) {
   const db = new Database(dbPath, { readonly: true, fileMustExist: true });
   let rows;
   try {

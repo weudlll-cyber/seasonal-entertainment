@@ -13,8 +13,7 @@
 //              cursor (the table's seq, which never goes back).
 // ============================================================
 
-export const CHANGE_KINDS = ['deleted', 'locked', 'unlocked', 'rights'];
-export const CHANGES_KEEP_DAYS = 365;
+const CHANGES_KEEP_DAYS = 365;
 export const CHANGES_PAGE = 500;
 
 // Inside the change's transaction; entries older than the keep time go at the same time.
