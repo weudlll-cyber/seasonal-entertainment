@@ -13,13 +13,11 @@ Nothing open.
 
 ### Needs the owner's decision
 
-- **The call page's chat column has square corners** (seen 2026-12-14) — a white panel beside the
-  rounded stage and listener boxes (`client/src/calls/callPage.css`, `.call-page__chat`).
-  Proposed: the card's corners, as the stage beside it.
-- **A member's phone banner has a gap under the greeting** (seen 2026-12-14) — the hidden "New
-  here? Start here" keeps its 44px line below 600px (`client/src/pages/homeBanner.css`), so
-  nothing moves when the session answers. Proposed: take the line out once a member is known,
-  as on wider windows; the page below then moves up once, by 44px, while it loads.
+- **A member's home banner does not stand in its middle** (seen 2026-12-14) — the hidden "New
+  here? Start here" keeps its line (`client/src/pages/homeBanner.css`), so nothing moves when the
+  session answers: a member's text sits higher than the guest's, and below 600px a gap of 44px
+  shows under the greeting. Proposed: take the line out once a member is known; the text is then
+  centred, and the page below moves up once while it loads (about 15px, 44px on a phone).
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
   the site is live (only exact `https://` origins).
 
@@ -162,11 +160,14 @@ Nothing open.
   - The "…" button of a message stays at the list's top edge while the message is partly scrolled out.
   - One two-line cut (`.two-lines`, the line count a variable); one least height for the message list.
   - What gives way on a low home window is written down, in order (docs/DESIGN.md, "Home").
-  - The home banner's text keeps clear of the edges and stands in its middle, for guests and members.
+  - The home banner's text keeps clear of the edges (a member's text off its middle: part one).
   - The featured game's name keeps its descenders.
   - Link-buttons are not underlined, said once for all of them.
   - A two-line row of the private conversations keeps clear of its border.
   - The room column of the /chat page has no sideways shade lines and has rounded corners.
+  - The call page's chat column is a card with room inside, as is the white panel of the embedded chat.
+  - The chat drawer's "..." and close buttons, a tab's name and its unread count, the member search's
+    field and results, and a long event link and the text above it keep a gap.
 - **What the planner's look left** — on `fix/rest-2026-12-14` (2026-12-14):
   - A poll no longer says "Results after you vote." to someone who has voted.
   - The embedded chat box and direct chat: the message list takes all the room above the composer (the compact panel's 18rem cap stayed on in the frame).

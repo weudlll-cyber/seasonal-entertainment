@@ -218,7 +218,8 @@
   background: var(--color-text);
 }
 
-.home__game-name {
+/* Two classes: .home__card h2 takes a heading's margins away and would win over one. */
+.home__card .home__game-name {
   font-size: clamp(1.75rem, 1rem + 1.8vw, 2.875rem);
   letter-spacing: -0.02em;
   /* Closer than this, the two-line cut takes the last line's descenders, and room below them

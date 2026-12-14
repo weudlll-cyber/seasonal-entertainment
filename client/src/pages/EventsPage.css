@@ -94,6 +94,8 @@
   align-items: center;
   justify-self: start;
   min-height: var(--hit-target);
+  /* A link of several lines is higher than its 44px and would touch the text above. */
+  padding-block: 0.625rem;
 }
 
 /* A site call (CallEventItem.jsx): its two lines stay together at the top, even beside the

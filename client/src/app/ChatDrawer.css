@@ -86,6 +86,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-1);
 }
 
 .chat-drawer__header .chat-menu {

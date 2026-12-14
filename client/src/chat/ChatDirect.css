@@ -140,7 +140,8 @@
   align-items: center;
   column-gap: var(--chat-space-1);
   min-height: 44px;
-  padding: 0 var(--chat-space-1);
+  /* As a conversation row: a two-line name keeps clear of the highlight's edge. */
+  padding: 0.25rem var(--chat-space-1);
   border-radius: var(--chat-radius);
   cursor: pointer;
 }
@@ -183,7 +184,8 @@
   grid-auto-flow: row dense;
   align-items: center;
   gap: 0.25rem;
-  margin-top: 0.25rem;
+  /* Clear of the field's focus ring. */
+  margin-top: var(--chat-space-1);
 }
 
 .se-chat .chat-member-search__list,
