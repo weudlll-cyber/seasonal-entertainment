@@ -139,7 +139,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
           cache: npm
 
       # Only the pinned Prettier is needed: no install scripts, no browsers.
@@ -169,7 +169,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
           cache: npm
 
       - name: Install dependencies
@@ -355,7 +355,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.23.0
+          node-version: 24.24.0
 
       - name: gitleaks (full history)
         run: docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE" git /repo --redact --no-banner --exit-code 1
