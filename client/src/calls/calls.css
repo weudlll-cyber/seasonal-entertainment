@@ -39,7 +39,6 @@
 .call-actions .button {
   display: inline-flex;
   align-items: center;
-  text-decoration: none;
 }
 
 /* The reminder notices (CallNotices.jsx): the shell's banner with its two buttons. */
@@ -53,7 +52,6 @@
 .call-notice .button {
   display: inline-flex;
   align-items: center;
-  text-decoration: none;
 }
 
 .call-list {

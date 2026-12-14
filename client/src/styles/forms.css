@@ -139,11 +139,13 @@
   justify-self: start;
 }
 
-/* A link drawn as a button is one box, however many lines its label takes. */
+/* A link drawn as a button is one box, however many lines its label takes, and is not
+   underlined: it looks like every other button. Said here once, for every such link. */
 a.button {
   display: inline-flex;
   align-items: center;
   max-width: 100%;
+  text-decoration: none;
 }
 
 /* A light pill for secondary actions next to a main one. */

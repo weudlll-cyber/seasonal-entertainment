@@ -200,7 +200,7 @@ export default function EmbedCallView({
         <span className="embed-call__info">
           <span className="embed-call__marks">{marks}</span>
           <span
-            className="embed-call__line"
+            className="embed-call__line two-lines"
             role={live.error || !joined ? 'status' : undefined}
             title={line || undefined}
           >

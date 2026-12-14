@@ -36,6 +36,15 @@
   margin: 0;
 }
 
+/* As a column nothing hides sideways: no shade lines, and the list's box has the rows' corners. */
+@media (min-width: 600px) {
+  .se-chat--rooms .chat-rooms {
+    --scroll-shade: transparent;
+
+    border-radius: var(--chat-radius);
+  }
+}
+
 @media (max-width: 599.98px) {
   .se-chat--full.se-chat--rooms {
     grid-template-columns: minmax(0, 1fr);
@@ -63,9 +72,11 @@
 }
 
 /* The list (with its "New messages" button) gives the composer its room down to 8rem, a few
-   messages in sight; below that the /chat page grows and scrolls (styles/base.css). The list's
-   size ignores its messages, so a long conversation scrolls inside the list, not the page. */
-.se-chat--full .chat-messages-frame {
+   messages in sight: on the /chat page, which below that grows and scrolls (styles/base.css),
+   and in the chat drawer. The least height is said here alone. The list's size ignores its
+   messages, so a long conversation scrolls inside the list, not the page. */
+.se-chat--full .chat-messages-frame,
+.chat-drawer .chat-messages-frame {
   min-height: 8rem;
 }
 

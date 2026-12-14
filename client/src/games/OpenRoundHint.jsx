@@ -34,10 +34,10 @@ export function OpenRoundLine({ rounds, timeZone, full = true }) {
   const more = rounds.length - 1;
   const facts = full ? `${starts} · ${players(round)}` : starts;
   const moreText = more > 0 ? ` · +${more} more` : '';
-  // The line is clamped to one line (openRounds.css); the tooltip holds all of it.
+  // The line is clamped to two lines (.two-lines); the tooltip holds all of it.
   const whole = `${full ? `${round.title} · ` : ''}${facts}${moreText}`;
   return (
-    <p className="open-round" title={whole}>
+    <p className="open-round two-lines" title={whole}>
       <span className="open-round__badge">Sign-up open</span>{' '}
       {full && <strong className="open-round__title">{round.title}</strong>}
       {full && ' · '}
@@ -53,7 +53,7 @@ export function JoinLink({ rounds }) {
   const [round] = rounds;
   return (
     <a
-      className="button open-round__join"
+      className="button"
       href={joinAddress(round.joinUrl)}
       rel="noopener noreferrer"
       aria-label={`Join ${round.title}`}

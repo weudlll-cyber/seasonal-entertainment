@@ -17,7 +17,6 @@
 .site-banner .button {
   display: inline-flex;
   align-items: center;
-  text-decoration: none;
 }
 
 /* Both classes: the shell's .banner (Layout.css, the 2FA banner's warning look) has the same

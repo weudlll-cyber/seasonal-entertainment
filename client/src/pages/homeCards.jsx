@@ -45,7 +45,7 @@ function FeaturedGame({ game, timeZone }) {
       {game.status === 'coming_soon' && (
         <span className="home__badge">{GAME_STATUS_LABELS.coming_soon}</span>
       )}
-      <h2 className="home__game-name" title={game.name}>
+      <h2 className="home__game-name two-lines" title={game.name}>
         {game.name}
       </h2>
       <p className="home__text home__game-description" title={game.description}>

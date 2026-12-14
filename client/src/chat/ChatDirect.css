@@ -22,7 +22,7 @@
   gap: var(--chat-space-1);
   width: 100%;
   min-height: 44px;
-  padding: 0 var(--chat-space-1);
+  padding: 0.25rem var(--chat-space-1);
   border: 1px solid var(--chat-border);
   border-radius: var(--chat-radius);
   background: var(--chat-bg);
@@ -32,7 +32,8 @@
   cursor: pointer;
 }
 
-/* Names wrap to two lines (.two-lines, styles/base.css): both lines fit a 44px row. */
+/* Names wrap to two lines (.two-lines, styles/base.css): a two-line row grows to keep them
+   clear of its border; a one-line row stays 44px. */
 .se-chat .chat-direct-list__name {
   flex: 1;
   font-weight: var(--chat-strong);
