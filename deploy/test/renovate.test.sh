@@ -12,7 +12,8 @@
 #              the note to update its checksums and docs by hand; and vitest and
 #              @vitest/coverage-v8 have one version in every package.json (two copies in one run
 #              broke a client test, PR #84, 2026-11-23); and engines.node is the supported range,
-#              which Renovate neither pins nor bumps. Uses Node to apply the regexes exactly as
+#              which Renovate neither pins nor bumps; and the nightly workflows' kit version
+#              lines are found and equal the @seasonal/kit pin (2026-12-15). Uses Node to apply the regexes exactly as
 #              written. Plain checks, no framework.
 #              Run: bash deploy/test/renovate.test.sh; CI runs it. Exit code 1 on any failure.
 # ============================================================
@@ -38,6 +39,7 @@ function matches(manager) {
   const files = [
     ...readdirSync('.github/workflows').map((f) => `.github/workflows/${f}`),
     'scripts/calls-binary.mjs',
+    '.dependency-cruiser.cjs',
   ].filter((file) => patterns.some((p) => p.test(file)));
   return files.flatMap((file) =>
     manager.matchStrings.flatMap((s) =>
@@ -46,7 +48,10 @@ function matches(manager) {
   );
 }
 
-const [images, livekit] = config.customManagers;
+const [images] = config.customManagers;
+const manager = (file) => config.customManagers.find((m) => m.managerFilePatterns.some((p) => p.includes(file)));
+const livekit = manager('calls-binary');
+const kit = manager('dependency-cruiser');
 const found = matches(images);
 for (const name of ['ghcr.io/gitleaks/gitleaks', 'ghcr.io/google/osv-scanner']) {
   const pin = found.find((g) => g.depName === name);
@@ -80,6 +85,25 @@ check(
       r.prBodyNotes?.some((n) => n.includes('checksums.txt'))
   ),
   "the LiveKit binary's PR asks for its checksums and docs"
+);
+// The nightly workflows follow the kit version master uses (decided 2026-12-15): every
+// "Source: seasonal-kit docs/templates/... (vX)" line is found, and all say the version of the
+// @seasonal/kit pin in client/package.json, so a bump cannot leave one behind.
+const kitPin = JSON.parse(readFileSync('client/package.json', 'utf8')).dependencies['@seasonal/kit']
+  .split('#')[1];
+const sources = matches(kit);
+check(sources.length >= 4, `the kit pins of the nightly workflows are found (${sources.length})`);
+check(
+  sources.every((s) => s.currentValue === kitPin),
+  `every nightly workflow follows the kit version of the package pin (${kitPin})`
+);
+check(
+  config.packageRules.some(
+    (r) =>
+      r.groupName === 'seasonal-kit' &&
+      ['@seasonal/kit', 'weudlll-cyber/seasonal-kit'].every((n) => r.matchPackageNames.includes(n))
+  ),
+  'the kit package and the workflows pins are one group'
 );
 // vitest and its coverage plugin must move together: different pins install a second vitest,
 // which jest-dom then loads instead of the tests' own; a client test failed that way (PR #84).
