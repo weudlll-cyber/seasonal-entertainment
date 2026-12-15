@@ -1327,6 +1327,17 @@ touches the server.
 | `coverage`      | `scripts/coverage.mjs`: the unit tests with line coverage, lines covered per workspace                                                                                                                                                                          | `coverage-report`              |
 | `trivy and ZAP` | The production image built from `deploy/site/Dockerfile`, scanned by trivy for HIGH and CRITICAL; then started on its own throwaway data folder and scanned by the ZAP baseline (the site's own URLs only, a passive scan)                                      | `image-reports`                |
 
+Four more workflows run nightly on `master` since 2026-12-15, all by hand too (`gh workflow run
+<file>`) and none on a push or pull request; they follow kit v0.61.0, the version `master` uses
+(the "Source" line in each header; Renovate's group "seasonal-kit" moves them with the package):
+
+| Workflow      | UTC   | What                                                                                                                                     |
+| ------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `browser.yml` | 03:11 | The whole browser suite in Chromium, the one browser the site supports; red when a test fails                                            |
+| `knip.yml`    | 03:37 | Unused files, exports and dependencies (`knip.json`), report only                                                                        |
+| `static.yml`  | 04:41 | zizmor, actionlint, jscpd, Semgrep, dependency-cruiser (`.dependency-cruiser.cjs`), report only                                          |
+| `sweep.yml`   | 05:13 | The layout sweep: the picture run on made-up data at the three windows; red for a screen not taken or a NEW finding; pictures kept 1 day |
+
 Trivy and ZAP run from images pinned by digest (taken 2026-12-09). Before the owner updates the
 server, start it once by hand and read the summary: a HIGH or CRITICAL finding that a
 dependency update or a header fixes gets a branch of its own; any other is a question for the

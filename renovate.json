@@ -29,6 +29,14 @@
       ]
     },
     {
+      "description": "Every kit pin moves in one PR, in the same change (decided 2026-12-15): the @seasonal/kit package pin, a kit workflow named in a workflow (uses: weudlll-cyber/seasonal-kit/.github/workflows/x.yml@tag) and the kit version a workflow copy of a template says it follows (\"Source: seasonal-kit docs/templates/x (vX)\").",
+      "matchPackageNames": ["@seasonal/kit", "weudlll-cyber/seasonal-kit"],
+      "groupName": "seasonal-kit",
+      "prBodyNotes": [
+        "Nightly workflows follow the kit version master uses: check each \"Source: ... (vX)\" line of .github/workflows/ and .dependency-cruiser.cjs against the kit's docs/templates/ of the new tag, and bring the copy up to it in this PR."
+      ]
+    },
+    {
       "description": "package.json engines.node is the range the site supports, never pinned or bumped by Renovate; Node itself moves through the Dockerfile's image and the CI (decided 2026-11-30).",
       "matchDepTypes": ["engines"],
       "matchPackageNames": ["node"],
@@ -45,6 +53,20 @@
         "(?<depName>koalaman/shellcheck):(?<currentValue>v[0-9.]+)"
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      "description": "A kit workflow named in a workflow of this repository, pinned by tag (uses: weudlll-cyber/seasonal-kit/.github/workflows/x.yml@v0.61.0), and the kit version a copy of a kit template says it follows (\"Source: seasonal-kit docs/templates/x (v0.61.0)\"), so no nightly workflow falls behind the kit again (decided 2026-12-15).",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.yml$/",
+        "/^\\.dependency-cruiser\\.cjs$/"
+      ],
+      "matchStrings": [
+        "uses: weudlll-cyber/seasonal-kit/\\.github/workflows/[a-z.-]+@(?<currentValue>v[0-9.]+)",
+        "seasonal-kit docs/templates/[A-Za-z.-]+ \\((?<currentValue>v[0-9.]+)\\)"
+      ],
+      "depNameTemplate": "weudlll-cyber/seasonal-kit",
+      "datasourceTemplate": "github-tags"
     },
     {
       "description": "The LiveKit binary of the browser tests (scripts/calls-binary.mjs, LIVEKIT_VERSION), from LiveKit's GitHub releases.",

@@ -1,0 +1,38 @@
+# File:        knip.yml
+# Path:        .github/workflows/knip.yml
+# Project:     Seasonal Entertainment
+# Description: knip, nightly and by hand, on master: unused files, exports and dependencies,
+#              reported, never failing (kit K151). The findings go to the run's summary as a
+#              table; the run is red only where knip itself cannot run. No push and no
+#              pull_request trigger: knip is never a check of a change. What knip should know
+#              about this repository is in knip.json.
+# Source:      seasonal-kit docs/templates/knip.yml (v0.61.0), run with npm
+name: knip
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Nightly, on master; the cron minute is this project's own.
+    - cron: '37 3 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  knip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Reports only: the findings as a table in the run's summary and as lines in the log.
+      - name: knip (report only)
+        run: |
+          npx --yes knip@6 --no-progress --no-exit-code --reporter markdown >> "$GITHUB_STEP_SUMMARY"
+          npx --yes knip@6 --no-progress --no-exit-code

@@ -24,6 +24,8 @@ The rules are in CLAUDE.md, "Working routine" (decided 2026-12-14). Their order 
    screens), every picture looked at full size. A fault found there goes back to step 1.
 5. An item that needs the owner is left and written down with its picture and a proposal.
 
+Before step 1 of every order (CLAUDE.md, rule 8): the last nightly runs, "The last nightly runs".
+
 ## Fast checks before a push
 
 ### Lint of the touched files
@@ -506,6 +508,22 @@ jobs and their results).
 On failure: `gh run view <run id> --log-failed > reports/logs/ci-<run id>-failed.log 2>&1`, then
 search that file for `error`, `FAIL` or `✘`; never read the whole log.
 Verified: 2026-12-09.
+
+### The last nightly runs
+
+Command: `gh run list --workflow nightly.yml --event schedule --limit 3`, the same for
+`browser.yml`, `sweep.yml`, `knip.yml`, `static.yml` and `codeql.yml` (one command each).
+When: at the start of every order (CLAUDE.md, rule 8), before any other work.
+Touches: nothing.
+Output: the status of the last scheduled runs. Findings: `gh run view <run id>` (the jobs) and the
+run's summary (`gh run view <run id> --log > reports/logs/nightly-<run id>.log 2>&1`, then search
+it); the sweep's pictures: `gh run download <run id> -D reports/nightly-<run id>`.
+Afterwards: every red run and every listed finding is on the order's fault list and fixed under the
+routine; a run that could not run (install, timeout, runner) is an obstacle: fix or remove it.
+When the kit version changes: the `Source: seasonal-kit docs/templates/... (v<tag>)` lines and any
+`uses: weudlll-cyber/seasonal-kit/...@<tag>` in `.github/workflows/` and `.dependency-cruiser.cjs`
+move to it in the same change (Renovate proposes the same bump, group "seasonal-kit").
+Verified: 2026-12-15.
 
 ### The nightly checks (type check, coverage, trivy, ZAP)
 

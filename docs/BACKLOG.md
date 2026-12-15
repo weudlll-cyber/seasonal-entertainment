@@ -150,6 +150,15 @@ Nothing open.
 
 ## PART TWO — closed
 
+- **The nightly runs check the current state** — on `chore/nightly-current-kit` (decided and
+  done 2026-12-15; CLAUDE.md, "Working routine", rules 7 and 8):
+  - Five nightly workflows on `master` at kit v0.61.0: `nightly.yml` (type check, coverage,
+    trivy, ZAP), and new `browser.yml` (whole suite, Chromium: the one browser), `sweep.yml` (the
+    picture run, the site's layout sweep; it has no played match), `knip.yml` and `static.yml`
+    (kit templates, run with npm; `knip.json`, `.dependency-cruiser.cjs`).
+  - Renovate moves the kit pins of workflows with the package (`renovate.json`, group
+    "seasonal-kit").
+  - Every order starts with the last nightly runs (HOW-TO-CHECK, "The last nightly runs").
 - **The member's home banner and the stars under "Find a member"** — on
   `fix/banner-and-star-columns` (decided and fixed 2026-12-14):
   - A member gets no "New here? Start here" line. A browser last signed in decides it before the
