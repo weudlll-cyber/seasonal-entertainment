@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "description": "knip's view of this repository, for the nightly report (.github/workflows/knip.yml, kit K151, decided 2026-12-15): the three workspaces, the scripts and the browser specs as entries.",
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/**/*.mjs", "client/e2e/**/*.{js,mjs}", "playwright.config.js"],
+      "project": ["scripts/**/*.mjs", "client/e2e/**/*.{js,mjs}"]
+    },
+    "client": {
+      "project": ["src/**/*.{js,jsx}"]
+    },
+    "server": {
+      "project": ["src/**/*.js"]
+    },
+    "shared": {
+      "project": ["*.js"]
+    }
+  }
+}

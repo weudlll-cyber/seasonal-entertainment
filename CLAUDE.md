@@ -46,6 +46,22 @@ Decided 2026-12-14, for every order; how each step is run: [docs/HOW-TO-CHECK.md
    it is listed at the end as a question with a picture and a proposal.
 6. The owner's windows: 1280 x 630 at 150 %, 1279 x 663 at 150 % and 390 x 844.
 
+Decided 2026-12-15 (standing), about the nightly runs:
+
+7. **Nightly runs always check the current state.** Every nightly workflow (the browser suite
+   `browser.yml`, the layout sweep `sweep.yml`, `nightly.yml` for security and quality, `knip.yml`
+   and `static.yml`) runs on `master` with the kit version `master` uses. The website has one
+   browser (Chromium) and no played match; its sweep is the picture run. When the kit version
+   changes, the nightly workflows that name a kit version (a `uses: weudlll-cyber/seasonal-kit/...@<tag>`
+   or a "Source: seasonal-kit docs/templates/... (v<tag>)" line) move to it in the same change;
+   Renovate keeps those pins current too (`renovate.json`, group "seasonal-kit").
+8. **Every order starts with the last nightly runs.** Before any other work, look at the last
+   night's scheduled runs (`gh run list --workflow <file> --event schedule --limit 3` per
+   workflow; [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md), "The last nightly runs"). Anything red,
+   or a finding a nightly run lists, goes on the order's fault list and is fixed under this
+   routine, not reported separately. A run that could not run at all (install, timeout, runner) is
+   an obstacle and is removed.
+
 ## Source files
 
 - Every source file starts with a header comment: what it does and where it belongs

@@ -1,0 +1,84 @@
+# File:        sweep.yml
+# Path:        .github/workflows/sweep.yml
+# Project:     Seasonal Entertainment
+# Description: The layout sweep, nightly and by hand, on master (decided 2026-12-15; CLAUDE.md:
+#              long sweeps run only at night). It is the picture run of docs/HOW-TO-CHECK.md,
+#              "Pictures of the filled state": the demo site on made-up data (scripts/pictures/
+#              demo.mjs) and every screen at the owner's three windows (scripts/pictures/
+#              shoot.mjs), with the findings counted. The pictures are kept as an artifact for
+#              one day only (the last run's pictures are the only ones kept; never committed).
+#              The website has no played match: this sweep is its counterpart of the kit's
+#              play.yml and sweep.yml. Red means a screen was not taken or the run found a NEW
+#              layout fault against the previous night's findings.
+# Source:      seasonal-kit docs/templates/sweep.yml (v0.61.0), run with the website's own
+#              picture scripts and npm
+name: layout sweep
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Nightly, on master; the cron minute is this project's own.
+    - cron: '13 5 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: layout-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    name: pictures of the filled state
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Get the pinned LiveKit binary (checksum-checked)
+        run: node scripts/calls-binary.mjs
+
+      # The demo site (call server 7885, API 3801, pages 5381) runs until the job ends.
+      - name: Start the demo site
+        run: |
+          mkdir -p reports/logs
+          nohup node scripts/pictures/demo.mjs > reports/logs/pictures-demo.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -fsS -o /dev/null http://localhost:5381/ && exit 0
+            sleep 2
+          done
+          tail -n 40 reports/logs/pictures-demo.log
+          exit 1
+
+      - name: Take the pictures
+        run: node scripts/pictures/shoot.mjs > reports/logs/pictures.log 2>&1
+
+      - name: Findings
+        if: always()
+        run: |
+          { echo '## Layout sweep'; echo '```'; tail -n 60 reports/logs/pictures.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the pictures for one day
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: layout-sweep-pictures
+          path: |
+            reports/pictures/
+            reports/pictures-data/
+            reports/logs/
+          retention-days: 1
+          if-no-files-found: ignore

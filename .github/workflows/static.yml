@@ -1,0 +1,95 @@
+# File:        static.yml
+# Path:        .github/workflows/static.yml
+# Project:     Seasonal Entertainment
+# Description: Five static-analysis tools, nightly and by hand, on master, report only (kit K165,
+#              decided for this repository 2026-12-15). zizmor and actionlint over the workflows,
+#              jscpd for copied code, Semgrep with its default rules, dependency-cruiser with
+#              .dependency-cruiser.cjs. Each tool is its own job, pinned to an exact version and
+#              installed for that run: no devDependency, no change to the lockfile. A finding
+#              never fails a run (it goes to the run's summary); a job is red only where its tool
+#              cannot run. No push and no pull_request trigger: never a check of a change.
+# Source:      seasonal-kit docs/templates/static.yml (v0.61.0), run with npm
+name: static analysis
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Nightly, on master; the cron minute is this project's own.
+    - cron: '41 4 * * *'
+
+permissions:
+  contents: read
+
+# bash with pipefail: a tool that cannot run is not hidden by the `tee` after it.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Offline: no token, no call to the API; the audits that need one are left out.
+      - name: zizmor (report only)
+        run: |
+          pipx run --spec zizmor==1.33.1 zizmor --offline --no-exit-codes .github/workflows | tee "$RUNNER_TEMP/zizmor.txt"
+          { echo '## zizmor'; echo '```'; head -c 60000 "$RUNNER_TEMP/zizmor.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # actionlint exits 1 for findings and 2 or more where it did not run.
+      - name: actionlint (report only)
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          status=0
+          "$(go env GOPATH)/bin/actionlint" -no-color | tee "$RUNNER_TEMP/actionlint.txt" || status=$?
+          { echo '## actionlint'; echo '```'; head -c 60000 "$RUNNER_TEMP/actionlint.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$status" -le 1 ]
+
+  duplicates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+      # No threshold: jscpd then exits 0 whatever it finds. Tests are left out; the tests repeat
+      # their setup on purpose.
+      - name: jscpd (report only)
+        run: |
+          npx --yes jscpd@5.4.3 --reporters console --min-lines 8 --ignore '**/*.test.*,**/dist/**,**/node_modules/**' server/src client/src shared | tee "$RUNNER_TEMP/jscpd.txt"
+          { echo '## jscpd'; echo '```'; head -c 60000 "$RUNNER_TEMP/jscpd.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  semgrep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Semgrep's default rules from its public registry; no account, no metrics. Without `--error`
+      # it exits 0 for findings.
+      - name: Semgrep (report only)
+        run: |
+          pipx run --spec semgrep==1.188.0 semgrep scan --config p/default --metrics off --quiet --exclude dist --exclude node_modules --text --output "$RUNNER_TEMP/semgrep.txt" .
+          { echo '## Semgrep'; echo '```'; head -c 60000 "$RUNNER_TEMP/semgrep.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+      # The sources are JavaScript: no TypeScript beside it. Rules `warn`, so the exit code stays 0.
+      - name: dependency-cruiser (report only)
+        run: |
+          npx --yes dependency-cruiser@18.9.1 --config .dependency-cruiser.cjs --output-type err-long server/src client/src shared | tee "$RUNNER_TEMP/depcruise.txt"
+          { echo '## dependency-cruiser'; echo '```'; head -c 60000 "$RUNNER_TEMP/depcruise.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
