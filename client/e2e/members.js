@@ -19,6 +19,7 @@
 //              still holds of the account (its row, its room messages).
 // ============================================================
 
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { expect } from '@playwright/test';
@@ -132,7 +133,9 @@ export async function memberPage(browser, username) {
 // Posts a message in the chat page as the page's member and waits until it shows.
 export async function postInChat(page) {
   await page.goto('/chat');
-  const text = `before deletion ${Date.now()}`;
+  // Unique per call: specs run in parallel workers, and two posts in the same millisecond made
+  // one text match two messages (master CI, 2026-12-15, strict mode violation).
+  const text = `before deletion ${randomUUID()}`;
   await page.getByLabel('Message', { exact: true }).fill(text);
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(page.getByRole('listitem').filter({ hasText: text })).toBeVisible();
