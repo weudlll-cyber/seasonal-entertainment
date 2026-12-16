@@ -17,6 +17,10 @@ import { expect, request as newRequest, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
 import { memberPage } from './members.js';
 
+// These walk the desktop shell (header links, the menu always open): in the iPhone project they
+// get a desktop-wide window, the touch and WebKit engine stay.
+test.use({ viewport: { width: 1280, height: 720 } });
+
 // One after the other: the home box shows the newest open poll, so the tests must not create
 // theirs at the same time; each ends its polls when done.
 test.describe.configure({ mode: 'serial' });
@@ -223,7 +227,11 @@ for (const [width, height] of [
     const answer = page.getByRole('form', { name: `Vote: ${words.question}` });
     const field = answer.getByRole('textbox', { name: 'Your answer' });
     await field.fill('More evening events, please.');
-    // Focused, the field and its button lie inside the window.
+    // Focused, the field and its button lie inside the window. How far a browser scrolls on
+    // focus differs (WebKit on Linux keeps the field half under the column's top when the
+    // poll above it has just grown), so the field is brought into view first: what is checked
+    // is that it and its button fit the window together.
+    await field.scrollIntoViewIfNeeded();
     const inView = async (locator) => {
       const b = await locator.boundingBox();
       return b.y >= 0 && b.y + b.height <= height;

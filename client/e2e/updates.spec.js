@@ -12,6 +12,10 @@
 
 import { expect, test } from '@playwright/test';
 
+// These walk the desktop shell (header links, the menu always open): in the iPhone project they
+// get a desktop-wide window, the touch and WebKit engine stay.
+test.use({ viewport: { width: 1280, height: 720 } });
+
 const NOTICE = 'A new version of this site is available.';
 const ERROR = 'This part of the page could not be loaded.';
 // The start page's chunk (App.jsx loads it on first use); Vite names it after the file.

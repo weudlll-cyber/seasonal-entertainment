@@ -15,6 +15,10 @@ import { expect, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
 import { memberPage } from './members.js';
 
+// These walk the desktop shell (header links, the menu always open): in the iPhone project they
+// get a desktop-wide window, the touch and WebKit engine stay.
+test.use({ viewport: { width: 1280, height: 720 } });
+
 const STUB = '<!doctype html><title>Bot admin</title><h1>Stub bot admin page</h1>';
 
 // The page's session answer from the real server, with the feature on. The account stays the
