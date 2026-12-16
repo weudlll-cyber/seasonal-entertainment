@@ -269,6 +269,7 @@ if command -v docker >/dev/null && docker info >/dev/null 2>&1; then
 
   # The site's own Caddy (its pinned image): every feed 404, the rest goes to the site (absent
   # here: 502).
+  # shellcheck disable=SC2016 # sed matches the compose file's own ${...}, unexpanded
   image="${SE_IMAGE_REGISTRY:-docker.io}/$(sed -n 's/^ *image: \${SE_IMAGE_REGISTRY:-docker\.io}\/\(library\/caddy:[^ ]*\).*/\1/p' "$DEPLOY/site/docker-compose.yml" | head -1)"
   got="$(MSYS_NO_PATHCONV=1 docker run --rm -e PATHS="$paths" -e BASE=http://localhost:8080 \
     -e SITE_DOMAIN=http://localhost:8080 -e ACME_EMAIL=ops@site.example -v "$(host_path "$DEPLOY/site/Caddyfile"):/etc/caddy/Caddyfile:ro" \
