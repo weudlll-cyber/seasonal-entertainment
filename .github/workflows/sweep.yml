@@ -6,7 +6,9 @@
 #              "Pictures of the filled state": the demo site on made-up data (scripts/pictures/
 #              demo.mjs) and every screen at the owner's three windows (scripts/pictures/
 #              shoot.mjs), with the findings counted. The pictures are kept as an artifact for
-#              one day only (the last run's pictures are the only ones kept; never committed).
+#              one day only (the last run's pictures are the only ones kept; never committed);
+#              the findings file of the last successful run is kept three days and restored
+#              next night, so NEW, GONE and STAYED are real (a baseline only the first night).
 #              The website has no played match: this sweep is its counterpart of the kit's
 #              play.yml and sweep.yml. Red means a screen was not taken or the run found a NEW
 #              layout fault against the previous night's findings.
@@ -22,6 +24,8 @@ on:
 
 permissions:
   contents: read
+  # To find and download the previous night's findings artifact (gh run list, gh run download).
+  actions: read
 
 concurrency:
   group: layout-sweep
@@ -56,20 +60,37 @@ jobs:
         run: |
           mkdir -p reports/logs
           nohup node scripts/pictures/demo.mjs > reports/logs/pictures-demo.log 2>&1 &
-          for i in $(seq 1 90); do
+          for _ in $(seq 1 90); do
             curl -fsS -o /dev/null http://localhost:5381/ && exit 0
             sleep 2
           done
           tail -n 40 reports/logs/pictures-demo.log
           exit 1
 
+      # The comparison with the previous run (CLAUDE.md, "How we check screens") needs last
+      # night's findings file: a fresh runner has none, so every run would be a baseline and
+      # never red. The last successful run's `layout-sweep-findings` artifact is put back.
+      - name: Restore the previous night's findings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow sweep.yml --branch master --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$id" ]; then
+            gh run download "$id" -R "$GITHUB_REPOSITORY" -n layout-sweep-findings -D reports/pictures-data || echo 'No previous findings: this run is the baseline.'
+          else
+            echo 'No earlier successful run: this run is the baseline.'
+          fi
+
       - name: Take the pictures
         run: node scripts/pictures/shoot.mjs > reports/logs/pictures.log 2>&1
 
+      # In the log as well as the summary, so `gh run view <id> --log` reads it (HOW-TO-CHECK,
+      # "The last nightly runs").
       - name: Findings
         if: always()
         run: |
           { echo '## Layout sweep'; echo '```'; tail -n 60 reports/logs/pictures.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          tail -n 60 reports/logs/pictures.log
 
       - name: Keep the pictures for one day
         if: always()
@@ -78,7 +99,16 @@ jobs:
           name: layout-sweep-pictures
           path: |
             reports/pictures/
-            reports/pictures-data/
             reports/logs/
           retention-days: 1
+          if-no-files-found: ignore
+
+      # The findings file only (a few kB), kept three days so a missed night still compares.
+      - name: Keep the findings for the next night
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: layout-sweep-findings
+          path: reports/pictures-data/
+          retention-days: 3
           if-no-files-found: ignore

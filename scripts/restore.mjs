@@ -17,7 +17,7 @@
 // ============================================================
 
 import { existsSync } from 'node:fs';
-import { reapplyDeletions } from '../server/src/accounts/deletionJournal.js';
+import { reapplyDeletions } from '../server/src/accounts/deletionReplay.js';
 import { openBackup } from '../server/src/backup/archive.js';
 import { restoreBackup, restoreRecordings, verifyBackup } from '../server/src/backup/restore.js';
 import { ENV_FILE, readConfig } from '../server/src/config.js';

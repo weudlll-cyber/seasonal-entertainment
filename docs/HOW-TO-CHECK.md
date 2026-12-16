@@ -520,6 +520,10 @@ run's summary (`gh run view <run id> --log > reports/logs/nightly-<run id>.log 2
 it); the sweep's pictures: `gh run download <run id> -D reports/nightly-<run id>`.
 Afterwards: every red run and every listed finding is on the order's fault list and fixed under the
 routine; a run that could not run (install, timeout, runner) is an obstacle: fix or remove it.
+A nightly finding is reproduced locally without a run: knip with
+`npx --yes knip@6 --no-progress --no-exit-code --reporter markdown > reports/logs/knip.md 2>&1`
+(a clean run prints only the title; about a minute). A real finding is fixed; a tool's mistake is
+taught to its config (`knip.json`, `.dependency-cruiser.cjs`).
 When the kit version changes: the `Source: seasonal-kit docs/templates/... (v<tag>)` lines and any
 `uses: weudlll-cyber/seasonal-kit/...@<tag>` in `.github/workflows/` and `.dependency-cruiser.cjs`
 move to it in the same change (Renovate proposes the same bump, group "seasonal-kit").

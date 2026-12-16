@@ -41,7 +41,9 @@ import {
 } from './recordings.js';
 import { previewFiles } from './recordingPreview.js';
 import { publishRoomState } from './roomState.js';
-import { canManage } from './routes.js';
+// The team check itself, not routes.js's alias of it: routes.js mounts this file, so importing it
+// back was an import cycle.
+import { isTeam as canManage } from './team.js';
 import { startCallRecording } from './recordingStart.js';
 import { serviceDidNotAnswer } from './service.js';
 
