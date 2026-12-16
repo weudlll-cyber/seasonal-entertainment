@@ -13,8 +13,8 @@
 #              @vitest/coverage-v8 have one version in every package.json (two copies in one run
 #              broke a client test, PR #84, 2026-11-23); and engines.node is the supported range,
 #              which Renovate neither pins nor bumps; and the nightly workflows' kit version
-#              lines are found and equal the @seasonal/kit pin (2026-12-15); and no image is pulled
-#              from Docker Hub itself (2026-12-16). Uses Node to apply the regexes exactly as
+#              lines are found and equal the @seasonal/kit pin (2026-12-15); and every image names its
+#              registry or the registry variable SE_IMAGE_REGISTRY (2026-12-16). Uses Node to apply the regexes exactly as
 #              written. Plain checks, no framework.
 #              Run: bash deploy/test/renovate.test.sh; CI runs it. Exit code 1 on any failure.
 # ============================================================
@@ -107,6 +107,15 @@ check(
   ),
   'the kit package and the workflows pins are one group'
 );
+// Renovate takes a duration or null here; anything else (false, on 2026-12-16) makes it reject the
+// whole configuration and open no update PR at all.
+const ages = [...config.packageRules, config.vulnerabilityAlerts]
+  .filter((r) => 'minimumReleaseAge' in r)
+  .map((r) => r.minimumReleaseAge);
+check(
+  ages.every((a) => a === null || /^\d+ (hour|day|week)s?$/.test(a)),
+  `every minimumReleaseAge is a duration or null (${JSON.stringify(ages)})`
+);
 // vitest and its coverage plugin must move together: different pins install a second vitest,
 // which jest-dom then loads instead of the tests' own; a client test failed that way (PR #84).
 const vitestPins = ['package.json', 'client/package.json', 'server/package.json'].flatMap((f) => {
@@ -136,10 +145,11 @@ check(
   'Renovate leaves engines.node alone'
 );
 
-// No image comes from Docker Hub itself: its anonymous pull limit, counted per shared runner
-// address, refused CI's pulls (decided 2026-12-16). Official and vendor images come from
-// Google's mirror of it (mirror.gcr.io), with the same tags and digests.
-const fromHub = [
+// Every image says where it comes from: through the registry variable SE_IMAGE_REGISTRY (Docker
+// Hub unless it is set; the GitHub workflows set a mirror, because their runners hit Docker Hub's
+// anonymous pull limit, decided 2026-12-16) or with an explicit registry host. A bare name would
+// be pulled from Docker Hub on the runners too.
+const unqualified = [
   'deploy/site/docker-compose.yml',
   'deploy/calls/docker-compose.yml',
   'deploy/calls/docker-compose.recording.yml',
@@ -150,19 +160,29 @@ const fromHub = [
   'deploy/test/games.test.sh',
   'deploy/calls/loadtest.sh',
   '.github/workflows/ci.yml',
+  '.github/workflows/nightly.yml',
 ].flatMap((file) => {
   const text = readFileSync(file, 'utf8');
   const named = [
-    ...text.matchAll(/^\s*(?:image:|FROM|ARG NODE_IMAGE=|[A-Z_]+_IMAGE[=:])\s*'?([a-z][^\s'"]*)/gm),
+    ...text.matchAll(/^\s*(?:image:|FROM|ARG NODE_IMAGE=|[A-Z_]+_IMAGE[=:])[ \t]*["']?([^\s'"]+)/gm),
     ...text.matchAll(
       /(?<![\w./-])((?:library\/)?(?:alpine|caddy|nginx|redis|node|ubuntu)|(?:livekit|coredns|koalaman)\/[a-z-]+)(?=[:@][\dv]|@sha256)/g
     ),
   ].map((m) => m[1]);
   return named
-    .filter((n) => !/^(mirror\.gcr\.io|ghcr\.io)\/|^seasonal-|^\$/.test(n))
+    .filter((n) => !/^(\$\{?SE_IMAGE_REGISTRY\b|[a-z0-9-]+(\.[a-z0-9-]+)+\/|seasonal-|\$\{?[A-Z_]*IMAGE\b)/.test(n))
     .map((n) => `${file}: ${n}`);
 });
-check(fromHub.length === 0, `no image is pulled from Docker Hub${fromHub.map((n) => `\n     ${n}`).join('')}`);
+check(
+  unqualified.length === 0,
+  `every image names its registry or the registry variable${unqualified.map((n) => `\n     ${n}`).join('')}`
+);
+check(
+  ['ci', 'nightly'].every((w) =>
+    /^ {2}SE_IMAGE_REGISTRY: mirror\.gcr\.io$/m.test(readFileSync(`.github/workflows/${w}.yml`, 'utf8'))
+  ),
+  'the workflows that pull images set the registry mirror'
+);
 
 console.log(failures ? `${failures} failed` : 'all passed');
 process.exit(failures ? 1 : 0);

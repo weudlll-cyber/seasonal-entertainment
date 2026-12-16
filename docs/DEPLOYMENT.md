@@ -767,14 +767,14 @@ Nothing reaches the server by itself: every update PR needs the owner's approval
 - **Weekly**: one PR, "minor and patch updates", gathers every non-major update, digest and pin
   of the week; a new version waits 3 days first. A major update comes as its own PR.
 - **Security fixes** come at once, labelled `security`, without the wait.
-- **Where images come from** (decided 2026-12-16): none from Docker Hub itself, whose anonymous
-  pull limit (counted per shared runner address) refused CI's pulls. Official and vendor images
-  come from Google's mirror, `mirror.gcr.io/library/<name>` or `mirror.gcr.io/<owner>/<name>`,
-  with the same tags and digests; no account is needed. `registryAliases` in `renovate.json`
-  makes Renovate look versions up on Docker Hub, because the mirror's tag lists are partial.
-  `deploy/test/renovate.test.sh` fails on an image named without a registry. The mirror is a
-  cache of popular images; should it stop serving one, a copy in this repository's GitHub
-  Container Registry replaces it.
+- **Where images come from** (decided 2026-12-16): a server pulls from Docker Hub. The Docker
+  Hub images are written as `${SE_IMAGE_REGISTRY:-docker.io}/...` in the compose and script files
+  (`SE_IMAGE_REGISTRY` is also the Dockerfile's build arg). Only the GitHub workflows set it, to
+  Google's mirror `mirror.gcr.io` (same tags and digests, no account), because Docker Hub's
+  anonymous pull limit is counted per address and GitHub's runners share theirs.
+  `registryAliases` in `renovate.json` makes Renovate read these names and look versions up on
+  Docker Hub. `deploy/test/renovate.test.sh` fails on an image that names neither a registry nor
+  the variable.
 - **What it covers**: the npm dependencies (pinned to exact versions), the GitHub Actions
   (pinned to commit SHAs), the images in `deploy/` (the Dockerfile's `NODE_IMAGE`, the compose
   files' LiveKit, egress, Redis and Caddy, by tag and digest), the CI's scanner images and

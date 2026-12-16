@@ -9,8 +9,9 @@
 #              Docker and certbot are left to the installer. UBUNTU picks 24.04 or 22.04.
 # ============================================================
 
+ARG SE_IMAGE_REGISTRY=docker.io
 ARG UBUNTU=24.04
-FROM mirror.gcr.io/library/ubuntu:${UBUNTU}
+FROM ${SE_IMAGE_REGISTRY}/library/ubuntu:${UBUNTU}
 ARG UBUNTU
 LABEL seasonal.test=seasonal-install-test
 ENV DEBIAN_FRONTEND=noninteractive container=docker

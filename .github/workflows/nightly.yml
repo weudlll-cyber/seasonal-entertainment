@@ -34,6 +34,9 @@ concurrency:
 # Scanner images pinned by digest, like the actions by commit SHA (taken 2026-12-09; the
 # digests are the tags' multi-platform indexes).
 env:
+  # Docker Hub's anonymous pull limit is counted per address, which GitHub's runners share:
+  # here its images come from Google's mirror of it (decided 2026-12-16).
+  SE_IMAGE_REGISTRY: mirror.gcr.io
   TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:latest@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
   ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
   TYPESCRIPT: typescript@5.9.3
@@ -130,7 +133,7 @@ jobs:
 
       - name: Build the production image (no push)
         run: >-
-          docker build -f deploy/site/Dockerfile --build-arg COMMIT_SHA=${{ github.sha }}
+          docker build -f deploy/site/Dockerfile --build-arg SE_IMAGE_REGISTRY --build-arg COMMIT_SHA=${{ github.sha }}
           -t seasonal-site:nightly .
 
       # --exit-code 0: findings never fail the run. The JSON is the full report; the table is the

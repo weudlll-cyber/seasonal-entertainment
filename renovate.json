@@ -9,7 +9,9 @@
   ],
   "rangeStrategy": "pin",
   "registryAliases": {
-    "mirror.gcr.io": "index.docker.io"
+    "${SE_IMAGE_REGISTRY}": "docker.io",
+    "${SE_IMAGE_REGISTRY:-docker.io}": "docker.io",
+    "$SE_IMAGE_REGISTRY": "docker.io"
   },
   "packageRules": [
     {
@@ -39,13 +41,13 @@
       "description": "Every kit pin moves in one PR, in the same change (decided 2026-12-15): the @seasonal/kit package pin, a kit workflow named in a workflow (uses: weudlll-cyber/seasonal-kit/.github/workflows/x.yml@tag) and the kit version a workflow copy of a template says it follows (\"Source: seasonal-kit docs/templates/x (vX)\").",
       "matchPackageNames": ["@seasonal/kit", "weudlll-cyber/seasonal-kit"],
       "groupName": "seasonal-kit",
-      "minimumReleaseAge": false,
+      "minimumReleaseAge": null,
       "prBodyNotes": [
         "Nightly workflows follow the kit version master uses: check each \"Source: ... (vX)\" line of .github/workflows/ and .dependency-cruiser.cjs against the kit's docs/templates/ of the new tag, and bring the copy up to it in this PR."
       ]
     },
     {
-      "description": "The site image's Node keeps Node's own version rules (LTS lines) under its mirror name.",
+      "description": "The site image's Node keeps Node's own version rules (LTS lines) under its registry-qualified name.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["/(^|\\/)library\\/node$/"],
       "versioning": "node"
@@ -64,7 +66,7 @@
       "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.yml$/"],
       "matchStrings": [
         "_IMAGE: (?<depName>[a-z0-9./-]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
-        "mirror\\.gcr\\.io/(?<depName>koalaman/shellcheck):(?<currentValue>v[0-9.]+)"
+        "\\$SE_IMAGE_REGISTRY/(?<depName>koalaman/shellcheck):(?<currentValue>v[0-9.]+)"
       ],
       "datasourceTemplate": "docker"
     },
