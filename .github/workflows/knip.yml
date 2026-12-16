@@ -5,7 +5,8 @@
 #              reported, never failing (kit K151). The findings go to the run's summary as a
 #              table; the run is red only where knip itself cannot run. No push and no
 #              pull_request trigger: knip is never a check of a change. What knip should know
-#              about this repository is in knip.json.
+#              about this repository is in knip.json (the three workspaces, the scripts and the
+#              browser specs as entries); knip's schema allows no description field there.
 # Source:      seasonal-kit docs/templates/knip.yml (v0.61.0), run with npm
 name: knip
 

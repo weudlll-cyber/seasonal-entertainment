@@ -17,7 +17,7 @@
 import { EMBEDDED_GAMES } from './embedded.js';
 
 const SUMMARY_PATH = (slug) => `/games/${slug}/api/website/member-summary`;
-export const LIMITS = { values: 4, label: 24, value: 16, bytes: 4096, timeoutMs: 1500 };
+const LIMITS = { values: 4, label: 24, value: 16, bytes: 4096, timeoutMs: 1500 };
 // A real answer (a card or "no data") is kept 5 minutes; a failure 1, so a game that comes
 // back shows soon without being asked on every profile view.
 export const CACHE_MS = { answer: 5 * 60_000, failure: 60_000 };

@@ -19,7 +19,7 @@
 import { gameStatusSources } from './store.js';
 import { StatusInvalid, parseOpenRounds } from './openRoundsContract.js';
 
-export const POLL_MS = 60_000;
+const POLL_MS = 60_000;
 export const STALE_MS = 3 * 60_000;
 const FETCH = {
   accept: ['application/json'],
