@@ -10,6 +10,7 @@ import { useId } from 'react';
 
 // The hint is linked with aria-describedby, not put inside the label: inside, it would
 // become part of the field's accessible name.
+/** @param {{ label: string, hint?: import('react').ReactNode } & import('react').ComponentProps<'input'>} props */
 export function FormField({ label, hint, ...inputProps }) {
   const hintId = useId();
   return (
@@ -28,6 +29,7 @@ export function FormField({ label, hint, ...inputProps }) {
 }
 
 // role="alert" makes screen readers announce the message when it appears.
+/** @param {{ error?: string | null, notice?: string | null }} props */
 export function FormMessage({ error, notice }) {
   if (error) {
     return (

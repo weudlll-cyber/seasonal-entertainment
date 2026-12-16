@@ -11,6 +11,7 @@ import { Link } from 'react-router';
 import { DISCLAIMER_PATH, NOT_ADVICE } from '@seasonal-entertainment/shared/disclaimer.js';
 
 // className: extra classes from the place it sits in (e.g. the home box's layering).
+/** @param {{ className?: string }} props */
 export default function NotAdvice({ className }) {
   return (
     <p className={className ? `not-advice ${className}` : 'not-advice'}>

@@ -14,6 +14,7 @@
 import Icon from '../app/icons.jsx';
 import './Disclosure.css';
 
+/** @param {{ id: string, title: any, status?: any, open: boolean, onToggle: any, className?: string, children: any }} props */
 export default function Disclosure({ id, title, status, open, onToggle, className, children }) {
   const panelId = `${id}-panel`;
   const titleId = `${id}-title`;

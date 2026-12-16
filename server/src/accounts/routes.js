@@ -38,7 +38,7 @@ import { makeLimiter } from '../http/rateLimit.js';
 import { cookieName, endSession, restampSession, startSession } from '../http/session.js';
 import { mustBeTrue, validBody } from '../http/validate.js';
 import { accountView as discordAccountView } from '../discord/index.js';
-import { getSetting, publicSettings } from '../settings/store.js';
+import { publicSettings } from '../settings/store.js';
 import { twoFactorStatus } from '../twofa/gate.js';
 import { resealKey } from '../keys/store.js';
 import { figureOf } from '../profiles/figure.js';
@@ -48,6 +48,7 @@ import { accountDeleteRoutes } from './deleteRoutes.js';
 import { discordProofUntil, provesIdentity } from './identityProof.js';
 import { loginRoutes } from './loginRoutes.js';
 import { provesPassword } from './passwordProof.js';
+import { registrationOpen } from './registrationOpen.js';
 import { hashPassword } from './passwords.js';
 import {
   DuplicateAccountError,
@@ -109,33 +110,35 @@ export function accountRoutes(
     });
   });
 
-  router.post('/register', allow('public'), registerLimiter, async (req, res) => {
-    // The "Registration open" setting; the first admin's bootstrap (bootstrap.js) is separate.
-    if (!getSetting(db, 'accounts.registrationOpen')) {
-      return sendError(res, 403, 'registration_closed', 'Registration is closed at the moment.');
-    }
-    const input = validBody(req, res, {
-      username: validateUsername,
-      email: validateEmail,
-      salt: saltField,
-      authKey: authKeyField('Password'),
-      ageConfirmed: mustBeTrue(`Please confirm that you are at least ${MINIMUM_AGE} years old.`),
-    });
-    if (!input) return;
-    try {
-      const user = createUser(db, {
-        username: input.username,
-        email: input.email,
-        passwordHash: await hashPassword(input.authKey, config.bcryptCost),
-        kdfSalt: input.salt,
+  router.post(
+    '/register',
+    allow('public'),
+    registerLimiter,
+    registrationOpen(db),
+    async (req, res) => {
+      const input = validBody(req, res, {
+        username: validateUsername,
+        email: validateEmail,
+        salt: saltField,
+        authKey: authKeyField('Password'),
+        ageConfirmed: mustBeTrue(`Please confirm that you are at least ${MINIMUM_AGE} years old.`),
       });
-      await startSession(req, user);
-      res.status(201).json({ ok: true, user: view(user) });
-    } catch (err) {
-      if (!(err instanceof DuplicateAccountError)) throw err;
-      sendError(res, 409, `${err.field}_taken`, `This ${err.field} is already registered.`);
+      if (!input) return;
+      try {
+        const user = createUser(db, {
+          username: input.username,
+          email: input.email,
+          passwordHash: await hashPassword(input.authKey, config.bcryptCost),
+          kdfSalt: input.salt,
+        });
+        await startSession(req, user);
+        res.status(201).json({ ok: true, user: view(user) });
+      } catch (err) {
+        if (!(err instanceof DuplicateAccountError)) throw err;
+        sendError(res, 409, `${err.field}_taken`, `This ${err.field} is already registered.`);
+      }
     }
-  });
+  );
 
   router.post('/logout', allow('member'), async (req, res) => {
     chatSessions.ended(req.sessionID);

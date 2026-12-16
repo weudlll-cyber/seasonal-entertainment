@@ -68,10 +68,13 @@ export function KeyProvider({ children }) {
   }, [guest, userId]);
 
   // A private key is open: keep it here and on this device.
-  const unlocked = useCallback(async (forUser, { keyId, privateKey }, hasRecovery) => {
-    if (!isForeignEmbed()) await saveDeviceKey(forUser, keyId, privateKey);
-    set(forUser, { status: 'unlocked', keyId, privateKey, hasRecovery, hasKey: true });
-  }, []);
+  const unlocked = useCallback(
+    async (forUser, /** @type {any} */ { keyId, privateKey }, hasRecovery) => {
+      if (!isForeignEmbed()) await saveDeviceKey(forUser, keyId, privateKey);
+      set(forUser, { status: 'unlocked', keyId, privateKey, hasRecovery, hasKey: true });
+    },
+    []
+  );
 
   // passwordKeys: { authKey, wrapKey } from a password just typed (session/credentials.js).
   // forUser: the account, given by the login page before the session knows it.

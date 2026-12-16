@@ -13,7 +13,7 @@
 //              password change.
 // ============================================================
 
-import { PASSWORD_MIN, validatePassword } from '@seasonal-entertainment/shared/accountRules.js';
+import { PASSWORD_MIN } from '@seasonal-entertainment/shared/accountRules.js';
 import { useState } from 'react';
 import { BusyButton } from '../components/BusyButton.jsx';
 import { FormField, FormMessage } from '../components/FormField.jsx';
@@ -32,11 +32,8 @@ export default function FirstPasswordForm() {
   async function onSubmit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const password = form.get('password');
-    const problem = validatePassword(password);
-    if (problem) return setError(problem);
-    setError(null);
-    if (!repeat.matches(form)) return;
+    const password = repeat.passwordOf(form, setError);
+    if (password === null) return;
     setBusy(true);
     try {
       await keys.setUpWithPassword(password);

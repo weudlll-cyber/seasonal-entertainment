@@ -17,6 +17,7 @@ import { keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';
 import { useKeys } from './KeyContext.jsx';
 import { BusyButton } from '../components/BusyButton.jsx';
+import { useAttempt } from '../components/useAttempt.js';
 import DeviceUnlock from './DeviceUnlock.jsx';
 import PasswordlessKeys from './PasswordlessKeys.jsx';
 
@@ -29,20 +30,8 @@ function PasswordUnlock({ user }) {
   const keys = useKeys();
   // The keys of the password typed last: recovery and start-over need them again.
   const [passwordKeys, setPasswordKeys] = useState(null);
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
   const [onOtherDevice, setOnOtherDevice] = useState(false);
-
-  async function attempt(work) {
-    setBusy(true);
-    setError(null);
-    try {
-      await work();
-    } catch (err) {
-      setError(err.message);
-    }
-    setBusy(false);
-  }
+  const { error, setError, busy, attempt } = useAttempt();
 
   const unlock = (event) => {
     event.preventDefault();

@@ -65,6 +65,7 @@ export function embedHeaders() {
 }
 
 // Returns the function that stops listening.
+/** @returns {() => void} the unsubscribe, usable as an effect cleanup */
 export function onEmbedTokenDropped(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);

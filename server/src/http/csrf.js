@@ -7,12 +7,16 @@
 //              this blocks cross-site form posts and fetches (pattern from the race game).
 //              selfOrigin() is also the rule for the chat WebSocket's Origin check;
 //              originRefusal() the same rule for a request the site only authorises for another
-//              service (the event bot's admin page, bots/adminAuthorizeRoutes.js).
+//              service (the event bot's admin page, bots/adminAuthorizeRoutes.js); forwardedRequest()
+//              that rule for the nginx auth_request routes, which see the browser's request only as
+//              X-Original-Method (also games/embeddedRoutes.js).
 // ============================================================
 
 import { sendError } from './errors.js';
 
 const STATE_CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+// Methods that only read: let through without an Origin check.
+const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 // The site's own origin: configured, or derived from the request (correct without a proxy).
 // Works on an Express request and on a bare WebSocket upgrade request, which has no
@@ -49,6 +53,23 @@ export function originRefusal(req, config) {
     return { code: 'cross_origin', message: 'Request refused: wrong origin.' };
   }
   return null;
+}
+
+// What an auth_request route is asked about: { method, change, refusal }. A state change (POST,
+// PUT, PATCH, DELETE) is refused unless its Origin is this site's own; a method that is not
+// a read is refused too (fail closed: without nginx's method the request could be a change nobody
+// checked). refusal is { code, message } or null.
+export function forwardedRequest(req, config) {
+  const method = (req.get('x-original-method') ?? '').toUpperCase();
+  if (isStateChanging(method)) return { method, change: true, refusal: originRefusal(req, config) };
+  if (!READS.has(method)) {
+    return {
+      method,
+      change: false,
+      refusal: { code: 'method_unknown', message: 'Request refused: unknown method.' },
+    };
+  }
+  return { method, change: false, refusal: null };
 }
 
 export function csrfGuard(config) {

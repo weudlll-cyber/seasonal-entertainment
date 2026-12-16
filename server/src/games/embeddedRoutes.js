@@ -30,16 +30,13 @@ import { roleAtLeast } from '@seasonal-entertainment/shared/accountRules.js';
 import { accountChangesSince } from '../accounts/accountChanges.js';
 import { shownSteps, stepsOfUser } from '../discord/steps.js';
 import { allow } from '../http/access.js';
-import { isStateChanging, originRefusal } from '../http/csrf.js';
+import { forwardedRequest } from '../http/csrf.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
 import { tokenMatches } from '../http/tokenMatches.js';
 import { mayHost, mayTest } from '../accounts/gameHosts.js';
 import { figureOf } from '../profiles/figure.js';
 import { testersOnly } from './testers.js';
-
-// Methods that only read.
-const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 // base64url of compact JSON (the game decodes X-Acting-User-Steps this way).
 const base64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -98,15 +95,9 @@ export function embeddedGameRoutes(db, config, urlOf) {
   // session, a locked account's ended session (http/session.js) and a member who must still
   // set up 2FA (twofa/gate.js) all come as null; staff without their 2FA carry staffRefusal.
   router.get('/:game/authorize', allow('public'), (req, res) => {
-    const method = (req.get('x-original-method') ?? '').toUpperCase();
-    if (isStateChanging(method)) {
-      // The browser's own Origin, carried by nginx: a foreign page cannot act as the visitor.
-      const refusal = originRefusal(req, config);
-      if (refusal) return sendError(res, 403, refusal.code, refusal.message);
-    } else if (!READS.has(method)) {
-      // Fail closed: without nginx's method the request could be a change nobody checked.
-      return sendError(res, 403, 'method_unknown', 'Request refused: unknown method.');
-    }
+    // The browser's own Origin, carried by nginx: a foreign page cannot act as the visitor.
+    const { refusal } = forwardedRequest(req, config);
+    if (refusal) return sendError(res, 403, refusal.code, refusal.message);
     const member = req.user && !req.staffRefusal && roleAtLeast(req.user.role, 'member');
     res.set(
       member ? memberHeaders(db, req.user, urlOf, req.params.game) : { 'X-Acting-Guest': 'true' }

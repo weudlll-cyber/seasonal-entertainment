@@ -13,32 +13,22 @@ import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { FormMessage } from '../components/FormField.jsx';
 import MediaPackSection from './MediaPackSection.jsx';
+import { useRunAndReload } from './useRunAndReload.js';
 
 export default function AdminChatMediaPage() {
   const [packs, setPacks] = useState([]);
-  const [error, setError] = useState(null);
-  const [version, setVersion] = useState(0);
+  const { error, setError, version, reload, run } = useRunAndReload();
   const [refusedUploads, setRefusedUploads] = useState({}); // pack id -> [{ file, reason }]
 
   useEffect(() => {
     api('/admin/chat/media')
       .then((data) => setPacks(data.packs))
       .catch((err) => setError(err.message));
-  }, [version]);
-
-  async function run(call) {
-    setError(null);
-    try {
-      await call();
-      setVersion((v) => v + 1);
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+  }, [version, setError]);
 
   function uploaded(packId, refused) {
     setRefusedUploads((all) => ({ ...all, [packId]: refused }));
-    setVersion((v) => v + 1);
+    reload();
   }
 
   function move(index, step) {

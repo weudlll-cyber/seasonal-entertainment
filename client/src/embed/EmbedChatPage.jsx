@@ -35,7 +35,7 @@ import DirectTab from '../app/DirectTab.jsx';
 import UpdateNotice from '../app/UpdateNotice.jsx';
 import { RoomPanel, onDirectRequest, useNewMessageCount, useUnread } from '../chat/index.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { useTheme } from '../theme/ThemeContext.jsx';
+import { useEmbedTheme } from './useEmbedTheme.js';
 import ChannelPicker, { DIRECT } from './ChannelPicker.jsx';
 import ChatPageLink from './ChatPageLink.jsx';
 import EmbedAccount, { LogInToRead, LogInToWrite } from './EmbedAccount.jsx';
@@ -81,7 +81,7 @@ export default function EmbedChatPage() {
   const [picked, setPicked] = useState(null); // a room chosen in the low form's picker
   const low = useLowFrame();
   const { user } = useSession();
-  const { force } = useTheme();
+  useEmbedTheme(theme);
   const unreadCounts = useUnread();
   const login = useEmbedLogin(host);
   const root = useRef(null);
@@ -96,12 +96,6 @@ export default function EmbedChatPage() {
 
   // "Send private message" in a name menu brings the Direct tab forward, as in the drawer.
   useEffect(() => onDirectRequest(() => setTab('direct')), []);
-
-  // 'auto' follows the site's own rule (the visitor's choice, else the system setting).
-  useEffect(() => {
-    force(theme === 'auto' ? null : theme);
-    return () => force(null);
-  }, [theme, force]);
 
   useEffect(
     () =>

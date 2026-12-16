@@ -20,6 +20,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
+import ConfirmDelete from '../components/ConfirmDelete.jsx';
 import { FormField, FormMessage } from '../components/FormField.jsx';
 import Countdown from './Countdown.jsx';
 import PollResults from './PollResults.jsx';
@@ -49,7 +50,6 @@ function resultsRule(poll, canManage) {
 // page).
 export default function PollCard({ poll, signedIn, canManage, canDelete, showCall = false }) {
   const [extendTo, setExtendTo] = useState('');
-  const [asking, setAsking] = useState(false);
   const [error, setError] = useState(null);
 
   async function act(path, options) {
@@ -149,25 +149,13 @@ export default function PollCard({ poll, signedIn, canManage, canDelete, showCal
           )}
         </div>
       )}
-      {canDelete && !asking && (
-        <button type="button" className="button button--secondary" onClick={() => setAsking(true)}>
-          Delete poll
-        </button>
-      )}
-      {canDelete && asking && (
-        <p role="group" aria-label="Delete this poll">
-          Delete this poll and its votes for good?{' '}
-          <button type="button" className="button" onClick={() => act('', { method: 'DELETE' })}>
-            Delete
-          </button>{' '}
-          <button
-            type="button"
-            className="button button--secondary"
-            onClick={() => setAsking(false)}
-          >
-            Keep it
-          </button>
-        </p>
+      {canDelete && (
+        <ConfirmDelete
+          label="Delete poll"
+          what="poll"
+          question="Delete this poll and its votes for good?"
+          onConfirm={() => act('', { method: 'DELETE' })}
+        />
       )}
       <FormMessage error={error} />
     </li>
