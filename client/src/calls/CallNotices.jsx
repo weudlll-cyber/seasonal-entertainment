@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { readStored, writeStored } from '../app/storage.js';
-import { usePersonalEvents } from '../chat/index.js';
+import { usePersonalEvents } from '../chat/events.js';
 import './calls.css';
 
 const PREFIX = 'se.callNotice.';

@@ -66,13 +66,17 @@ passes the member's unlocked key and shows the unlock step while there is none) 
 Escape, Tab; an item with `confirm` asks first — the call stage uses it for its speaker menu) and
 **`useNewMessageCount(room, counting)`** (messages that arrived in a room while counting — a
 collapsed call chat, whose unlisted room is not in the unread counters),
-**`usePersonalEvents(handler)`** (the signed-in member's own live events on the one connection;
-the site's call reminders, `callReminder`, docs/CALLS.md), **`useRoomGlimpse()`** (the
-Community box, below),
+**`useRoomGlimpse()`** (the Community box, below),
 **`onDirectRequest(callback)`** (a name menu asked for a conversation: the host brings its Direct
 tab forward) and **`onReconnect(listener)`** (the one connection is open again after a drop: the
 site's update notice asks then whether the server was updated, docs/DEPLOYMENT.md, "Updating"). The module encrypts and decrypts with `shared/crypto.js`, the only other outside
 import it is allowed.
+
+Its second entry, `client/src/chat/events.js`, exports **`usePersonalEvents(handler)`** (the signed-in
+member's own live events on the one connection: the site's call reminders, `callReminder`,
+docs/CALLS.md, a new device asking for the key, the notifications, a poll that changed). It is a leaf
+of its own, decided 2026-12-16: `polls/usePolls.js` needs the hook, and the chat's screens show poll
+cards, so the hook behind `index.js` made an import cycle (chat, poll card, poll hook, chat).
 
 The module uses nothing else from the page around it. From outside its folder it imports only React,
 the shared chat rules (`@seasonal-entertainment/shared/chatRules.js`), the account context
@@ -85,7 +89,7 @@ marks) and the embed state (`client/src/embed/embedAuth.js`, which imports only 
 `useFileLinks.js`) and the Discord ladders' names (`@seasonal-entertainment/shared/discordLadders.js`,
 since 2026-11-04, for the step badge) and, for polls in a room (docs/POLLS.md; since 2026-11-11),
 a poll's card (`client/src/polls/ChatPollCard.jsx`) and the poll form
-(`client/src/polls/PollForm.jsx`), which use only the chat's `index.js` in return, and a member
+(`client/src/polls/PollForm.jsx`), which use only the chat's `events.js` in return, and a member
 profile's address (`client/src/profiles/profilePath.js`, a leaf file; since 2026-11-11, for "View
 profile" in a name's menu and the member search; docs/AUTH.md, "Member profiles") and the kit's
 `Figure` (`@seasonal/kit/react`; since 2026-12-07, for the sender's figure bust) and two small
@@ -93,7 +97,7 @@ helpers that import only React (since 2026-12-13): a name that wraps at "_", "."
 (`client/src/components/Breakable.jsx`) and the count of list entries that fit whole
 (`client/src/components/useWholeItems.js`, for a game strip's messages);
 `client/src/chat/chatModule.test.js` fails on any other import, and on any page
-importing a file of the module other than `index.js`.
+importing a file of the module other than `index.js` and `events.js`.
 
 - **Styles** sit under one root class, `.se-chat` (`ChatPanel.css`, `ChatPanelVariants.css`,
   `ChatMessage.css`, `ChatPicker.css`), with the module's own buttons and notices. Colours and

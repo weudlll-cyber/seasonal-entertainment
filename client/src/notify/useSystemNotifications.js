@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { roomPagePath } from '@seasonal-entertainment/shared/callRoom.js';
-import { usePersonalEvents } from '../chat/index.js';
+import { usePersonalEvents } from '../chat/events.js';
 import { useSession } from '../session/SessionContext.jsx';
 import { anyTabVisible, notifyOnce, permission, trackVisibility } from './systemNotify.js';
 
