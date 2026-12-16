@@ -4,6 +4,7 @@
     ".": {
       "entry": ["scripts/**/*.mjs", "client/e2e/**/*.{js,mjs}", "playwright.config.js"],
       "project": ["scripts/**/*.mjs", "client/e2e/**/*.{js,mjs}"],
+      "playwright": false,
       "ignoreDependencies": [
         "@vitest/coverage-v8",
         "better-sqlite3",
@@ -20,7 +21,7 @@
       "project": ["src/**/*.js"]
     },
     "shared": {
-      "entry": ["vitest.config.js"],
+      "entry": ["vitest.config.js", "*.test.js"],
       "project": ["*.js"],
       "ignoreBinaries": ["vitest"]
     }
