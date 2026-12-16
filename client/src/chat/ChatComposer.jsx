@@ -38,6 +38,10 @@ import './ChatComposer.css';
 // low form's row (ChatLow.css). voice: { scope, upload(blob, seconds) } offers members the
 // microphone (docs/CHAT.md, "Voice messages"), null where voice messages are off or only played
 // (the embedded chat): the recording is sent as the message's one attachment, with the text.
+/**
+ * @param {{ user: any, guestName?: any, onSend: any, files?: boolean, room?: any, onDraft?: any,
+ *   above?: any, uploadFile?: any, accept?: string, actions?: any, lead?: any, voice?: any }} props
+ */
 export default function ChatComposer({
   user,
   guestName,

@@ -20,6 +20,7 @@ import './callControls.css';
 
 // tone: 'off' red (a muted microphone, a camera that is off), 'on' accent (sharing), 'hand'
 // autumn (a raised hand), 'danger' (end the call).
+/** @param {{ icon: string, label: string, pressed?: boolean, onClick: any, tone?: string, [rest: string]: any }} props */
 function ControlButton({ icon, label, pressed, onClick, tone = '', ...rest }) {
   return (
     <button

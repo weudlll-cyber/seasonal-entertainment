@@ -20,6 +20,8 @@
 import { openLevelMeter } from './voiceLevel.js';
 import { VOICE_BITRATE, minutesText, recorderMime, stopBytes } from './voiceRules.js';
 
+// Typed wide: the status literal would otherwise be the only value the checker knows.
+/** @type {Readonly<{ status: string, [field: string]: any }>} */
 const IDLE = Object.freeze({
   status: 'idle', // idle | recording | review | sending | failed
   seconds: 0,

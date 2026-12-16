@@ -1,0 +1,24 @@
+# ============================================================
+# File:        .semgrepignore
+# Path:        .semgrepignore
+# Project:     Seasonal Entertainment
+# Description: What the nightly Semgrep scan (.github/workflows/static.yml) leaves out, each with
+#              its reason (decided 2026-12-16). A finding in code that ships is fixed or marked on
+#              its own line with `nosemgrep` and a reason; only whole classes of files that no
+#              visitor ever reaches are left out here.
+# ============================================================
+
+# Tests and browser specs build regular expressions from fixed test strings and listen to their
+# own page's messages; none of it ships or takes a visitor's input.
+*.test.js
+*.test.jsx
+client/e2e/
+
+# The picture run's helpers: made-up data, the repository's own commands, run by a person or the
+# layout sweep.
+scripts/pictures/
+
+# Documentation and the example environment file: "ws://" there is the text being explained,
+# not a connection the site makes.
+docs/
+.env.example

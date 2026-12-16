@@ -13,6 +13,7 @@ import { badgeText } from './unread.js';
 import './ChatUnread.css';
 
 // kind: 'room' | 'direct'; dim: a muted room's count; mention: an unread mention is among them.
+/** @param {{ count: number, kind: string, label?: string, dim?: boolean, mention?: boolean }} props */
 export default function UnreadCount({ count, kind, label, dim = false, mention = false }) {
   if (!count && !mention) return null;
   return (

@@ -132,7 +132,9 @@ if (freed) {
 export const connectionRefused = () => refused;
 export function onConnectionRefused(listener) {
   refusedListeners.add(listener);
-  return () => refusedListeners.delete(listener);
+  return () => {
+    refusedListeners.delete(listener);
+  };
 }
 
 // listener() each time the connection is open again after a drop; returns the function that

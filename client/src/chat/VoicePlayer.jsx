@@ -73,8 +73,10 @@ export default function VoicePlayer({ src, seconds = null, compact = false, down
           setOn(false);
           setPosition(0);
         }}
-        onTimeUpdate={(e) => setPosition(e.target.currentTime)}
-        onLoadedMetadata={(e) => Number.isFinite(e.target.duration) && setFound(e.target.duration)}
+        onTimeUpdate={(e) => setPosition(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) =>
+          Number.isFinite(e.currentTarget.duration) && setFound(e.currentTarget.duration)
+        }
         onError={() => setFailed(true)}
       />
       <button

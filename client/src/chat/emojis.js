@@ -9,6 +9,7 @@
 
 // [group name, [[emoji, name], ...]]. Chosen 2026-10-17 instead of a picker library: 144
 // emojis cover chat use, cost a few KB, and need no data download.
+/** @type {Array<[string, Array<[string, string]>]>} the group's name and its [emoji, name] pairs */
 export const EMOJI_GROUPS = [
   [
     'Smileys',

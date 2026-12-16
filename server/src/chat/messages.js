@@ -172,6 +172,11 @@ export function findMessage(db, id) {
 // The room's newest `limit` messages, oldest first. afterId: only messages newer than that id,
 // the oldest of them first — a reader catching up after its live connection (re)subscribed.
 // Moderators also get hidden messages and the previews held back from reported ones.
+/**
+ * @param {any} db
+ * @param {any} room
+ * @param {{ moderator?: boolean, limit?: number, afterId?: number }} [options]
+ */
 export function listMessages(db, room, { moderator = false, limit = 100, afterId } = {}) {
   const visible = 'm.room_id = ? AND (? OR m.hidden_at IS NULL)';
   const params = [room.id, moderator ? 1 : 0];

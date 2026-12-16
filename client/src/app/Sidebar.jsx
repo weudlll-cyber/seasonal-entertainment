@@ -37,6 +37,7 @@ import './SidebarCompact.css';
 
 // label: the link's accessible name when it says more than its text; extra: shown after it.
 // The title is the rail's tooltip (the text is hidden there; the name stays the link's).
+/** @param {{ item: any, label?: string, extra?: any }} props */
 function NavItem({ item, label, extra = null }) {
   return (
     <li>

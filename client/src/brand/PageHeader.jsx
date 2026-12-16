@@ -11,6 +11,7 @@ import { QUARTERS } from './brand.js';
 import './PageHeader.css';
 
 // quarter: a key of QUARTERS; className: extra classes for the title (e.g. a page's own).
+/** @param {{ quarter: string, title: any, lead?: string, className?: string }} props */
 export default function PageHeader({ quarter, title, lead, className }) {
   return (
     <>

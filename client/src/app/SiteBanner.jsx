@@ -19,6 +19,7 @@ import './SiteBanner.css';
 const DISMISSED = 'se.siteBanner.dismissed';
 
 // announce: false for a preview, which must not be read out on every keystroke.
+/** @param {{ text: any, link: any, style: any, announce?: boolean, children?: any }} props */
 export function BannerLine({ text, link, style, announce = true, children }) {
   const warning = style === 'warning';
   return (

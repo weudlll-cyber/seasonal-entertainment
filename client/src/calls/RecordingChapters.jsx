@@ -18,6 +18,7 @@ import { api } from '../api/http.js';
 import { FormField, FormMessage } from '../components/FormField.jsx';
 
 // initial: the chapter being changed, or none for a new one.
+/** @param {{ initial?: any, onSave: any, onCancel: any }} props */
 function ChapterForm({ initial, onSave, onCancel }) {
   const [at, setAt] = useState(initial ? formatDuration(initial.at) : '');
   const [title, setTitle] = useState(initial?.title ?? '');

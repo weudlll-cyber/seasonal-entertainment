@@ -24,6 +24,7 @@ const SOURCE_MAX_SIDE = 2048;
 
 // After an optional XML declaration and comments, the root element is <svg>.
 const SVG_START = /^\uFEFF?\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>]/i;
+/** @type {[RegExp, string][]} */
 const SVG_FORBIDDEN = [
   [/<!DOCTYPE|<!ENTITY/i, 'a DOCTYPE or entities'],
   [/<script/i, 'scripts'],

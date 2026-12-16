@@ -27,7 +27,9 @@ for (const [key, file] of Object.entries(FIXTURE_FILES)) {
   }
 }
 
-// On Linux each side gets its own process group, so the whole group can be signalled.
+// On Linux each side gets its own process group, so the whole group can be signalled. shell: true
+// so "npm" resolves on Windows too; the commands are this script's own fixed text.
+// nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true
 const start = (command) => spawn(command, { stdio: 'inherit', shell: true, detached: !isWindows });
 
 const children = [start('npm run dev --workspace server'), start('npm run dev --workspace client')];

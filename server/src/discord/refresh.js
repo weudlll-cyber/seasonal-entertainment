@@ -80,6 +80,12 @@ export async function storeRead(db, discord, userId, discordUser, tokens) {
 // The daily read for one account. Returns 'done', 'busy' (claimed elsewhere or no token),
 // 'needs_login', 'later' or 'gone' (the link was removed while Discord answered; the new token
 // is revoked).
+/**
+ * @param {any} db
+ * @param {any} discord
+ * @param {any} userId
+ * @param {{ onChange?: (userId: any) => void }} [options]
+ */
 export async function refreshLink(db, discord, userId, { onChange = () => {} } = {}) {
   const sealed = claimRefresh(db, userId);
   if (!sealed) return 'busy';
@@ -128,6 +134,11 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // One round of the daily job: up to PER_TICK due links, one after another, gapMs apart.
 // isStopped(): the job was stopped meanwhile. Returns how many were read.
+/**
+ * @param {any} db
+ * @param {any} discord
+ * @param {{ onChange?: (userId: any) => void, gapMs?: number, isStopped?: () => boolean }} [options]
+ */
 export async function refreshDue(
   db,
   discord,
@@ -144,6 +155,11 @@ export async function refreshDue(
 }
 
 // The daily job: a round every minute (never two at once). Returns stop().
+/**
+ * @param {any} db
+ * @param {any} discord
+ * @param {{ onChange?: (userId: any) => void, log?: (message: string) => void }} [options]
+ */
 export function startDailyRefresh(db, discord, { onChange, log = console.warn } = {}) {
   let running = false;
   let stopped = false;

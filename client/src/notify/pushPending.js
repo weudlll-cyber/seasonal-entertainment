@@ -107,7 +107,9 @@ export function usePushProgress(userId) {
     const update = () => setProgress(pushProgress(userId));
     listeners.add(update);
     update();
-    return () => listeners.delete(update);
+    return () => {
+      listeners.delete(update);
+    };
   }, [userId]);
   return progress;
 }

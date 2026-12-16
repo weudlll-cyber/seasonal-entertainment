@@ -46,6 +46,7 @@ async function previewImage(db, url, config, options, network, imageWay) {
 
 // Resolves { title, description, siteName, image } or null (nothing usable, or refused).
 // imageWay: { maxWidth, keep({ data, width, height }) -> the card's image }.
+/** @param {{ maxWidth: number, keep: (image: any) => any }} [imageWay] */
 export async function fetchPreview(db, url, config, network, imageWay = storedImage(config)) {
   const limits = config.linkPreviews;
   const options = {

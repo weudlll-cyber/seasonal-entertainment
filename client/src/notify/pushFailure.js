@@ -20,10 +20,12 @@ const FAILURES = {
 };
 
 // The browser's step, the server's refusal, or anything else.
+/** @param {any} err */
 export function pushFailureText(err) {
   if (err instanceof PushFailure && FAILURES[err.kind]) return FAILURES[err.kind];
   if (err instanceof PushFailure) {
-    const detail = err.cause?.message ? ` (${err.cause.message})` : '';
+    const cause = /** @type {{ message?: string } | undefined} */ (err.cause);
+    const detail = cause?.message ? ` (${cause.message})` : '';
     return `Not turned on: your browser could not set up push${detail}. Please try again later.`;
   }
   if (err instanceof ApiError) return `Not turned on: the site refused it. ${err.message}`;

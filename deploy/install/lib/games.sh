@@ -83,6 +83,7 @@ games_on() {
     read -r slug key name <<<"$entry"
     if [[ "${!key:-no}" == yes ]]; then on+=("$slug"); fi
   done
+  # nosemgrep: bash.lang.security.ifs-tampering.ifs-tampering -- IFS is set inside the subshell, so it is gone after the line
   (IFS=,; printf '%s' "${on[*]}")
 }
 

@@ -43,6 +43,7 @@ const PROXY_FAILURES = new Set([502, 503, 504]);
 const sessionEndedListeners = new Set();
 
 // Returns the function that stops listening.
+/** @returns {() => void} the unsubscribe, usable as an effect cleanup */
 export function onSessionEnded(listener) {
   sessionEndedListeners.add(listener);
   return () => sessionEndedListeners.delete(listener);
@@ -86,6 +87,10 @@ export function socketProtocols() {
   return token ? ['se-chat', `se-embed.${token}`] : [];
 }
 
+/**
+ * @param {string} path
+ * @param {{ method?: string, body?: unknown }} [options]
+ */
 export function api(path, { method = 'GET', body } = {}) {
   return call(path, {
     method,

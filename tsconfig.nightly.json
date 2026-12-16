@@ -18,7 +18,7 @@
     "allowJs": true,
     "checkJs": true,
     "noEmit": true,
-    "target": "ES2023",
+    "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
@@ -35,6 +35,10 @@
     "client/src/**/*.jsx"
   ],
   "exclude": [
+    // The two worker files run in a WorkerGlobalScope (clients, registration, importScripts), whose
+    // types conflict with the window types the rest of the client needs in this one project.
+    "client/src/app/sw.js",
+    "client/src/session/passwordHashing.worker.js",
     "**/node_modules",
     "client/dist",
     "coverage",

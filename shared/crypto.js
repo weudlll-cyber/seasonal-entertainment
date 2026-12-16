@@ -17,7 +17,8 @@
 import sodiumModule from 'libsodium-wrappers-sumo';
 import { SALT_BYTES } from './cryptoFormat.js';
 
-const sodium = sodiumModule.default ?? sodiumModule;
+// The package is CommonJS: its types have no `default`, a bundler may add one.
+const sodium = /** @type {any} */ (sodiumModule).default ?? sodiumModule;
 const KEY_BYTES = 32;
 // libsodium's KDF context is exactly 8 bytes: "se-auth" and "se-wrap" as C strings, i.e. with
 // their terminating NUL byte.

@@ -69,7 +69,7 @@ export default function FigureEditor() {
   const saved = specOf(user);
   const [spec, setSpec] = useState(saved);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState({});
+  const [message, setMessage] = useState(/** @type {{ error?: string, notice?: string }} */ ({}));
   const changed = figureCode(spec) !== figureCode(saved);
 
   const pick = (field, id) => {

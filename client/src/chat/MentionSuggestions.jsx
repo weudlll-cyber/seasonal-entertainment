@@ -65,7 +65,7 @@ export function useMentionSuggestions({ field, draft, setDraft, room }) {
   return {
     // Spread onto the message field.
     fieldProps: {
-      'aria-autocomplete': room ? 'list' : undefined,
+      'aria-autocomplete': room ? /** @type {const} */ ('list') : undefined,
       'aria-controls': open ? listId : undefined,
       'aria-activedescendant': open ? optionId(members[at]) : undefined,
       onSelect: (event) => setCaret(event.target.selectionStart),

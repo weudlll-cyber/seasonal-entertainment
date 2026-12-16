@@ -17,6 +17,10 @@ import './ChatMenu.css';
 // buttonLabel: the button's accessible name, and its tooltip, when its content is only a sign
 // ("…"); className: the button's class; children: what the button shows; header: shown above
 // the items, not focusable (a member's Discord steps in the name menu).
+/**
+ * @param {{ items: object[], label: string, buttonLabel?: string, className?: string,
+ *   header?: import('react').ReactNode, children?: import('react').ReactNode }} props
+ */
 export default function MenuButton({ items, label, buttonLabel, className, header, children }) {
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(null); // the item whose confirm question is shown

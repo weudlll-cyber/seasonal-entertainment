@@ -15,7 +15,9 @@ import path from 'node:path';
 
 const dir = mkdtempSync(path.join(tmpdir(), 'se-e2e-'));
 const args = process.argv.slice(2).join(' ');
-// shell: true lets "npx" resolve on Windows and Linux alike.
+// shell: true lets "npx" resolve on Windows and Linux alike. The arguments are the ones the person
+// running the tests typed.
+// nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true
 const run = spawnSync(`npx playwright test ${args}`, {
   stdio: 'inherit',
   shell: true,

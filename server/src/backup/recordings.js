@@ -133,7 +133,7 @@ export async function backupRecordings({
     const mark = path.join(target, `${name}${GONE}`);
     if (!existsSync(mark)) {
       writeFileSync(mark, `${now.toISOString()}\n`);
-    } else if (now - Date.parse(readFileSync(mark, 'utf8').trim()) > keepDays * DAY_MS) {
+    } else if (now.getTime() - Date.parse(readFileSync(mark, 'utf8').trim()) > keepDays * DAY_MS) {
       rmSync(path.join(target, name), { force: true });
       rmSync(mark, { force: true });
       result.pruned.push(name);

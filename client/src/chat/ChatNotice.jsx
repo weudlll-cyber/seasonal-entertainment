@@ -6,6 +6,7 @@
 //              screen readers announce it), styled by the module wherever it is placed.
 // ============================================================
 
+/** @param {{ error?: string | null, notice?: string | null }} props */
 export default function ChatNotice({ error, notice }) {
   if (error) {
     return (
