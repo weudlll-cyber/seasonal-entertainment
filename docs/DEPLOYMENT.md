@@ -1328,7 +1328,7 @@ touches the server.
 | `trivy and ZAP` | The production image built from `deploy/site/Dockerfile`, scanned by trivy for HIGH and CRITICAL; then started on its own throwaway data folder and scanned by the ZAP baseline (the site's own URLs only, a passive scan)                                      | `image-reports`                |
 
 Four more workflows run nightly on `master` since 2026-12-15, all by hand too (`gh workflow run
-<file>`) and none on a push or pull request; they follow kit v0.61.0, the version `master` uses
+<file>`) and none on a push or pull request; they follow kit v0.64.2, the version `master` uses
 (the "Source" line in each header; Renovate's group "seasonal-kit" moves them with the package):
 
 | Workflow      | UTC   | What                                                                                                                                     |
