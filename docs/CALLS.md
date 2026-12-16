@@ -53,7 +53,7 @@ The site reads three environment keys (`server/src/calls/config.js`, listed in `
   (`devkey` / `secret`) and secrets shorter than 32 characters.
 
 Generate a production pair on the call server with
-`docker run --rm livekit/livekit-server:v1.14.0 generate-keys`.
+`docker run --rm mirror.gcr.io/livekit/livekit-server:v1.14.0 generate-keys`.
 
 ## Calls on the site
 

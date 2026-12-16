@@ -10,7 +10,7 @@
 # ============================================================
 
 ARG UBUNTU=24.04
-FROM ubuntu:${UBUNTU}
+FROM mirror.gcr.io/library/ubuntu:${UBUNTU}
 ARG UBUNTU
 LABEL seasonal.test=seasonal-install-test
 ENV DEBIAN_FRONTEND=noninteractive container=docker

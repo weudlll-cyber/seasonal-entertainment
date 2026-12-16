@@ -20,7 +20,7 @@
 # node 24 on Debian 12 (glibc: the prebuilt better-sqlite3, bcrypt and sharp binaries
 # fit), pinned by digest so a moved tag cannot change the image. The exact version stands in
 # the line below alone: Renovate moves it there.
-ARG NODE_IMAGE=node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+ARG NODE_IMAGE=mirror.gcr.io/library/node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
