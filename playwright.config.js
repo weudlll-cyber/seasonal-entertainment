@@ -93,6 +93,18 @@ const serverEnv = {
   VAPID_PRIVATE_KEY: e2ePush.getPrivateKey().toString('base64url'),
 };
 
+// The browsers the site supports, desktop and phone (decided 2026-12-16): Chromium, Firefox and
+// WebKit (Safari, also on an iPhone). A change is checked in Chromium alone (the default);
+// the nightly browser suite (.github/workflows/browser.yml) runs the whole suite in each, one
+// SE_E2E_BROWSERS value per job. "all" runs every project, a comma list picks some.
+const PROJECTS = [
+  { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+  { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+  { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+  { name: 'webkit-mobile', use: { ...devices['iPhone 15'] } },
+];
+const WANTED = process.env.SE_E2E_BROWSERS ?? 'chromium';
+
 export default defineConfig({
   testDir: 'client/e2e',
   forbidOnly: !!process.env.CI,
@@ -111,7 +123,7 @@ export default defineConfig({
     // workflow uploads (ci.yml); locally nothing extra is recorded.
     ...(process.env.CI && { trace: 'retain-on-failure', screenshot: 'only-on-failure' }),
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: PROJECTS.filter(({ name }) => WANTED === 'all' || WANTED.split(',').includes(name)),
   webServer: [
     {
       command: 'node scripts/calls-dev.mjs',
