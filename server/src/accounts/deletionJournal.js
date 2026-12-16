@@ -7,16 +7,11 @@
 //              was taken. Each deletion is noted as one JSON line { id, username, at } in a file
 //              outside the backup archive (config.deletionJournal, beside the database by
 //              default), nothing else, and lines older than 30 days are dropped whenever the
-//              file is written. After a restore, reapplyDeletions deletes again every account
-//              deleted after the backup was taken that the restored database still has under
-//              the same id and name, exactly as the site deletes one (deletion.js), and reports
-//              each.
+//              file is written. After a restore, reapplyDeletions (deletionReplay.js) deletes
+//              again what the backup does not know.
 // ============================================================
 
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { chatAccounts as chatAccountsOf } from '../chat/mount.js';
-import { deleteAccount } from './deletion.js';
-import { LastAdminError } from './userAdmin.js';
 
 export const JOURNAL_DAYS = 30;
 const DAY_MS = 24 * 60 * 60_000;
@@ -46,31 +41,4 @@ export function noteDeletion(file, user, now = new Date()) {
   ];
   writeFileSync(`${file}.new`, entries.map((entry) => `${JSON.stringify(entry)}\n`).join(''));
   renameSync(`${file}.new`, file);
-}
-
-// After a restore (the site stopped): every account deleted after takenAt (the backup's time,
-// ISO) that db still has with the same id and username is deleted again with its chat data and
-// files. An earlier deletion is not in the backup anyway, and an account found under its id and
-// name in it would be a newer one (ids are given anew). Returns { deleted: [entry], kept:
-// [{ ...entry, reason }] }.
-export function reapplyDeletions(db, { journal, mediaDir, takenAt }, now = new Date()) {
-  const chatAccounts = chatAccountsOf(db, { mediaDir });
-  const deleted = [];
-  const kept = [];
-  const after = readJournal(journal, now).filter(
-    (entry) => Date.parse(entry.at) > Date.parse(takenAt)
-  );
-  for (const entry of after) {
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(entry.id);
-    if (!user || user.username !== entry.username) continue; // not in this backup
-    try {
-      // No journal here: the deletion is noted already.
-      deleteAccount(db, { chatAccounts }, user);
-      deleted.push(entry);
-    } catch (error) {
-      if (!(error instanceof LastAdminError)) throw error;
-      kept.push({ ...entry, reason: 'the last admin of the restored site' });
-    }
-  }
-  return { deleted, kept };
 }

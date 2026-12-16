@@ -77,6 +77,8 @@ jobs:
         run: |
           pipx run --spec semgrep==1.188.0 semgrep scan --config p/default --metrics off --quiet --exclude dist --exclude node_modules --text --output "$RUNNER_TEMP/semgrep.txt" .
           { echo '## Semgrep'; echo '```'; head -c 60000 "$RUNNER_TEMP/semgrep.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          # Also in the log, so the next order's look at the night can read it with `gh run view --log`.
+          head -c 60000 "$RUNNER_TEMP/semgrep.txt"
 
   dependencies:
     runs-on: ubuntu-latest

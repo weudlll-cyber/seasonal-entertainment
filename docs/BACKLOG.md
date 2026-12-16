@@ -9,7 +9,12 @@ entry waits for.
 
 ### For the next order
 
-Nothing open.
+- **The first static-analysis night's rest** (2026-12-16, `static.yml`): the chat and the polls
+  import each other (`client/src/polls/usePolls.js` takes `usePersonalEvents` from the chat's
+  index, and the chat's `ChatMessage.jsx` takes `ChatPollCard.jsx`): break it by moving the hook
+  `usePolls` needs out of the chat module's index, a change of the module boundary
+  (`chatModule.test.js`); jscpd's 19 clones (`gh run view <id> --log`, search "Clone found") are
+  to be judged one by one; Semgrep's output is now also in the log.
 
 ### Needs the owner's decision
 
@@ -159,6 +164,11 @@ Nothing open.
   - Renovate moves the kit pins of workflows with the package (`renovate.json`, group
     "seasonal-kit").
   - Every order starts with the last nightly runs (HOW-TO-CHECK, "The last nightly runs").
+  - The first night's findings fixed: knip's three unused exports and its config; the
+    `persist-credentials: false` of every checkout and the unused loop variables (zizmor,
+    actionlint); the import cycles of the deletion journal (`deletionReplay.js` split off) and of
+    the calls' recording routes (`canManage` from `team.js`); the browser test's chat text made
+    unique (a failure on `master`).
 - **The member's home banner and the stars under "Find a member"** — on
   `fix/banner-and-star-columns` (decided and fixed 2026-12-14):
   - A member gets no "New here? Start here" line. A browser last signed in decides it before the
