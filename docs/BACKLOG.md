@@ -13,8 +13,7 @@ Nothing waits.
 
 ### Needs the owner's decision
 
-- **Renovate `minimumReleaseAge`** (Semgrep, `renovate.json`, 2026-12-16): the rule wants a wait before a new release is taken. Proposal: 3 days for every package, none for the seasonal-kit group.
-- **Kit finding: `Figure` requires `name` and `size`** (nightly type check, 2026-12-16): five callers draw a decorative figure without them; the kit should make both optional when `decorative` is set.
+- **Kit finding: `Figure` requires `name` and `size`** (nightly type check, 2026-12-16; sent to the kit, decided 2026-12-16): five callers draw a decorative figure without them; the website stays as it is until the kit makes both optional when `decorative` is set.
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
   the site is live (only exact `https://` origins).
 

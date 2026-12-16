@@ -7,9 +7,13 @@
     "helpers:pinGitHubActionDigests",
     "docker:pinDigests"
   ],
-  "minimumReleaseAge": "3 days",
   "rangeStrategy": "pin",
   "packageRules": [
+    {
+      "description": "Every package waits 3 days after a release (decided 2026-12-16); the seasonal-kit group, below, does not.",
+      "matchPackageNames": ["*"],
+      "minimumReleaseAge": "3 days"
+    },
     {
       "description": "One weekly PR for all non-major updates.",
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
@@ -32,6 +36,7 @@
       "description": "Every kit pin moves in one PR, in the same change (decided 2026-12-15): the @seasonal/kit package pin, a kit workflow named in a workflow (uses: weudlll-cyber/seasonal-kit/.github/workflows/x.yml@tag) and the kit version a workflow copy of a template says it follows (\"Source: seasonal-kit docs/templates/x (vX)\").",
       "matchPackageNames": ["@seasonal/kit", "weudlll-cyber/seasonal-kit"],
       "groupName": "seasonal-kit",
+      "minimumReleaseAge": false,
       "prBodyNotes": [
         "Nightly workflows follow the kit version master uses: check each \"Source: ... (vX)\" line of .github/workflows/ and .dependency-cruiser.cjs against the kit's docs/templates/ of the new tag, and bring the copy up to it in this PR."
       ]
