@@ -2,8 +2,8 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["scripts/**/*.mjs", "client/e2e/**/*.{js,mjs}", "playwright.config.js"],
-      "project": ["scripts/**/*.mjs", "client/e2e/**/*.{js,mjs}"],
+      "entry": ["scripts/**/*.mjs", "playwright.config.js"],
+      "project": ["scripts/**/*.mjs"],
       "playwright": false,
       "ignoreDependencies": [
         "@vitest/coverage-v8",
@@ -14,8 +14,8 @@
       ]
     },
     "client": {
-      "entry": ["src/app/sw.js"],
-      "project": ["src/**/*.{js,jsx}"]
+      "entry": ["src/app/sw.js", "e2e/**/*.spec.js", "e2e/fakeDiscordPreload.mjs"],
+      "project": ["src/**/*.{js,jsx}", "e2e/**/*.{js,mjs}"]
     },
     "server": {
       "project": ["src/**/*.js"]

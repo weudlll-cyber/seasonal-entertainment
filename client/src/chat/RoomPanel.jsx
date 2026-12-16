@@ -29,6 +29,7 @@ export function NoRooms({ variant = 'compact', error = null }) {
 // unlisted room (useRoomToShow); onRoom(slug | null): the room chosen, for a host that reports
 // it (the embed's messages to its page). The rest goes to ChatPanel (variant, showRoomTabs,
 // files, guestPrompt, low, lead, pins).
+/** @param {{ room: any, unlisted?: boolean, onRoom?: (slug: string | null) => void, [panel: string]: any }} props */
 export default function RoomPanel({ room: asked, unlisted = false, onRoom, ...panel }) {
   const { room, unavailable, error } = useRoomToShow(asked, unlisted);
   useEffect(() => {

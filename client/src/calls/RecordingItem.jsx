@@ -18,6 +18,7 @@ import { Link } from 'react-router';
 import { formatDuration } from '@seasonal-entertainment/shared/chapterRules.js';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
+import ConfirmDelete from '../components/ConfirmDelete.jsx';
 import { FormMessage } from '../components/FormField.jsx';
 import RecordingChapters from './RecordingChapters.jsx';
 import ShareRecording from './ShareRecording.jsx';
@@ -25,6 +26,10 @@ import './recordings.css';
 
 // recording: { id, startedAt, seconds, chapters, preview }; title: the call's (archive) or none;
 // onChanged: reload after a change; onDeleted: after the delete instead (default onChanged).
+/**
+ * @param {{ callId: any, recording: any, title?: string, canManage: any, onChanged: any,
+ *   onDeleted?: any }} props
+ */
 export default function RecordingItem({
   callId,
   recording,
@@ -34,12 +39,10 @@ export default function RecordingItem({
   onDeleted = onChanged,
 }) {
   const video = useRef(null);
-  const [asking, setAsking] = useState(false);
   const [error, setError] = useState(null);
   const when = formatWhen(recording.startedAt);
 
   async function remove() {
-    setAsking(false);
     try {
       await api(`/calls/${callId}/recordings/${recording.id}`, { method: 'DELETE' });
       onDeleted();
@@ -77,25 +80,13 @@ export default function RecordingItem({
         }}
         onChanged={onChanged}
       />
-      {canManage && !asking && (
-        <button className="button button--secondary" type="button" onClick={() => setAsking(true)}>
-          Delete recording
-        </button>
-      )}
-      {canManage && asking && (
-        <p role="group" aria-label="Delete this recording">
-          Delete this recording for good?{' '}
-          <button type="button" className="button" onClick={remove}>
-            Delete
-          </button>{' '}
-          <button
-            type="button"
-            className="button button--secondary"
-            onClick={() => setAsking(false)}
-          >
-            Keep it
-          </button>
-        </p>
+      {canManage && (
+        <ConfirmDelete
+          label="Delete recording"
+          what="recording"
+          question="Delete this recording for good?"
+          onConfirm={remove}
+        />
       )}
       <FormMessage error={error} />
     </li>

@@ -27,6 +27,12 @@ export function addDirect(db, message) {
 
 // The newest `limit` messages between the two members, oldest first; with beforeId, the
 // newest `limit` older than that id (paging back through the conversation).
+/**
+ * @param {any} db
+ * @param {any} me
+ * @param {any} partner
+ * @param {{ limit?: number, beforeId?: number }} [options]
+ */
 export function listDirect(db, me, partner, { limit = 100, beforeId } = {}) {
   return db
     .prepare(

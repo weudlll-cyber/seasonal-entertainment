@@ -53,6 +53,7 @@ export function readCallsConfig(env, isProduction) {
     !['ws:', 'wss:'].includes(parsed.protocol) ||
     parsed.origin + '/' !== parsed.href
   ) {
+    // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket -- an error message that names ws://; production refuses it below
     fail(`CALLS_URL must be a ws:// or wss:// origin without a path, got "${url}"`);
   }
   if (isProduction) {

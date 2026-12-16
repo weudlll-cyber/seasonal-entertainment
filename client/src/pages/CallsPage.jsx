@@ -115,6 +115,8 @@ export default function CallsPage() {
   // then start), then its page, joined there. A start that fails leaves the call planned and
   // shows why on its page. false: another call is shared and stays so; nothing was created.
   async function create(call) {
+    // Set inside the callback, which has run once `sent` is true.
+    /** @type {any} */
     let created;
     const sent = await replacingIfAsked(async (replace) => {
       const body = { ...call, ...(replace && { replace }) };

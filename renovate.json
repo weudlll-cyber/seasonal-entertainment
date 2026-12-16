@@ -55,7 +55,7 @@
       "datasourceTemplate": "docker"
     },
     {
-      "description": "A kit workflow named in a workflow of this repository, pinned by tag (uses: weudlll-cyber/seasonal-kit/.github/workflows/x.yml@v0.61.0), and the kit version a copy of a kit template says it follows (\"Source: seasonal-kit docs/templates/x (v0.61.0)\"), so no nightly workflow falls behind the kit again (decided 2026-12-15).",
+      "description": "A kit workflow named in a workflow of this repository, pinned by tag (uses: weudlll-cyber/seasonal-kit/.github/workflows/x.yml@v0.64.2), and the kit version a copy of a kit template says it follows (\"Source: seasonal-kit docs/templates/x (v0.64.2)\"), so no nightly workflow falls behind the kit again (decided 2026-12-15).",
       "customType": "regex",
       "managerFilePatterns": [
         "/^\\.github/workflows/[^/]+\\.yml$/",

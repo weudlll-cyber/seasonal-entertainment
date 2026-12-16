@@ -266,7 +266,10 @@ export function PriceTiles({ prices }) {
               <span className="price-tile__name">{name}</span>
               {/* Its length sizes it to the tile's text column (priceTiles.css): never under
                   the mark, whatever its digits. */}
-              <span className="price-tile__price" style={{ '--chars': text.length }}>
+              <span
+                className="price-tile__price"
+                style={/** @type {import('react').CSSProperties} */ ({ '--chars': text.length })}
+              >
                 {text}
               </span>
               <span className="price-tile__change">{formatChange(price?.change24h)} · 24 h</span>

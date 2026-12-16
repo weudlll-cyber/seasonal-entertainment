@@ -25,6 +25,7 @@ const joinAddress = (url) =>
   import.meta.env.DEV && new URL(url).host === DEV_TEST_GAME.statusHost ? DEV_TEST_GAME.path : url;
 
 // rounds: the game's openRounds (GET /api/games); timeZone: the viewer's, for the start.
+/** @param {{ rounds: any, timeZone?: string, full?: boolean }} props */
 export function OpenRoundLine({ rounds, timeZone, full = true }) {
   if (!rounds?.length) return null;
   const [round] = rounds;

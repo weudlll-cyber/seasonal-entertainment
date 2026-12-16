@@ -72,7 +72,17 @@ const measure = (page) =>
   });
 
 // Every size and theme on the same page; expected: the buttons the surface offers.
-async function expectFits(page, expected) {
+async function expectFits(page, offered) {
+  // The voice button is only offered where the browser records one of the containers the
+  // server takes (voiceRules.js canRecordHere): Playwright's WebKit build on Linux does not.
+  const records = await page.evaluate(
+    () =>
+      Boolean(navigator.mediaDevices?.getUserMedia) &&
+      ['audio/webm;codecs=opus', 'audio/mp4'].some((t) =>
+        globalThis.MediaRecorder?.isTypeSupported?.(t)
+      )
+  );
+  const expected = records ? offered : offered.filter((name) => name !== 'Voice message');
   for (const [width, height] of SIZES) {
     for (const colorScheme of SCHEMES) {
       await page.setViewportSize({ width, height });

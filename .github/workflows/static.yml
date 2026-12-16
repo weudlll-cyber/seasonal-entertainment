@@ -8,7 +8,7 @@
 #              installed for that run: no devDependency, no change to the lockfile. A finding
 #              never fails a run (it goes to the run's summary); a job is red only where its tool
 #              cannot run. No push and no pull_request trigger: never a check of a change.
-# Source:      seasonal-kit docs/templates/static.yml (v0.61.0), run with npm
+# Source:      seasonal-kit docs/templates/static.yml (v0.64.2), run with npm
 name: static analysis
 
 on:
@@ -58,10 +58,13 @@ jobs:
         with:
           node-version: 24.24.0
       # No threshold: jscpd then exits 0 whatever it finds. Tests are left out; the tests repeat
-      # their setup on purpose.
+      # their setup on purpose. Stylesheets are left out (judged 2026-12-16): the seven repeated
+      # blocks are token-based declarations in separate component stylesheets, and
+      # botAdminTheme.css must stand alone, so merging them would couple files that are meant
+      # not to know each other.
       - name: jscpd (report only)
         run: |
-          npx --yes jscpd@5.4.3 --reporters console --min-lines 8 --ignore '**/*.test.*,**/dist/**,**/node_modules/**' server/src client/src shared | tee "$RUNNER_TEMP/jscpd.txt"
+          npx --yes jscpd@5.4.3 --reporters console --min-lines 8 --ignore '**/*.test.*,**/*.css,**/dist/**,**/node_modules/**' server/src client/src shared | tee "$RUNNER_TEMP/jscpd.txt"
           { echo '## jscpd'; echo '```'; head -c 60000 "$RUNNER_TEMP/jscpd.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   semgrep:

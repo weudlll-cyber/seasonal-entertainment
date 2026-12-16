@@ -35,6 +35,11 @@ export function wholeCountFromEnd(height, itemHeights, gap) {
 // last, so the count is of the trailing items that fit the list's height. version: any
 // value that changes when other items are rendered in the same number. Measured again when the
 // list or an item changes size. Without layout (no ResizeObserver: tests) every item counts.
+/**
+ * @param {any} listRef
+ * @param {number} itemCount
+ * @param {{ fromEnd?: boolean, version?: any }} [options]
+ */
 export function useWholeItems(listRef, itemCount, { fromEnd = false, version } = {}) {
   const [whole, setWhole] = useState(itemCount);
   useLayoutEffect(() => {

@@ -50,6 +50,7 @@ const ALLOWED = [
   ['POST', `/chat/files/${ID}/links`],
 ];
 // Allowed above, but only while the site's rule is on: [path, rule, error code, message].
+/** @type {[RegExp, string, string, string][]} */
 const RULED = [
   [
     /^\/chat\/uploads$/,

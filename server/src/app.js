@@ -104,6 +104,10 @@ import { jsonBody } from './http/bodies.js';
 // and development's fake status, games/statusFixture.js); callService: the call service (calls/service.js; tests hand in a
 // stand-in), built from config by default; discordFetch: how the server reaches Discord's API
 // (tests hand in a pretend Discord; discord/).
+/**
+ * @param {{ buildInfo: any, config: any, db: any, previewNetwork?: any, botImageNetwork?: any,
+ *   gameStatusNetwork?: any, callService?: any, discordFetch?: any }} options
+ */
 export function createApp({
   buildInfo,
   config,

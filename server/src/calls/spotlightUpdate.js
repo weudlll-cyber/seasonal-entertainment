@@ -24,7 +24,7 @@ export async function applySpotlight(db, service, call, action) {
     await publishRoomState(db, service, call);
     return result;
   } catch (error) {
-    console.error(`[calls] spotlight update failed for call ${call.id} (${action.type}):`, error);
+    console.error('[calls] spotlight update failed for call %s (%s):', call.id, action.type, error);
     return { failed: true };
   }
 }

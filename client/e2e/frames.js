@@ -33,5 +33,14 @@ export async function frameOf(page, src, box = { height: '40rem' }) {
   return frame;
 }
 
-// A frame the browser refused to show (frame-ancestors) ends on its error page.
-export const refused = (frame) => frame.url().startsWith('chrome-error://');
+// A frame the browser refused to show (frame-ancestors). Chromium ends on an error page of its
+// own (chrome-error://); Firefox on about:neterror, or its document cannot be asked at all;
+// WebKit keeps the address and shows an empty document (no element in the body: every page of
+// this site has some).
+export async function refused(frame) {
+  const url = frame.url();
+  if (url.startsWith('chrome-error://') || url.startsWith('about:neterror')) return true;
+  const asked = frame.evaluate(() => document.body?.childElementCount ?? 0).catch(() => 0);
+  const silent = new Promise((resolve) => setTimeout(() => resolve(0), 3000));
+  return (await Promise.race([asked, silent])) === 0;
+}

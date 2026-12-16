@@ -111,6 +111,7 @@ export function keyHandoverRoutes(db, config, notifyMember, { now = () => Date.n
         if (!input) return;
         sealed = input.sealed;
       }
+      // nosemgrep: javascript.express.security.express-data-exfiltration.express-data-exfiltration -- status is the route's own word and sealed was checked by validBody above
       Object.assign(request, { status, sealed });
       audit(req, status === 'confirmed' ? 'keys.handover_confirm' : 'keys.handover_reject');
       res.json({ ok: true });

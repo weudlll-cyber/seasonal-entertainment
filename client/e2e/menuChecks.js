@@ -12,7 +12,7 @@
 
 import { expect } from '@playwright/test';
 
-export const LEGAL = ['Imprint', 'Privacy', 'Not financial advice'];
+const LEGAL = ['Imprint', 'Privacy', 'Not financial advice'];
 
 // Every legal link readable and whole: inside the window and inside the sidebar's column.
 export async function expectLegalInside(page) {

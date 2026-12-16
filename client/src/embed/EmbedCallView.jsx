@@ -34,6 +34,7 @@ import './EmbedCall.css';
 
 const NO_MENU = () => null;
 
+/** @param {{ icon: string, label: string, onClick: any, pressed?: boolean, talking?: boolean }} props */
 function ViewButton({ icon, label, onClick, pressed, talking = false }) {
   return (
     <button

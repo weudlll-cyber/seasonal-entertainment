@@ -50,8 +50,10 @@ Decided 2026-12-15 (standing), about the nightly runs:
 
 7. **Nightly runs always check the current state.** Every nightly workflow (the browser suite
    `browser.yml`, the layout sweep `sweep.yml`, `nightly.yml` for security and quality, `knip.yml`
-   and `static.yml`) runs on `master` with the kit version `master` uses. The website has one
-   browser (Chromium) and no played match; its sweep is the picture run. When the kit version
+   and `static.yml`) runs on `master` with the kit version `master` uses. The website supports
+   Chromium, Firefox and WebKit (Safari, also on an iPhone), desktop and phone (decided
+   2026-12-16): `browser.yml` runs the whole suite in all four projects; a change is checked in
+   Chromium. It has no played match; its sweep is the picture run (Chromium). When the kit version
    changes, the nightly workflows that name a kit version (a `uses: weudlll-cyber/seasonal-kit/...@<tag>`
    or a "Source: seasonal-kit docs/templates/... (v<tag>)" line) move to it in the same change;
    Renovate keeps those pins current too (`renovate.json`, group "seasonal-kit").

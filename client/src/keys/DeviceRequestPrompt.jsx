@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/http.js';
-import { usePersonalEvents } from '../chat/index.js';
+import { usePersonalEvents } from '../chat/events.js';
 import { FormMessage } from '../components/FormField.jsx';
 import { useKeys } from './KeyContext.jsx';
 import './Keys.css';

@@ -17,6 +17,7 @@ import { openCall } from './callPage.js';
 import { frameView, messages, participant } from './embeddedCall.js';
 import { refused } from './frames.js';
 import { DEV_PROXY_URL, SERVER_PORT } from './ports.js';
+import { needsFakeMedia } from './fakeMedia.js';
 
 // As calls.spec.js: the fake media UI also lets Chrome offer its real local addresses (else
 // hidden behind mDNS names), which the run's local LiveKit needs to reach the browser. The view
@@ -26,6 +27,7 @@ test.use({
     args: ['--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'],
   },
 });
+needsFakeMedia(test);
 
 test('a game frames the view: listen, mute, collapse, leave, the end', async ({
   browser,
@@ -44,7 +46,7 @@ test('a game frames the view: listen, mute, collapse, leave, the end', async ({
   const page = await (await browser.newContext()).newPage();
   await page.goto('/games/test-game/');
   const { frame, element } = await frameView(page, `/embed/call/${call.id}?theme=dark`);
-  expect(refused(frame)).toBe(false);
+  expect(await refused(frame)).toBe(false);
   await expect
     .poll(() => messages(page, 'ready'))
     .toEqual([
@@ -127,5 +129,5 @@ test('another page of the site gets only the link; another origin cannot frame i
 
   await page.goto(`${DEV_PROXY_URL}/games/test-game/`);
   const other = await frameView(page, `http://127.0.0.1:${SERVER_PORT}/embed/call/1`);
-  expect(refused(other.frame)).toBe(true);
+  expect(await refused(other.frame)).toBe(true);
 });

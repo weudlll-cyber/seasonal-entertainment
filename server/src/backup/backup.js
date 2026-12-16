@@ -40,7 +40,7 @@ export function pruneBackups(backupRoot, now = new Date(), keepDays = KEEP_DAYS)
   const pruned = [];
   for (const name of readdirSync(backupRoot)) {
     const stamp = STAMP.exec(name)?.[1];
-    const old = stamp !== undefined && now - timeOf(stamp) > keepDays * DAY_MS;
+    const old = stamp !== undefined && now.getTime() - timeOf(stamp) > keepDays * DAY_MS;
     if (old || name.endsWith('.partial')) {
       rmSync(path.join(backupRoot, name), { recursive: true, force: true });
       pruned.push(name);

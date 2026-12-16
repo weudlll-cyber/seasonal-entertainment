@@ -21,7 +21,7 @@ npm start          # http://127.0.0.1:3800 — set HOST and PORT to change
 ## Check it
 
 ```sh
-npx playwright install chromium   # once, for the browser tests
+npx playwright install chromium   # once, for the browser tests (add firefox webkit for the other browsers)
 npm run verify                    # lint, format, tests, build, browser tests
 ```
 

@@ -5,8 +5,10 @@
 // Description: Runs inside the page (shoot.mjs, page.evaluate): names text or controls lying
 //              under other ones, cut text and boxes that scroll, as findings for
 //              the person looking at the picture and for the comparison between runs
-//              (findings.mjs). It cannot tell intent: an ellipsis or a scrolling list may be
-//              wanted, so what counts is a finding the last run did not have.
+//              (findings.mjs). Text that ends in its own ellipsis or line clamp, text inside a
+//              box that scrolls sideways and the two listed scrolling lists are not findings:
+//              each says where it stops. Anything else it cannot tell from a fault, so what
+//              counts is a finding the last run did not have.
 // ============================================================
 
 /* global document, getComputedStyle, innerWidth, innerHeight */
@@ -27,6 +29,16 @@ export function findCandidates() {
       else if (at.classList[0]) parts.unshift(`${at.tagName.toLowerCase()}.${at.classList[0]}`);
     }
     return parts.join(' > ').replace(/\.(?=$| )/g, '');
+  };
+  // Lists meant to scroll sideways, each with its reason (decided 2026-12-16): the chat's room
+  // tabs are a strip that scrolls on a narrow screen, and the fair-price table scrolls inside its
+  // own box rather than push the page wider.
+  const WANTED_SCROLL = '.chat-rooms, .fair-table__scroll';
+  const inSideScroller = (el) => {
+    for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) {
+      if (['auto', 'scroll'].includes(getComputedStyle(at).overflowX)) return true;
+    }
+    return false;
   };
   const hasText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
   const isContent = (el) => hasText(el) || el.matches(`${CONTROL}, img, svg[role="img"]`);
@@ -116,12 +128,20 @@ export function findCandidates() {
     const text = el.textContent.trim().slice(0, 60);
     const add = (kind, what, by) => found.push({ kind, what, element: nameOf(el), by, text });
     const px = (value) => `${Math.round(value)}px`;
-    if (ownText && style.overflowX !== 'visible' && wide > 1) add('cut', 'at the side', px(wide));
-    if (ownText && style.overflowY === 'hidden' && high > 2) add('cut', 'below', px(high));
-    if (ownText && box.right > innerWidth + 1) {
+    // Text its own rule ends with an ellipsis or a line clamp is not cut by accident: the rule
+    // says where it stops (decided 2026-12-16; before, every such line was a finding each night).
+    const ends = style.textOverflow === 'ellipsis' || (style.webkitLineClamp ?? 'none') !== 'none';
+    if (ownText && !ends && style.overflowX !== 'visible' && wide > 1) {
+      add('cut', 'at the side', px(wide));
+    }
+    if (ownText && !ends && style.overflowY === 'hidden' && high > 2) {
+      add('cut', 'below', px(high));
+    }
+    // Past the window inside a box that scrolls sideways is reached by scrolling, not cut.
+    if (ownText && box.right > innerWidth + 1 && !inSideScroller(el)) {
       add('cut', 'past the window', px(box.right - innerWidth));
     }
-    if (['auto', 'scroll'].includes(style.overflowX) && wide > 1) {
+    if (['auto', 'scroll'].includes(style.overflowX) && wide > 1 && !el.matches(WANTED_SCROLL)) {
       add('scroll', 'sideways', px(wide));
     }
     if (['auto', 'scroll'].includes(style.overflowY) && high > 1 && el.clientHeight < 90) {

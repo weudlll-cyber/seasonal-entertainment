@@ -59,6 +59,10 @@ const CALL_VIEW_PREFIX = '/embed/call/';
 // connect); media flows over WebRTC, which the CSP does not govern. embedAncestors: for an
 // /embed/ page, the approved foreign sites (embed/origins.js); its policy differs only in who
 // may frame it.
+/**
+ * @param {any} calls
+ * @param {{ embedAncestors?: string[] }} [options]
+ */
 function cspDirectives(calls, { embedAncestors } = {}) {
   const callOrigins = calls ? [calls.url, calls.httpOrigin] : [];
   return {

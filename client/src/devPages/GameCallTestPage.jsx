@@ -60,7 +60,9 @@ export default function GameCallTestPage() {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          setParams({ call: new FormData(event.currentTarget).get('call') });
+          setParams({
+            call: /** @type {string} */ (new FormData(event.currentTarget).get('call')),
+          });
         }}
       >
         <label>

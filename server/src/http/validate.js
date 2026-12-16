@@ -12,6 +12,8 @@
 import { sendError } from './errors.js';
 
 // Returns the cleaned field values, or null after sending the 400 itself.
+// The values' fields are only known by each caller's validators, hence any.
+/** @returns {any} */
 export function validBody(req, res, validators) {
   const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
   const values = {};

@@ -18,13 +18,13 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import axe from 'axe-core';
 import { memberPage } from './members.js';
+import { fakeMedia, needsFakeMedia } from './fakeMedia.js';
 
-test.use({
-  launchOptions: {
-    // The fake media UI answers the microphone question; the fake device makes the sound.
-    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
-  },
-});
+test.use(fakeMedia());
+// Headless Firefox on a runner without a sound device never advances an audio element's time,
+// so the two tests that play a recording cannot pass there (recording and encrypting do).
+const NO_SOUND = 'Firefox without a sound device does not advance media time';
+needsFakeMedia(test);
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 async function findings(page, include) {
@@ -59,7 +59,8 @@ async function expectPlaying(player) {
   await player.getByRole('button', { name: 'Pause voice message' }).click();
 }
 
-test('a member records in a room and another plays it, live', async ({ browser }) => {
+test('a member records in a room and another plays it, live', async ({ browser, browserName }) => {
+  test.skip(browserName === 'firefox', NO_SOUND);
   const sender = await memberPage(browser, 'voicespeaker');
   const listener = await memberPage(browser, 'voicelistener');
   await sender.page.goto('/chat');
@@ -94,7 +95,9 @@ test('a member records in a room and another plays it, live', async ({ browser }
 
 test('a direct message carries the recording encrypted, and it plays at the other end', async ({
   browser,
+  browserName,
 }) => {
+  test.skip(browserName === 'firefox', NO_SOUND);
   const sender = await memberPage(browser, 'voicespeaker');
   const listener = await memberPage(browser, 'voicelistener');
   // The listener writes in General so that the sender has a name to click (as direct.spec.js).

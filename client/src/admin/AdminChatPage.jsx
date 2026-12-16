@@ -19,6 +19,7 @@ import AdminDirectReports from './AdminDirectReports.jsx';
 import AdminRecap from './AdminRecap.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import RoomStepRule from './RoomStepRule.jsx';
+import { useRunAndReload } from './useRunAndReload.js';
 
 const NEW_ROOM = {
   slug: '',
@@ -108,8 +109,7 @@ export default function AdminChatPage() {
   const [data, setData] = useState({ rooms: [], reports: [], sanctions: [] });
   // The Discord steps for the rooms' rules; null while Discord login is not set up.
   const [steps, setSteps] = useState(null);
-  const [error, setError] = useState(null);
-  const [version, setVersion] = useState(0);
+  const { error, setError, version, run } = useRunAndReload();
 
   useEffect(() => {
     Promise.all([api('/admin/chat/rooms'), api('/chat/reports'), api('/chat/sanctions')])
@@ -117,24 +117,14 @@ export default function AdminChatPage() {
         setData({ rooms: rooms.rooms, reports: reports.messages, sanctions: sanctions.sanctions })
       )
       .catch((err) => setError(err.message));
-  }, [version]);
+  }, [version, setError]);
 
   useEffect(() => {
     if (!features.discord) return;
     api('/admin/discord')
       .then((answer) => setSteps(answer.steps))
       .catch((err) => setError(err.message));
-  }, [features.discord]);
-
-  async function run(call) {
-    setError(null);
-    try {
-      await call();
-      setVersion((v) => v + 1);
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+  }, [features.discord, setError]);
 
   // stepIds only while the steps are known: without them the room's rule stays as it is.
   const saveRoom = ({ id, slug, name, readAccess, writeAccess, guestWritable, stepIds }) =>

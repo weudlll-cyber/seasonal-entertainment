@@ -10,12 +10,11 @@
 //              view (DirectPanel) and onDirectRequest (a name menu asked for a conversation); the
 //              unread counters (useUnread, UnreadCount); for a host's own panels a small keyboard
 //              menu (MenuButton) and the new-message count of a hidden room (useNewMessageCount);
-//              the member's own live events for other areas of the site (usePersonalEvents: call
-//              reminders, a new device asking for the key, notifications) and a room's newest
-//              messages with the online count (useRoomGlimpse: the home page's Community box);
+//              a room's newest messages with the online count (useRoomGlimpse: the home page's
+//              Community box); the member's own live events are the second entry, events.js;
 //              onReconnect (the live connection is back after a drop: app/UpdateNotice.jsx); the
 //              Discord steps' badge and list (StepIcon, StepList: the account page).
-//              Pages import only from here; everything else in this folder is internal
+//              Pages import only from here and events.js; everything else in this folder is internal
 //              (docs/CHAT.md).
 // ============================================================
 
@@ -33,7 +32,6 @@ export { default as RoomStar } from './RoomStar.jsx';
 export { useChatRooms } from './useChatRooms.js';
 export { default as MenuButton } from './MenuButton.jsx';
 export { useNewMessageCount } from './useNewMessageCount.js';
-export { usePersonalEvents } from './usePersonalEvents.js';
 export { useRoomGlimpse } from './useRoomGlimpse.js';
 export { onReconnect } from './connection.js';
 // Discord steps (variant C): the badge after a name, and the full names (the account page).

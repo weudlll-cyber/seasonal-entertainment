@@ -15,7 +15,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/http.js';
-import { usePersonalEvents } from '../chat/index.js';
+import { usePersonalEvents } from '../chat/events.js';
 
 const POLL_MS = 60_000;
 // On a call's page its polls last minutes: everyone in the call (guests too, who get no live

@@ -38,6 +38,10 @@ async function newPair(kind, { authKey, wrapKey }) {
 // account has none yet, otherwise its private key is opened. Returns
 // { status: 'unlocked', keyId, privateKey, created, hasRecovery } or { status: 'broken',
 // hasRecovery } when the password no longer opens it (an admin reset the password, say).
+/**
+ * @returns {Promise<{ status: string, hasRecovery: boolean, created?: boolean, keyId?: any,
+ *   privateKey?: any }>}
+ */
 export async function openWithPassword(passwordKeys) {
   const key = await fetchKey();
   if (!key) {

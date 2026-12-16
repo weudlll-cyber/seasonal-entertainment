@@ -18,12 +18,18 @@ import { TOKENS } from '../prices/priceFormat.js';
 const nameOf = (id) => TOKENS.find((t) => t.id === id).name;
 
 // now: milliseconds, pinned by tests; timeZone: the viewer's (dates.js) unless pinned.
+/** @param {{ now?: number, timeZone?: string }} props */
 export default function SeasonClock({ now, timeZone }) {
   const [clock] = useState(() => seasonClock(Math.floor((now ?? Date.now()) / 1000)));
   const { inSeason, next } = clock;
   return (
     <section className="season-clock" aria-label="Season clock">
-      <span className="season-clock__mark" style={{ '--mark': `var(--color-${inSeason})` }}>
+      <span
+        className="season-clock__mark"
+        style={
+          /** @type {import('react').CSSProperties} */ ({ '--mark': `var(--color-${inSeason})` })
+        }
+      >
         <img src={SEASON_ICONS[inSeason]} alt="" width="28" height="28" />
       </span>
       <span className="season-clock__text">

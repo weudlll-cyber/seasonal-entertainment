@@ -29,10 +29,12 @@ const SWEEP_MS = 15 * 60_000;
 // The store's own sweep timer cannot be switched off (it reads "expired.clear || true") and is
 // never unref'd, so it kept one-off scripts such as `npm run dev:admin` alive. Here the sweep
 // runs only with background jobs, and never keeps the process alive on its own.
+/** @returns {new (options: object) => any} the store's own methods are not in its type */
 function storeClass(backgroundJobs) {
   return class SessionStore extends SqliteStore {
     startInterval() {
-      if (backgroundJobs) setInterval(() => this.clearExpiredSessions(), SWEEP_MS).unref();
+      if (backgroundJobs)
+        setInterval(() => /** @type {any} */ (this).clearExpiredSessions(), SWEEP_MS).unref();
     }
 
     // Renewal is renewSession's, once a minute; the default touch wrote on every request.

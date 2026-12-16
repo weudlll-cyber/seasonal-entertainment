@@ -14,6 +14,7 @@ import { roleAtLeast } from '@seasonal-entertainment/shared/accountRules.js';
 import { herePath, withNext } from './nextPage.js';
 import { useSession } from './SessionContext.jsx';
 
+/** @param {{ role?: string, children: any }} props */
 export default function RequireUser({ role, children }) {
   const { user } = useSession();
   const location = useLocation();

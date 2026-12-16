@@ -69,6 +69,7 @@ export function onHostMessage(host, onMessage, hostSource = HOST_SOURCE) {
   const listener = (event) => {
     if (fromHost(host, event, hostSource)) onMessage(event.data);
   };
+  // nosemgrep: javascript.browser.security.insufficient-postmessage-origin-validation.insufficient-postmessage-origin-validation -- the origin is checked in fromHost, above
   window.addEventListener('message', listener);
   return () => window.removeEventListener('message', listener);
 }

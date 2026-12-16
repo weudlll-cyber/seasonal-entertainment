@@ -55,6 +55,11 @@ function countActiveAdmins(db) {
 
 // Would this change leave no active admin? Checked inside the same transaction as the write.
 // deleted: the account goes altogether (accounts/deletion.js).
+/**
+ * @param {any} db
+ * @param {any} user
+ * @param {{ role?: string, locked?: any, deleted?: boolean }} change
+ */
 export function guardLastAdmin(db, user, { role, locked, deleted = false }) {
   const activeNow = user.role === 'admin' && !user.locked;
   const activeAfter = !deleted && (role ?? user.role) === 'admin' && !(locked ?? user.locked);

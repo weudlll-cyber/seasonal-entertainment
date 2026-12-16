@@ -16,6 +16,10 @@ import { openSection } from './accountSections.js';
 import { SERVER_PORT } from './ports.js';
 import { recordRequests } from './requestLog.js';
 
+// These walk the desktop shell (header links, the menu always open): in the iPhone project they
+// get a desktop-wide window, the touch and WebKit engine stay.
+test.use({ viewport: { width: 1280, height: 720 } });
+
 const SERVER = `http://127.0.0.1:${SERVER_PORT}`;
 
 test('register, log out and log in again', async ({ page }) => {

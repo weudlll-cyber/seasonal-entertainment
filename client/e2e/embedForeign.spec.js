@@ -39,7 +39,7 @@ test('a member chats privately in the chat embedded on an approved site', async 
   const hostContext = await browser.newContext();
   const host = await hostContext.newPage();
   await host.goto(`${GAME}/`);
-  expect(refused(await frameOf(host, EMBED))).toBe(true);
+  expect(await refused(await frameOf(host, EMBED))).toBe(true);
 
   expect((await site('POST')).status()).toBe(201);
   await host.reload();
@@ -49,7 +49,7 @@ test('a member chats privately in the chat embedded on an approved site', async 
     window.addEventListener('message', (e) => window.fromChat.push([e.origin, e.data]));
   });
   const chat = await frameOf(host, EMBED);
-  expect(refused(chat)).toBe(false);
+  expect(await refused(chat)).toBe(false);
   await expect(chat.getByRole('region', { name: 'Chat: General' })).toBeVisible();
 
   // The login popup: on this site, the normal login, then the password for private messages.

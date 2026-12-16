@@ -27,6 +27,12 @@ import { guardLastAdmin } from './userAdmin.js';
 // as loaded now. alsoInTransaction: more writes that must commit with the deletion or not at
 // all (the admin route's audit entry). Throws LastAdminError (userAdmin.js) for the last active
 // admin, before anything is deleted.
+/**
+ * @param {any} db
+ * @param {{ chatAccounts: any, journal?: any, discord?: any }} handles
+ * @param {any} user
+ * @param {() => void} [alsoInTransaction]
+ */
 export function deleteAccount(
   db,
   { chatAccounts, journal, discord },

@@ -29,7 +29,9 @@ for (const step of STEPS) {
   }
   console.log(`\n=== ${step.name} (npm run ${step.script}) ===`);
   const t0 = Date.now();
-  // shell: true lets "npm" resolve to npm.cmd on Windows and npm on Linux alike.
+  // shell: true lets "npm" resolve to npm.cmd on Windows and npm on Linux alike. The script names
+  // are the STEPS list above, fixed text.
+  // nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true
   const run = spawnSync(`npm run ${step.script}`, { stdio: 'inherit', shell: true });
   results.set(step.name, {
     status: run.status === 0 ? 'pass' : 'FAIL',

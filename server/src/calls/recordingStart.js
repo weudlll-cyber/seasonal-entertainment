@@ -85,7 +85,9 @@ function watchRecordingStart(db, service, call, recordingId) {
       if (running?.id !== recordingId || running.activeAt) return;
       let status = null;
       try {
-        [{ status } = {}] = await service.listEgress(running.egressId);
+        [{ status } = /** @type {{ status?: string }} */ ({})] = await service.listEgress(
+          running.egressId
+        );
       } catch (error) {
         // Asked again next time: one lost answer is no failed start.
         console.error(`[calls] recording of call ${call.id}: no egress state: ${error.message}`);

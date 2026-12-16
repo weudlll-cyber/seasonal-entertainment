@@ -42,7 +42,7 @@ import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
 import { startSession } from '../http/session.js';
 import { mustBeTrue, validBody } from '../http/validate.js';
-import { getSetting } from '../settings/store.js';
+import { isRegistrationOpen, registrationOpen } from '../accounts/registrationOpen.js';
 import { beginSecondFactor } from '../twofa/routes.js';
 import { isTwoFactorEnabled } from '../twofa/store.js';
 import { CALLBACK_PATH } from './config.js';
@@ -172,7 +172,7 @@ export function discordRoutes(db, appConfig, discord) {
   // No account has this Discord user: the sign-up waits in the session (the refresh token
   // sealed) until a name is chosen.
   async function holdSignup(req, res, flow, discordUser, tokens) {
-    if (!getSetting(db, 'accounts.registrationOpen')) {
+    if (!isRegistrationOpen(db)) {
       await dropGrant(db, discord, discordUser.id, tokens.refreshToken);
       return back(res, '/login', 'closed');
     }
@@ -288,10 +288,8 @@ export function discordRoutes(db, appConfig, discord) {
     });
   });
 
-  router.post('/register', allow('public'), registerLimiter, async (req, res) => {
-    if (!getSetting(db, 'accounts.registrationOpen')) {
-      return sendError(res, 403, 'registration_closed', 'Registration is closed at the moment.');
-    }
+  const registerGuards = [allow('public'), registerLimiter, registrationOpen(db)];
+  router.post('/register', ...registerGuards, async (req, res) => {
     const signup = await signupOf(req);
     if (!signup) {
       return sendError(res, 409, 'signup_expired', 'Please start again with Discord.');

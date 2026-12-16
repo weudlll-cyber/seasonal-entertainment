@@ -48,6 +48,7 @@ export function recordingPreviewRoutes(db, config, service, chat) {
       // team's copy (of a call that may be team-only, team.js) is kept by their browser alone.
       res.set('Cache-Control', team ? 'private, max-age=86400' : 'public, max-age=86400');
       res.type(found.previewMime);
+      // nosemgrep: javascript.express.security.audit.express-res-sendfile.express-res-sendfile -- file is a name the server itself stored, never a request value
       res.sendFile(path.join(config.mediaDir, file));
     }
   );

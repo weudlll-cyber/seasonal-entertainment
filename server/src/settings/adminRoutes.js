@@ -18,6 +18,7 @@ import { changeSetting } from './change.js';
 import { GROUPS, SETTINGS } from './definitions.js';
 import { checkSetting, listSettings } from './store.js';
 
+/** @param {(key: string, value: any) => void} [onChanged] */
 export function adminSettingRoutes(db, onChanged = () => {}) {
   const router = express.Router();
 

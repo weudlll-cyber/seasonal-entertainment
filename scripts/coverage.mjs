@@ -19,7 +19,9 @@ const results = [];
 for (const workspace of WORKSPACES) {
   console.log(`\n=== ${workspace} ===`);
   const reports = path.join(root, 'coverage', workspace);
-  // shell: true lets "npx" resolve on Windows and Linux alike (as in verify.mjs).
+  // shell: true lets "npx" resolve on Windows and Linux alike (as in verify.mjs). The command is
+  // this script's own fixed text.
+  // nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true
   const run = spawnSync(
     `npx vitest run --coverage.enabled --coverage.provider=v8 ` +
       `--coverage.reportsDirectory="${reports}" --coverage.reporter=html ` +

@@ -46,7 +46,11 @@ test('a shared recording link: preview tags, the page, the Share button', async 
   await crawler.dispose();
 
   const context = await browser.newContext();
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseURL });
+  // Only Chromium has clipboard permissions to grant and a clipboard it may read back.
+  const chromium = browser.browserType().name() === 'chromium';
+  if (chromium) {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseURL });
+  }
   const page = await context.newPage();
   await page.goto(`/recordings/${id}`);
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
@@ -59,8 +63,10 @@ test('a shared recording link: preview tags, the page, the Share button', async 
   await expect(item).toContainText('12:34');
   await item.getByRole('button', { name: 'Share' }).click();
   await expect(item.getByText('Link copied')).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    `${baseURL}/recordings/${id}`
-  );
+  if (chromium) {
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      `${baseURL}/recordings/${id}`
+    );
+  }
   await context.close();
 });

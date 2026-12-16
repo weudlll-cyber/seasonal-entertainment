@@ -36,6 +36,10 @@ export function readStepSeed(file = STEP_SEED_FILE) {
 // admins' edits are never undone and a list they emptied is not filled again). Icons go through
 // storeIcon (the chat handle's images.storeIcon: the upload pipeline); one it refuses is left
 // out, the step kept. Returns how many steps were added.
+/**
+ * @param {any} db
+ * @param {{ seed?: any, storeIcon?: (icon: Buffer) => Promise<any> }} [options]
+ */
 export async function seedSteps(db, { seed = readStepSeed(), storeIcon } = {}) {
   const seeded = () =>
     db.prepare("SELECT 1 FROM sqlite_sequence WHERE name = 'discord_steps'").get();

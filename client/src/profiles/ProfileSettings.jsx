@@ -38,7 +38,7 @@ export default function ProfileSettings({ onStatus }) {
   const [showGames, setShowGames] = useState(true);
   // The switch waits for the first load: a change saved before it would be overwritten by it.
   const [loaded, setLoaded] = useState(false);
-  const [message, setMessage] = useState({});
+  const [message, setMessage] = useState(/** @type {{ error?: string, notice?: string }} */ ({}));
   const [busy, setBusy] = useState(false);
   const fileInput = useRef(null);
 

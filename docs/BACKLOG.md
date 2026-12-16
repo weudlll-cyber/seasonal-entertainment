@@ -9,15 +9,12 @@ entry waits for.
 
 ### For the next order
 
-- **The first static-analysis night's rest** (2026-12-16, `static.yml`): the chat and the polls
-  import each other (`client/src/polls/usePolls.js` takes `usePersonalEvents` from the chat's
-  index, and the chat's `ChatMessage.jsx` takes `ChatPollCard.jsx`): break it by moving the hook
-  `usePolls` needs out of the chat module's index, a change of the module boundary
-  (`chatModule.test.js`); jscpd's 19 clones (`gh run view <id> --log`, search "Clone found") are
-  to be judged one by one; Semgrep's output is now also in the log.
+Nothing waits.
 
 ### Needs the owner's decision
 
+- **Renovate `minimumReleaseAge`** (Semgrep, `renovate.json`, 2026-12-16): the rule wants a wait before a new release is taken. Proposal: 3 days for every package, none for the seasonal-kit group.
+- **Kit finding: `Figure` requires `name` and `size`** (nightly type check, 2026-12-16): five callers draw a decorative figure without them; the kit should make both optional when `decorative` is set.
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
   the site is live (only exact `https://` origins).
 
@@ -155,6 +152,10 @@ entry waits for.
 
 ## PART TWO — closed
 
+- **Every browser, the nightly findings read, the kit at v0.64.2** — on `feat/browsers-all` (decided and done 2026-12-16):
+  - The site supports Chromium, Firefox, WebKit and an iPhone in WebKit; `browser.yml` runs the whole suite in each every night (`SE_E2E_BROWSERS`); a change is checked in Chromium. WebKit runs with service workers blocked (Playwright's WebKit freezes pages a worker controls); call specs need fake media (`client/e2e/fakeMedia.js`).
+  - Nightly contents read and fixed or excluded with a reason: trivy `--ignore-unfixed`, ZAP rules file, zizmor and Semgrep ignores, jscpd without stylesheets, knip's config, the sweep's deliberate clamps, the type check (319 to 6, the six being the kit `Figure` finding).
+  - The chat and the polls no longer import each other: `usePersonalEvents` is the chat's second public entry, `chat/events.js` (`chatModule.test.js` allows both). jscpd's clones judged: merged into helpers (ConfirmDelete, useAttempt, passwordOf, useRunAndReload, useEmbedTheme, registrationOpen, forwardedRequest, fixtureServer), the rest left.
 - **The nightly runs check the current state** — on `chore/nightly-current-kit` (decided and
   done 2026-12-15; CLAUDE.md, "Working routine", rules 7 and 8):
   - Five nightly workflows on `master` at kit v0.61.0: `nightly.yml` (type check, coverage,

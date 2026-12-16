@@ -14,17 +14,10 @@ import { expect, request as newRequest, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
 import { openCall } from './callPage.js';
 import { expectOneRowComposer } from './composer.js';
+import { fakeMedia, needsFakeScreen } from './fakeMedia.js';
 
-test.use({
-  launchOptions: {
-    args: [
-      '--use-fake-ui-for-media-stream',
-      '--use-fake-device-for-media-stream',
-      '--auto-select-desktop-capture-source=Entire screen',
-      '--autoplay-policy=no-user-gesture-required',
-    ],
-  },
-});
+test.use(fakeMedia('--auto-select-desktop-capture-source=Entire screen'));
+needsFakeScreen(test);
 
 test('a screen share shows large even when the spotlight update fails', async ({
   browser,

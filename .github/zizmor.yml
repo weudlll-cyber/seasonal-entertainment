@@ -1,0 +1,15 @@
+# ============================================================
+# File:        zizmor.yml
+# Path:        .github/zizmor.yml
+# Project:     Seasonal Entertainment
+# Description: zizmor's rule settings for the nightly static analysis (static.yml). A finding
+#              that is not a defect is ignored here, one by one, with its reason (decided
+#              2026-12-16); everything else it finds is fixed.
+# ============================================================
+rules:
+  adhoc-packages:
+    ignore:
+      # The type check installs typescript and the node types at exact versions, pinned in the
+      # workflow's env, into a folder of their own: the repository has no @types/node and its
+      # package files stay as they are (the step's comment says so).
+      - nightly.yml:66

@@ -11,6 +11,12 @@ const parse = (text) => (text === null ? null : JSON.parse(text));
 
 // actor: the signed-in user doing it. action: a short verb phrase, e.g. "user.role".
 // before/after: plain objects with only the fields that changed (never passwords).
+// A create has no before, a delete no after, so both are optional.
+/**
+ * @param {any} db
+ * @param {any} actor
+ * @param {{ action: string, targetType: string, targetId: any, before?: any, after?: any }} entry
+ */
 export function recordAudit(db, actor, { action, targetType, targetId, before, after }) {
   db.prepare(
     `INSERT INTO audit_log (actor_id, actor_name, action, target_type, target_id, before, after)
@@ -27,6 +33,10 @@ export function recordAudit(db, actor, { action, targetType, targetId, before, a
 }
 
 // Newest first; `beforeId` pages backwards through older entries.
+/**
+ * @param {any} db
+ * @param {{ limit?: number, beforeId?: number }} [options]
+ */
 export function listAudit(db, { limit = 50, beforeId } = {}) {
   const rows = db
     .prepare(

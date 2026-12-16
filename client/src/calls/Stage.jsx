@@ -89,6 +89,10 @@ function StageChips({ highlighted, room, me, onAllSpeakers, onHighlightSelf }) {
 
 // me: oneself (stageModel person); tileMenu(person): a speaker tile's menu items or null;
 // onAllSpeakers: organisers only; onHighlightSelf(on): speakers only; fit: tiles fill their row.
+/**
+ * @param {{ speakers: any, room: any, spotlight: any, talking: any, me: any, tileMenu: any,
+ *   onAllSpeakers?: any, onHighlightSelf?: any, fit?: boolean }} props
+ */
 export default function Stage({
   speakers,
   room,

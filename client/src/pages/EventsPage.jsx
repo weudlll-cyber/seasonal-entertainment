@@ -24,6 +24,7 @@ import CallEventItem from './CallEventItem.jsx';
 import EventItem from './EventItem.jsx';
 import './EventsPage.css';
 
+/** @param {{ timeZone?: string, now?: number }} props */
 export default function EventsPage({ timeZone = deviceZone(), now }) {
   // "Now" is read once when the page opens; the week shown stays put while it is open.
   const [openedAt] = useState(() => now ?? Date.now());

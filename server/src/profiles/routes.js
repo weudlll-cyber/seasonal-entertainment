@@ -103,6 +103,7 @@ export function memberProfileRoutes(db, config, chat, gameResults) {
     }
     res.set('Cache-Control', 'private, no-store');
     res.type(req.profile.pictureMime);
+    // nosemgrep: javascript.express.security.audit.express-res-sendfile.express-res-sendfile -- file is a name the server itself stored, never a request value
     res.sendFile(path.join(config.mediaDir, file));
   });
 

@@ -134,13 +134,15 @@ jobs:
           -t seasonal-site:nightly .
 
       # --exit-code 0: findings never fail the run. The JSON is the full report; the table is the
-      # summary's.
+      # summary's. --ignore-unfixed: a package whose Debian release has no fix yet cannot be acted
+      # on here (the image moves to a fixed base with its own Renovate PR); it shows again, with
+      # its fix, the night one exists (decided 2026-12-16).
       - name: trivy (HIGH and CRITICAL)
         run: |
           mkdir -p reports
           run_trivy() {
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/reports:/out" \
-              "$TRIVY_IMAGE" image --severity HIGH,CRITICAL --exit-code 0 "$@" seasonal-site:nightly
+              "$TRIVY_IMAGE" image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 "$@" seasonal-site:nightly
           }
           run_trivy --format json --output /out/trivy.json
           {
@@ -164,12 +166,15 @@ jobs:
           exit 1
 
       # The baseline is passive: it spiders the target's own pages (two minutes at most) and
-      # reads the answers. -I: warnings and failures do not set the exit code.
+      # reads the answers. -I: warnings and failures do not set the exit code. -c: the rules the
+      # site answers by design are ignored, each with its reason (.github/zap-rules.conf).
       - name: ZAP baseline
         run: |
           mkdir -p zap && chmod 777 zap
+          cp .github/zap-rules.conf zap/zap-rules.conf
           docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
-            zap-baseline.py -t http://127.0.0.1:3800 -m 2 -I -J zap.json -w zap.md -r zap.html || true
+            zap-baseline.py -t http://127.0.0.1:3800 -m 2 -I -c zap-rules.conf \
+            -J zap.json -w zap.md -r zap.html || true
           {
             echo '### ZAP baseline against the site (report only)'
             echo

@@ -15,27 +15,17 @@ import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { FormMessage } from '../components/FormField.jsx';
 import StepRow from './StepRow.jsx';
+import { useRunAndReload } from './useRunAndReload.js';
 
 export default function AdminDiscordPage() {
   const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
-  const [version, setVersion] = useState(0);
+  const { error, setError, version, run } = useRunAndReload();
 
   useEffect(() => {
     api('/admin/discord')
       .then(setData)
       .catch((err) => setError(err.message));
-  }, [version]);
-
-  async function run(call) {
-    setError(null);
-    try {
-      await call();
-      setVersion((v) => v + 1);
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+  }, [version, setError]);
 
   // by: 1 one step higher, -1 one lower (the server keeps the order lowest first).
   function move(step, by) {

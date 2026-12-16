@@ -17,11 +17,9 @@
 import express from 'express';
 import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
-import { isStateChanging, originRefusal } from '../http/csrf.js';
+import { forwardedRequest } from '../http/csrf.js';
 import { sendError } from '../http/errors.js';
 
-// Methods that only read: let through without an audit entry.
-const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
 // An audit entry keeps at most this much of the path (nginx's $request_uri has no limit here).
 const PATH_MAX = 300;
 
@@ -44,12 +42,11 @@ function authorizeRoutes(db, config, { enabled, role, action, targetType }) {
   // allow(role) is the site's own rule: signed in (a locked account's session has already
   // ended, http/session.js), that role or above, and the staff 2FA gate passed.
   router.get('/authorize', allow(role), (req, res) => {
-    const method = (req.get('x-original-method') ?? '').toUpperCase();
-    if (isStateChanging(method)) {
-      // The browser's own Origin, carried by nginx: a foreign page cannot make a signed-in
-      // organiser change the bot (the same rule as every state change on the site).
-      const refusal = originRefusal(req, config);
-      if (refusal) return sendError(res, 403, refusal.code, refusal.message);
+    // The browser's own Origin, carried by nginx: a foreign page cannot make a signed-in
+    // organiser change the bot (the same rule as every state change on the site).
+    const { method, change, refusal } = forwardedRequest(req, config);
+    if (refusal) return sendError(res, 403, refusal.code, refusal.message);
+    if (change) {
       // Who changed what: the method and the path only, never a body or a header.
       recordAudit(db, req.user, {
         action,
@@ -57,9 +54,6 @@ function authorizeRoutes(db, config, { enabled, role, action, targetType }) {
         targetId: originalPath(req),
         after: { method },
       });
-    } else if (!READS.has(method)) {
-      // Fail closed: without nginx's method the request could be a change nobody checked.
-      return sendError(res, 403, 'method_unknown', 'Request refused: unknown method.');
     }
     res.set('X-Acting-User', req.user.username);
     res.status(204).end();

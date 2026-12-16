@@ -26,7 +26,7 @@ import { ApiError, api } from '../api/http.js';
 import { useAskAgain } from '../calls/leftCall.js';
 import { useCallRoom } from '../calls/useCallRoom.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { useTheme } from '../theme/ThemeContext.jsx';
+import { useEmbedTheme } from './useEmbedTheme.js';
 import { CALL_HOST_SOURCE, CALL_SOURCE, framingGame, onPhone, resizeFor } from './callView.js';
 import EmbedCallView from './EmbedCallView.jsx';
 import { onHostMessage, toHost } from './embedProtocol.js';
@@ -71,12 +71,7 @@ export function useEmbedFrame() {
   const [collapsed, setCollapsed] = useState(false);
   const [muted, setMuted] = useState(false);
   const size = useFrameSize();
-  const { force } = useTheme();
-
-  useEffect(() => {
-    force(theme === 'auto' ? null : theme);
-    return () => force(null);
-  }, [theme, force]);
+  useEmbedTheme(theme);
 
   useEffect(
     () =>

@@ -36,7 +36,7 @@ export default function ReportDirectDialog({ messages, reported, partnerName, on
 
   async function submit(event) {
     event.preventDefault();
-    const reason = new FormData(event.currentTarget).get('reason').trim();
+    const reason = /** @type {string} */ (new FormData(event.currentTarget).get('reason')).trim();
     if (!reason) return setError('Please give a reason.');
     const body = { messageId: reported.id, reason };
     // Without consent, no message content leaves this browser.

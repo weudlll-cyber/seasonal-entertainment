@@ -14,9 +14,10 @@
 //                another device" (DeviceUnlock), or start over with a new recovery code.
 // ============================================================
 
-import { PASSWORD_MIN, validatePassword } from '@seasonal-entertainment/shared/accountRules.js';
+import { PASSWORD_MIN } from '@seasonal-entertainment/shared/accountRules.js';
 import { useState } from 'react';
 import { BusyButton } from '../components/BusyButton.jsx';
+import { useAttempt } from '../components/useAttempt.js';
 import { FormField, FormMessage } from '../components/FormField.jsx';
 import { RepeatPasswordField, useRepeatPassword } from '../components/RepeatPasswordField.jsx';
 import DiscordConfirmGate from '../discord/DiscordConfirmGate.jsx';
@@ -24,23 +25,6 @@ import { useSession } from '../session/SessionContext.jsx';
 import DeviceUnlock from './DeviceUnlock.jsx';
 import { useKeys } from './KeyContext.jsx';
 import './Keys.css';
-
-// work(): one try, its error shown; busy while it runs.
-function useAttempt() {
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
-  async function attempt(work) {
-    setBusy(true);
-    setError(null);
-    try {
-      await work();
-    } catch (err) {
-      setError(err.message);
-    }
-    setBusy(false);
-  }
-  return { error, setError, busy, attempt };
-}
 
 function ProtectionChoice() {
   const { refresh } = useSession();
@@ -52,11 +36,8 @@ function ProtectionChoice() {
   const withPassword = (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const password = form.get('password');
-    const problem = validatePassword(password);
-    if (problem) return setError(problem);
-    setError(null);
-    if (!repeat.matches(form)) return;
+    const password = repeat.passwordOf(form, setError);
+    if (password === null) return;
     return attempt(async () => {
       await keys.setUpWithPassword(password);
       await refresh(); // the account has a password now

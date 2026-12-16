@@ -28,6 +28,7 @@ const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 const title = (word) => word[0].toUpperCase() + word.slice(1);
 
 // [pack name, kind, folder, [[file stem, name, alt text, credit?], ...]]
+/** @type {[string, string, 'stickers' | 'gifs', string[][]][]} */
 const SEED_PACKS = [
   [
     'Seasons',

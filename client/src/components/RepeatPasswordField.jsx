@@ -10,12 +10,15 @@
 //              (shared/accountRules.js), checked before this.
 // ============================================================
 
+import { validatePassword } from '@seasonal-entertainment/shared/accountRules.js';
 import { useId, useState } from 'react';
 
 export const PASSWORDS_DIFFER = 'The passwords do not match.';
 
 // name: the new-password field's name; its repeat is `${name}Repeat`. matches(formData): true
-// when both are the same, otherwise false and the message shows at the field.
+// when both are the same, otherwise false and the message shows at the field. passwordOf(formData,
+// setError): the new password once it passes validatePassword and the repeat, else null with the
+// reason given to setError (the order every such form checks in).
 export function useRepeatPassword(name) {
   const [mismatch, setMismatch] = useState(false);
   const matches = (form) => {
@@ -23,10 +26,17 @@ export function useRepeatPassword(name) {
     setMismatch(!same);
     return same;
   };
-  return { matches, fieldProps: { name: `${name}Repeat`, mismatch } };
+  const passwordOf = (form, setError) => {
+    const password = form.get(name);
+    const problem = validatePassword(password);
+    setError(problem);
+    return !problem && matches(form) ? password : null;
+  };
+  return { matches, passwordOf, fieldProps: { name: `${name}Repeat`, mismatch } };
 }
 
 // ariaLabel: for a compact form without visible labels (the admin's user row).
+/** @param {{ name: string, mismatch: boolean, ariaLabel?: string }} props */
 export function RepeatPasswordField({ name, mismatch, ariaLabel }) {
   const messageId = useId();
   const input = (

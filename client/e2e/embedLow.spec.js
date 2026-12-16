@@ -22,18 +22,12 @@ import { frameView } from './embeddedCall.js';
 import { frameOf } from './frames.js';
 import { addMember, memberPage } from './members.js';
 import { DEV_PROXY_URL } from './ports.js';
+import { fakeMedia, needsFakeMedia } from './fakeMedia.js';
 
 // As callEmbed.spec.js: the fake media UI lets Chrome offer its real local addresses, which
 // the run's local LiveKit needs.
-test.use({
-  launchOptions: {
-    args: [
-      '--use-fake-ui-for-media-stream',
-      '--use-fake-device-for-media-stream',
-      '--autoplay-policy=no-user-gesture-required',
-    ],
-  },
-});
+test.use(fakeMedia());
+needsFakeMedia(test);
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
