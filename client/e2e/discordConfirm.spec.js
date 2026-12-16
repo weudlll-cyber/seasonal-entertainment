@@ -31,12 +31,16 @@ async function useFakeDiscord(page) {
     const response = await route.fetch({ maxRedirects: 0 });
     const to = new URL(response.headers().location);
     expect(to.origin).toBe('https://discord.com');
+    const target = `http://127.0.0.1:${FAKE_DISCORD_PORT}${to.pathname}${to.search}`;
+    // A page that moves on at once, with the start's cookies: WebKit cannot fulfil a request
+    // with a redirect status, and the browser follows this one the same way.
+    const headers = { ...response.headers(), 'content-type': 'text/html' };
+    delete headers.location;
+    delete headers['content-length'];
     return route.fulfill({
-      response,
-      headers: {
-        ...response.headers(),
-        location: `http://127.0.0.1:${FAKE_DISCORD_PORT}${to.pathname}${to.search}`,
-      },
+      status: 200,
+      headers,
+      body: `<meta http-equiv="refresh" content="0;url=${target}">`,
     });
   });
 }

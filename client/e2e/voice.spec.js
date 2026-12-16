@@ -18,13 +18,10 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import axe from 'axe-core';
 import { memberPage } from './members.js';
+import { fakeMedia, needsFakeMedia } from './fakeMedia.js';
 
-test.use({
-  launchOptions: {
-    // The fake media UI answers the microphone question; the fake device makes the sound.
-    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
-  },
-});
+test.use(fakeMedia());
+needsFakeMedia(test);
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 async function findings(page, include) {

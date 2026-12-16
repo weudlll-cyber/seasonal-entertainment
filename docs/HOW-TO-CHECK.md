@@ -134,7 +134,14 @@ Verified: not yet verified.
 
 The browser tests start their own servers (`playwright.config.js`): the built client on 3810, a
 Discord-on server on 3811, Vite on 5390, LiveKit on 7890, all with a fresh temporary data folder
-(`scripts/e2e.mjs`). They never touch `data/` or `.env`. Only Chromium is configured.
+(`scripts/e2e.mjs`). They never touch `data/` or `.env`. The site supports Chromium, Firefox and
+WebKit (Safari, also on an iPhone), desktop and phone (decided 2026-12-16); four projects are
+configured: `chromium`, `firefox`, `webkit` and `webkit-mobile` (an iPhone 15 in WebKit). A
+change is checked in Chromium, the default; `SE_E2E_BROWSERS=firefox` (or `webkit`,
+`webkit-mobile`, a comma list, `all`) picks others, after `npx playwright install firefox webkit`
+once. The whole suite runs in all four every night (`browser.yml`, one job each). WebKit runs with
+service workers blocked (Playwright's WebKit freezes pages a worker controls), so `push.spec.js`
+skips there; the call specs need fake media (`client/e2e/fakeMedia.js`) and skip in WebKit.
 
 Stop a demo site (Vite on 5381, next entries) before a browser spec: the test server refuses to
 start while another Vite dev process of this project runs. Run the fast unit tests and a browser
@@ -520,6 +527,15 @@ run's summary (`gh run view <run id> --log > reports/logs/nightly-<run id>.log 2
 it); the sweep's pictures: `gh run download <run id> -D reports/nightly-<run id>`.
 Afterwards: every red run and every listed finding is on the order's fault list and fixed under the
 routine; a run that could not run (install, timeout, runner) is an obstacle: fix or remove it.
+A green colour is not the result (decided 2026-12-16): read what each run says. `nightly.yml`: the
+type-check error count per workspace, coverage, trivy HIGH/CRITICAL, ZAP warnings; `static.yml`:
+Semgrep, zizmor, actionlint, jscpd, dependency-cruiser; `knip.yml`; the sweep's findings. Every
+real finding is fixed; one that is not real is excluded in that tool's config with a one-line
+reason (`.github/zap-rules.conf`, `.github/zizmor.yml`, `.semgrepignore` and an inline
+`nosemgrep: <rule> -- reason`, `knip.json`, `.dependency-cruiser.cjs`, the jscpd `--ignore` in
+`static.yml`, trivy `--ignore-unfixed`). Type check by hand: `tsconfig.nightly.json` with
+`typescript` installed outside the lockfile (`npm install --prefix reports/tsc-tools typescript`),
+`node reports/tsc-tools/node_modules/typescript/bin/tsc -p tsconfig.nightly.json --pretty false`.
 A nightly finding is reproduced locally without a run: knip with
 `npx --yes knip@6 --no-progress --no-exit-code --reporter markdown > reports/logs/knip.md 2>&1`
 (a clean run prints only the title; about a minute). A real finding is fixed; a tool's mistake is

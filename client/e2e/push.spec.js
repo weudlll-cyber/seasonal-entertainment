@@ -26,7 +26,12 @@ test('the manifest is linked and served with its icons', async ({ page, request 
   }
 });
 
-test('the service worker registers for the whole site', async ({ page, request }) => {
+// Playwright's WebKit runs with service workers blocked (playwright.config.js), so the worker
+// and the push switch it enables cannot be checked there.
+const NO_WORKER = 'service workers are blocked in the WebKit projects';
+
+test('the service worker registers for the whole site', async ({ page, request, browserName }) => {
+  test.skip(browserName === 'webkit', NO_WORKER);
   await page.goto('/');
   const registered = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready;
@@ -38,7 +43,12 @@ test('the service worker registers for the whole site', async ({ page, request }
   expect((await request.get('/sw.js')).headers()['cache-control']).not.toContain('immutable');
 });
 
-test('a member has "When a call starts"; a guest does not reach it', async ({ browser, page }) => {
+test('a member has "When a call starts"; a guest does not reach it', async ({
+  browser,
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', NO_WORKER);
   const { page: member } = await memberPage(browser, 'pushmember');
   await member.goto('/account#notifications');
   const toggle = member.getByRole('switch', { name: /When a call starts/ });

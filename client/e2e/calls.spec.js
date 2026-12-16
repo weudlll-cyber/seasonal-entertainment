@@ -16,18 +16,11 @@ import { ADMIN_STATE } from './adminState.js';
 import { openCall } from './callPage.js';
 import { memberPage } from './members.js';
 import { CALLS_PORT } from './ports.js';
+import { fakeMedia, needsFakeScreen } from './fakeMedia.js';
 
 // Fake devices, no permission prompts, and the whole (fake) screen picked for a share.
-test.use({
-  launchOptions: {
-    args: [
-      '--use-fake-ui-for-media-stream',
-      '--use-fake-device-for-media-stream',
-      '--auto-select-desktop-capture-source=Entire screen',
-      '--autoplay-policy=no-user-gesture-required',
-    ],
-  },
-});
+test.use(fakeMedia('--auto-select-desktop-capture-source=Entire screen'));
+needsFakeScreen(test);
 
 // What the call server itself says about who may publish (development key pair).
 const callServer = new RoomServiceClient(`http://127.0.0.1:${CALLS_PORT}`, 'devkey', 'secret');

@@ -15,18 +15,13 @@ import { expect, request as newRequest, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
 import { openCall } from './callPage.js';
 import { memberPage } from './members.js';
+import { fakeMedia, needsFakeMedia } from './fakeMedia.js';
 
+// Real scrollbars, as on Windows: Playwright's headless Chrome hides them by default.
 test.use({
-  launchOptions: {
-    // Real scrollbars, as on Windows: Playwright's headless Chrome hides them by default.
-    ignoreDefaultArgs: ['--hide-scrollbars'],
-    args: [
-      '--use-fake-ui-for-media-stream',
-      '--use-fake-device-for-media-stream',
-      '--autoplay-policy=no-user-gesture-required',
-    ],
-  },
+  launchOptions: { ...fakeMedia().launchOptions, ignoreDefaultArgs: ['--hide-scrollbars'] },
 });
+needsFakeMedia(test);
 
 const SIZES = [
   [1280, 720],

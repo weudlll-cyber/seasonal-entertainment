@@ -18,20 +18,20 @@ const SERVER = `http://127.0.0.1:${SERVER_PORT}`;
 test('a page of this site frames the chat; other pages cannot be framed', async ({ page }) => {
   await page.goto('/events');
   const chat = await frameOf(page, '/embed/chat?room=general&theme=dark');
-  expect(refused(chat)).toBe(false);
+  expect(await refused(chat)).toBe(false);
   await expect(chat.getByRole('region', { name: 'Chat: General' })).toBeVisible();
   await expect(chat.getByRole('banner')).toHaveCount(0);
   await expect(chat.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   const events = await frameOf(page, '/events');
-  expect(refused(events)).toBe(true);
+  expect(await refused(events)).toBe(true);
 });
 
 test('a page on another origin cannot frame the chat', async ({ page }) => {
   // The dev server's port is another origin than the site's.
   await page.goto(`${DEV_PROXY_URL}/events`);
   const chat = await frameOf(page, `${SERVER}/embed/chat?room=general`);
-  expect(refused(chat)).toBe(true);
+  expect(await refused(chat)).toBe(true);
 });
 
 test.describe('through the Vite dev server', () => {

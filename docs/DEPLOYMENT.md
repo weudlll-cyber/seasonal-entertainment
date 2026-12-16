@@ -1333,7 +1333,7 @@ Four more workflows run nightly on `master` since 2026-12-15, all by hand too (`
 
 | Workflow      | UTC   | What                                                                                                                                     |
 | ------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `browser.yml` | 03:11 | The whole browser suite in Chromium, the one browser the site supports; red when a test fails                                            |
+| `browser.yml` | 03:11 | The whole browser suite in Chromium, Firefox, WebKit and an iPhone in WebKit (one job each); red when a test fails                       |
 | `knip.yml`    | 03:37 | Unused files, exports and dependencies (`knip.json`), report only                                                                        |
 | `static.yml`  | 04:41 | zizmor, actionlint, jscpd, Semgrep, dependency-cruiser (`.dependency-cruiser.cjs`), report only                                          |
 | `sweep.yml`   | 05:13 | The layout sweep: the picture run on made-up data at the three windows; red for a screen not taken or a NEW finding; pictures kept 1 day |

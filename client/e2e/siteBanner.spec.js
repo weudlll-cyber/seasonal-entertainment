@@ -18,6 +18,9 @@ const TEXT = 'A message from the admins';
 
 // The page's session answer, with the banner on in `style`.
 async function withBanner(page, style) {
+  // The earlier answer goes first: two stacked routes make WebKit hand the second one's fetch
+  // back to the first.
+  await page.unroute('**/api/auth/session');
   await page.route('**/api/auth/session', async (route) => {
     const answer = await (await route.fetch()).json();
     const settings = {

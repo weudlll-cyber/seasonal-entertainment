@@ -352,6 +352,7 @@ for (const [width, height] of FROM_600) {
   for (const state of ['filled', 'fullest', 'signed out']) {
     test(`${width} x ${height}: the ${state} home, nothing cut or under the chat button`, async ({
       page,
+      browserName,
     }) => {
       await page.setViewportSize({ width, height });
       if (state === 'signed out') await page.context().clearCookies();
@@ -365,10 +366,13 @@ for (const [width, height] of FROM_600) {
       expect(await homeState(page)).toEqual(state === 'fullest' ? HOME_TALLEST : HOME_OK);
       // The column keeps its scrollbar's room, so a bar can show that it scrolls and its
       // coming or going changes no width (Layout.css).
-      const room = await page
-        .locator('.shell__main')
-        .evaluate((main) => main.offsetWidth - main.clientWidth);
-      expect(room).toBeGreaterThan(0);
+      // Firefox and WebKit draw overlay scrollbars that take no room: nothing to measure there.
+      if (browserName === 'chromium') {
+        const room = await page
+          .locator('.shell__main')
+          .evaluate((main) => main.offsetWidth - main.clientWidth);
+        expect(room).toBeGreaterThan(0);
+      }
     });
   }
 }

@@ -97,11 +97,14 @@ const serverEnv = {
 // WebKit (Safari, also on an iPhone). A change is checked in Chromium alone (the default);
 // the nightly browser suite (.github/workflows/browser.yml) runs the whole suite in each, one
 // SE_E2E_BROWSERS value per job. "all" runs every project, a comma list picks some.
+// WebKit runs with service workers blocked: Playwright's WebKit freezes or reloads pages that a
+// service worker controls (found 2026-12-16: registration then hangs on /account), which no
+// site code causes. The site's worker only handles web push, so push.spec.js skips WebKit.
 const PROJECTS = [
   { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
   { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-  { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-  { name: 'webkit-mobile', use: { ...devices['iPhone 15'] } },
+  { name: 'webkit', use: { ...devices['Desktop Safari'], serviceWorkers: 'block' } },
+  { name: 'webkit-mobile', use: { ...devices['iPhone 15'], serviceWorkers: 'block' } },
 ];
 const WANTED = process.env.SE_E2E_BROWSERS ?? 'chromium';
 

@@ -16,17 +16,10 @@ import { expect, request as newRequest, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
 import { openCall } from './callPage.js';
 import { memberPage } from './members.js';
+import { fakeMedia, needsFakeScreen } from './fakeMedia.js';
 
-test.use({
-  launchOptions: {
-    args: [
-      '--use-fake-ui-for-media-stream',
-      '--use-fake-device-for-media-stream',
-      '--auto-select-desktop-capture-source=Entire screen',
-      '--autoplay-policy=no-user-gesture-required',
-    ],
-  },
-});
+test.use(fakeMedia('--auto-select-desktop-capture-source=Entire screen'));
+needsFakeScreen(test);
 
 // The drawn picture of a video with object-fit contain, and the boxes around it.
 const measure = (page) =>

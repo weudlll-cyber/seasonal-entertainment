@@ -16,6 +16,7 @@ import { ADMIN_STATE } from './adminState.js';
 import { openCall } from './callPage.js';
 import { frameView, messages, participant } from './embeddedCall.js';
 import { memberPage } from './members.js';
+import { needsFakeMedia } from './fakeMedia.js';
 
 // As callEmbed.spec.js: the fake media UI lets Chrome offer its real local addresses, which
 // the run's local LiveKit needs.
@@ -24,6 +25,7 @@ test.use({
     args: ['--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'],
   },
 });
+needsFakeMedia(test);
 
 const NOTE = "You're in this call in another tab or on another device. The call plays there.";
 
