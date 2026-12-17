@@ -148,7 +148,7 @@ case "$check" in
     pass "marker written into the site's data"
     ;;
   marker)
-    [[ "$(docker run --rm -v seasonal-site_site-data:/data alpine:3.22 cat /data/installer-test-marker 2>/dev/null)" == kept ]] ||
+    [[ "$(docker run --rm -v seasonal-site_site-data:/data "${SE_IMAGE_REGISTRY:-docker.io}/library/alpine:3.22" cat /data/installer-test-marker 2>/dev/null)" == kept ]] ||
       fail marker "the site's data lost the marker"
     pass "the site's data is intact (marker kept)"
     ;;

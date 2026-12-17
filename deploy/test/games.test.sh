@@ -250,7 +250,7 @@ if command -v docker >/dev/null && docker info >/dev/null 2>&1; then
   got="$(MSYS_NO_PATHCONV=1 docker run --rm -e PATHS="$paths" -e BASE=http://127.0.0.1:8080 \
     -e HSTS_PATHS="$hsts_paths" -e HSTS_HOST=127.0.0.1 \
     -v "$(host_path "$conf/nginx.conf"):/etc/nginx/nginx.conf:ro" \
-    -v "$(host_path "$conf/routes"):/etc/seasonal/routes:ro" nginx:1.27.5-alpine \
+    -v "$(host_path "$conf/routes"):/etc/seasonal/routes:ro" "${SE_IMAGE_REGISTRY:-docker.io}/library/nginx:1.27.5-alpine" \
     sh -c "nginx -t 2>&1 | tail -1 && nginx && $probe && echo --hsts && $hsts_probe")"
   got_hsts="${got#*--hsts$'\n'}"
   got="${got%%$'\n'--hsts*}"
@@ -269,7 +269,8 @@ if command -v docker >/dev/null && docker info >/dev/null 2>&1; then
 
   # The site's own Caddy (its pinned image): every feed 404, the rest goes to the site (absent
   # here: 502).
-  image="$(sed -n 's/^ *image: \(caddy:[^ ]*\).*/\1/p' "$DEPLOY/site/docker-compose.yml" | head -1)"
+  # shellcheck disable=SC2016 # sed matches the compose file's own ${...}, unexpanded
+  image="${SE_IMAGE_REGISTRY:-docker.io}/$(sed -n 's/^ *image: \${SE_IMAGE_REGISTRY:-docker\.io}\/\(library\/caddy:[^ ]*\).*/\1/p' "$DEPLOY/site/docker-compose.yml" | head -1)"
   got="$(MSYS_NO_PATHCONV=1 docker run --rm -e PATHS="$paths" -e BASE=http://localhost:8080 \
     -e SITE_DOMAIN=http://localhost:8080 -e ACME_EMAIL=ops@site.example -v "$(host_path "$DEPLOY/site/Caddyfile"):/etc/caddy/Caddyfile:ro" \
     "$image" sh -c "caddy start --config /etc/caddy/Caddyfile >/dev/null 2>&1 && sleep 1 && $probe")"

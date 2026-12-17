@@ -27,7 +27,7 @@ own names in their place.
   Caddy mode on every address, because the site's Caddy container reaches it over the Docker
   bridge, so there the firewall alone keeps it closed.
 - Ports 80 and 443 either free, or held by nginx (see "The two modes").
-- Outgoing internet: Docker's and Ubuntu's package repositories, Docker Hub, the npm registry
+- Outgoing internet: Docker's and Ubuntu's package repositories, mirror.gcr.io (Google's mirror of Docker Hub), the npm registry
   (the image is built on the server) and Let's Encrypt.
 
 ## The one command
@@ -767,6 +767,14 @@ Nothing reaches the server by itself: every update PR needs the owner's approval
 - **Weekly**: one PR, "minor and patch updates", gathers every non-major update, digest and pin
   of the week; a new version waits 3 days first. A major update comes as its own PR.
 - **Security fixes** come at once, labelled `security`, without the wait.
+- **Where images come from** (decided 2026-12-16): a server pulls from Docker Hub. The Docker
+  Hub images are written as `${SE_IMAGE_REGISTRY:-docker.io}/...` in the compose and script files
+  (`SE_IMAGE_REGISTRY` is also the Dockerfile's build arg). Only the GitHub workflows set it, to
+  Google's mirror `mirror.gcr.io` (same tags and digests, no account), because Docker Hub's
+  anonymous pull limit is counted per address and GitHub's runners share theirs.
+  `registryAliases` in `renovate.json` makes Renovate read these names and look versions up on
+  Docker Hub. `deploy/test/renovate.test.sh` fails on an image that names neither a registry nor
+  the variable.
 - **What it covers**: the npm dependencies (pinned to exact versions), the GitHub Actions
   (pinned to commit SHAs), the images in `deploy/` (the Dockerfile's `NODE_IMAGE`, the compose
   files' LiveKit, egress, Redis and Caddy, by tag and digest), the CI's scanner images and

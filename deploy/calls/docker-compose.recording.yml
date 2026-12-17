@@ -24,7 +24,7 @@ services:
       REDIS_HOST: 127.0.0.1:6379
 
   redis:
-    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    image: ${SE_IMAGE_REGISTRY:-docker.io}/library/redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     restart: unless-stopped
     network_mode: host
     # Only this machine: nothing outside talks to Redis.
@@ -44,7 +44,7 @@ services:
   #     5.1-7.6 s
   # One headless run (about 5 s, once per "up"); no network, no rights beyond the image's user.
   egress-cache:
-    image: livekit/egress:v1.15.0@sha256:ac244a40268ce1dd1510fbff6eb529609ec68aceff1602343f79be8ca08c355b
+    image: ${SE_IMAGE_REGISTRY:-docker.io}/livekit/egress:v1.15.0@sha256:ac244a40268ce1dd1510fbff6eb529609ec68aceff1602343f79be8ca08c355b
     network_mode: none
     restart: 'no'
     entrypoint:
@@ -60,7 +60,7 @@ services:
       - egress-cache:/home/egress/.cache
 
   egress:
-    image: livekit/egress:v1.15.0@sha256:ac244a40268ce1dd1510fbff6eb529609ec68aceff1602343f79be8ca08c355b
+    image: ${SE_IMAGE_REGISTRY:-docker.io}/livekit/egress:v1.15.0@sha256:ac244a40268ce1dd1510fbff6eb529609ec68aceff1602343f79be8ca08c355b
     restart: unless-stopped
     network_mode: host
     # Chrome inside records the room's layout; it needs this to run its sandbox.

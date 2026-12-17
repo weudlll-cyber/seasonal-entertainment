@@ -47,7 +47,7 @@ NET=seasonal-install-test
 SERVER=seasonal-install-test-server
 SERVER_IMAGE=seasonal-install-test-server
 PEBBLE_IMAGE=ghcr.io/letsencrypt/pebble:2.7.0
-DNS_IMAGE=coredns/coredns:1.11.3
+DNS_IMAGE="${SE_IMAGE_REGISTRY:-docker.io}/coredns/coredns:1.11.3"
 REMOTE=/opt/seasonal-entertainment
 RESULTS="${RESULTS:-$(mktemp)}"
 # Only for this test's admin account inside the throwaway server.
@@ -82,8 +82,8 @@ trap cleanup EXIT
 infrastructure() {
   pull_once "$PEBBLE_IMAGE"
   pull_once "$DNS_IMAGE"
-  pull_once ubuntu:24.04
-  pull_once ubuntu:22.04
+  pull_once "${SE_IMAGE_REGISTRY:-docker.io}/library/ubuntu:24.04"
+  pull_once "${SE_IMAGE_REGISTRY:-docker.io}/library/ubuntu:22.04"
   docker network create --label "$LABEL" --subnet 10.77.0.0/24 "$NET" >/dev/null
   docker run -d --name seasonal-install-test-dns --label "$LABEL" --network "$NET" --ip 10.77.0.53 \
     -v "$(host_path "$HERE/Corefile"):/etc/coredns/Corefile:ro" "$DNS_IMAGE" -conf /etc/coredns/Corefile >/dev/null
@@ -96,7 +96,7 @@ infrastructure() {
 
 start_server() {
   local ubuntu="$1" tries=60 state
-  docker build -q --label "$LABEL" --build-arg "UBUNTU=$ubuntu" -t "$SERVER_IMAGE:$ubuntu" \
+  docker build -q --label "$LABEL" --build-arg "UBUNTU=$ubuntu" --build-arg "SE_IMAGE_REGISTRY=${SE_IMAGE_REGISTRY:-docker.io}" -t "$SERVER_IMAGE:$ubuntu" \
     -f "$(host_path "$HERE/server.Dockerfile")" "$(host_path "$HERE")" >/dev/null
   # Docker inside needs real file systems for its images (overlay on overlay does not work).
   docker run -d --name "$SERVER" --hostname server --label "$LABEL" --privileged --cgroupns private \

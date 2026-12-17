@@ -13,7 +13,8 @@
 #              answered empty when asked; TEST_COINGECKO=ask requires the question (a first
 #              answer), TEST_COINGECKO=never forbids it (an empty answer is remembered). The
 #              event bot's admin page question likewise: answered empty, required or forbidden
-#              by TEST_BOT_ADMIN (ask|never|any). Exits with the installer's own exit code (1
+#              by TEST_BOT_ADMIN (ask|never|any). The games, price bot admin page and outage
+#              e-mail questions are answered with their default, none. Exits with the installer's own exit code (1
 #              when a mistake was not answered by a new question, or the CoinGecko or bot admin
 #              question was missing or came again).
 #              Usage: run-installer.exp <installer> [options]
@@ -60,6 +61,11 @@ expect {
   "Discord login: the application's client id" { send -- "\r"; exp_continue }
   # nginx mode, until answered once: none (the scenario configures the bot by answers file).
   "The event bot's admin page to embed" { set bot_admin_asked 1; send -- "\r"; exp_continue }
+  # The embedded games (default: no), the price bot's admin page and the outage e-mails (empty:
+  # none). A question this script does not answer hangs a run on a terminal (2026-12-17).
+  "be embedded at /games/" { send -- "\r"; exp_continue }
+  "The price bot's admin page to embed" { send -- "\r"; exp_continue }
+  "SMTP server for outage e-mails" { send -- "\r"; exp_continue }
   "at least 10 characters long" { set told_short 1; exp_continue }
   "passwords differ" { set told_differ 1; exp_continue }
   timeout { puts "\[test\] the installer took longer than an hour"; exit 1 }

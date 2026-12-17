@@ -15,7 +15,7 @@ name: seasonal-calls
 
 services:
   livekit:
-    image: livekit/livekit-server:v1.14.0@sha256:b0d5e14b41154c43a4b0128f58f82be2aa2ed1eaddbc4bb9aec2913b4fc23df2
+    image: ${SE_IMAGE_REGISTRY:-docker.io}/livekit/livekit-server:v1.14.0@sha256:b0d5e14b41154c43a4b0128f58f82be2aa2ed1eaddbc4bb9aec2913b4fc23df2
     # The signalling port 7880 (HTTP and WebSocket) on LIVEKIT_BIND only: 127.0.0.1 unless the
     # installer's .env says otherwise (Caddy mode on the site's VPS: its Caddy container comes in
     # over the Docker bridge). The ICE/TCP, TURN and UDP media ports are not affected by it.
@@ -43,7 +43,7 @@ services:
   # Only on a VPS of its own (profile "proxy"): HTTPS for the calls domain, wss to LiveKit.
   caddy:
     profiles: [proxy]
-    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    image: ${SE_IMAGE_REGISTRY:-docker.io}/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped
     network_mode: host
     environment:

@@ -25,7 +25,7 @@ set -Euo pipefail
 CALLS_DIR="${SE_LOADTEST_CALLS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 SITE_DIR="${SE_LOADTEST_SITE_DIR:-$CALLS_DIR/../site}"
 # livekit-cli 2.19.3 (lk version), by digest only.
-CLI_IMAGE='livekit/livekit-cli@sha256:cb460d18fb001c81fb3b6c9bf8fee487e64fb64124f3495086823ac5cd0b7a81'
+CLI_IMAGE="${SE_IMAGE_REGISTRY:-docker.io}/livekit/livekit-cli@sha256:cb460d18fb001c81fb3b6c9bf8fee487e64fb64124f3495086823ac5cd0b7a81"
 URL='ws://127.0.0.1:7880'
 SUBSCRIBERS=(25 50 100)
 VIDEO_PUBLISHERS=3
