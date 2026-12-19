@@ -38,8 +38,8 @@ const homeState = (page) =>
   page.evaluate(() => {
     const main = document.querySelector('main');
     const boxes = [...document.querySelectorAll('.home__grid > *')];
-    // What a visitor sees: not the faint logo part, nor an entry hidden because it does not
-    // fit whole (useWholeItems.js).
+    // What a visitor sees: not the faint logo part, nor an entry the kit's useWholeItems hid
+    // because it does not fit whole (display: none: it has no box).
     const seen = (box) =>
       [...box.querySelectorAll('*')].filter(
         (el) =>

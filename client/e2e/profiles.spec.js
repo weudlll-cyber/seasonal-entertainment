@@ -65,7 +65,9 @@ test('a profile: written on the account page, reached from chat, a message from 
   await two.getByRole('button', { name: 'Send message' }).click();
   await expect(two.getByRole('list', { name: 'Private messages with profileone' })).toBeVisible();
 
-  // The member search leads there too.
+  // The member search leads there too. Once the profile page has settled: Firefox aborts a goto
+  // that cuts into the page's own loading (as callDelete.spec.js found).
+  await two.waitForLoadState('networkidle');
   await two.goto('/chat');
   await two.getByRole('tab', { name: 'Direct' }).click();
   await two.getByRole('combobox', { name: 'Find a member' }).fill('profileo');

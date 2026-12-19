@@ -42,12 +42,11 @@ const ALLOWED_OUTSIDE = new Set([
   // A member's profile address and opening it from a name (docs/AUTH.md, "Member profiles";
   // imports nothing).
   path.join(srcDir, 'profiles', 'profilePath.js'),
-  // The sender's player figure, drawn only by the kit (AuthorFigure.jsx; decided 2026-12-07).
+  // The sender's player figure, drawn only by the kit (AuthorFigure.jsx; decided 2026-12-07), and
+  // the strip's messages that fit whole, counted by the kit (LowMessageList.jsx).
   '@seasonal/kit/react',
-  // A name that may wrap at "_", "." or "-", and the count of list entries that fit whole (both
-  // import only React; decided 2026-12-13).
+  // A name that may wrap at "_", "." or "-" (imports only React; decided 2026-12-13).
   path.join(srcDir, 'components', 'Breakable.jsx'),
-  path.join(srcDir, 'components', 'useWholeItems.js'),
 ]);
 
 const importsOf = (file) =>

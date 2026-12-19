@@ -8,13 +8,13 @@
 //              at its top right, as "All events" in Up next: one class, one line), "Up next" (the
 //              event bot's occurrences and the site's calls, merged by LandingPage.jsx; a call
 //              with the calls quarter, linking to its page; only the entries that fit whole,
-//              useWholeItems.js), the four season price tiles (price bot, docs/BOTS.md) and the
+//              the kit's useWholeItems), the four season price tiles (price bot, docs/BOTS.md) and the
 //              link to the fair prices and charts (with the notice "Information only — not
 //              financial advice."); the faint logo part (Wash) the boxes share. Community and Next call have files of their own (CommunityCard.jsx,
 //              NextCallCard.jsx). Each box but the tiles carries a faint part of the logo.
 // ============================================================
 
-import { useRef } from 'react';
+import { useWholeItems } from '@seasonal/kit/react';
 import { Link } from 'react-router';
 import { GAME_STATUS_LABELS } from '@seasonal-entertainment/shared/gameRules.js';
 import { formatWhen } from '../app/dates.js';
@@ -27,7 +27,6 @@ import OpenComingSoon from '../games/OpenComingSoon.jsx';
 import { JoinLink, OpenRoundLine } from '../games/OpenRoundHint.jsx';
 import { formatChange, formatUsd, TOKENS } from '../prices/priceFormat.js';
 import './priceTiles.css';
-import { useWholeItems } from '../components/useWholeItems.js';
 
 // A box's faint logo part: decoration behind its content; lazy, as on a phone most boxes start
 // below the fold.
@@ -160,10 +159,9 @@ export function FeaturedGameCard({ games, timeZone }) {
 // next: { connected | failed, next: the bot's occurrences and the site's calls (withCalls),
 // soonest first }; null while loading.
 export function UpNextCard({ next, timeZone }) {
-  const list = useRef(null);
   const entries = next?.next ?? [];
-  // Only whole entries: one that does not fit the box's height is hidden, never shown cut.
-  const whole = useWholeItems(list, entries.length);
+  // Only whole entries: the kit hides one that does not fit the box's height, never shows it cut.
+  const wholeItems = useWholeItems();
   return (
     <section className="card home__card home__upnext" aria-label="Up next">
       <Wash src={QUARTERS.events} />
@@ -178,22 +176,12 @@ export function UpNextCard({ next, timeZone }) {
       {next?.connected && next.next.length === 0 && (
         <p className="home__text">No events in the next seven days.</p>
       )}
-      <ul className="home__events" ref={list}>
-        {entries.map((entry, index) =>
+      <ul className="home__events" ref={wholeItems}>
+        {entries.map((entry) =>
           entry.call ? (
-            <CallEntry
-              key={`call-${entry.id}`}
-              entry={entry}
-              timeZone={timeZone}
-              cut={index >= whole}
-            />
+            <CallEntry key={`call-${entry.id}`} entry={entry} timeZone={timeZone} />
           ) : (
-            <BotEntry
-              key={`${entry.id}-${entry.start}`}
-              entry={entry}
-              timeZone={timeZone}
-              cut={index >= whole}
-            />
+            <BotEntry key={`${entry.id}-${entry.start}`} entry={entry} timeZone={timeZone} />
           )
         )}
       </ul>
@@ -201,15 +189,11 @@ export function UpNextCard({ next, timeZone }) {
   );
 }
 
-// An entry that does not fit the box (cut): kept in the layout for measuring, but invisible
-// and out of reach of focus and screen readers.
-const cutProps = (cut) => (cut ? { className: 'home__item--cut', inert: true } : {});
-
 // A bot event; with a call linked to it (listen), "Listen on this site" and, while that call
 // is live, "Live now" instead of the date.
-function BotEntry({ entry: { name, start, image, listen }, timeZone, cut }) {
+function BotEntry({ entry: { name, start, image, listen }, timeZone }) {
   return (
-    <li {...cutProps(cut)}>
+    <li>
       {/* The event's own image when it has one, else a dot in a season colour. */}
       {image ? (
         <img className="home__event-image" src={image} alt={name} loading="lazy" />
@@ -232,9 +216,9 @@ function BotEntry({ entry: { name, start, image, listen }, timeZone, cut }) {
 }
 
 // A site call: the calls quarter as its picture, its title leading to its page.
-function CallEntry({ entry: { id, name, start, live, teamOnly }, timeZone, cut }) {
+function CallEntry({ entry: { id, name, start, live, teamOnly }, timeZone }) {
   return (
-    <li {...cutProps(cut)}>
+    <li>
       <img className="home__event-image" src={QUARTERS.calls} alt="" loading="lazy" />
       {/* At most two lines, so a long title never takes the whole box; the whole title stays
           the link's text and is its tooltip. */}

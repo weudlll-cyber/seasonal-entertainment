@@ -11,7 +11,9 @@
 //              that could be a fault (candidates.mjs) is compared with the previous run of the
 //              branch (findings.mjs): the run prints NEW / GONE / STAYED and fails on a NEW
 //              finding. Named arguments limit the run to screens containing one of them (the data
-//              is made afresh either way).
+//              is made afresh either way). As the review pictures (review.mjs, SE_PICTURES_REVIEW=1)
+//              the names are whole screen names, one that matches nothing is not taken, and there
+//              is no comparison and nothing written to the findings folder.
 // ============================================================
 
 import { execFileSync } from 'node:child_process';
@@ -36,7 +38,9 @@ const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
 // "+" marks a run of a tree with changes not yet committed.
 const dirty = git('status', '--porcelain', '--untracked-files=no') ? '+' : '';
 const commit = `${git('rev-parse', '--short', 'HEAD')}${dirty}`;
-const previous = readRun(DATA, branch);
+// The review pictures (review.mjs) are a scratch run: no previous run to compare with.
+const review = process.env.SE_PICTURES_REVIEW === '1';
+const previous = review ? null : readRun(DATA, branch);
 
 rmSync(OUTPUT, { recursive: true, force: true });
 mkdirSync(OUTPUT, { recursive: true });
@@ -163,7 +167,10 @@ async function capture(page, file, look) {
 }
 
 const only = process.argv.slice(2);
-const wanted = (name) => only.length === 0 || only.some((part) => name.includes(part));
+const matches = (name, part) => (review ? name === part : name.includes(part));
+const wanted = (name) => only.length === 0 || only.some((part) => matches(name, part));
+// The names a picture was taken for.
+const asked = new Set();
 const { desktop, phone } = embedViews(liveCall);
 
 // One screen's pictures in an open browser context.
@@ -199,6 +206,7 @@ async function shoot(own, window, state, screen) {
       await (element ?? page).screenshot({ path: `${file}.png` });
     } else await capture(page, file, look);
     // Only a screen that was taken counts in the comparison.
+    for (const part of only) if (matches(screen.name, part)) asked.add(part);
     run.scopes.push(scopeOf(where));
     run.findings.push(...found);
     // The site remembers an open drawer: the next screen starts with it closed.
@@ -268,9 +276,16 @@ await round(() => [{ name: 'home-messages-long', url: '/' }]);
 
 await stage.close();
 await browser.close();
+// A name that matched no screen in the chosen windows and states: nothing was taken for it.
+for (const part of only)
+  if (!asked.has(part)) problems.push(`${part}: no such screen in these windows`);
+for (const problem of problems) console.log(`[pictures] NOT TAKEN ${problem}`);
+if (review) {
+  console.log(`[pictures] review done: ${OUTPUT}`);
+  process.exit(problems.length ? 1 : 0);
+}
 const result = compare(previous, run);
 writeRun(DATA, branch, carryOver(previous, run));
 console.log(report(previous, result));
 console.log(`[pictures] done: ${OUTPUT}, ${result.new.length} new findings`);
-for (const problem of problems) console.log(`[pictures] NOT TAKEN ${problem}`);
 process.exit(problems.length || result.new.length ? 1 : 0);
