@@ -312,7 +312,7 @@ bar shows exactly where the home cannot fit, which says that it scrolls.
 - The **chat button** has room of its own (`Layout.css`): from 760px a strip at the window's
   right, the button at its foot; below, a place in the top bar.
 - **Community** shows only the messages that fit whole, the newest first to keep
-  (`components/useWholeItems.js`); they start at the top of their room, and a hidden older one takes none
+  (the kit's `useWholeItems`); they start at the top of their room, and a hidden older one takes none
   of it (2026-12-13). Below 600px, where the page scrolls, the featured game's round line and
   the community messages show in full.
 - The **call page's title** takes at most two lines, so a long one leaves the speakers their room
@@ -353,8 +353,8 @@ minimum window:
   with auto margins, which are 0 when it does not fit (nothing cut; 2026-11-04).
   Where even the content does not fit (below about 1024 x 600), the main column scrolls; the rows
   keep their proportions above that.
-- **"Up next" shows only whole entries** (`useWholeItems.js`): an entry that does not fit is
-  hidden and out of reach (`inert`), never shown cut. The list does not make its row taller.
+- **"Up next" shows only whole entries** (the kit's `useWholeItems`): an entry that does not fit is
+  hidden (`display: none`, so out of reach), never shown cut. The list does not make its row taller.
 - **The price never runs under the season mark**: the mark has a column of its own, and the
   price's size is the text column's width shared by its characters (container units on the
   tile, its length from `PriceTiles`), so every price fits beside the mark, whatever its digits.

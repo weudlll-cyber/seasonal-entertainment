@@ -45,11 +45,6 @@
   list-style: none;
 }
 
-/* An entry that does not fit whole (useWholeItems.js): hidden, never shown cut. */
-.home__item--cut {
-  visibility: hidden;
-}
-
 .home__events li {
   display: grid;
   grid-template-columns: 2.5rem 1fr;

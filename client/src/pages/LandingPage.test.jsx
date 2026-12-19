@@ -10,8 +10,8 @@
 //              Calls page's answer, never an ended call; each linking to its page, a live one
 //              "Live now"), the Next call box only with a live or planned call, the four season
 //              tiles in calendar order with their marks (each price carrying its length, which
-//              sizes it beside the mark), only whole entries in "Up next" (one that would be cut
-//              is hidden and inert), and the Community box leading to the chat. Prices
+//              sizes it beside the mark), only whole entries in "Up next" (the kit's
+//              useWholeItems hides one that would be cut), and the Community box leading to the chat. Prices
 //              themselves: prices.test.jsx.
 // ============================================================
 
@@ -21,7 +21,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SessionProvider, SIGNED_IN_KEY } from '../session/SessionContext.jsx';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import LandingPage from './LandingPage.jsx';
-import { wholeCountFromEnd, wholeItemCount } from '../components/useWholeItems.js';
 
 const game = (overrides) => ({
   id: 1,
@@ -234,7 +233,8 @@ describe('home', () => {
 });
 
 describe('home: only whole entries in Up next', () => {
-  // The layout jsdom lacks: the list ends at 100px, the entries at 80px and 140px.
+  // The layout jsdom lacks: the list is 100px high, the entries end at 80px and 140px. The kit's
+  // useWholeItems measures the list's clientHeight and the entries' boxes.
   beforeEach(() => {
     vi.stubGlobal(
       'ResizeObserver',
@@ -243,10 +243,12 @@ describe('home: only whole entries in Up next', () => {
         disconnect() {}
       }
     );
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(100);
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function box() {
-      if (this.classList.contains('home__events')) return { bottom: 100 };
+      if (this.classList.contains('home__events')) return { top: 0, bottom: 100 };
       const index = [...(this.parentElement?.children ?? [])].indexOf(this);
-      return { bottom: this.tagName === 'LI' ? [80, 140][index] : 0 };
+      const bottom = this.tagName === 'LI' ? [80, 140][index] : 0;
+      return { top: bottom - 40, bottom };
     });
   });
   afterEach(() => {
@@ -265,27 +267,8 @@ describe('home: only whole entries in Up next', () => {
       'listitem',
       { hidden: true }
     );
-    await vi.waitFor(() => expect(items[1]).toHaveClass('home__item--cut'));
-    expect(items[1]).toHaveAttribute('inert');
-    expect(items[0]).not.toHaveClass('home__item--cut');
-    expect(items[0]).not.toHaveAttribute('inert');
-  });
-});
-
-describe('wholeItemCount', () => {
-  it('counts the leading items that end inside the list', () => {
-    expect(wholeItemCount(100, [40, 80, 120])).toBe(2);
-    expect(wholeItemCount(100, [40, 100.4])).toBe(2); // rounding, not a cut
-    expect(wholeItemCount(100, [120, 60])).toBe(0); // the first does not fit: none shown
-    expect(wholeItemCount(100, [])).toBe(0);
-  });
-
-  it('from the end: the trailing items whose heights and gaps fit', () => {
-    expect(wholeCountFromEnd(100, [40, 40, 40], 4)).toBe(2);
-    expect(wholeCountFromEnd(100, [10, 48, 48], 4)).toBe(2); // the gap to a third one counts too
-    expect(wholeCountFromEnd(88, [40, 40, 40], 8)).toBe(2); // exactly full
-    expect(wholeCountFromEnd(100, [20, 120], 4)).toBe(0); // the newest does not fit: none shown
-    expect(wholeCountFromEnd(100, [], 4)).toBe(0);
+    await vi.waitFor(() => expect(items[1]).not.toBeVisible());
+    expect(items[0]).toBeVisible();
   });
 });
 
