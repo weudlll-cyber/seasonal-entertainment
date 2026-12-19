@@ -13,6 +13,7 @@ Nothing waits.
 
 ### Needs the owner's decision
 
+- **Kit v0.66.6 adopted, `useWholeItems` from the kit** (`feat/kit-0.66.6-whole-items`, 2026-12-19; waits for the owner's look): the game strip's low chat list now flows from the top (a lone short list still sits on the composer); question: should Up next and Community get the kit's "and N more" line (`data-sk-more-line`)? The review-pictures command (HOW-TO-CHECK, "Review pictures for the kit") is built and proven. The branch moves to part two when merged.
 - **Kit finding: `Figure` requires `name` and `size`** (nightly type check, 2026-12-16; sent to the kit, decided 2026-12-16): closed by the kit's v0.64.4 (a decorative figure needs neither); the type check reads 0 errors on `feat/kit-0.66.6-whole-items` (6 before). It moves to part two with that branch.
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
   the site is live (only exact `https://` origins).

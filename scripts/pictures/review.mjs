@@ -53,8 +53,12 @@ for (const port of args.ports) {
 }
 
 if (args.kit) {
-  const { version, replaced } = useKit(args.kit, ROOT);
-  console.log(`[review-pictures] kit ${version} from ${args.kit} in ${replaced.length} place(s)`);
+  try {
+    const { version, replaced } = useKit(args.kit, ROOT);
+    console.log(`[review-pictures] kit ${version} from ${args.kit} in ${replaced.length} place(s)`);
+  } catch (error) {
+    fail(error.message);
+  }
 }
 
 const demoFolder = path.join(ROOT, 'data', `review-demo-${args.port}`);
