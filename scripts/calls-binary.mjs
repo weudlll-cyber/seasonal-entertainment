@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const LIVEKIT_VERSION = '1.14.0';
+const LIVEKIT_VERSION = '1.14.1';
 // From the release's checksums.txt (github.com/livekit/livekit/releases/tag/v1.14.0).
 const ARCHIVES = {
   'win32-x64': {
