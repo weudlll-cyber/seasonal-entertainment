@@ -59,7 +59,8 @@ function parts(message) {
 }
 
 // newest: the kit never hides an item marked data-sk-own (the viewer's own, in its words), which
-// is how the newest message stays even where the strip is lower than it.
+// is how the newest message stays even where the strip is lower than it. Temporary: remove the
+// mark when the kit has a "keep at least one" setting (docs/BACKLOG.md, the useWholeItems finding).
 function LowMessage({ message, mentionsMe, newest }) {
   const text = message.body || stands(message);
   return (

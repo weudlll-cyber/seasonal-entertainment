@@ -23,10 +23,12 @@ Nothing waits.
 - **3 moderate `npm audit` findings: `css-what`, `css-select`, `svgo`** — seen 2026-12-14.
   `svgo` is a development tool only (`npm run marks:build`, run by hand on the repository's own
   SVG files; not part of the site). No non-breaking fix exists: `svgo` 4.1.0, the newest release,
-  requires the flagged ranges, and npm's forced "fix" goes back to `svgo` 3. Decided 2026-12-14:
-  no change now; take the fix along when `svgo` releases one.
+  requires the flagged ranges, and npm's forced "fix" goes back to `svgo` 3.0.3, which pulls
+  `css-select` 5 and `css-what` 6 and is still flagged (dry run 2026-12-22: the same three findings
+  remain), so it fixes nothing. Decided 2026-12-14: no change now; take the fix along when
+  `svgo` releases one.
 
-- **Kit finding: `useWholeItems` in a box filled from its bottom** (the low chat of a game's strip, `feat/kit-0.66.6-whole-items`, 2026-12-19): the kit sees only what runs past the box's bottom edge, so a column that ends at the bottom (`justify-content: flex-end`) shows its top message cut. The strip's list therefore flows from the top now, and its first message takes the free room above it (`ChatLow.css`), which keeps the messages on the composer while they all fit; when the kit has to hide some, the leftover room is below them, not above. The newest message is marked `data-sk-own` so the kit never hides it, as before (the kit has no "keep at least one"). Both are for the kit: a box filled from its bottom, and a mark for the item that stays.
+- **Kit finding: `useWholeItems` in a box filled from its bottom** (the low chat of a game's strip, `feat/kit-0.66.6-whole-items`, 2026-12-19): the kit sees only what runs past the box's bottom edge, so a column that ends at the bottom (`justify-content: flex-end`) shows its top message cut. The strip's list therefore flows from the top now, and its first message takes the free room above it (`ChatLow.css`), which keeps the messages on the composer while they all fit; when the kit has to hide some, the leftover room is below them, not above. The newest message is marked `data-sk-own` so the kit never hides it, as before (the kit has no "keep at least one"); **temporary** (decided 2026-12-22): remove the mark in `LowMessageList.jsx` when the kit has a proper setting. Both are for the kit: a box filled from its bottom, and a mark for the item that stays.
 
 ### Waiting for the games
 
