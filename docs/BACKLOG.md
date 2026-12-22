@@ -13,8 +13,7 @@ Nothing waits.
 
 ### Needs the owner's decision
 
-- **Kit v0.66.6 adopted, `useWholeItems` from the kit** (`feat/kit-0.66.6-whole-items`, 2026-12-19; waits for the owner's look): the game strip's low chat list now flows from the top (a lone short list still sits on the composer); question: should Up next and Community get the kit's "and N more" line (`data-sk-more-line`)? The review-pictures command (HOW-TO-CHECK, "Review pictures for the kit") is built and proven. The branch moves to part two when merged.
-- **Kit finding: `Figure` requires `name` and `size`** (nightly type check, 2026-12-16; sent to the kit, decided 2026-12-16): closed by the kit's v0.64.4 (a decorative figure needs neither); the type check reads 0 errors on `feat/kit-0.66.6-whole-items` (6 before). It moves to part two with that branch.
+- **Up next and Community: the kit's "and N more" line** (`data-sk-more-line`): not added for now (decided 2026-12-22); the owner may still decide otherwise.
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
   the site is live (only exact `https://` origins).
 
@@ -155,6 +154,12 @@ Nothing waits.
   restore runs in the Linux container and is not affected; listed only.
 
 ## PART TWO — closed
+
+- **Kit v0.66.10, the kit's `useWholeItems`, review pictures** — on `feat/kit-0.66.6-whole-items` (PR #147, done 2026-12-22):
+  - The website's own `useWholeItems` (Up next, Community, the game strip's chat) is replaced by the kit's and deleted with its tests. The strip's low chat list flows from the top; the Firefox goto abort in `profiles.spec` is settled.
+  - Kit finding `Figure` requires `name` and `size`: closed by the kit's v0.64.4; the type check reads 0 errors (6 before).
+  - `npm run review-pictures` (HOW-TO-CHECK, "Review pictures for the kit"): named screens and windows, a local kit build, its own port, made-up data.
+  - `parse5` raised by `npm audit fix` (a new high advisory); the three moderate `svgo` findings stay (above).
 
 - **Every browser, the nightly findings read, the kit at v0.64.2** — on `feat/browsers-all` (decided and done 2026-12-16):
   - The site supports Chromium, Firefox, WebKit and an iPhone in WebKit; `browser.yml` runs the whole suite in each every night (`SE_E2E_BROWSERS`); a change is checked in Chromium. WebKit runs with service workers blocked (Playwright's WebKit freezes pages a worker controls); call specs need fake media (`client/e2e/fakeMedia.js`).
