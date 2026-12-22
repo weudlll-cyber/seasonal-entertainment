@@ -464,19 +464,64 @@ never pictured before.
 
 Each rule that lets a part shrink or grow, and where it stops. Look at these in the pictures.
 
-| Part                                               | Shrinks or grows | Stops at                                                                                          |
-| -------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------- |
-| Left menu (`SidebarCompact.css`)                   | labels give way  | 248px from 75rem of width; icons only (6rem) from 760px; under 760px a drawer                     |
-| Start page spacing (`LandingPage.css`, --home-*)   | with the window  | full from 1280 x 720; 6px / 6px / 4px, sides 12px, at 1024 x 600 and below; no text or control    |
-| Start page banner (`homeBanner.css`)               | with the window  | 96 to 160px high, never below its content                                                         |
-| Banner title and subtitle (`homeBanner.css`)       | with the window  | 2rem to 4.75rem, and 0.875rem to 1.875rem                                                         |
-| "Up next" and Community lists (`useWholeItems.js`) | with their box   | only whole entries; Community's list at least 3rem, one message of two lines                      |
-| Names and titles (`.two-lines`, `base.css`)        | with their place | two lines, then an ellipsis; the whole text stays the name and the tooltip                        |
-| Start page price (`priceTiles.css`)                | with the width   | 1.25 to 1.75rem                                                                                   |
-| Chat drawer (`ChatDrawer.css`)                     | with the window  | 400px wide, the full width under 760px; its list with "New messages" 8rem                         |
-| Chat page (`ChatPanelVariants.css`, `base.css`)    | with the window  | list with "New messages" 8rem, then the page scrolls. Room list 15 to 18rem                       |
-| Speaker grid (`stage.css`)                         | with the stage   | a tile 12rem wide, or half the stage where that is less; rows as high as their tiles, then scroll |
-| Embedded strip's composer (`ChatLow.css`)          | with the width   | 164 to 384px                                                                                      |
+| Part                                                | Shrinks or grows | Stops at                                                                                          |
+| --------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------- |
+| Left menu (`SidebarCompact.css`)                    | labels give way  | 248px from 75rem of width; icons only (6rem) from 760px; under 760px a drawer                     |
+| Start page spacing (`LandingPage.css`, --home-*)    | with the window  | full from 1280 x 720; 6px / 6px / 4px, sides 12px, at 1024 x 600 and below; no text or control    |
+| Start page banner (`homeBanner.css`)                | with the window  | 96 to 160px high, never below its content                                                         |
+| Banner title and subtitle (`homeBanner.css`)        | with the window  | 2rem to 4.75rem, and 0.875rem to 1.875rem                                                         |
+| "Up next" and Community lists (kit `useWholeItems`) | with their box   | only whole entries; Community's list at least 3rem, one message of two lines                      |
+| Names and titles (`.two-lines`, `base.css`)         | with their place | two lines, then an ellipsis; the whole text stays the name and the tooltip                        |
+| Start page price (`priceTiles.css`)                 | with the width   | 1.25 to 1.75rem                                                                                   |
+| Chat drawer (`ChatDrawer.css`)                      | with the window  | 400px wide, the full width under 760px; its list with "New messages" 8rem                         |
+| Chat page (`ChatPanelVariants.css`, `base.css`)     | with the window  | list with "New messages" 8rem, then the page scrolls. Room list 15 to 18rem                       |
+| Speaker grid (`stage.css`)                          | with the stage   | a tile 12rem wide, or half the stage where that is less; rows as high as their tiles, then scroll |
+| Embedded strip's composer (`ChatLow.css`)           | with the width   | 164 to 384px                                                                                      |
+
+## Review pictures for the kit
+
+Planner rules of 2026-12-18 for kit releases (they replace every earlier instruction for adopting a kit version).
+The website uses only a few kit parts (`Figure` and `useWholeItems`), so most releases need nothing here.
+
+**Rule A, kit adoption.** The kit checks each release in the website itself: it clones the website's working branch
+(below) into its own scratch folder, puts the new kit build in and takes the review pictures of the screens that use
+a changed kit part at the owner's three windows. It never writes to this repository. So adopting a release has no final
+test of its own: take the new version (the Renovate pull request, or bump it on the working branch with every workflow
+pin, "Move to a new kit version"), let CI run, go on. Test only where the website changes its own code (deleting an own
+solution a kit part now covers, or acting on a kit note): a small test of exactly that spot, then once at the end the
+three windows for that spot only. Other sizes and browsers stay the nightly runs' job.
+
+**Rule B, kit findings.** A kit finding names the screen (below), the window, the website's branch and commit, so the
+kit can reproduce it with the command below before it fixes anything. The website builds nothing around a kit fault.
+
+**The website's current working branch:** `feat/kit-0.66.6-whole-items`; with no open branch: `master`. Whenever the
+working branch changes, this line changes in the same commit.
+
+**The command** (in a fresh clone of that branch, after `npm ci`):
+
+    npm run review-pictures -- --kit <kit folder or npm-pack tarball> --screens <names|all> --windows <a,b,c> --out <folder> --port <port>
+
+- `--kit`: a folder with the kit's `package.json` and `dist` (a link into another checkout's `node_modules` is fine)
+  or a `.tgz` from `npm pack`; it replaces the installed `@seasonal/kit` in `node_modules` only
+  (`scripts/pictures/kitBuild.mjs`; no package.json, no lockfile). Left out, the installed kit is used.
+- `--screens`: names from `shoot.mjs` (`SCREENS`) and `embedViews.mjs`, comma separated and exact (`home`,
+  `home-chat-open`, `chat`, `polls`, `events`, `calls`, `embed-chat-strip`, `embed-chat-box` ...), or `all` (the default).
+- `--windows`: `a` 1280x630@1.5, `b` 1279x663@1.5, `c` 390x844@1.5 (default: all three).
+- `--out`: the folder for the pictures; it must be missing or empty. `--port`: the pages' port (1024 to 65535,
+  default 5381 with API 3801 and call server 7885; any other port takes it, port+1 and port+2). Never one of the dev
+  site's or the browser tests' ports (3800, 3810, 3811, 5380, 5390, 5391, 7880, 7890).
+- Touches: `data/review-demo-<port>/` (made-up bot data, deleted at the end). Never `.env` (the command refuses to run
+  where one exists: use a fresh clone) and never the development database. A port another program holds: it does
+  not start and never stops that program. No comparison with an earlier run (that is the picture run's job).
+  It prints the kit version and the list of pictures; exit 0 means every named picture was written, a name that
+  matches no screen is a failure (`no such screen in these windows`).
+- Built from the picture run: `demo.mjs` and `shoot.mjs` (their ports, folders and window set come from
+  `settings.mjs`, overridable by `SE_PICTURES_PORT`, `SE_PICTURES_DEMO`, `SE_PICTURES_OUT`, `SE_PICTURES_WINDOWS`,
+  `SE_PICTURES_REVIEW`), `reviewArgs.mjs` (the command line), `kitBuild.mjs` and `review.mjs`
+  (`server/test/reviewPictures.test.js`).
+- Takes: the demo site needs about 15 s, then each picture a few seconds.
+
+Verified: 2026-12-19 (a named screen in one window, in a fresh clone).
 
 ## The full checks
 

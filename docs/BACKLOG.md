@@ -13,7 +13,7 @@ Nothing waits.
 
 ### Needs the owner's decision
 
-- **Kit finding: `Figure` requires `name` and `size`** (nightly type check, 2026-12-16; sent to the kit, decided 2026-12-16): five callers draw a decorative figure without them; the website stays as it is until the kit makes both optional when `decorative` is set.
+- **Up next and Community: the kit's "and N more" line** (`data-sk-more-line`): not added for now (decided 2026-12-22); the owner may still decide otherwise.
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
   the site is live (only exact `https://` origins).
 
@@ -22,8 +22,12 @@ Nothing waits.
 - **3 moderate `npm audit` findings: `css-what`, `css-select`, `svgo`** — seen 2026-12-14.
   `svgo` is a development tool only (`npm run marks:build`, run by hand on the repository's own
   SVG files; not part of the site). No non-breaking fix exists: `svgo` 4.1.0, the newest release,
-  requires the flagged ranges, and npm's forced "fix" goes back to `svgo` 3. Decided 2026-12-14:
-  no change now; take the fix along when `svgo` releases one.
+  requires the flagged ranges, and npm's forced "fix" goes back to `svgo` 3.0.3, which pulls
+  `css-select` 5 and `css-what` 6 and is still flagged (dry run 2026-12-22: the same three findings
+  remain), so it fixes nothing. Decided 2026-12-14: no change now; take the fix along when
+  `svgo` releases one.
+
+- **Kit finding: `useWholeItems` in a box filled from its bottom** (the low chat of a game's strip, `feat/kit-0.66.6-whole-items`, 2026-12-19): the kit sees only what runs past the box's bottom edge, so a column that ends at the bottom (`justify-content: flex-end`) shows its top message cut. The strip's list therefore flows from the top now, and its first message takes the free room above it (`ChatLow.css`), which keeps the messages on the composer while they all fit; when the kit has to hide some, the leftover room is below them, not above. The newest message is marked `data-sk-own` so the kit never hides it, as before (the kit has no "keep at least one"); **temporary** (decided 2026-12-22): remove the mark in `LowMessageList.jsx` when the kit has a proper setting. Both are for the kit: a box filled from its bottom, and a mark for the item that stays.
 
 ### Waiting for the games
 
@@ -150,6 +154,12 @@ Nothing waits.
   restore runs in the Linux container and is not affected; listed only.
 
 ## PART TWO — closed
+
+- **Kit v0.66.10, the kit's `useWholeItems`, review pictures** — on `feat/kit-0.66.6-whole-items` (PR #147, done 2026-12-22):
+  - The website's own `useWholeItems` (Up next, Community, the game strip's chat) is replaced by the kit's and deleted with its tests. The strip's low chat list flows from the top; the Firefox goto abort in `profiles.spec` is settled.
+  - Kit finding `Figure` requires `name` and `size`: closed by the kit's v0.64.4; the type check reads 0 errors (6 before).
+  - `npm run review-pictures` (HOW-TO-CHECK, "Review pictures for the kit"): named screens and windows, a local kit build, its own port, made-up data.
+  - `parse5` raised by `npm audit fix` (a new high advisory); the three moderate `svgo` findings stay (above).
 
 - **Every browser, the nightly findings read, the kit at v0.64.2** — on `feat/browsers-all` (decided and done 2026-12-16):
   - The site supports Chromium, Firefox, WebKit and an iPhone in WebKit; `browser.yml` runs the whole suite in each every night (`SE_E2E_BROWSERS`); a change is checked in Chromium. WebKit runs with service workers blocked (Playwright's WebKit freezes pages a worker controls); call specs need fake media (`client/e2e/fakeMedia.js`).

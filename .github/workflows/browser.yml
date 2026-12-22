@@ -9,7 +9,7 @@
 #              check (ci.yml). A red run is a fault of the state or an obstacle, never a finding to
 #              leave. Kit tier 3 "Nightly" (HANDBOOK, "Check tiers", K106), run the website's way
 #              (npm, no kit workflow).
-# Source:      seasonal-kit HANDBOOK "Check tiers" (v0.64.2)
+# Source:      seasonal-kit HANDBOOK "Check tiers" (v0.66.10)
 name: browser suite
 
 on:

@@ -139,6 +139,10 @@ The rule of seasonal-kit DECISIONS K172 for the website (decided 2026-12-12). Ho
   `reports/pictures/`, their findings in `reports/pictures-data/`, demo data in
   `data/pictures-demo/`. Check that the ports are free before starting. A port another session
   holds: do not start, never stop that program, and say so in the report.
+- Review pictures for the kit (rules of 2026-12-18, decided 2026-12-19 for the website): one
+  command takes named screens at named windows with a local kit build, on its own port and with
+  made-up data, never `.env` or the development database; a kit finding names screen, window,
+  branch and commit. [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md), "Review pictures for the kit".
 - The website has no minimum text size (decided 2026-12-14: its approved layout stays).
 - Long sweeps run only at night, never as the daytime proof.
 - A docs-only change, or one that cannot alter a screen, needs no pictures; the report says why.

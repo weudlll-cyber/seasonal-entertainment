@@ -7,7 +7,7 @@
  *              stays green: no import cycle; a source file imports no test file; the client
  *              imports nothing from the server's folder and the server nothing from the
  *              client's (they share only the `shared` package).
- * Source:      seasonal-kit docs/templates/dependency-cruiser.cjs (v0.64.2), folders adapted
+ * Source:      seasonal-kit docs/templates/dependency-cruiser.cjs (v0.66.10), folders adapted
  */
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {

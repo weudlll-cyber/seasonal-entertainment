@@ -11,10 +11,11 @@
 //              Set to an empty value in .env, a bot stays off (its "not connected" state).
 // ============================================================
 
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { ENV_FILE } from '../server/src/config.js';
 import { FIXTURE_FILES } from './build-bot-fixtures.mjs';
+import { stopTree } from './stopTree.mjs';
 
 const isWindows = process.platform === 'win32';
 
@@ -33,21 +34,6 @@ for (const [key, file] of Object.entries(FIXTURE_FILES)) {
 const start = (command) => spawn(command, { stdio: 'inherit', shell: true, detached: !isWindows });
 
 const children = [start('npm run dev --workspace server'), start('npm run dev --workspace client')];
-
-// Killing only the shell would leave node/vite running and holding the ports, so the whole
-// process tree is stopped: taskkill /T on Windows, the process group elsewhere.
-function stopTree(child) {
-  if (child.exitCode !== null) return;
-  if (isWindows) {
-    spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
-  } else {
-    try {
-      process.kill(-child.pid, 'SIGTERM');
-    } catch {
-      // The group is already gone.
-    }
-  }
-}
 
 // If either side exits, take the other down too, so nothing is left half-running.
 function stopAll(code) {

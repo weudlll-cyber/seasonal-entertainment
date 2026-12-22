@@ -31,7 +31,8 @@
     "dev:bot-fixtures": "node scripts/build-bot-fixtures.mjs",
     "dev:calls": "node scripts/calls-dev.mjs",
     "steps:export": "node scripts/export-steps.mjs",
-    "dev:game-status": "node scripts/dev-game-status.mjs"
+    "dev:game-status": "node scripts/dev-game-status.mjs",
+    "review-pictures": "node scripts/pictures/review.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
