@@ -213,9 +213,8 @@ it.
    financial advice" to the Disclaimer, wrapping onto a line of its own; the phone menu shows
    the same footer). The current item
    is the solid pill (`--color-solid`, bold, `aria-current="page"`). Games, Events, Chat and
-   Calls end in a 10px dot in the colour of their quarter of the logo: Games Spring `#AFB84E`,
-   Events Summer `#E06E22`, Chat Autumn `#F9A825`, Calls Winter `#04AAF7` (`dot` in
-   `navigation.js`).
+   Calls end in a 10px dot in the colour of their quarter of the logo: Games Spring,
+   Events Summer, Chat Autumn, Calls Winter (`dot` in `navigation.js`).
 2. **Main column**: a column (2026-10-23): first the banners — the **sign-in ended** notice
    (2026-11-12, `SessionEndedNotice.jsx`: "Your sign-in has ended. Please sign in again." with a
    primary **Sign in** link, except on the login page itself, in the site banner's info style,

@@ -36,6 +36,7 @@ import '../brand/seasonPattern.css';
 import './homeBanner.css';
 import './homeEvents.css';
 import './LandingPage.css';
+import './homeGame.css';
 import './homeBottomRow.css';
 
 const HOUR_MS = 60 * 60_000;

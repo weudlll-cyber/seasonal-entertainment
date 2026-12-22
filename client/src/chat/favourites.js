@@ -9,41 +9,18 @@
 //              does a "presence" event (someone showed or hid their online status).
 // ============================================================
 
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useCallback } from 'react';
 import { api } from '../api/http.js';
 import { useSession } from '../session/SessionContext.jsx';
+import { createAccountStore } from './accountStore.js';
 import { usePersonalEvents } from './usePersonalEvents.js';
 
 const EMPTY = { rooms: [], users: [] };
-let state = EMPTY;
-let loadedFor = null; // the account the state belongs to
 let presenceTimer = null; // one reload per "presence" event, however many components listen
-const listeners = new Set();
-
-function setState(next) {
-  state = next;
-  listeners.forEach((listener) => listener());
-}
-
-// When the last component using favourites leaves, they are forgotten and loaded afresh by
-// the next one (as the live connection closes once unused).
-const subscribe = (listener) => {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0) {
-      state = EMPTY;
-      loadedFor = null;
-    }
-  };
-};
-
-async function load(userId) {
-  loadedFor = userId;
+const store = createAccountStore(EMPTY, async () => {
   const { rooms, users } = await api('/chat/favourites');
-  // A reply for an account that is no longer the page's (a logout meanwhile) is dropped.
-  if (loadedFor === userId) setState({ rooms, users });
-}
+  return { rooms, users };
+});
 
 // Splits rooms into the favourites (first, under their own heading) and the rest, both in the
 // rooms' own order.
@@ -56,23 +33,14 @@ export function groupRooms(rooms, favouriteSlugs) {
 // member is false for guests: they have no favourites and see no stars or menus.
 export function useFavourites() {
   const { user } = useSession();
-  const current = useSyncExternalStore(subscribe, () => state);
   const userId = user?.id ?? null;
-
-  useEffect(() => {
-    if (userId === null) {
-      loadedFor = null;
-      if (state !== EMPTY) setState(EMPTY);
-    } else if (loadedFor !== userId) {
-      load(userId).catch(() => {});
-    }
-  }, [userId]);
+  const current = store.useAccountState(userId);
 
   const onEvent = useCallback(
     (event) => {
       if (event.type !== 'presence') return;
       clearTimeout(presenceTimer);
-      presenceTimer = setTimeout(() => load(userId).catch(() => {}), 0);
+      presenceTimer = setTimeout(() => store.reload(userId), 0);
     },
     [userId]
   );
@@ -81,7 +49,7 @@ export function useFavourites() {
   const change = useCallback(
     async (path, on) => {
       await api(`/chat/favourites/${path}`, { method: on ? 'PUT' : 'DELETE' });
-      await load(userId);
+      await store.load(userId);
     },
     [userId]
   );

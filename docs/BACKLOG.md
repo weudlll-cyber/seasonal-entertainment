@@ -95,11 +95,9 @@ Nothing waits.
   for the figure: the games act on the kinds they know only, and no rule says they skip an
   unknown one (docs/AUTH.md, "Embedded games"; noted 2026-12-07).
 
-- **Show the pin bar in a game's opened chat window** — the chat embedded in a game shows no pin
-  bar in any size (docs/CHAT.md, "Pinned messages"): the frame cannot tell a game's docked chat
-  from an opened chat window, only the strip under 120 px. Needs a kit change, so the opened
-  window says which it is (for example a query parameter); to be done in a later kit round
-  (decided 2026-12-07).
+- **The pin bar in a game's opened chat window** — built (docs/CHAT.md, "Pinned messages"): the
+  bar shows once the game's host sends the chat frame `view: 'open'`; a game that does not send it
+  shows no bar. Listed here until the games send it.
 - **Game results need each game's address** — the site asks each embedded game for a member's
   results at the origin named in `GAMES_LOCAL_ORIGINS` (docs/GAME-INTEGRATION.md, section 7);
   the installer does not set it, and in production the site's container cannot reach

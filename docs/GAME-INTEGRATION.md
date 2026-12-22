@@ -580,8 +580,8 @@ How the site does it:
   strip on a phone) or is hidden with `visible: false`; its sound keeps playing until the
   visitor stops it. No picture-in-picture.
 - **Season colours**: `client/src/styles/tokens.css` stays the single source
-  ([DESIGN.md, "Tokens"](DESIGN.md#tokens)): Spring `#AFB84E`, Summer `#E06E22`, Autumn
-  `#F9A825`, Winter `#04AAF7`, and `#14171C` for text on them (`--color-on-season`). The games'
+  ([DESIGN.md, "Tokens"](DESIGN.md#tokens)): the four season colours and the text colour on
+  them (`--color-on-season`). The games'
   shared UI kit keeps a copy of these five values; its CI compares the copy with `tokens.css`
   on the site's `master` and fails on a difference.
 
