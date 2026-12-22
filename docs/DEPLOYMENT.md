@@ -1244,112 +1244,43 @@ Docker once.
 
 ## Testing the installer
 
-`bash deploy/test/run.sh` runs the installer end to end on a PC with Docker. Each scenario
-starts a systemd Ubuntu container as the server. Pebble (a local ACME server) stands in for
-Let's Encrypt, and a small DNS points the test names at the server. Each scenario runs:
+`bash deploy/test/run.sh [caddy|nginx|jammy]` runs the installer end to end on a PC with Docker:
+a systemd Ubuntu container is the server, Pebble stands in for Let's Encrypt, a small DNS points
+the test names at it. Each scenario installs from the working tree, checks the site, installs
+again (the secrets must stay the same), `--status`, `--uninstall` (data and secrets stay) and
+installs once more. It is not part of `npm run verify` or CI: it takes tens of minutes and needs
+privileged containers. Everything it creates carries the label `seasonal.test` and is removed at
+the end (`KEEP=1` keeps it). Not testable there: UDP media from outside.
 
-1. install from the working tree, with an answers file and a typed password (it must show only
-   as `*` in the output);
-2. checks: health over HTTPS against Pebble's root, the www redirect, call signalling over wss,
-   the admin, file modes, the backup decrypting with the age key, ufw's rules (the server's own
-   kept, exactly the missing ones added), and in nginx mode the answer for unknown names;
-3. install again (the secrets must stay the same);
-4. `--status`;
-5. `--uninstall` (data and secrets must stay);
-6. install once more (the data must still be there).
+- `caddy`: an empty 24.04 server, calls with recording, backups, `--update` from a bare origin.
+- `nginx`: a 24.04 server whose nginx already serves another site; that site must keep
+  answering unchanged, also for requests by IP address and without SNI. ufw is active; the
+  installer may add only its own rules. The event bot's admin page is checked with a stub bot
+  (`checks-bot-admin.sh`: token, `X-Acting-User`, roles, forged headers, CSRF, no token in any log).
+- `jammy`: a 22.04 server, the site alone, ufw with the app profile `Nginx Full`; a too short or
+  unconfirmed admin password is explained and asked again.
 
-The scenarios:
-
-- `caddy`: an empty 24.04 server, calls with recording, backups;
-- `nginx`: a 24.04 server whose nginx already serves another site with its own certificate and
-  no `default_server`; its file name sorts after the old `seasonal-*.conf`, as on the first
-  deployment. That site must keep answering, unchanged, with its own certificate, also for
-  requests by IP address and without SNI (`checks.sh unknown-name`, compared with the answer
-  before the install). Before the second install the installer's files get their old names: the
-  same check must then fail (the old behaviour), and the second install must move them and pass
-  it again. ufw is active with `80,443/tcp`, `7881`, `50000:60000/udp` and `5349/tcp` for IPv4
-  only: the installer may add only `3478/udp` and the IPv6 rule for `5349/tcp`. Before the second
-  install, `80/tcp` and `443/tcp` are added and recorded in `ufw-added` beside `80,443/tcp`, as
-  an earlier installer left the first server: the second install must remove exactly those two
-  and say so. Every run is on a terminal without `--yes`: the first install must ask the
-  CoinGecko key (answered empty), the later runs must not (`run-installer.exp` fails if they
-  do). The Discord login's client id is answered empty the same way. The "KEEP SAFE" note must show when a run makes a 2FA key (the first install, or the
-  `--update` that adds `RECOVERY_CODE_KEY`; on purpose, `KEY_NOTE` in `install.sh`, checked by
-  `deploy/test/recovery-key.test.sh`) and on no re-run or `--update` that finds both keys, each
-  run takes one backup ("the first one" only the first time). With backups set up, the checkout tracks a bare "origin"
-  repository inside the server; after the re-run origin gets a newer commit. `--update` must
-  first refuse while a tracked file is modified (same commit, site not restarted), then take
-  exactly one backup, keep the secrets and the remembered answers, move the checkout to the new
-  commit on `master` and serve it (`/api/health`), with the same answer for unknown names. The
-  event bot's admin page: asked on the first install and answered empty (remembered `none`, no
-  locations, no include), not asked again; then a stub bot on 127.0.0.1:8090 (`stub-bot.py`,
-  which records every request's headers) and a test env file with
-  `STANNOUNCEBOT_WEB_ADMIN_TOKEN="<random>!@%;{}#'"` (double-quoted, with punctuation, CRLF line
-  ends) are configured with an answers file, as the owner does. `checks-bot-admin.sh` logs in through the site's own API (the test admin with 2FA set up,
-  a registered member) and checks: the admin gets the bot's page and the bot got its token and
-  `X-Acting-User: admin`; a guest gets 401 (also with a forged token) and the member 403, none of
-  which reach the bot; a forged `X-Bot-Admin-Token`, `X-Acting-User` and `X-Forwarded-For` from
-  the browser never reach it; a cross-origin POST gets 403, a same-origin one passes with one
-  audit entry; the token is in no nginx log, answer, `site.env`, state, snapshot, site container
-  environment or log, nor in the installer's output; the answer for unknown names is unchanged.
-  With the installer's `X-Acting-User` line taken out by hand, the header check must fail. After
-  `--update` the page still works, `--uninstall` removes it, and the install after it brings it
-  back.
-- `jammy`: a 22.04 server, the site alone, ufw active with the app profile `Nginx Full`: the
-  installer may add only `443/udp`. The admin password is typed first too short, then with a
-  differing confirmation; the installer must explain and ask again each time.
-
-The script takes the scenarios as arguments (`bash deploy/test/run.sh nginx`). It is not part of
-`npm run verify` or CI: it takes long and needs privileged containers. Everything it creates
-carries the label `seasonal.test` and is removed at the end (`KEEP=1` keeps it). Not testable
-there: UDP media from outside (the PC's Docker network is not the internet).
-
-Four quick ones run in CI (no root, no Docker): `bash deploy/test/bot-admin-token.test.sh` checks
-how the event bot's token is read from its env file and which tokens nginx can carry ("The
-event bot's admin page", "The token"); `bash deploy/test/price-bot-admin.test.sh` checks the
-price bot's part (its question, the env file writer that never overwrites and keeps the mode, the
-token never shown, the include, the nginx location, `--update` and the options; "The price bot's
-admin page"); `bash deploy/test/discord.test.sh` checks how the Discord
-settings are taken (from a secret file or the terminal, asked once, removed with `--discord`,
-the secret never shown; "Discord login"); `bash deploy/test/update-copy.test.sh` checks the copy
-`--update` makes without backups (where it lands, root only, the newest three kept, a failed
-copy stopping the update, no copy with backups set up; "Updating"); `bash
-deploy/test/backup-listing.test.sh` checks that the installer's newest backup (before an
-install or update, and in `--status`) is an encrypted archive by name, never the `recordings/`
-folder beside them (since 2026-11-11). `sudo bash
-deploy/test/server-hardening.test.sh` checks the hardening of 2026-11-04 (the bot page's
-headers, the logs without secret queries, LiveKit on 127.0.0.1, the refusal of a checkout
-others could change, the backup folder 750; as root also the folder's rules for real).
+The quick scripts `deploy/test/*.test.sh` (bot admin token, price bot admin, Discord settings,
+update copy, backup listing, recovery key) run in CI's "deployment files" job;
+`sudo bash deploy/test/server-hardening.test.sh` needs root.
 
 ## Nightly checks
 
-`.github/workflows/nightly.yml` (decided 2026-12-06: nightly and before production, never per
-change) runs at 02:23 UTC and by hand, on `master` (`gh workflow run nightly.yml`). It reports and
-never fails on findings; each job writes its findings to the run's summary and uploads the full
-report as an artefact (14 days). It does not run on a push or a pull request, and it never
-touches the server.
+Scheduled on `master`, by hand too (`gh workflow run <file>`), never on a push or pull request,
+never touching the server. The kit-template workflows name the kit version `master` uses in their
+"Source" line (Renovate's group "seasonal-kit" moves them with the package).
 
-| Job             | What                                                                                                                                                                                                                                                            | Artefact                       |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `typecheck`     | `tsc --noEmit` over server, client and shared with `tsconfig.nightly.json` (checkJs, not strict, used by this job alone; node and Vite's client types, test files left out: they do not check cleanly by configuration alone); the errors counted per workspace | `typecheck-report` (`tsc.txt`) |
-| `coverage`      | `scripts/coverage.mjs`: the unit tests with line coverage, lines covered per workspace                                                                                                                                                                          | `coverage-report`              |
-| `trivy and ZAP` | The production image built from `deploy/site/Dockerfile`, scanned by trivy for HIGH and CRITICAL; then started on its own throwaway data folder and scanned by the ZAP baseline (the site's own URLs only, a passive scan)                                      | `image-reports`                |
+| Workflow      | UTC   | What                                                                                                |
+| ------------- | ----- | --------------------------------------------------------------------------------------------------- |
+| `nightly.yml` | 02:23 | Type check, coverage, the production image scanned by trivy (HIGH, CRITICAL) and ZAP; report only   |
+| `browser.yml` | 03:11 | The whole browser suite in Chromium, Firefox, WebKit and an iPhone in WebKit; red when a test fails |
+| `knip.yml`    | 03:37 | Unused files, exports and dependencies, report only                                                 |
+| `static.yml`  | 04:41 | zizmor, actionlint, jscpd, Semgrep, dependency-cruiser, report only                                 |
+| `sweep.yml`   | 05:13 | The picture run at the three windows; red for a screen not taken or a NEW finding                   |
 
-Four more workflows run nightly on `master` since 2026-12-15, all by hand too (`gh workflow run
-<file>`) and none on a push or pull request; they follow kit v0.64.2, the version `master` uses
-(the "Source" line in each header; Renovate's group "seasonal-kit" moves them with the package):
-
-| Workflow      | UTC   | What                                                                                                                                     |
-| ------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `browser.yml` | 03:11 | The whole browser suite in Chromium, Firefox, WebKit and an iPhone in WebKit (one job each); red when a test fails                       |
-| `knip.yml`    | 03:37 | Unused files, exports and dependencies (`knip.json`), report only                                                                        |
-| `static.yml`  | 04:41 | zizmor, actionlint, jscpd, Semgrep, dependency-cruiser (`.dependency-cruiser.cjs`), report only                                          |
-| `sweep.yml`   | 05:13 | The layout sweep: the picture run on made-up data at the three windows; red for a screen not taken or a NEW finding; pictures kept 1 day |
-
-Trivy and ZAP run from images pinned by digest (taken 2026-12-09). Before the owner updates the
-server, start it once by hand and read the summary: a HIGH or CRITICAL finding that a
-dependency update or a header fixes gets a branch of its own; any other is a question for the
-owner.
+Trivy and ZAP run from images pinned by digest. Before the owner updates the server, start
+`nightly.yml` once by hand and read the summary: a HIGH or CRITICAL finding that a dependency
+update or a header fixes gets a branch of its own; any other is a question for the owner.
 
 ## Reference: the manual steps
 

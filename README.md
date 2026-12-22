@@ -37,9 +37,6 @@ for new games and existing standalone games. Current behavior and proposed impro
 marked separately. What this site needs to embed a further game, file by file:
 [docs/ADDING-A-GAME.md](docs/ADDING-A-GAME.md).
 
-For an independent review of proposed account synchronization, logout, isolation and
-permission improvements, see [docs/PROJECT-LEAD-REVIEW.md](docs/PROJECT-LEAD-REVIEW.md).
-
 ## Security
 
 Found a vulnerability? Report it privately: [SECURITY.md](SECURITY.md).

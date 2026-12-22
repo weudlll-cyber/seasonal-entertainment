@@ -4,8 +4,9 @@
 // Project:     Seasonal Entertainment
 // Description: Guards the PreToolUse hook .claude/hooks/command-guard.mjs (decided 2026-12-03):
 //              one command per call (&&, ||, ;, pipe, a second line - but not inside quotes and
-//              not a lone heredoc), no git worktree, no force-push, no history rewrite, no
-//              worktree isolation for helper agents, and a block when the quotes do not balance.
+//              not a lone heredoc; a chain of read-only commands is allowed, 2026-12-22), no git
+//              worktree, no force-push, no history rewrite, no worktree isolation for helper
+//              agents, and a block when the quotes do not balance.
 //              The last test runs the file as Claude Code does: JSON on stdin, exit code 2 and a
 //              one-line reason on stderr.
 // ============================================================
@@ -66,8 +67,12 @@ describe('blocked: more than one command', () => {
     ['a second line', 'git status\ngit log'],
     ['a second line after a CRLF', 'git status\r\ngit log'],
     ['a command after a heredoc', 'cat <<EOF\nbody\nEOF\ngit status'],
-    ['a command after a quote ended', 'echo "a" && echo "b"'],
-    ['a pipe after a quoted word', 'grep "a|b" file | wc -l'],
+    ['a command after a quote ended', 'echo "a" && npm test'],
+    ['a pipe after a quoted word', 'grep "a|b" file | tee out.txt'],
+    ['a write chained to a read', 'git status && git add .'],
+    ['a redirect in a chain', 'git log | cat > out.txt'],
+    ['a substitution in a chain', 'git log && ls $(rm -r x)'],
+    ['a chained git write', 'git status; git push'],
   ])('%s', (_label, command) => {
     expect(bash(command)).toMatch(/one command per tool call/i);
   });
@@ -75,11 +80,28 @@ describe('blocked: more than one command', () => {
   it('the same in PowerShell', () => {
     expect(powershell('Get-Date; Get-Location')).toMatch(/one command/i);
     expect(powershell('Get-Process | Select-Object -First 1')).toMatch(/one command/i);
-    expect(powershell('git status && git log')).toMatch(/one command/i);
+    expect(powershell('git status && git add .')).toMatch(/one command/i);
   });
 
   it('an escaped quote does not hide a separator', () => {
-    expect(bash('echo "a\\" ; b" ; ls')).toMatch(/one command/i);
+    expect(bash('echo "a\\" ; b" ; rm x')).toMatch(/one command/i);
+  });
+});
+
+describe('allowed: a chain of read-only commands (decided 2026-12-22)', () => {
+  it.each([
+    ['git status and log', 'git status && git log --oneline -3'],
+    ['a pipe into wc', 'git ls-files | wc -l'],
+    ['grep, head, ls', 'ls docs; grep -n x CLAUDE.md || cat README.md | head -5'],
+    ['rg into tail', 'rg -n "a|b" client | tail -20'],
+  ])('%s', (_label, command) => {
+    expect(bash(command)).toBeNull();
+  });
+
+  it('still blocks a worktree, a force push and a rewrite inside a chain', () => {
+    expect(bash('git status && git worktree add x')).toMatch(/worktree/i);
+    expect(bash('ls; git push --force')).toMatch(/no force-push/i);
+    expect(bash('ls; git filter-repo')).toMatch(/history rewrite/i);
   });
 });
 

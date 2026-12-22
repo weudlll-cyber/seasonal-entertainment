@@ -329,8 +329,8 @@ An account made with Discord has no password to seal its private key with (docs/
 ## Unread counters
 
 Members (never guests: no account to keep read state) see how many messages they have not read,
-in two colours (decided 2026-10-18): **blue** (winter, `#04AAF7`) for room messages, **orange**
-(summer, `#E06E22`), both with dark text `#12161C` (7.0:1 and 5.3:1, WCAG AA).
+in two colours (decided 2026-10-18): **blue** (winter) for room messages, **orange**
+(summer), both with dark text (`--color-on-badge`; 7.0:1 and 5.3:1, WCAG AA).
 
 - **Where**: two badges side by side on the floating chat button and the sidebar's "Chat" item
   (blue: all rooms; orange: all private messages); per room in the drawer's room picker and the

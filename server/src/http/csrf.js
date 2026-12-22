@@ -39,11 +39,11 @@ function requestOrigin(req) {
   }
 }
 
-export const isStateChanging = (method) => STATE_CHANGING.has(method);
+const isStateChanging = (method) => STATE_CHANGING.has(method);
 
 // Why a state-changing request must be refused ({ code, message }), or null when its Origin
 // (or Referer) is this site's own.
-export function originRefusal(req, config) {
+function originRefusal(req, config) {
   const origin = requestOrigin(req);
   if (!origin) {
     if (!config.csrfStrict) return null;

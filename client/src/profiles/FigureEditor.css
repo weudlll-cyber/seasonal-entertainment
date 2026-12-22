@@ -106,7 +106,7 @@
   height: 1.75rem;
   border-radius: 50%;
   /* Light colours on a light page and dark ones on a dark page keep an edge. */
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 25%);
+  box-shadow: var(--shadow-inset);
 }
 
 .figure-option:has(:checked),

@@ -46,7 +46,7 @@ export function demoEnv() {
   };
 }
 
-// The check's windows (CLAUDE.md, "How we check screens"): two at Windows 150 %, and a phone.
+// The check's windows (CLAUDE.md, own rule 6): two at Windows 150 %, and a phone.
 // The letter names a window on the review command's line (review.mjs).
 export const ALL_WINDOWS = [
   { letter: 'a', name: '1280x630', width: 1280, height: 630, scale: 1.5 },
