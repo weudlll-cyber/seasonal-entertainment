@@ -59,7 +59,7 @@ as built is in [GAME-INTEGRATION.md](../GAME-INTEGRATION.md), section 9.
 - The site's dev servers (API on 3800, Vite on 5380) and LiveKit 1.13.11 on this PC, `master`
   plus this branch's docs.
 - Headless Chromium through Playwright, with Chrome's fake microphone for the test speaker (a
-  beep, as in [NIGHT-2026-11-22.md](../NIGHT-2026-11-22.md)). The member was a throwaway account
+  beep). The member was a throwaway account
   in the dev database, removed afterwards; its calls are ended.
 - Scripts live outside the repository (a scratch folder). None is kept: they depend on the dev
   database and on this PC's ports, and the useful result is the numbers below. If the feature is

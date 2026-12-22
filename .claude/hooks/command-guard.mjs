@@ -3,8 +3,8 @@
 // Path:        .claude/hooks/command-guard.mjs
 // Project:     Seasonal Entertainment
 // Description: Claude Code PreToolUse hook (registered in .claude/settings.json) that enforces
-//              the command rules technically (decided 2026-12-03): one command per tool call, no
-//              git worktrees, no force-push and no history rewrite, no Agent/Task call with
+//              the command rules technically (decided 2026-12-03): one command per tool call
+//              (a chain of read-only commands is allowed, decided 2026-12-22), no git worktrees, no force-push and no history rewrite, no Agent/Task call with
 //              isolation "worktree". Reads the hook JSON on stdin; exit 2 plus a one-line reason
 //              on stderr blocks the call, exit 0 lets it pass. A command that cannot be parsed
 //              reliably (unbalanced quotes, an unterminated heredoc) is blocked as well.
@@ -25,13 +25,13 @@ const UNPARSABLE = 'The command has unbalanced quotes or an unterminated heredoc
 // PowerShell (where a backslash is just a path separator).
 function scan(command, tool) {
   const escape = tool === 'PowerShell' ? '`' : '\\';
-  const words = [];
+  const segments = [[]];
   let word = null;
   let quote = null;
   let i = 0;
   const heredocs = [];
   const endWord = () => {
-    if (word !== null) words.push(word);
+    if (word !== null) segments.at(-1).push(word);
     word = null;
   };
 
@@ -81,8 +81,13 @@ function scan(command, tool) {
       while (i < command.length && command[i] !== '\n') i++;
       continue;
     }
-    if (c === '&' && command[i + 1] === '&') return { error: ONE_COMMAND };
-    if (c === '|' || c === ';') return { error: ONE_COMMAND };
+    // An operator ends a segment; whether the chain is allowed is decided by blockReason.
+    if ((c === '&' && command[i + 1] === '&') || c === '|' || c === ';') {
+      endWord();
+      segments.push([]);
+      i += c !== ';' && command[i + 1] === c ? 2 : 1;
+      continue;
+    }
 
     if (c === '<' && command[i + 1] === '<' && command[i + 2] !== '<') {
       const m = /^<<-?[ \t]*(?:'([^']+)'|"([^"]+)"|([A-Za-z_][\w]*))/.exec(command.slice(i));
@@ -114,7 +119,31 @@ function scan(command, tool) {
   }
   if (quote) return { error: UNPARSABLE };
   endWord();
-  return { words };
+  return { segments: segments.filter((words) => words.length > 0) };
+}
+
+// Commands that only read: a chain of them is allowed (decided 2026-12-22). Anything that writes,
+// redirects or substitutes a command stays one command per call.
+const READ_ONLY_GIT = new Set([
+  'status',
+  'log',
+  'diff',
+  'show',
+  'grep',
+  'ls-files',
+  'ls-remote',
+  'rev-parse',
+  'blame',
+  'shortlog',
+  'describe',
+]);
+const READ_ONLY = new Set(['ls', 'cat', 'rg', 'grep', 'wc', 'head', 'tail', 'pwd', 'echo']);
+
+function isReadOnly(words) {
+  if (words.some((w) => /[<>]|\$\(|`|^--output/.test(w))) return false;
+  const git = gitCall(words);
+  if (git) return READ_ONLY_GIT.has(git.subcommand);
+  return READ_ONLY.has((words[0] ?? '').replace(/^.*[\\/]/, '').toLowerCase());
 }
 
 // The git subcommand and its arguments, or null when the command is not a git call. Leading
@@ -147,11 +176,14 @@ export function blockReason({ tool_name: tool, tool_input: input = {} }) {
 
   const found = scan(String(input.command ?? ''), tool);
   if (found.error) return found.error;
-  const git = gitCall(found.words);
-  if (!git) return null;
-  if (git.subcommand === 'worktree') return NO_WORKTREE;
-  if (['filter-branch', 'filter-repo', 'replace'].includes(git.subcommand)) return NO_REWRITE;
-  if (git.subcommand === 'push' && git.args.some(isForce)) return NO_FORCE;
+  for (const words of found.segments) {
+    const git = gitCall(words);
+    if (!git) continue;
+    if (git.subcommand === 'worktree') return NO_WORKTREE;
+    if (['filter-branch', 'filter-repo', 'replace'].includes(git.subcommand)) return NO_REWRITE;
+    if (git.subcommand === 'push' && git.args.some(isForce)) return NO_FORCE;
+  }
+  if (found.segments.length > 1 && !found.segments.every(isReadOnly)) return ONE_COMMAND;
   return null;
 }
 

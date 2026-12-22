@@ -377,7 +377,7 @@ Accept: application/json
   address must be one the container reaches (for example the host through
   `host.docker.internal`, which the site service would need as an `extra_hosts` entry, and a
   game port open to the container's network). **Not wired by the installer yet**: neither that
-  entry nor a question for the origins (needs the owner's word, docs/reports/2026-11-14-night.md).
+  entry nor a question for the origins (needs the owner's word).
 - `X-Games-Sync-Token`: the same token the game already uses for the account-changes feed
   (one for all games, `/etc/seasonal/games-sync-token`), so no new secret. Required: compare
   it in constant time and answer `401` without it. Required: do **not** expose this route
@@ -440,8 +440,7 @@ Current (checked 2026-11-22): Bingo shows it since its PR #51 (merged 2026-11-19
 **Decided 2026-11-20. Built** on `night/2026-11-22` (piece 4): `/embed/call/<id>`
 (`client/src/embed/EmbedCallPage.jsx`, `EmbedCallView.jsx`, the rules in `callView.js`).
 `/calls/<id>` itself still cannot be framed (`frame-ancestors 'none'`,
-`server/src/http/securityHeaders.js`). The questions behind each point, the reasons and the
-file references are in [the answers report](../reports/call-embed-answers-2026-11-20.md).
+`server/src/http/securityHeaders.js`).
 
 How the site does it:
 
@@ -769,8 +768,7 @@ Website code:
   `client/src/app/App.jsx`
 - The call view: `client/src/embed/EmbedCallPage.jsx`, `EmbedCallView.jsx`, `callView.js`, the
   call page's parts in `client/src/calls/`, framing in `server/src/http/securityHeaders.js`,
-  `listenOnly` in `server/src/calls/joinRoutes.js`; details in
-  `reports/call-embed-answers-2026-11-20.md`
+  `listenOnly` in `server/src/calls/joinRoutes.js`
 - A member's results: `server/src/games/memberSummary.js`, `GAMES_LOCAL_ORIGINS` in
   `embedded.js`, the route in `server/src/profiles/routes.js`
 - Website tests: `server/test/embeddedGames.test.js`, `embeddedFeed.test.js`,
