@@ -47,6 +47,9 @@
     "svgo": "4.1.0"
   },
   "overrides": {
-    "minimatch": "11.0.12"
+    "minimatch": "11.0.12",
+    "css-select": {
+      "domutils": "^4.1.2"
+    }
   }
 }
