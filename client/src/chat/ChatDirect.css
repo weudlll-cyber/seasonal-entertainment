@@ -76,7 +76,7 @@
   display: grid;
   place-items: center;
   padding: var(--chat-space-2);
-  background: var(--color-scrim, rgb(0 0 0 / 40%));
+  background: var(--color-scrim);
 }
 
 .se-chat .chat-dialog {

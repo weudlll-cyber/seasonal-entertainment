@@ -12,7 +12,7 @@
 #              The website has no played match: this sweep is its counterpart of the kit's
 #              play.yml and sweep.yml. Red means a screen was not taken or the run found a NEW
 #              layout fault against the previous night's findings.
-# Source:      seasonal-kit docs/templates/sweep.yml (v0.66.10), run with the website's own
+# Source:      seasonal-kit docs/templates/sweep.yml (v0.66.11), run with the website's own
 #              picture scripts and npm
 name: layout sweep
 
@@ -67,7 +67,7 @@ jobs:
           tail -n 40 reports/logs/pictures-demo.log
           exit 1
 
-      # The comparison with the previous run (CLAUDE.md, "How we check screens") needs last
+      # The comparison with the previous run (the kit HANDBOOK, screens and pictures) needs last
       # night's findings file: a fresh runner has none, so every run would be a baseline and
       # never red. The last successful run's `layout-sweep-findings` artifact is put back.
       - name: Restore the previous night's findings

@@ -75,7 +75,7 @@ Nothing waits.
 
 ### Planned
 
-- **Nightly mutation testing** — planned (decided 2026-12-06; CLAUDE.md, "Every change"): a
+- **Nightly mutation testing** — planned (decided 2026-12-06; CLAUDE.md, own rule 2): a
   nightly workflow mutates the code and reports surviving mutants, so the tests outside the
   security areas are shown able to fail without a sabotage run per change. Not built yet.
 - **Three whole-app client tests can pass 45 s under load** — seen 2026-12-12, once in ten runs of

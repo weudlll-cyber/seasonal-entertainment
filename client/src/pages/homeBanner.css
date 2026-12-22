@@ -104,7 +104,7 @@
   height: 44px;
   border: 3px solid var(--mark);
   border-radius: 50%;
-  background: rgb(255 255 255 / 88%);
+  background: var(--color-card-strong);
 }
 
 .season-clock__text {

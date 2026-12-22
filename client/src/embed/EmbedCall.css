@@ -63,7 +63,7 @@
 .embed-call--picture {
   display: grid;
   place-items: center;
-  background: #000;
+  background: var(--color-video-bg);
 }
 
 .embed-call__picture {
@@ -160,8 +160,8 @@
   padding: 0.25rem 0.75rem;
   border-radius: 1rem;
   text-align: center;
-  background: rgb(0 0 0 / 70%);
-  color: #fff;
+  background: var(--color-overlay);
+  color: var(--color-on-overlay);
 }
 
 .embed-call__listen {

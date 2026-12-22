@@ -81,6 +81,15 @@
   --shadow-raised: 0 8px 24px rgb(18 22 28 / 14%);
   /* Dims the page behind a drawer opened over it */
   --color-scrim: rgb(0 0 0 / 40%);
+  /* The same in both themes: video letterbox, text on a dark overlay, the dark text on the chat
+     badges, the near-white card over a picture, small shadows. */
+  --color-video-bg: #000;
+  --color-overlay: rgb(0 0 0 / 70%);
+  --color-on-overlay: #fff;
+  --color-on-badge: #12161c;
+  --color-card-strong: rgb(255 255 255 / 88%);
+  --shadow-soft: 0 1px 3px rgb(0 0 0 / 12%);
+  --shadow-inset: inset 0 0 0 1px rgb(0 0 0 / 25%);
   color-scheme: light;
 
   /* Typography: Bold for headings (decided 2026-10-21; Heavy before), Book for body (faces
