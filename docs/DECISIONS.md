@@ -24,6 +24,8 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
 - Each accessible label starts with its visible text (brand link, unread-chat item, account link, the
   calendar and reminder buttons); the shell's main column is a keyboard stop while it scrolls (the kit's
   `useScrollTabStop`).
+- The floating chat button gets its name the same way: the word and the unread counts as text
+  out of sight, no `aria-label`.
 - `useTheme` is not changed locally: the kit fixes the two toggles' state in v0.67.2, which is adopted when tagged.
 - The local branch `audit/2026-12-23` is deleted with `-D`; its commit stays in the tag `audit-2026-12-23`.
 

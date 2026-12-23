@@ -11,7 +11,6 @@ entry waits for.
 
 Found by the audit of 2026-12-23 and not fixed in it (each is a change of behaviour or a decision):
 
-- **Axe: the floating chat button's label** (`client/src/app/ChatDrawer.jsx:82`, `aria-label="Chat: 37 unread room messages, …"`): its visible content is the icon and the unread numbers, so the name cannot start with visible text (`label-content-name-mismatch`, seen at 1280 x 630 with unread messages). Proposal: show the word "Chat" on it, or give the numbers a name of their own.
 - **The kit's `useTheme` keeps its state per instance** (`client/src/app/Sidebar.jsx`, `AccountCard.jsx`): the two toggles can differ after a resize across 760 px. The kit fixes it in v0.67.2 (decided 2026-12-23); adopt it when tagged, then check both toggles after a resize across 760 px.
 - **`deploy/test/server.Dockerfile` runs as root** (Trivy DS-0002, HIGH): a test-only image, never deployed. Proposal: leave it, or add a `USER node` if the test image allows it.
 - **`better-sqlite3-session-store` 0.1.0 is GPL-3.0-only** (licence check): compatible with AGPL-3.0-or-later (GPLv3 section 13), noted only.
