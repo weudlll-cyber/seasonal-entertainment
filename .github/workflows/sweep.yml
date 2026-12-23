@@ -12,7 +12,7 @@
 #              The website has no played match: this sweep is its counterpart of the kit's
 #              play.yml and sweep.yml. Red means a screen was not taken or the run found a NEW
 #              layout fault against the previous night's findings.
-# Source:      seasonal-kit docs/templates/sweep.yml (v0.67.2), run with the website's own
+# Source:      seasonal-kit docs/templates/sweep.yml (v0.67.3), run with the website's own
 #              picture scripts and npm
 name: layout sweep
 
