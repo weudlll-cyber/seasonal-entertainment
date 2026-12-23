@@ -132,6 +132,8 @@ Where the website's parts stop shrinking or growing: the rules are in the CSS na
   then `MSYS_NO_PATHCONV=1 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock <TRIVY_IMAGE> image --severity HIGH,CRITICAL --format json seasonal-site:local > reports/logs/trivy.json`
   (`TRIVY_IMAGE` is the digest-pinned image in `.github/workflows/nightly.yml`). Count findings
   with Node, never read the JSON whole.
+- Dockerfiles and trivy: from the repo root, `MSYS_NO_PATHCONV=1 docker run --rm -m 4g -v "$PWD/deploy:/w/deploy:ro" -v "$PWD/.trivyignore.yaml:/w/.trivyignore.yaml:ro" -w /w <TRIVY_IMAGE> config --ignorefile .trivyignore.yaml --severity HIGH,CRITICAL --exit-code 1 .` (only `deploy` is mounted: the whole repo makes the scan time out);
+  `.trivyignore.yaml` leaves out DS-0002 on the installer test's image only (root by design).
 - Installer tests: `bash deploy/test/run.sh caddy > reports/logs/installer-caddy.log 2>&1`
   (scenarios `caddy`, `nginx`, `jammy`; tens of minutes each). Search the log for `FAIL`.
 - Backup and restore drill: `node scripts/restore.mjs <backup folder> --check`; the drill is in
