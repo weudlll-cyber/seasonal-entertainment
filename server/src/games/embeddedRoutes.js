@@ -108,7 +108,10 @@ export function embeddedGameRoutes(db, config, urlOf) {
   });
 
   // Public as far as the site's sessions go: the sync token is the game's whole proof.
-  const feedLimit = (req, res, next) => feedLimits.get(req.params.game)(req, res, next);
+  const feedLimit = (req, res, next) => {
+    const limit = feedLimits.get(req.params.game);
+    return typeof limit === 'function' ? limit(req, res, next) : next();
+  };
   router.get('/:game/account-changes', allow('public'), gameOn, feedLimit, (req, res) => {
     if (!tokenMatches(req.get('x-games-sync-token'), config.games.syncToken)) {
       return sendError(res, 401, 'token_invalid', 'A valid X-Games-Sync-Token is required.');
