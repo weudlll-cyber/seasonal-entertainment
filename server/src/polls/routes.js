@@ -106,6 +106,8 @@ export function pollRoutes(db, config, chat) {
     const callId = queryId(req, 'call');
     res.json({
       ok: true,
+      // The server's clock, so a countdown to a poll's end does not trust the visitor's own.
+      serverTime: Date.now(),
       canManage: canManage(req),
       canDelete: canDelete(req),
       // ?call=<id>: that call's polls only (its page), all of them. Otherwise every open poll
@@ -156,6 +158,7 @@ export function pollRoutes(db, config, chat) {
   router.get('/:id', allow('public'), loadPoll, visible, (req, res) => {
     res.json({
       ok: true,
+      serverTime: Date.now(),
       canManage: canManage(req),
       canDelete: canDelete(req),
       poll: shownPoll(db, req.poll, viewerOf(req)),

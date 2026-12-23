@@ -500,7 +500,6 @@ client/                    React + Vite client
   src/pages/               one folder entry per page (component, CSS, test side by side);
                            ManageEventsPage: the event bot's admin page in a frame (docs/BOTS.md)
   src/styles/              tokens.css (all design tokens, light and dark), fonts.css, base.css
-  src/theme/               light/dark theme: rule, provider, toggle (docs/DESIGN.md)
   src/calls/               community calls: /calls list, call form and card, LIVE badge,
                            the sidebar's calls summary, a planned call's actions (calendar
                            file, reminder), the members' reminder notices; the call page's parts (stage, speaker
@@ -525,7 +524,6 @@ client/                    React + Vite client
   src/notify/              browser notifications while the site is open: permission, the
                            switches, mentions, direct messages, the weekly recap (docs/CHAT.md)
   src/games/               the games hub's card images
-  public/theme-init.js     sets the theme before the first paint (external: strict CSP)
   src/app/sw.js            the service worker; served as /sw.js with shared/localPath.js in
                            front of it (serviceWorkerPlugin.js, beside vite.config.js)
   src/styles/botAdminTheme.css  the component layer of /bot-admin-theme.css, the bot pages'

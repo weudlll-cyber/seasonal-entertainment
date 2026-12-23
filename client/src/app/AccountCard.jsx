@@ -9,11 +9,10 @@
 //              link's title is its tooltip where only the avatar shows (icons-only sidebar).
 // ============================================================
 
-import { Figure } from '@seasonal/kit/react';
+import { Figure, ThemeToggle } from '@seasonal/kit/react';
 import { Link } from 'react-router';
 import Breakable from '../components/Breakable.jsx';
 import { useSession } from '../session/SessionContext.jsx';
-import ThemeToggle from '../theme/ThemeToggle.jsx';
 import './AccountCard.css';
 
 const ROLE_NAMES = { member: 'Member', organiser: 'Organiser', admin: 'Admin' };

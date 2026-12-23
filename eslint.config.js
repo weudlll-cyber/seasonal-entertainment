@@ -50,11 +50,6 @@ export default [
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
-  // Classic scripts the client serves as they are (public/theme-init.js runs before React).
-  {
-    files: ['client/public/**/*.js'],
-    languageOptions: { globals: globals.browser, sourceType: 'script' },
-  },
   // The service worker runs in its own scope (self, clients, registration).
   {
     files: ['client/src/app/sw.js'],

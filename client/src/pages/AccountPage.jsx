@@ -10,7 +10,7 @@
 //              previews in direct messages), Notifications (browser notifications and the push
 //              switch) and, set apart, Delete my account (DeleteAccountForm). Each closed heading
 //              says one short status where the page already knows it. Several may be open; the
-//              member's own choice is remembered in this browser (useOpenSections.js). A link to
+//              member's own choice is remembered in this browser (Disclosure.jsx). A link to
 //              a section or to a part of one (#password, #two-factor, #discord) opens it and
 //              scrolls there (a malformed anchor is ignored), and a notice waiting in a section (two-factor required, a Discord
 //              answer, a push failure) opens it.
@@ -23,7 +23,6 @@ import Breakable from '../components/Breakable.jsx';
 import DeleteAccountForm from '../components/DeleteAccountForm.jsx';
 import Disclosure from '../components/Disclosure.jsx';
 import PrivacySettings from '../components/PrivacySettings.jsx';
-import { useOpenSections } from '../components/useOpenSections.js';
 import { useKeys } from '../keys/KeyContext.jsx';
 import PrivateMessagesSection from '../keys/PrivateMessagesSection.jsx';
 import NotificationSettings from '../notify/NotificationSettings.jsx';
@@ -66,34 +65,22 @@ export default function AccountPage() {
   const navigate = useNavigate();
   const securityWaiting = securityNeedsAction(user, search);
   // What a link or a waiting notice opens is open from the first render, never closed first.
-  const sections = useOpenSections(
-    OPEN_SECTIONS_KEY,
-    [
-      anchorOf(hash) && sectionOf(anchorOf(hash)),
-      securityWaiting && 'sign-in',
-      pushFailure && 'notifications',
-    ].filter(Boolean)
-  );
-  const { reveal } = sections;
+  const revealed = [
+    anchorOf(hash) && sectionOf(anchorOf(hash)),
+    securityWaiting && 'sign-in',
+    pushFailure && 'notifications',
+  ];
   // Told by the sections themselves, from what they load anyway (null: not known yet).
   const [hasPicture, setHasPicture] = useState(null);
   const [pushOn, setPushOn] = useState(null);
 
-  // A link to a section, or to a part of one (also one followed while here): open it, then
-  // bring the anchor into view.
+  // A link to a section, or to a part of one (also one followed while here): the section opens
+  // (revealed), then the anchor is brought into view.
   useEffect(() => {
     const anchor = anchorOf(hash);
     if (!anchor) return;
-    reveal(sectionOf(anchor));
     requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView?.());
-  }, [hash, reveal]);
-
-  // A notice that comes up while the page is open (two-factor turned required, a late push
-  // failure) opens its section too.
-  useEffect(() => {
-    if (securityWaiting) reveal('sign-in');
-    if (pushFailure) reveal('notifications');
-  }, [securityWaiting, pushFailure, reveal]);
+  }, [hash]);
 
   async function onLogout() {
     await logout();
@@ -105,8 +92,8 @@ export default function AccountPage() {
       id={id}
       title={title}
       status={status}
-      open={sections.isOpen(id)}
-      onToggle={(open) => sections.toggle(id, open)}
+      remember={OPEN_SECTIONS_KEY}
+      reveal={revealed.includes(id)}
       className={className}
     >
       {children}

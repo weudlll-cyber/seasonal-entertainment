@@ -3,7 +3,7 @@
 // Path:        client/e2e/theme.spec.js
 // Project:     Seasonal Entertainment
 // Description: The theme in a real browser: a dark system setting gives html[data-theme=dark]
-//              already at DOMContentLoaded, set by public/theme-init.js alone (the app bundle
+//              already at DOMContentLoaded, set by the kit's theme-init.js alone (the app bundle
 //              blocked); the toggle's choice survives a reload; with storage blocked the page
 //              still renders, in the system theme.
 // ============================================================

@@ -10,6 +10,7 @@
 //              /bot-admin-theme.css from botAdminThemePlugin.js.
 // ============================================================
 
+import { themeInit } from '@seasonal/kit/vite';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readBuildInfo } from '../server/src/buildInfo.js';
@@ -29,7 +30,8 @@ const buildCommit = (command) =>
 export default defineConfig(({ command }) => ({
   // /sw.js: the service worker with the shared path rule (serviceWorkerPlugin.js).
   // /bot-admin-theme.css and its fonts for the embedded bot pages (botAdminThemePlugin.js).
-  plugins: [react(), serviceWorkerPlugin(), botAdminThemePlugin()],
+  // /theme-init.js: the kit's early theme script, served in dev and written beside index.html.
+  plugins: [react(), themeInit(), serviceWorkerPlugin(), botAdminThemePlugin()],
   define: { 'import.meta.env.SE_BUILD_COMMIT': JSON.stringify(buildCommit(command)) },
   build: {
     // The cryptography chunk (libsodium with its WebAssembly, about 540 kB; the password-hashing

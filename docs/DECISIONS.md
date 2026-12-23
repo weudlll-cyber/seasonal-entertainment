@@ -3,6 +3,21 @@
 One file for the website's decisions: a fact with its date. Settled ones move to `docs/archive/`.
 Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, `docs/AUTH.md` and so on).
 
+## 2026-12-23
+
+- The website's code ends smaller (decision of 2026-12-22). The website keeps no own solution where the
+  kit has a part.
+- Theme: the kit's `useTheme`, `ThemeToggle` and `themeInit()`; the website's own theme code and
+  `public/theme-init.js` are gone. The storage key is the same (`se.theme`).
+- Countdown: the kit's `useCountdown`, on the server's clock (the polls answers carry `serverTime`).
+- Disclosure: the kit's `useDisclosure`, whatever the look; the differences are named in the report.
+- The two small form duplicates (`FirstPasswordForm`, `DiscordSignupPage` against `RegisterPage`) stay.
+- The audit's finding on `returnCheck.js` (a kit `safeNext` copy) is wrong: it is a session check.
+- The ten files over 300 raw lines stay; the lint rule's count decides.
+- The audit file is kept as the annotated tag `audit-2026-12-23`; its branch is deleted.
+- Trivy runs in the audit of the night of 2026-12-23.
+- The `composerNarrow` flake is watched in the nightly runs and fixed at its cause if it recurs.
+
 ## 2026-12-22
 
 - Rules: only rules that apply to all projects and make sense. The kit's HANDBOOK is the one shared

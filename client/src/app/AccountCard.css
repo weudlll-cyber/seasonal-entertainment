@@ -71,7 +71,7 @@
 
 /* Phone: the toggle sits in the top bar; the one in the account card would repeat it. */
 @media (max-width: 759.98px) {
-  .account-card .icon-button {
+  .account-card .sk-theme-toggle {
     display: none;
   }
 }

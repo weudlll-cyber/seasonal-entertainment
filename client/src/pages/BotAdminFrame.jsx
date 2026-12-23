@@ -18,7 +18,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { FormMessage } from '../components/FormField.jsx';
 import { useSession } from '../session/SessionContext.jsx';
-import { useTheme } from '../theme/ThemeContext.jsx';
+import { useShownTheme } from '@seasonal/kit/react';
 import './BotAdminFrame.css';
 
 // A health check that hangs counts as no answer.
@@ -45,7 +45,7 @@ export default function BotAdminFrame({ bot }) {
   const { user, features } = useSession();
   // The frame's address carries the site's resolved theme so the bot page can show it; a theme
   // switch changes the address and the page reloads in the new theme (docs/BOTS.md).
-  const { theme } = useTheme();
+  const theme = useShownTheme() === 'dark' ? 'dark' : 'light';
   const enabled = Boolean(features[bot.feature]);
   // 'checking' | 'up' | 'down'
   const [state, setState] = useState('checking');
