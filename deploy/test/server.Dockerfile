@@ -11,6 +11,9 @@
 
 ARG SE_IMAGE_REGISTRY=docker.io
 ARG UBUNTU=24.04
+# Root by design (DS-0002): this image stands in for a whole fresh server, so systemd runs as PID 1
+# and the installer under test needs root (apt, Docker, nginx, systemd units). The production image
+# (deploy/site/Dockerfile) runs non-root. Trivy's DS-0002 is ignored for this file in .trivyignore.yaml.
 FROM ${SE_IMAGE_REGISTRY}/library/ubuntu:${UBUNTU}
 ARG UBUNTU
 LABEL seasonal.test=seasonal-install-test

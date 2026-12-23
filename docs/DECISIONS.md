@@ -27,6 +27,9 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
 - The floating chat button gets its name the same way: the word and the unread counts as text
   out of sight, no `aria-label`.
 - `useTheme` is not changed locally: the kit fixed the two toggles' state in v0.67.2, adopted 2026-12-23; `client/e2e/theme.spec.js` checks that both toggles, the hidden one too, show the same theme after a resize across 760 px.
+- `deploy/test/server.Dockerfile` stays root by design (decided 2026-12-23): the image stands in for a whole fresh
+  server (systemd as PID 1, an installer that needs root); started as a non-root user, systemd exits at once.
+  The production image runs non-root. Trivy's DS-0002 is ignored on that file only, with the reason beside it.
 - The local branch `audit/2026-12-23` is deleted with `-D`; its commit stays in the tag `audit-2026-12-23`.
 
 ## 2026-12-22

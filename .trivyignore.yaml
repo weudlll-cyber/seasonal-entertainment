@@ -1,0 +1,13 @@
+# ============================================================
+# File:        .trivyignore.yaml
+# Path:        .trivyignore.yaml
+# Project:     Seasonal Entertainment
+# Description: What trivy's scans leave out, each with its path and reason. Only DS-0002 on the
+#              installer test's server image: it stands in for a whole fresh server (systemd as
+#              PID 1, an installer that needs root); the production image runs non-root.
+# ============================================================
+misconfigurations:
+  - id: DS-0002
+    paths:
+      - deploy/test/server.Dockerfile
+    statement: Root by design, a stand-in for a whole fresh server (decided 2026-12-23).

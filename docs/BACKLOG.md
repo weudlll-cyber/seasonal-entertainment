@@ -11,7 +11,6 @@ entry waits for.
 
 Found by the audit of 2026-12-23 and not fixed in it (each is a change of behaviour or a decision):
 
-- **`deploy/test/server.Dockerfile` runs as root** (Trivy DS-0002, HIGH): a test-only image, never deployed. Proposal: leave it, or add a `USER node` if the test image allows it.
 - **`better-sqlite3-session-store` 0.1.0 is GPL-3.0-only** (licence check): compatible with AGPL-3.0-or-later (GPLv3 section 13), noted only.
 - **`renovate.json` and Semgrep's `renovate-missing-minimum-release-age`**: a false positive; the three-day age is set for every package by the `*` rule (decided 2026-12-16).
 - **Watch the `composerNarrow` flake** (`client/e2e/composerNarrow.spec.js:115`, once on 2026-12-23): fix at its cause if it recurs in the nightly (decided 2026-12-23).
