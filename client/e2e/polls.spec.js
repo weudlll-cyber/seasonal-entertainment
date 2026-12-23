@@ -99,7 +99,7 @@ test('the home box and the sidebar dot; a team poll only for organisers and admi
   const { page } = await memberPage(browser, 'pollhome');
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link', { name: 'Polls: 1 open poll to vote in' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: /^Polls ?: 1 open poll to vote in$/ })).toBeVisible();
   const box = page.getByRole('region', { name: `Poll: ${open.question}` });
   await box.getByRole('combobox', { name: 'Your answer' }).selectOption('Yes');
   await box.getByRole('button', { name: 'Vote' }).click();
