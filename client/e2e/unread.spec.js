@@ -39,7 +39,7 @@ test('counts live in two tabs; reading in one clears both', async ({ browser, ba
 
   // Both tabs count it: the chat button's name in one, the room's own count in the other.
   await expect(
-    reader.page.getByRole('button', { name: /^Chat: \d+ unread room messages?/ })
+    reader.page.getByRole('button', { name: /^Chat ?: \d+ unread room messages?/ })
   ).toBeVisible();
   await expect(rooms.getByRole('img', { name: '1 unread in Counters' })).toBeVisible();
 

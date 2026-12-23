@@ -38,6 +38,16 @@
   }
 }
 
+/* The button's name for a screen reader (the word and the unread counts), out of sight. */
+.chat-launcher__note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* The unread counters sit on the button's upper edge. */
 /* The badges keep their size elsewhere (sidebar, room picker); on the button they shrink with
    it (56 / 64), from the corner they sit on, so they stay aligned to it. */

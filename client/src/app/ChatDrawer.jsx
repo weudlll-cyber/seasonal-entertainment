@@ -79,12 +79,13 @@ export default function ChatDrawer() {
           ref={launcher}
           type="button"
           className="chat-launcher"
-          aria-label={`Chat${unreadSummary(unread)}`}
           title="Open chat"
           aria-haspopup="dialog"
           onClick={openDrawer}
         >
           <Icon name="chat" size={24} />
+          {/* The button's name, out of sight: no aria-label stands in for what is seen. */}
+          <span className="chat-launcher__note">Chat{unreadSummary(unread)}</span>
           <span className="chat-launcher__counts">
             <UnreadDots />
           </span>
