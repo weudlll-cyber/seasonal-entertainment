@@ -37,7 +37,7 @@ export async function expectMemberCompactMenu(page, username) {
   const account = page.getByRole('link', { name: `${username} (Member), your account` });
   await expect(account).toBeVisible();
   await expect(account).toHaveAttribute('title', `${username} (Member)`);
-  await expect(page.locator('.account-card .icon-button')).toBeVisible();
+  await expect(page.locator('.account-card .sk-theme-toggle')).toBeVisible();
   await expect(page.locator('.account-card__text')).toBeHidden();
   await expectLegalInside(page);
   expect(
