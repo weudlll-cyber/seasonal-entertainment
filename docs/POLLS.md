@@ -71,7 +71,8 @@ everyone sees them. The page is `/polls` ("Polls" in the sidebar, after Calls).
   can be started only while the call is live (409 `call_not_live` otherwise).
 - It shows **under the stage** (`client/src/calls/CallPolls.jsx`, at most a third of the main
   column, scrolling inside) for everyone on the call page, joined or not, with a **countdown**
-  ("1:23 left", `client/src/polls/Countdown.jsx`). The page asks every 10 seconds (guests get no
+  ("1:23 left", `client/src/polls/Countdown.jsx`, the kit's `useCountdown` on the server's clock: the
+  polls answers carry `serverTime`). The page asks every 10 seconds (guests get no
   live event) and at once on the members' `polls` event. Without a poll and an open form
   nothing is shown, so the stage keeps its height.
 - **Ending the call ends its open polls** (`server/src/calls/endCall.js`, `endCallPolls`), also

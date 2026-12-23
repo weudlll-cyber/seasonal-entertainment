@@ -83,7 +83,9 @@ const page = (canManage, polls) => ({
     },
   },
   'GET /chat/rooms/call-7/messages': { body: { ok: true, messages: [] } },
-  'GET /polls?call=7': { body: { ok: true, canManage, canDelete: false, steps: [], polls } },
+  'GET /polls?call=7': {
+    body: { ok: true, serverTime: NOW, canManage, canDelete: false, steps: [], polls },
+  },
 });
 
 it("shows the call's polls with a countdown, also before joining", async () => {

@@ -20,7 +20,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { EMBLEM } from '../brand/brand.js';
 import { useSession } from '../session/SessionContext.jsx';
-import ThemeToggle from '../theme/ThemeToggle.jsx';
+import { ThemeToggle } from '@seasonal/kit/react';
 import AccountCard from './AccountCard.jsx';
 import { UnreadCount, useUnread } from '../chat/index.js';
 import IconButton from './IconButton.jsx';

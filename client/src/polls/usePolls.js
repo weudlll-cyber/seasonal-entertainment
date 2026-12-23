@@ -13,6 +13,7 @@
 //              poll for a chat room's card (usePoll).
 // ============================================================
 
+import { clockOffset } from '@seasonal/kit';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { usePersonalEvents } from '../chat/events.js';
@@ -23,6 +24,11 @@ const POLL_MS = 60_000;
 const CALL_POLL_MS = 10_000;
 const CHANGED = 'se:polls-changed';
 
+// How far the server's clock is from this page's, from the last answer that carried its time
+// (null before one): Countdown counts to a poll's end on the server's clock.
+let serverOffset = null;
+export const pollClockOffset = () => serverOffset;
+
 // Tell every polls list on the page to ask again (after a vote, a new poll, an end).
 export const pollsChanged = () => window.dispatchEvent(new Event(CHANGED));
 
@@ -31,16 +37,19 @@ export const pollsChanged = () => window.dispatchEvent(new Event(CHANGED));
 function useLivePolls(path, endsOf, every = POLL_MS) {
   const [answer, setAnswer] = useState(null);
   const [error, setError] = useState(null);
-  const load = useCallback(
-    () =>
-      api(path)
-        .then((next) => {
-          setAnswer(next);
-          setError(null);
-        })
-        .catch((err) => setError(err.message)),
-    [path]
-  );
+  const load = useCallback(() => {
+    const sentAt = Date.now();
+    return api(path)
+      .then((next) => {
+        const offset = clockOffset([
+          { sentAt, receivedAt: Date.now(), serverTime: next.serverTime },
+        ]);
+        if (offset !== null) serverOffset = offset;
+        setAnswer(next);
+        setError(null);
+      })
+      .catch((err) => setError(err.message));
+  }, [path]);
   useEffect(() => {
     load();
     const timer = setInterval(load, every);

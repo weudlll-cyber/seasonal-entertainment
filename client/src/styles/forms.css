@@ -176,8 +176,9 @@ a.button {
   color: var(--color-success);
 }
 
-/* A round button holding one icon (theme toggle, menu, close): a full hit target. */
-.icon-button {
+/* A round button holding one icon (menu, close, and the kit's theme toggle): a full hit target. */
+.icon-button,
+.sk-theme-toggle {
   display: inline-grid;
   place-items: center;
   width: var(--hit-target);

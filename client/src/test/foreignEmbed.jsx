@@ -10,7 +10,7 @@
 //              the embed's state lives as long as its page.
 // ============================================================
 
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expect, vi } from 'vitest';
 import { FakeSocket } from './fakeSocket.js';
@@ -40,8 +40,9 @@ export function setUpForeignHost() {
     vi.fn(() => page.popup)
   );
 }
-// Call in afterEach.
+// Call in afterEach. The page unmounts first: its cleanups still need the stubbed globals.
 export function tearDownForeignHost() {
+  cleanup();
   Object.defineProperty(window, 'parent', { value: window, configurable: true });
   Object.defineProperty(document, 'referrer', { value: '', configurable: true });
   vi.unstubAllGlobals();

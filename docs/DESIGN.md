@@ -171,12 +171,11 @@ space keeps the zone with its time.
 Every storage access is in `try/catch` (`client/src/app/storage.js`): with storage blocked the
 site follows the system setting and the toggle still works for the visit.
 
-**No flash of the wrong theme**: `client/public/theme-init.js` is a small external script loaded
+**No flash of the wrong theme**: the kit's `theme-init.js` (`themeInit()` in `client/vite.config.js`) is a small external script loaded
 synchronously in `index.html`'s `<head>` (the strict CSP forbids inline scripts, and it stays
 strict). It sets `data-theme` on `<html>` before the first paint; `color-scheme` (in the tokens)
-makes form controls and scrollbars match. React then takes over (`client/src/theme/`): one
-`ThemeProvider` keeps `<html data-theme>` in step for every toggle. `theme.test.jsx` checks
-that the early script and the module resolve the same theme in every case.
+makes form controls and scrollbars match. React then takes over with the kit's `useTheme` and `ThemeToggle` (`client/e2e/theme.spec.js` checks the early script and the toggle in a browser). A
+forced theme (the embedded chat's `?theme=`) is set with the kit's `applyTheme` and not stored.
 
 ## Shell
 
@@ -532,7 +531,7 @@ scan; only the arrangement changed, every setting, form and text inside the sect
   - Privacy: "Online status shown/hidden · link previews on/off";
   - Notifications: "Push on this device: on/off", once the browser has said.
 - **Open sections**: several at once. The member's own opening and closing is remembered in this
-  browser (`se.accountSections`, `client/src/components/useOpenSections.js`; blocked storage
+  browser (`se.accountSections`, `client/src/components/Disclosure.jsx`; blocked storage
   only means nothing is remembered).
 - **Links and notices** open their section from the first render, not remembered:
   - every section's anchor (`#profile`, `#sign-in`, `#private-messages`, `#privacy`,

@@ -29,7 +29,6 @@ import NotFoundPage from '../pages/NotFoundPage.jsx';
 import RegisterPage from '../pages/RegisterPage.jsx';
 import RequireUser from '../session/RequireUser.jsx';
 import { SessionProvider } from '../session/SessionContext.jsx';
-import { ThemeProvider } from '../theme/ThemeContext.jsx';
 import Layout from './Layout.jsx';
 import LazyBoundary from './LazyBoundary.jsx';
 import { lazyPage } from './staleChunks.js';
@@ -88,179 +87,177 @@ const StripTestPage = import.meta.env.DEV
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <SessionProvider>
-        <KeyProvider>
-          <Routes>
-            {/* Outside the shell: their own boundaries; nothing shows for the moment it loads. */}
+    <SessionProvider>
+      <KeyProvider>
+        <Routes>
+          {/* Outside the shell: their own boundaries; nothing shows for the moment it loads. */}
+          <Route
+            path="embed/chat"
+            element={
+              <LazyBoundary>
+                <EmbedChatPage />
+              </LazyBoundary>
+            }
+          />
+          <Route
+            path="embed-login"
+            element={
+              <LazyBoundary>
+                <EmbedLoginPage />
+              </LazyBoundary>
+            }
+          />
+          {/* Ahead of :id, which would take "shared" for a call number. */}
+          <Route
+            path="embed/call/shared"
+            element={
+              <LazyBoundary>
+                <EmbedSharedCallPage />
+              </LazyBoundary>
+            }
+          />
+          <Route
+            path="embed/call/:id"
+            element={
+              <LazyBoundary>
+                <EmbedCallPage />
+              </LazyBoundary>
+            }
+          />
+          {/* A pretend game, outside the shell as a game is. */}
+          {GameCallTestPage && (
             <Route
-              path="embed/chat"
+              path="games/call-test"
               element={
                 <LazyBoundary>
-                  <EmbedChatPage />
+                  <GameCallTestPage />
                 </LazyBoundary>
               }
             />
+          )}
+          {StripTestPage && (
             <Route
-              path="embed-login"
+              path="games/strip-test"
               element={
                 <LazyBoundary>
-                  <EmbedLoginPage />
+                  <StripTestPage />
                 </LazyBoundary>
               }
             />
-            {/* Ahead of :id, which would take "shared" for a call number. */}
+          )}
+          <Route element={<Layout />}>
+            <Route index element={<LandingPage />} />
+            <Route path="info" element={<InfoIndexPage />} />
+            {/* Before info/:slug: the slug "prices" is reserved on the server too. */}
+            <Route path="info/prices" element={<PricesPage />} />
+            <Route path="info/:slug" element={<InfoPage />} />
+            <Route path="events" element={<EventsPage />} />
+            <Route path="games" element={<GamesPage />} />
+            <Route path="chat" element={<ChatPage />} />
+            <Route path="start" element={<StartPage />} />
+            <Route path="calls" element={<CallsPage />} />
+            <Route path="calls/recordings" element={<RecordingsPage />} />
+            <Route path="polls" element={<PollsPage />} />
+            <Route path="calls/:id" element={<CallPage />} />
+            <Route path="recordings/:id" element={<RecordingPage />} />
+            <Route path="login" element={<LoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
+            <Route path="register/discord" element={<DiscordSignupPage />} />
             <Route
-              path="embed/call/shared"
+              path="account"
               element={
-                <LazyBoundary>
-                  <EmbedSharedCallPage />
-                </LazyBoundary>
+                <RequireUser>
+                  <AccountPage />
+                </RequireUser>
+              }
+            />
+            {/* Member profiles: signed-in members only (docs/AUTH.md, "Member profiles"). */}
+            <Route
+              path="members/:username"
+              element={
+                <RequireUser>
+                  <MemberProfilePage />
+                </RequireUser>
               }
             />
             <Route
-              path="embed/call/:id"
+              path="banner"
               element={
-                <LazyBoundary>
-                  <EmbedCallPage />
-                </LazyBoundary>
+                <RequireUser role="organiser">
+                  <BannerPage />
+                </RequireUser>
               }
             />
-            {/* A pretend game, outside the shell as a game is. */}
-            {GameCallTestPage && (
-              <Route
-                path="games/call-test"
-                element={
-                  <LazyBoundary>
-                    <GameCallTestPage />
-                  </LazyBoundary>
-                }
-              />
-            )}
-            {StripTestPage && (
-              <Route
-                path="games/strip-test"
-                element={
-                  <LazyBoundary>
-                    <StripTestPage />
-                  </LazyBoundary>
-                }
-              />
-            )}
-            <Route element={<Layout />}>
-              <Route index element={<LandingPage />} />
-              <Route path="info" element={<InfoIndexPage />} />
-              {/* Before info/:slug: the slug "prices" is reserved on the server too. */}
-              <Route path="info/prices" element={<PricesPage />} />
-              <Route path="info/:slug" element={<InfoPage />} />
-              <Route path="events" element={<EventsPage />} />
-              <Route path="games" element={<GamesPage />} />
-              <Route path="chat" element={<ChatPage />} />
-              <Route path="start" element={<StartPage />} />
-              <Route path="calls" element={<CallsPage />} />
-              <Route path="calls/recordings" element={<RecordingsPage />} />
-              <Route path="polls" element={<PollsPage />} />
-              <Route path="calls/:id" element={<CallPage />} />
-              <Route path="recordings/:id" element={<RecordingPage />} />
-              <Route path="login" element={<LoginPage />} />
-              <Route path="register" element={<RegisterPage />} />
-              <Route path="register/discord" element={<DiscordSignupPage />} />
-              <Route
-                path="account"
-                element={
-                  <RequireUser>
-                    <AccountPage />
-                  </RequireUser>
-                }
-              />
-              {/* Member profiles: signed-in members only (docs/AUTH.md, "Member profiles"). */}
-              <Route
-                path="members/:username"
-                element={
-                  <RequireUser>
-                    <MemberProfilePage />
-                  </RequireUser>
-                }
-              />
-              <Route
-                path="banner"
-                element={
-                  <RequireUser role="organiser">
-                    <BannerPage />
-                  </RequireUser>
-                }
-              />
-              <Route
-                path="manage-events"
-                element={
-                  <RequireUser role="organiser">
-                    <ManageEventsPage />
-                  </RequireUser>
-                }
-              />
-              <Route
-                path="manage-price-bot"
-                element={
-                  <RequireUser role="admin">
-                    <ManagePriceBotPage />
-                  </RequireUser>
-                }
-              />
-              <Route
-                path="admin"
-                element={
-                  <RequireUser role="admin">
-                    <AdminLayout />
-                  </RequireUser>
-                }
-              >
-                <Route index element={<Navigate to="users" replace />} />
-                <Route path="users" element={<AdminUsersPage />} />
-                <Route path="info" element={<AdminInfoListPage />} />
-                <Route path="info/:id" element={<InfoEditorPage />} />
-                <Route path="games" element={<AdminGamesPage />} />
-                <Route path="chat" element={<AdminChatPage />} />
-                <Route path="settings" element={<AdminSettingsPage />} />
-                <Route path="embedding" element={<AdminEmbeddingPage />} />
-                <Route path="chat-media" element={<AdminChatMediaPage />} />
-                <Route path="discord" element={<AdminDiscordPage />} />
-                <Route path="audit" element={<AdminAuditPage />} />
-              </Route>
-              {ChatPanelsTestPage && (
-                <Route
-                  path="test/chat-panels"
-                  element={
-                    <LazyBoundary>
-                      <ChatPanelsTestPage />
-                    </LazyBoundary>
-                  }
-                />
-              )}
-              {EmbedDemoPage && (
-                <Route
-                  path="test/embed-chat"
-                  element={
-                    <LazyBoundary>
-                      <EmbedDemoPage />
-                    </LazyBoundary>
-                  }
-                />
-              )}
-              {TestGamePage && (
-                <Route
-                  path={DEV_TEST_GAME.path.slice(1)}
-                  element={
-                    <LazyBoundary>
-                      <TestGamePage />
-                    </LazyBoundary>
-                  }
-                />
-              )}
-              <Route path="*" element={<NotFoundPage />} />
+            <Route
+              path="manage-events"
+              element={
+                <RequireUser role="organiser">
+                  <ManageEventsPage />
+                </RequireUser>
+              }
+            />
+            <Route
+              path="manage-price-bot"
+              element={
+                <RequireUser role="admin">
+                  <ManagePriceBotPage />
+                </RequireUser>
+              }
+            />
+            <Route
+              path="admin"
+              element={
+                <RequireUser role="admin">
+                  <AdminLayout />
+                </RequireUser>
+              }
+            >
+              <Route index element={<Navigate to="users" replace />} />
+              <Route path="users" element={<AdminUsersPage />} />
+              <Route path="info" element={<AdminInfoListPage />} />
+              <Route path="info/:id" element={<InfoEditorPage />} />
+              <Route path="games" element={<AdminGamesPage />} />
+              <Route path="chat" element={<AdminChatPage />} />
+              <Route path="settings" element={<AdminSettingsPage />} />
+              <Route path="embedding" element={<AdminEmbeddingPage />} />
+              <Route path="chat-media" element={<AdminChatMediaPage />} />
+              <Route path="discord" element={<AdminDiscordPage />} />
+              <Route path="audit" element={<AdminAuditPage />} />
             </Route>
-          </Routes>
-        </KeyProvider>
-      </SessionProvider>
-    </ThemeProvider>
+            {ChatPanelsTestPage && (
+              <Route
+                path="test/chat-panels"
+                element={
+                  <LazyBoundary>
+                    <ChatPanelsTestPage />
+                  </LazyBoundary>
+                }
+              />
+            )}
+            {EmbedDemoPage && (
+              <Route
+                path="test/embed-chat"
+                element={
+                  <LazyBoundary>
+                    <EmbedDemoPage />
+                  </LazyBoundary>
+                }
+              />
+            )}
+            {TestGamePage && (
+              <Route
+                path={DEV_TEST_GAME.path.slice(1)}
+                element={
+                  <LazyBoundary>
+                    <TestGamePage />
+                  </LazyBoundary>
+                }
+              />
+            )}
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </KeyProvider>
+    </SessionProvider>
   );
 }

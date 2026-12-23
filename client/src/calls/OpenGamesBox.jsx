@@ -13,7 +13,6 @@
 //              on every wider window it is always open, whatever the window's height.
 // ============================================================
 
-import { useState } from 'react';
 import Disclosure from '../components/Disclosure.jsx';
 import { JoinLink, OpenRoundLine } from '../games/OpenRoundHint.jsx';
 import { useNarrowWindow } from './useNarrowWindow.js';
@@ -26,7 +25,6 @@ const TITLE = 'Games with sign-up open';
 export default function OpenGamesBox({ call, version }) {
   const games = useOpenGames(call.status === 'live' && call.sharedWithGames, version);
   const narrow = useNarrowWindow();
-  const [open, setOpen] = useState(false);
   if (!games.length) return null;
   const list = (
     <ul className="open-games__list">
@@ -47,8 +45,6 @@ export default function OpenGamesBox({ call, version }) {
           id="open-games"
           className="open-games open-games--collapsible"
           title={`${TITLE} (${games.length})`}
-          open={open}
-          onToggle={setOpen}
         >
           {list}
         </Disclosure>

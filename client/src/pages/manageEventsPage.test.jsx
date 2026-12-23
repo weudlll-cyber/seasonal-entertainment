@@ -10,7 +10,7 @@
 //              the feature asks nothing; members see "Not allowed".
 // ============================================================
 
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { staffNavFor } from '../app/navigation.js';
 import { GUEST, mockApi, signedIn, withFeatures } from '../test/mockApi.js';
@@ -92,9 +92,12 @@ describe('the page', () => {
     expect(frame).toHaveAttribute('src', '/bot-admin/admin?theme=dark');
     // The sidebar has the toggle twice (bar and menu panel); either one switches.
     fireEvent.click(screen.getAllByRole('button', { name: 'Switch to light theme' })[0]);
-    expect(screen.getByTitle('Event bot admin')).toHaveAttribute(
-      'src',
-      '/bot-admin/admin?theme=light'
+    // The frame follows <html data-theme> (an observer), so a moment later.
+    await waitFor(() =>
+      expect(screen.getByTitle('Event bot admin')).toHaveAttribute(
+        'src',
+        '/bot-admin/admin?theme=light'
+      )
     );
   });
 
