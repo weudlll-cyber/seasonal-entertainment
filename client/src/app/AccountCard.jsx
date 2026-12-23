@@ -24,12 +24,7 @@ export default function AccountCard() {
   return (
     <div className="account-card">
       {user ? (
-        <Link
-          to="/account"
-          className="account-card__user"
-          aria-label={`${user.username} (${role}), your account`}
-          title={`${user.username} (${role})`}
-        >
+        <Link to="/account" className="account-card__user" title={`${user.username} (${role})`}>
           <span className="account-card__avatar" aria-hidden="true">
             <Figure
               code={user.figure}
@@ -45,6 +40,9 @@ export default function AccountCard() {
             </span>
             <span className="account-card__role">{role}</span>
           </span>
+          {/* After the visible name and role, for a screen reader: the link's name starts with
+              what is seen (WCAG 2.5.3). */}
+          <span className="account-card__note">, your account</span>
         </Link>
       ) : (
         user === null && (

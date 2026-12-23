@@ -266,7 +266,7 @@ for (const [width, height] of DESKTOP) {
         page.getByRole('region', { name: 'Up next' }).getByRole('link', { name: CALL.title })
       ).toBeVisible();
       await expect(
-        page.getByRole('button', { name: /^Remind me of Seasonal Tokens/ })
+        page.getByRole('button', { name: /^Remind me on this site: Seasonal Tokens/ })
       ).toBeVisible();
       await expect(page.getByText('See you at the community call!')).toBeVisible();
       await page.waitForLoadState('networkidle');

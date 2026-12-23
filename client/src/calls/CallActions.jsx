@@ -47,7 +47,7 @@ export default function CallActions({ call, reminded = false, compact = false })
           className={look}
           href={`/api/calls/${call.id}/calendar.ics`}
           download
-          aria-label={`Add ${call.title} to calendar`}
+          aria-label={`Add to calendar: ${call.title}`}
           title="Add to calendar"
         >
           {compact ? <Icon name="events" /> : 'Add to calendar'}
@@ -58,7 +58,7 @@ export default function CallActions({ call, reminded = false, compact = false })
           type="button"
           className={look}
           aria-pressed={on}
-          aria-label={`Remind me of ${call.title} on this site`}
+          aria-label={`${remindText}: ${call.title}`}
           title={remindText}
           disabled={busy}
           onClick={toggle}

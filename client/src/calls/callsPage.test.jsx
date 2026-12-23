@@ -76,7 +76,7 @@ it('a planned call: the calendar file for everyone, the reminder toggle for memb
   });
   mockApi({ ...GUEST, ...lists([]) });
   const view = await renderApp('/calls');
-  expect(await screen.findByRole('link', { name: 'Add Race night to calendar' })).toHaveAttribute(
+  expect(await screen.findByRole('link', { name: 'Add to calendar: Race night' })).toHaveAttribute(
     'href',
     '/api/calls/2/calendar.ics'
   );
@@ -91,7 +91,7 @@ it('a planned call: the calendar file for everyone, the reminder toggle for memb
   });
   await renderApp('/calls');
   const toggle = await screen.findByRole('button', {
-    name: 'Remind me of Race night on this site',
+    name: 'Remind me on this site: Race night',
   });
   expect(toggle).toHaveAttribute('aria-pressed', 'false');
   fireEvent.click(toggle);

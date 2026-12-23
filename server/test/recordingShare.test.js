@@ -136,3 +136,11 @@ it('counts against the reads per IP: each answer reads a file and the database',
   expect(third.status).toBe(429);
   expect(third.body.error).toBe('too_many_attempts');
 });
+
+it('counts the client routes (index.html from disk) against the same reads per IP', async () => {
+  app({ rateLimits: { apiRead: { windowMs: 60_000, max: 2 } } });
+  const ask = () => t.client().get('/events');
+  expect((await ask()).status).toBe(200);
+  expect((await ask()).status).toBe(200);
+  expect((await ask()).status).toBe(429);
+});

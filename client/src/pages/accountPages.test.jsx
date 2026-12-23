@@ -211,7 +211,7 @@ describe('Account page', () => {
     });
     renderAt('/account#password');
     expect(await screen.findByText('anna@example.org')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'anna (Member), your account' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^anna\s?Member\s?, your account$/ })).toHaveAttribute(
       'href',
       '/account'
     );

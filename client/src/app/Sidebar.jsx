@@ -35,16 +35,19 @@ import './Sidebar.css';
 import './SidebarRail.css';
 import './SidebarCompact.css';
 
-// label: the link's accessible name when it says more than its text; extra: shown after it.
-// The title is the rail's tooltip (the text is hidden there; the name stays the link's).
-/** @param {{ item: any, label?: string, extra?: any }} props */
-function NavItem({ item, label, extra = null }) {
+// note: words after the visible text that only a screen reader gets (": 3 unread private
+// messages"), so the link's name starts with its visible text (WCAG 2.5.3) and no aria-label stands
+// in for it; extra: shown after it. The title is the rail's tooltip (the text is hidden there; the
+// name stays the link's).
+/** @param {{ item: any, note?: string, extra?: any }} props */
+function NavItem({ item, note, extra = null }) {
   return (
     <li>
       {/* React Router marks "/" only on the home page itself, the others on their section. */}
-      <NavLink to={item.to} className="nav-item" aria-label={label} title={item.label}>
+      <NavLink to={item.to} className="nav-item" title={item.label}>
         <Icon name={item.icon} />
         <span className="nav-item__label">{item.label}</span>
+        {note && <span className="nav-item__note">{note}</span>}
         {extra}
         {item.dot && <span className={`nav-item__dot nav-item__dot--${item.dot}`} />}
       </NavLink>
@@ -55,9 +58,7 @@ function NavItem({ item, label, extra = null }) {
 // The "Chat" item with the unread counters: shown as dots, spoken in the link's name.
 function ChatNavItem({ item }) {
   const unread = useUnread();
-  return (
-    <NavItem item={item} label={`${item.label}${unreadSummary(unread)}`} extra={<UnreadDots />} />
-  );
+  return <NavItem item={item} note={unreadSummary(unread)} extra={<UnreadDots />} />;
 }
 
 // "Calls" with a red LIVE badge while a call is live; only when calls are set up (admins
@@ -68,7 +69,7 @@ function CallsNavItem({ user }) {
   return (
     <NavItem
       item={CALLS_ITEM}
-      label={live ? `${CALLS_ITEM.label}: a call is live` : undefined}
+      note={live ? ': a call is live' : undefined}
       extra={live && <LiveBadge />}
     />
   );
@@ -81,11 +82,7 @@ function PollsNavItem({ item }) {
   return (
     <NavItem
       item={item}
-      label={
-        unvoted
-          ? `${item.label}: ${unvoted} open poll${unvoted === 1 ? '' : 's'} to vote in`
-          : undefined
-      }
+      note={unvoted ? `: ${unvoted} open poll${unvoted === 1 ? '' : 's'} to vote in` : undefined}
       extra={
         unvoted > 0 && (
           <span className="unread-dots" aria-hidden="true">
@@ -142,8 +139,7 @@ export default function Sidebar({ rail = false }) {
         <Link to="/" className="sidebar__brand" aria-label="Seasonal Entertainment, home">
           <img src={EMBLEM} alt="" width="50" height="40" />
           <span className="sidebar__wordmark" aria-hidden="true">
-            <span>SEASONAL</span>
-            <span>ENTERTAINMENT</span>
+            <span>SEASONAL</span> <span>ENTERTAINMENT</span>
           </span>
         </Link>
         <div className="sidebar__bar-actions">

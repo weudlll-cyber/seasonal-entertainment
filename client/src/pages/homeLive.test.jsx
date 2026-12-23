@@ -148,7 +148,7 @@ describe('Next call box', () => {
     const planned = answer({ upcoming: [call(5, 'Q&A', 'scheduled', '2026-10-22T18:30:00Z')] });
     mockApi(GUEST);
     const view = inRouter(<NextCallCard calls={planned} />);
-    expect(await screen.findByRole('link', { name: 'Add Q&A to calendar' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Add to calendar: Q&A' })).toHaveAttribute(
       'href',
       '/api/calls/5/calendar.ics'
     );
@@ -157,9 +157,10 @@ describe('Next call box', () => {
 
     mockApi(signedIn({ id: 4, username: 'mia', role: 'member' }));
     inRouter(<NextCallCard calls={{ ...planned, reminders: [5] }} />);
-    expect(
-      await screen.findByRole('button', { name: 'Remind me of Q&A on this site' })
-    ).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByRole('button', { name: 'Reminder on: Q&A' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
   });
 
   it('a long title is never cut: the whole title is the text, name and tooltip of its link', () => {
