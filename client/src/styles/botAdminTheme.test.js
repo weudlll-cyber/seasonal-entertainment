@@ -59,7 +59,7 @@ describe('the generated stylesheet', () => {
   // The browser's default markers must not show on the bot pages' lists, except in running text.
   it('gives lists the admin look and keeps markers only inside .se-text', () => {
     const rule = (selector) =>
-      css.match(new RegExp(`${selector.replace(/[$()|.]/g, '\\$&')} \\{([^}]*)\\}`))?.[1];
+      css.match(new RegExp(`${selector.replace(/[\\$()|.]/g, '\\$&')} \\{([^}]*)\\}`))?.[1];
     expect(rule('html.se-embed :is(ul, ol)')).toMatch(/list-style: none;/);
     expect(rule('html.se-embed :is(ul, ol)')).toMatch(/padding: 0;/);
     expect(rule('html.se-embed li')).toMatch(/border-bottom: 1px solid var\(--color-border\);/);

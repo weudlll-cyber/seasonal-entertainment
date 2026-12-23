@@ -99,7 +99,7 @@ describe('who gets a file', () => {
     const onDisk = findUpload(t.db, file.id).file; // "uploads/<32 hex>.png"
     expect((await mia.get(`/media/${onDisk}`)).status).toBe(404);
     expect((await mia.get(`/media/x/../${onDisk}`)).status).toBe(404);
-    expect((await mia.get(`/media/${onDisk.replace('/', '%2F')}`)).status).toBe(404);
+    expect((await mia.get(`/media/${onDisk.replaceAll('/', '%2F')}`)).status).toBe(404);
   });
 
   it('a PDF only as a download: attachment, nosniff, sandboxed; never shown inline', async () => {

@@ -9,7 +9,14 @@ entry waits for.
 
 ### For the next order
 
-Nothing waits.
+Found by the audit of 2026-12-23 and not fixed in it (each is a change of behaviour or a decision):
+
+- **No rate limit on the static file route** (`server/src/app.js:304-306`, CodeQL `js/missing-rate-limiting` #5): the route serves files from disk. Proposal: put the site's general limiter in front of it, or dismiss the alert with the reason that nginx limits it in production.
+- **The kit's `useTheme` keeps its state per instance** (`client/src/app/Sidebar.jsx`, `AccountCard.jsx`): the two toggles can differ after a resize across 760 px. Proposal: a kit change so `useTheme` follows the shown theme; the website keeps no own copy meanwhile.
+- **`deploy/test/server.Dockerfile` runs as root** (Trivy DS-0002, HIGH): a test-only image, never deployed. Proposal: leave it, or add a `USER node` if the test image allows it.
+- **`better-sqlite3-session-store` 0.1.0 is GPL-3.0-only** (licence check): compatible with AGPL-3.0-or-later (GPLv3 section 13), noted only.
+- **`renovate.json` and Semgrep's `renovate-missing-minimum-release-age`**: a false positive; the three-day age is set for every package by the `*` rule (decided 2026-12-16).
+- **Watch the `composerNarrow` flake** (`client/e2e/composerNarrow.spec.js:115`, once on 2026-12-23): fix at its cause if it recurs in the nightly (decided 2026-12-23).
 
 ### Needs the owner's decision
 
@@ -18,14 +25,6 @@ Nothing waits.
   the site is live (only exact `https://` origins).
 
 ### Waiting for a dependency's release
-
-- **3 moderate `npm audit` findings: `css-what`, `css-select`, `svgo`** — seen 2026-12-14.
-  `svgo` is a development tool only (`npm run marks:build`, run by hand on the repository's own
-  SVG files; not part of the site). No non-breaking fix exists: `svgo` 4.1.0, the newest release,
-  requires the flagged ranges, and npm's forced "fix" goes back to `svgo` 3.0.3, which pulls
-  `css-select` 5 and `css-what` 6 and is still flagged (dry run 2026-12-22: the same three findings
-  remain), so it fixes nothing. `svgo`'s `css-select` is held to `domutils` 4.1.2 by an `overrides` entry (2026-12-22: 3.2.2 has high advisories; `npm run marks:build` gives the same files). Decided 2026-12-14: no change now; take the fix along when
-  `svgo` releases one.
 
 - **Kit finding: `useWholeItems` in a box filled from its bottom** (the low chat of a game's strip, `feat/kit-0.66.6-whole-items`, 2026-12-19): the kit sees only what runs past the box's bottom edge, so a column that ends at the bottom (`justify-content: flex-end`) shows its top message cut. The strip's list therefore flows from the top now, and its first message takes the free room above it (`ChatLow.css`), which keeps the messages on the composer while they all fit; when the kit has to hide some, the leftover room is below them, not above. The newest message is marked `data-sk-own` so the kit never hides it, as before (the kit has no "keep at least one"); **temporary** (decided 2026-12-22): remove the mark in `LowMessageList.jsx` when the kit has a proper setting. Both are for the kit: a box filled from its bottom, and a mark for the item that stays.
 

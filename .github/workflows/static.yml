@@ -1,10 +1,11 @@
 # File:        static.yml
 # Path:        .github/workflows/static.yml
 # Project:     Seasonal Entertainment
-# Description: Five static-analysis tools, nightly and by hand, on master, report only (kit K165,
+# Description: Seven static-analysis tools, nightly and by hand, on master, report only (kit K165,
 #              decided for this repository 2026-12-15). zizmor and actionlint over the workflows,
 #              jscpd for copied code, Semgrep with its default rules, dependency-cruiser with
-#              .dependency-cruiser.cjs. Each tool is its own job, pinned to an exact version and
+#              .dependency-cruiser.cjs, gitleaks over the history and osv-scanner over the
+#              lockfile (added 2026-12-23; knip runs in knip.yml). Each tool is its own job, pinned to an exact version and
 #              installed for that run: no devDependency, no change to the lockfile. A finding
 #              never fails a run (it goes to the run's summary); a job is red only where its tool
 #              cannot run. No push and no pull_request trigger: never a check of a change.
@@ -98,3 +99,41 @@ jobs:
         run: |
           npx --yes dependency-cruiser@18.9.1 --config .dependency-cruiser.cjs --output-type err-long server/src client/src shared | tee "$RUNNER_TEMP/depcruise.txt"
           { echo '## dependency-cruiser'; echo '```'; head -c 60000 "$RUNNER_TEMP/depcruise.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  # gitleaks and osv-scanner run in CI on every change too (the "security" job, which fails on a
+  # finding). Here they report every finding of the whole history and the lockfile, nightly
+  # (decided 2026-12-23).
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Exit 1 means "findings"; 2 or more, a scanner that did not run.
+      - name: gitleaks (full history, report only)
+        run: |
+          status=0
+          docker run --rm -v "$PWD:/repo" "$GITLEAKS_IMAGE" git /repo --redact --no-banner --exit-code 1 2>&1 | tee "$RUNNER_TEMP/gitleaks.txt" || status=$?
+          { echo '## gitleaks'; echo '```'; head -c 60000 "$RUNNER_TEMP/gitleaks.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$status" -le 1 ]
+
+  lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OSV_SCANNER_IMAGE: ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Exit 1 means "findings"; anything else besides 0 is a scanner error.
+      - name: osv-scanner (lockfile, report only)
+        run: |
+          status=0
+          docker run --rm -v "$PWD:/src" -w /src "$OSV_SCANNER_IMAGE" scan source --lockfile=package-lock.json 2>&1 | tee "$RUNNER_TEMP/osv.txt" || status=$?
+          { echo '## osv-scanner'; echo '```'; head -c 60000 "$RUNNER_TEMP/osv.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$status" -le 1 ]

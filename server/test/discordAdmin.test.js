@@ -212,6 +212,20 @@ describe('step icons', () => {
     expect((await upload(admin, golden.id, doctype)).status).toBe(400);
   });
 
+  it('read an SVG after comments, and a file of endless comment marks in no time', async () => {
+    const admin = await setup();
+    const golden = await stepNamed(admin, 'Golden');
+    const body = '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect/></svg>';
+    const commented = Buffer.from(`<?xml version="1.0"?>\n<!-- a -->\n<!-- b -->  ${body}`);
+    expect((await upload(admin, golden.id, commented)).status).toBe(200);
+    const script = Buffer.from(`<!-- a -->\n<svg><script>x()</script></svg>`);
+    expect((await upload(admin, golden.id, script)).status).toBe(400);
+    const endless = Buffer.from('<!-- -->'.repeat(500) + '<!--'.repeat(100));
+    const started = Date.now();
+    expect((await upload(admin, golden.id, endless)).status).toBe(400);
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+
   it('refuse what is no image, and can be cleared', async () => {
     const admin = await setup();
     const golden = await stepNamed(admin, 'Golden');

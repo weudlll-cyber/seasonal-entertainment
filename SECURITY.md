@@ -29,17 +29,18 @@ CoinGecko, LiveKit), and findings that need a rooted device or a stolen, unlocke
 ## Known and accepted
 
 Checked nightly (`nightly.yml`, trivy on the production image; docs/DEPLOYMENT.md, "Nightly checks").
-State of 2026-12-09:
+State of 2026-12-23 (a trivy scan of the built image, unfixed packages included):
 
 - **Image findings with no fix upstream.** Debian 12 has no fixed package yet for `zlib1g`
-  (CVE-2023-45853, CRITICAL) and, all HIGH, `gzip` (CVE-2026-41992), `libacl1` (CVE-2026-54369),
-  `libsystemd0` and `libudev1` (CVE-2026-16742), `libtinfo6`, `ncurses-base` and `ncurses-bin`
-  (CVE-2025-69720) and `perl-base` (CVE-2026-9538). Every fixed package is installed by the
+  (CVE-2023-45853, CRITICAL) and, all HIGH, `dpkg` (CVE-2026-91094), `gzip` (CVE-2026-41992),
+  `libacl1` (CVE-2026-54369), `libc6` and `libc-bin` (CVE-2026-146838), `libsystemd0` and
+  `libudev1` (CVE-2026-16742), `libtinfo6`, `ncurses-base` and `ncurses-bin` (CVE-2025-69720)
+  and `perl-base` (CVE-2026-9538). No Node package of the image has a finding. Every fixed package is installed by the
   image build (`apt-get upgrade`), and npm, npx and corepack are not in the image. The next
   nightly run after an upstream fix shows it gone; the image is rebuilt on the next update.
-- **Three moderate `npm audit` findings (`css-what`, `css-select`, `svgo`), state of 2026-12-22.**
-  `svgo` is a development tool for the repository's own SVG files (`npm run marks:build`), not part
-  of the site; no release without the flagged ranges exists yet (docs/BACKLOG.md).
+- **`npm audit` and osv-scanner: no finding (state of 2026-12-23).** `svgo`, a development tool for the
+  repository's own SVG files (`npm run marks:build`), is held on fixed ranges by `overrides`
+  (docs/ARCHITECTURE.md).
 - **Cross-Origin-Embedder-Policy header: not set.** Setting it would block the embedded bot
   pages, games and call media (found by the ZAP baseline, low risk).
 
