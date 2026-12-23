@@ -21,7 +21,9 @@
       "Bash(find *)",
       "Bash(mkdir *)",
       "Bash(cp *)",
-      "Bash(netstat *)"
+      "Bash(netstat *)",
+      "Bash(gh api repos/weudlll-cyber/seasonal-entertainment/*)",
+      "Bash(docker run --rm *)"
     ],
     "deny": [
       "Bash(git push --force*)",
@@ -49,7 +51,12 @@
       "Bash(gh repo edit*)",
       "Bash(gh repo rename*)",
       "Bash(gh repo archive*)",
-      "Bash(gh api *)",
+      "Bash(gh api graphql*)",
+      "Bash(gh api * -X DELETE*)",
+      "Bash(gh api * -XDELETE*)",
+      "Bash(gh api * --method DELETE*)",
+      "Bash(gh api * --method=DELETE*)",
+      "Bash(gh api -*)",
       "Bash(rm -rf /*)",
       "Bash(rm -rf ~*)",
       "Bash(rm -rf ..*)",

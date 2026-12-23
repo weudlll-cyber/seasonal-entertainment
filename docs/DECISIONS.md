@@ -16,6 +16,9 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
 - The ten files over 300 raw lines stay; the lint rule's count decides.
 - The audit file is kept as the annotated tag `audit-2026-12-23`; its branch is deleted.
 - Trivy runs in the audit of the night of 2026-12-23.
+- `.claude/settings.json` lets the audit run unattended: `gh api` on this repository's own path and
+  `docker run --rm` are allowed; the blanket `gh api *` deny is replaced by denies for `graphql`, every
+  DELETE and any call that starts with an option. Every other rule is kept.
 - The `composerNarrow` flake is watched in the nightly runs and fixed at its cause if it recurs.
 
 ## 2026-12-22
