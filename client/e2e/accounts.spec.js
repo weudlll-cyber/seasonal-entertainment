@@ -46,7 +46,9 @@ test('register, log out and log in again', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Account', exact: true })).toBeVisible();
   // The sidebar's account card shows the new account.
   const shell = page.getByRole('banner');
-  await expect(shell.getByRole('link', { name: `${name} (Member), your account` })).toBeVisible();
+  await expect(
+    shell.getByRole('link', { name: new RegExp(`^${name}\\s?Member\\s?, your account$`) })
+  ).toBeVisible();
 
   await openSection(page, 'Sign-in & security');
   await page.getByLabel('Current password').fill('correct-horse-1');

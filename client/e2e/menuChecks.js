@@ -34,11 +34,15 @@ export async function expectLegalInside(page) {
 export async function expectMemberCompactMenu(page, username) {
   await page.setViewportSize({ width: 1024, height: 600 });
   await page.goto('/');
-  const account = page.getByRole('link', { name: `${username} (Member), your account` });
+  const account = page.getByRole('link', {
+    name: new RegExp(`^${username}\\s?Member\\s?, your account$`),
+  });
   await expect(account).toBeVisible();
   await expect(account).toHaveAttribute('title', `${username} (Member)`);
   await expect(page.locator('.account-card .sk-theme-toggle')).toBeVisible();
-  await expect(page.locator('.account-card__text')).toBeHidden();
+  // Out of sight but still the link's name: a 1 px clipped box, not display: none.
+  const text = await page.locator('.account-card__text').boundingBox();
+  expect(text?.width ?? 0).toBeLessThanOrEqual(1);
   await expectLegalInside(page);
   expect(
     await page

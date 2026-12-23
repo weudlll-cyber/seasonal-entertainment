@@ -300,8 +300,9 @@ export function createApp({
       recordingSharePage(db, config, callService)
     );
     // Any other GET is a client route (/events, /info/faq, ...): the client decides, and
-    // shows its own 404 page for paths it does not know.
-    app.get('/{*clientRoute}', allow('public'), (_req, res) => {
+    // shows its own 404 page for paths it does not know. It reads index.html from disk, so it
+    // counts against the same reads per IP (CodeQL "Missing rate limiting", decided 2026-12-23).
+    app.get('/{*clientRoute}', allow('public'), readsPerIp, (_req, res) => {
       res.sendFile(path.join(config.clientDist, 'index.html'));
     });
   }

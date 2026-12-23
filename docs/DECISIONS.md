@@ -20,6 +20,12 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
   `docker run --rm` are allowed; the blanket `gh api *` deny is replaced by denies for `graphql`, every
   DELETE and any call that starts with an option. Every other rule is kept.
 - The `composerNarrow` flake is watched in the nightly runs and fixed at its cause if it recurs.
+- The general read limiter stands in front of the client-route route (`app.js`); CodeQL #5 is closed by the fix.
+- Each accessible label starts with its visible text (brand link, unread-chat item, account link, the
+  calendar and reminder buttons); the shell's main column is a keyboard stop while it scrolls (the kit's
+  `useScrollTabStop`).
+- `useTheme` is not changed locally: the kit fixes the two toggles' state in v0.67.2, which is adopted when tagged.
+- The local branch `audit/2026-12-23` is deleted with `-D`; its commit stays in the tag `audit-2026-12-23`.
 
 ## 2026-12-22
 

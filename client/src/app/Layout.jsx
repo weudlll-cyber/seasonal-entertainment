@@ -23,6 +23,7 @@
 // ============================================================
 
 import { roleAtLeast } from '@seasonal-entertainment/shared/accountRules.js';
+import { useScrollTabStop } from '@seasonal/kit/react';
 import { Link, Outlet, useLocation } from 'react-router';
 import CallNotices from '../calls/CallNotices.jsx';
 import DeviceRequestPrompt from '../keys/DeviceRequestPrompt.jsx';
@@ -50,6 +51,9 @@ export default function Layout() {
   const { pathname, search } = useLocation();
   useSystemNotifications();
   useResumePush(user);
+  // The main column scrolls on its own: it is a Tab stop while it does, so a page with nothing
+  // to focus can still be scrolled by the keyboard (axe scrollable-region-focusable).
+  const mainStop = useScrollTabStop();
   // The full chat page and a call page (its own chat) have the chat already; the admin area
   // and the bots' pages (whose own buttons the chat button would cover) keep the
   // screen to themselves; the login popup is a small window for one step.
@@ -63,7 +67,7 @@ export default function Layout() {
   return (
     <div className={`shell${rail ? ' shell--rail' : ''}${chatButton ? ' shell--chat' : ''}`}>
       <Sidebar rail={rail} />
-      <main className="shell__main">
+      <main className="shell__main" ref={mainStop}>
         <SessionEndedNotice />
         <UpdateNotice />
         <SiteBanner />

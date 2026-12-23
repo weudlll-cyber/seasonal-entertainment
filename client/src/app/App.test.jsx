@@ -89,10 +89,9 @@ describe('app shell', () => {
 
   it('a member sees the account card (name, role) and no Admin item', async () => {
     renderAt('/', signedIn({ id: 2, username: 'mia', role: 'member' }));
-    expect(await screen.findByRole('link', { name: 'mia (Member), your account' })).toHaveAttribute(
-      'href',
-      '/account'
-    );
+    expect(
+      await screen.findByRole('link', { name: /^mia\s?Member\s?, your account$/ })
+    ).toHaveAttribute('href', '/account');
     expect(screen.queryByRole('link', { name: 'Log in' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
   });

@@ -39,6 +39,16 @@
   background: var(--color-surface-2);
 }
 
+/* Words for a screen reader only, after the visible name and role. */
+.account-card__note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .account-card__text {
   display: grid;
   min-width: 0;
