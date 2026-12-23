@@ -22,7 +22,7 @@ export async function previewInternet(routes, dns) {
   const server = http.createServer((req, res) => {
     const key = `${req.headers.host}${req.url}`;
     requests.push({ key, headers: req.headers });
-    const handler = routes[key];
+    const handler = Object.hasOwn(routes, key) ? routes[key] : undefined;
     if (!handler) {
       res.statusCode = 404;
       return res.end();

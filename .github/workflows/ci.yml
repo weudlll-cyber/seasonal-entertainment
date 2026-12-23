@@ -313,6 +313,7 @@ jobs:
 
       - name: Caddyfiles are valid and formatted
         run: |
+          # shellcheck disable=SC2016  # the sed pattern keeps its ${...} text as it stands
           # The pinned image from the compose file's "image:" line, so both always agree.
           image="$SE_IMAGE_REGISTRY/$(sed -n 's/^ *image: \${SE_IMAGE_REGISTRY:-docker\.io}\/\(library\/caddy:[^ ]*\).*/\1/p' deploy/site/docker-compose.yml | head -1)"
           docker run --rm -e SITE_DOMAIN=site.example -e CALLS_DOMAIN=calls.example \

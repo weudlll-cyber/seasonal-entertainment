@@ -71,7 +71,7 @@ function memberHeaders(db, user, urlOf, game) {
 export function embeddedGameRoutes(db, config, urlOf) {
   const router = express.Router();
   // One limiter per game: each game may read as often as Bingo alone could.
-  const feedLimits = Object.fromEntries(
+  const feedLimits = new Map(
     config.games.embedded.map((slug) => [slug, makeLimiter(config.rateLimits.gamesFeed)])
   );
 
@@ -108,7 +108,10 @@ export function embeddedGameRoutes(db, config, urlOf) {
   });
 
   // Public as far as the site's sessions go: the sync token is the game's whole proof.
-  const feedLimit = (req, res, next) => feedLimits[req.params.game](req, res, next);
+  const feedLimit = (req, res, next) => {
+    const limit = feedLimits.get(req.params.game);
+    return typeof limit === 'function' ? limit(req, res, next) : next();
+  };
   router.get('/:game/account-changes', allow('public'), gameOn, feedLimit, (req, res) => {
     if (!tokenMatches(req.get('x-games-sync-token'), config.games.syncToken)) {
       return sendError(res, 401, 'token_invalid', 'A valid X-Games-Sync-Token is required.');

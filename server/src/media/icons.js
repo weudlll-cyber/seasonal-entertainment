@@ -23,7 +23,20 @@ export const ICON_TOO_LARGE = `The file is larger than ${ICON_MAX_BYTES / 1024} 
 const SOURCE_MAX_SIDE = 2048;
 
 // After an optional XML declaration and comments, the root element is <svg>.
-const SVG_START = /^\uFEFF?\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>]/i;
+const SVG_HEAD = /^\uFEFF?\s*(?:<\?xml[^>]*\?>\s*)?/i;
+const SVG_ROOT = /^<svg[\s>]/i;
+
+// Comments are skipped one by one with indexOf (a lazy pattern for them backtracks without end
+// on a long run of "-->" and "<!--").
+function isSvgText(text) {
+  let rest = text.slice(SVG_HEAD.exec(text)[0].length);
+  while (rest.startsWith('<!--')) {
+    const end = rest.indexOf('-->', 4);
+    if (end === -1) return false;
+    rest = rest.slice(end + 3).trimStart();
+  }
+  return SVG_ROOT.test(rest);
+}
 /** @type {[RegExp, string][]} */
 const SVG_FORBIDDEN = [
   [/<!DOCTYPE|<!ENTITY/i, 'a DOCTYPE or entities'],
@@ -35,7 +48,7 @@ const SVG_FORBIDDEN = [
   [/@import/i, '@import'],
 ];
 
-const isSvg = (buffer) => SVG_START.test(buffer.subarray(0, 4096).toString('utf8'));
+const isSvg = (buffer) => isSvgText(buffer.subarray(0, 4096).toString('utf8'));
 
 function checkSvg(buffer) {
   const text = buffer.toString('utf8');

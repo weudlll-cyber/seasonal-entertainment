@@ -37,6 +37,10 @@ advisory (GHSA-g3hv-75wg-m249); npm's own fix would have downgraded ESLint to 9.
 only: `npm audit --omit=dev` was clean before and after. Remove the override once
 `@eslint/config-array` asks for `minimatch` 11 itself. The override is 11.0.8 since 2026-12-01,
 the first version without GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75.
+Two more overrides hold `svgo` 4.1.0 (a development tool, `npm run marks:build`) on fixed ranges: `css-select`'s
+`domutils` to 4.1.2 (2026-12-22) and `css-what` to 8.1.0 (2026-12-23; GHSA-2xp8-p559-r942,
+GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff); `marks:build` writes the same files. Remove them when `svgo`
+asks for those ranges itself.
 
 The CI job "security" excepts no osv-scanner finding. The picomatch advisory
 GHSA-fc5q-39xc-vjpf, excepted from 2026-11-17, was withdrawn upstream on 2026-11-18, and its
