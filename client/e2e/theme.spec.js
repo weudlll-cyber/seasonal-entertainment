@@ -41,6 +41,25 @@ test('the toggle choice is kept across a reload', async ({ page }) => {
   expect(await page.evaluate(() => window.themeAtDomReady)).toBe('dark');
 });
 
+test('both toggles show the same theme after a resize across 760px', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Switch to dark theme' }).first().click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  // Hidden toggles count too: the one CSS hides at this width must not lag behind.
+  const labels = () =>
+    page
+      .locator('button[aria-label$="theme"]')
+      .evaluateAll((all) => all.map((b) => b.getAttribute('aria-label')));
+  for (const width of [700, 1280, 700]) {
+    await page.setViewportSize({ width, height: 700 });
+    const names = await labels();
+    expect(names.length).toBeGreaterThan(1);
+    expect(new Set(names)).toEqual(new Set(['Switch to light theme']));
+  }
+});
+
 test('storage blocked: the page renders in the system theme', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));

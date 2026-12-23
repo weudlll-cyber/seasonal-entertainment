@@ -86,6 +86,9 @@ describe('the page', () => {
 
   it('the frame address carries the site theme and follows a theme switch', async () => {
     localStorage.setItem('se.theme', 'dark');
+    // The page's theme is <html data-theme> (the early script sets it from storage); with none,
+    // the kit's useTheme resolves it from storage before the first paint.
+    document.documentElement.removeAttribute('data-theme');
     mockApi({ ...withFeatures(OLGA, ON), ...HEALTHY });
     await renderApp('/manage-events');
     const frame = await screen.findByTitle('Event bot admin');
