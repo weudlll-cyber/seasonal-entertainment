@@ -113,7 +113,7 @@
   height: var(--mark);
   margin: 0 min(0px, calc(1rem - var(--pad-x))) -0.25rem 0;
   border-radius: 50%;
-  background: rgb(255 255 255 / 88%);
+  background: var(--color-card-strong);
 }
 
 .price-tile__mark img {

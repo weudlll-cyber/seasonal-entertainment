@@ -3,18 +3,23 @@
 // Path:        scripts/pictures/settings.mjs
 // Project:     Seasonal Entertainment
 // Description: What the picture scripts share: the demo folder, its ports and environment, the
-//              output folders, the windows pictures are taken in and the made-up members.
+//              output folders, the windows pictures are taken in and the made-up members. The
+//              review pictures (review.mjs) set SE_PICTURES_PORT, _DEMO, _OUT and _WINDOWS to run
+//              apart from the picture run: unset, everything is the picture run's own.
 // ============================================================
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const DEMO = path.join(ROOT, 'data', 'pictures-demo');
-export const OUTPUT = path.join(ROOT, 'reports', 'pictures');
+export const DEMO = process.env.SE_PICTURES_DEMO ?? path.join(ROOT, 'data', 'pictures-demo');
+export const OUTPUT = process.env.SE_PICTURES_OUT ?? path.join(ROOT, 'reports', 'pictures');
 // The runs' findings (findings.mjs): outside OUTPUT, which every run empties.
 export const DATA = path.join(ROOT, 'reports', 'pictures-data');
-export const ORIGIN = 'http://localhost:5381';
+// The pages' port; the API and the call server follow it (the picture run's own: 3801 and 7885).
+const PAGES = Number(process.env.SE_PICTURES_PORT ?? 5381);
+export const [API, CALLS] = PAGES === 5381 ? [3801, 7885] : [PAGES + 1, PAGES + 2];
+export const ORIGIN = `http://localhost:${PAGES}`;
 export const BOT_DIR = path.join(DEMO, 'bots');
 
 // The client e2e helpers the seed reuses keep their database at SE_E2E_DIR/e2e.db.
@@ -28,12 +33,12 @@ export function demoEnv() {
     PRICE_BOT_DB: path.join(BOT_DIR, 'snapshots.db'),
     EVENT_BOT_DB: path.join(BOT_DIR, 'stannouncebot.db'),
     PRICE_BOT_MINING_RATES: path.join(BOT_DIR, 'mining_rates.json'),
-    PORT: '3801',
-    CLIENT_PORT: '5381',
-    API_ORIGIN: 'http://127.0.0.1:3801',
+    PORT: String(API),
+    CLIENT_PORT: String(PAGES),
+    API_ORIGIN: `http://127.0.0.1:${API}`,
     BOOTSTRAP_TOKEN: 'e2e-bootstrap-token',
-    CALLS_DEV_PORT: '7885',
-    CALLS_URL: 'ws://127.0.0.1:7885',
+    CALLS_DEV_PORT: String(CALLS),
+    CALLS_URL: `ws://127.0.0.1:${CALLS}`,
     CALLS_API_KEY: 'devkey',
     CALLS_API_SECRET: 'secret',
     API_READS_PER_MINUTE: '100000',
@@ -41,12 +46,15 @@ export function demoEnv() {
   };
 }
 
-// The check's windows (CLAUDE.md, "How we check screens"): two at Windows 150 %, and a phone.
-export const WINDOWS = [
-  { name: '1280x630', width: 1280, height: 630, scale: 1.5 },
-  { name: '1279x663', width: 1279, height: 663, scale: 1.5 },
-  { name: '390x844', width: 390, height: 844, scale: 1.5, phone: true },
+// The check's windows (CLAUDE.md, own rule 6): two at Windows 150 %, and a phone.
+// The letter names a window on the review command's line (review.mjs).
+export const ALL_WINDOWS = [
+  { letter: 'a', name: '1280x630', width: 1280, height: 630, scale: 1.5 },
+  { letter: 'b', name: '1279x663', width: 1279, height: 663, scale: 1.5 },
+  { letter: 'c', name: '390x844', width: 390, height: 844, scale: 1.5, phone: true },
 ];
+const LETTERS = process.env.SE_PICTURES_WINDOWS?.split(',');
+export const WINDOWS = ALL_WINDOWS.filter((window) => !LETTERS || LETTERS.includes(window.letter));
 
 // Made-up members. The first is the signed-in viewer; the longest allowed name is 24 characters.
 export const VIEWER = 'Maximiliana_Quartermaine';

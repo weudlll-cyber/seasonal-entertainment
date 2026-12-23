@@ -11,46 +11,24 @@
 //              per room, muted rooms included. Members only: guests have no counters.
 // ============================================================
 
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useCallback } from 'react';
 import { api } from '../api/http.js';
 import { useSession } from '../session/SessionContext.jsx';
+import { createAccountStore } from './accountStore.js';
 import { usePersonalEvents } from './usePersonalEvents.js';
 
 const EMPTY = { rooms: {}, direct: {} };
 const DEBOUNCE_MS = 150;
-let state = EMPTY;
-let loadedFor = null; // the account the counts belong to
 let timer = null;
-const listeners = new Set();
-
-function setState(next) {
-  state = next;
-  listeners.forEach((listener) => listener());
-}
-
-// When the last component using the counters leaves, they are forgotten (as favourites.js).
-const subscribe = (listener) => {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0) {
-      state = EMPTY;
-      loadedFor = null;
-    }
-  };
-};
-
-async function load(userId) {
-  loadedFor = userId;
+const store = createAccountStore(EMPTY, async () => {
   const data = await api('/chat/unread');
-  if (loadedFor !== userId) return; // a logout or switch meanwhile
-  setState({
+  return {
     rooms: Object.fromEntries(
       data.rooms.map((r) => [r.slug, { count: r.count, muted: r.muted, mentions: r.mentions }])
     ),
     direct: Object.fromEntries(data.direct.map((d) => [d.partnerId, d.count])),
-  });
-}
+  };
+});
 
 const sum = (counts) => counts.reduce((total, n) => total + n, 0);
 
@@ -59,20 +37,11 @@ const sum = (counts) => counts.reduce((total, n) => total + n, 0);
 export function useUnread() {
   const { user } = useSession();
   const userId = user?.id ?? null;
-  const current = useSyncExternalStore(subscribe, () => state);
-
-  useEffect(() => {
-    if (userId === null) {
-      loadedFor = null;
-      if (state !== EMPTY) setState(EMPTY);
-    } else if (loadedFor !== userId) {
-      load(userId).catch(() => {});
-    }
-  }, [userId]);
+  const current = store.useAccountState(userId);
 
   const onEvent = useCallback(() => {
     clearTimeout(timer);
-    timer = setTimeout(() => load(userId).catch(() => {}), DEBOUNCE_MS);
+    timer = setTimeout(() => store.reload(userId), DEBOUNCE_MS);
   }, [userId]);
   usePersonalEvents(onEvent);
 

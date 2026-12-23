@@ -15,20 +15,20 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const LIVEKIT_VERSION = '1.14.0';
-// From the release's checksums.txt (github.com/livekit/livekit/releases/tag/v1.14.0).
+const LIVEKIT_VERSION = '1.14.1';
+// From the release's checksums.txt (github.com/livekit/livekit/releases/tag/v1.14.1).
 const ARCHIVES = {
   'win32-x64': {
     file: `livekit_${LIVEKIT_VERSION}_windows_amd64.zip`,
-    sha256: '9cb9013805b0f44dc03407661a966880decc49b360c62d140357ab6b09842d1e',
+    sha256: 'e97e314cde8907ed0a99aebca43f569f9e1ddb0a04e995c37bd04c4acf202734',
   },
   'linux-x64': {
     file: `livekit_${LIVEKIT_VERSION}_linux_amd64.tar.gz`,
-    sha256: '9e1e8fccab70d0b5c0c9a507e94d0935fa8aead7aeef9bb4140a1127a1af793b',
+    sha256: '29343c0fec9fd0ef87e68fd339eb7aae4b8c9c22217db7b5695bb0290f91eb54',
   },
   'linux-arm64': {
     file: `livekit_${LIVEKIT_VERSION}_linux_arm64.tar.gz`,
-    sha256: '30938fd4ffbee4d9e828e5c411342d7d3c9babe4dc0313b6046400ef7c4908c5',
+    sha256: 'b1c0e69aee187f43b31bf819abd269458a1d592cea10a6b2e7b839739740d21b',
   },
 };
 

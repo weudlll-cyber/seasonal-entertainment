@@ -677,7 +677,7 @@ Decided 2026-11-11: each member has a profile page at `/members/<name>`
   removes it; it goes with the account (`server/src/chat/accountData.js`). Served only to
   members (`GET /api/members/<name>/picture/<full|thumb>`), never cached; shown on the profile
   page only, not beside chat messages.
-- **The player figure** (decided 2026-12-07): drawn only by `@seasonal/kit` (pinned, v0.57.0;
+- **The player figure** (decided 2026-12-07): drawn only by `@seasonal/kit` (pinned in `client/package.json` and `server/package.json`;
   its catalogue, `figureCode`, `parseFigure`, `randomFigure`, `figureSvg` and its React
   `Figure`), never by this site's code, and no typed text ever goes into one. The member builds
   it on the account page (`client/src/profiles/FigureEditor.jsx`): body, bottom and its colour,

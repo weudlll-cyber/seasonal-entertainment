@@ -37,6 +37,9 @@ State of 2026-12-09:
   (CVE-2025-69720) and `perl-base` (CVE-2026-9538). Every fixed package is installed by the
   image build (`apt-get upgrade`), and npm, npx and corepack are not in the image. The next
   nightly run after an upstream fix shows it gone; the image is rebuilt on the next update.
+- **Three moderate `npm audit` findings (`css-what`, `css-select`, `svgo`), state of 2026-12-22.**
+  `svgo` is a development tool for the repository's own SVG files (`npm run marks:build`), not part
+  of the site; no release without the flagged ranges exists yet (docs/BACKLOG.md).
 - **Cross-Origin-Embedder-Policy header: not set.** Setting it would block the embedded bot
   pages, games and call media (found by the ZAP baseline, low risk).
 

@@ -743,4 +743,4 @@ branch and backlog entry.
    hub by link or embed; it keeps its own server and ports.
 5. Extend tests (unit and, where a page is visible to users, the browser test), update this
    file and the backlog, run the touched workspaces' tests; the draft pull request's CI runs
-   `npm run verify` (CLAUDE.md, "Every change").
+   `npm run verify` (CLAUDE.md, own rules 3 and 4).
