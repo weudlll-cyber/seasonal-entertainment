@@ -151,3 +151,6 @@ Found by the audit of 2026-12-23 and not fixed in it (each is a change of behavi
 ## Closed work
 
 Closed entries are not kept here (decided 2026-12-22). They are in the git history of this file: `git log -p -- docs/BACKLOG.md`.
+
+- 2026-12-24: a stolen session no longer comes back after an unlock; locking bumps the session epoch
+  (`fix/lock-ends-sessions`, `docs/AUTH.md`).

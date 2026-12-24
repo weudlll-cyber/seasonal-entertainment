@@ -4,7 +4,7 @@
 // Project:     Seasonal Entertainment
 // Description: Guards /api/admin: only admins (with 2FA) get in, the last admin cannot be
 //              demoted or locked, every action writes exactly one audit entry, a password
-//              reset ends the user's sessions, and search finds users.
+//              reset or a lock ends the user's sessions, and search finds users.
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -136,6 +136,18 @@ describe('user changes', () => {
       404
     );
     expect(auditCount()).toBe(0);
+  });
+
+  it('locking ends every earlier session for good: unlocking does not restore it, a fresh login works', async () => {
+    t = makeTestApp();
+    const { agent } = await makeStaff(t, 'ada', 'admin');
+    const { agent: bertSession, user: bert } = await registerUser(t, 'bert');
+    const base = `/api/admin/users/${bert.id}/lock`;
+    expect((await bertSession.get('/api/auth/session')).body.user).not.toBeNull();
+    expect((await agent.post(base).send({ locked: true })).status).toBe(200);
+    expect((await agent.post(base).send({ locked: false })).status).toBe(200);
+    expect((await bertSession.get('/api/auth/session')).body.user).toBeNull();
+    expect((await logIn(t.client(), 'bert', 'correct-horse-1')).status).toBe(200);
   });
 
   it('a password reset ends all sessions of that user, and is audited without the password', async () => {

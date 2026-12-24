@@ -14,7 +14,7 @@
 import { rmSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CHANGES_PAGE, noteAccountChange } from '../src/accounts/accountChanges.js';
-import { newPasswordBody, passwordChange, proof } from './helpers/accountKeys.js';
+import { logIn, newPasswordBody, passwordChange, proof } from './helpers/accountKeys.js';
 import { GAMES, TOKEN, gamesApp } from './helpers/embeddedGames.js';
 import { makeStaff, registerUser } from './helpers/testApp.js';
 
@@ -44,6 +44,8 @@ describe.each(GAMES)('GET /api/games/%s/account-changes', (slug) => {
     const id = user.id;
     await admin.post(`/api/admin/users/${id}/lock`).send({ locked: true });
     await admin.post(`/api/admin/users/${id}/lock`).send({ locked: false });
+    // The lock ended her session for good: she signs in again.
+    await logIn(mia, 'mia', 'correct-horse-1');
     await admin.post(`/api/admin/users/${id}/role`).send({ role: 'organiser' });
     await admin.post(`/api/admin/users/${id}/role`).send({ role: 'organiser' }); // no change
     await admin.post(`/api/admin/users/${id}/game-host`).send({ game: 'mini-games', value: true });

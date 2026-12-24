@@ -3,7 +3,7 @@
 // Path:        server/src/accounts/userAdmin.js
 // Project:     Seasonal Entertainment
 // Description: Admin-side changes to accounts: list/search (with the games each may host and
-//              test, gameHosts.js), role, lock (which also ends its web push, push/store.js).
+//              test, gameHosts.js), role, lock (which also ends its web push, push/store.js, and all its sessions).
 //              The last active admin can be neither demoted nor locked, nor deleted
 //              (deletion.js): enforced here, in the data layer, so no route can bypass it (as
 //              in the race game).
@@ -13,6 +13,7 @@ import { noteAccountChange } from './accountChanges.js';
 import { grantedGamesByUser, grantedTestGamesByUser } from './gameHosts.js';
 import { escapeLike } from '../db/like.js';
 import { removeUserSubscriptions } from '../push/store.js';
+import { bumpSessionEpoch } from './userStore.js';
 
 export class LastAdminError extends Error {
   constructor() {
@@ -84,6 +85,10 @@ export function setLocked(db, user, locked) {
     // A locked account's devices get no more web push; unlocking does not bring them back
     // (the member turns the switch on again).
     if (locked) removeUserSubscriptions(db, user.id);
+    // Locking ends every session issued before it for good (the same epoch bump as a password
+    // change, userStore.js): unlocking brings none back, the member signs in again. Open chat
+    // sockets end with them (chat/viewer.js judges the session by the epoch).
+    if (locked) bumpSessionEpoch(db, user.id);
     if (Boolean(locked) !== Boolean(user.locked)) {
       noteAccountChange(db, user.id, locked ? 'locked' : 'unlocked');
     }

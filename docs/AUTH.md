@@ -159,6 +159,10 @@ rate limit, the lockout, locked accounts, the session epoch.
   **other** session of that account ends; the session making the change is re-stamped and stays
   signed in _(race game)_. An admin password reset bumps the epoch too and ends all of that user's
   sessions.
+- **Locking an account** bumps the epoch in the same transaction as the lock (`setLocked`,
+  `server/src/accounts/userAdmin.js`, through `bumpSessionEpoch`, the one epoch bump): every session
+  issued before the lock ends for good (decided 2026-12-24). Unlocking restores none; the member signs
+  in again. Test: `server/test/adminUsers.test.js`.
 - **Logout** destroys the server-side session and clears the cookie.
 - **Deleting the account** deletes every session of it, also one half-way through the 2FA login
   ("Deleting an account" below).
@@ -640,7 +644,8 @@ comes once everything is closed; from there the process ends on its own
 ## Admin: users and the audit log
 
 `/admin` (admins only, with 2FA) manages accounts through `/api/admin/users`: list and search,
-change role, grant or revoke "can start games", lock or unlock, reset a password (the admin
+change role, grant or revoke "can start games", lock (all of that user's sessions end for good; unlocking
+restores none) or unlock, reset a password (the admin
 sets the new one; all of that user's sessions end), and delete an account (next section).
 **The last active admin can be neither demoted nor locked nor deleted** — refused in the data
 layer itself (`guardLastAdmin`, `server/src/accounts/userAdmin.js`), so no route can bypass it
