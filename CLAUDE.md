@@ -1,5 +1,7 @@
 # CLAUDE.md — Seasonal Entertainment
 
+A new session reads [docs/HANDOVER.md](docs/HANDOVER.md) first.
+
 The shared rules for every Seasonal project (working principles, working routine, screens and pictures,
 git, reports, working cheaply) are the kit's HANDBOOK:
 [seasonal-kit docs/HANDBOOK.md](https://github.com/weudlll-cyber/seasonal-kit/blob/master/docs/HANDBOOK.md).
