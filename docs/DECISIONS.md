@@ -5,6 +5,8 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
 
 ## 2026-12-24
 
+- Locking an account bumps its session epoch in the same transaction, so every session issued before the
+  lock ends for good; unlocking restores none and the member signs in again (`docs/AUTH.md`).
 - The owner tests after these kit steps are adopted by all projects, in this order: (1) list and fit
   rebuild: no "More below" text, a visible soft shadow, only lists scroll inside their boxes, the own row
   sticky and never covered, a list counts toward the fit only with its least rows, half rows at list edges
