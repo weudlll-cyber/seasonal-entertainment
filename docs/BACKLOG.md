@@ -14,6 +14,7 @@ Found by the audit of 2026-12-23 and not fixed in it (each is a change of behavi
 - **`better-sqlite3-session-store` 0.1.0 is GPL-3.0-only** (licence check): compatible with AGPL-3.0-or-later (GPLv3 section 13), noted only.
 - **`renovate.json` and Semgrep's `renovate-missing-minimum-release-age`**: a false positive; the three-day age is set for every package by the `*` rule (decided 2026-12-16).
 - **Watch the `composerNarrow` flake** (`client/e2e/composerNarrow.spec.js:115`, once on 2026-12-23): fix at its cause if it recurs in the nightly (decided 2026-12-23).
+- **The nightly cross-browser suite (`browser.yml`, Firefox and WebKit) is red on some nights, one spec each time**: red on 2026-12-21 (not read), 2026-12-22 (Firefox, `profiles.spec.js`, on `02c1ab0`) and 2026-12-24 (WebKit, `callDelete.spec.js:34`, `page.goto('/calls')` interrupted by the page's own move to `/calls/2`, on `81eba27`); green on 2026-12-19, -20 and -23. The Chromium run in CI passes the same commits, so these look like waits that are too short in a slower browser, not faults of the site. Proposal: look at each spec's wait on a repeat (`--repeat-each 5` in the browser) and fix the wait at its cause; no retries.
 
 ### Needs the owner's decision
 
