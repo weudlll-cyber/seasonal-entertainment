@@ -9,7 +9,7 @@
 #              installed for that run: no devDependency, no change to the lockfile. A finding
 #              never fails a run (it goes to the run's summary); a job is red only where its tool
 #              cannot run. No push and no pull_request trigger: never a check of a change.
-# Source:      seasonal-kit docs/templates/static.yml (v0.67.3), run with npm
+# Source:      seasonal-kit docs/templates/static.yml (v0.67.4), run with npm
 name: static analysis
 
 on:
