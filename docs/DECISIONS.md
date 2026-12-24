@@ -3,6 +3,35 @@
 One file for the website's decisions: a fact with its date. Settled ones move to `docs/archive/`.
 Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, `docs/AUTH.md` and so on).
 
+## 2026-12-24
+
+- The owner tests after these kit steps are adopted by all projects, in this order: (1) list and fit
+  rebuild: no "More below" text, a visible soft shadow, only lists scroll inside their boxes, the own row
+  sticky and never covered, a list counts toward the fit only with its least rows, half rows at list edges
+  are normal, text floor 14 px; (2) test tools reduced to two (capture and compare) with
+  night-to-night comparison; (3) header and bars by CSS container queries; (4) kit CSS cleanup. The
+  preview of 2026-12-24 (kit v0.67.6) is therefore not the owner's test.
+- The nightly run covers both modes, each game alone and embedded in the website; other tests and checks
+  need not run in both modes. For the website the nightly run includes the embedded games' screens.
+- After the owner's test the website builds its part of the shared accounts module and points:
+  receiving scored rounds from the games and a cross-game leaderboard per week, month and season (UTC,
+  week from Monday 0:00) plus a per-game view; sending the step position per Discord ladder with the
+  steps; password length 12 and the common-password block checked in the browser (the password never
+  leaves the browser, decision of 2026-10-17); admin sessions 30 minutes idle and 8 hours at most,
+  players 7 days; quick sign-in on development builds only; a settings switch, off by default, that
+  keeps admins signed in like players for test phases, with a clearly visible notice while on. Not
+  started.
+- Until the kit's list and fit rebuild: no layout work on signs, fades or "More below"; only red CI,
+  security, dependency updates and real faults. When the kit releases the rebuild: adopt it, search the
+  website for the removed names (`useScrollHint`, `useOwnPin`, `useWholeItems`, `data-sk-more`,
+  `data-sk-edge`, `data-sk-scrolls`, `data-sk-own-seen`, `data-sk-own-shown`, `--sk-own-pin-room`,
+  `--sk-fade-zone`, `--sk-scroll-fade-height`, `--sk-scroll-keep`) and replace them, set
+  `--sk-list-ground` where a list sits on a picture or gradient, then one final picture run viewing
+  every picture.
+- The cross-browser slow-wait flakes (BACKLOG) are fixed at their cause by the test-tool step, not as
+  single patches.
+- A full code review of this repository follows; its findings come through the planner.
+
 ## 2026-12-23
 
 - The website's code ends smaller (decision of 2026-12-22). The website keeps no own solution where the
