@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   PASSWORD_MIN,
+  ROLES,
   roleAtLeast,
   validateEmail,
   validatePassword,
@@ -51,5 +52,12 @@ describe('roleAtLeast', () => {
     expect(roleAtLeast('organiser', 'organiser')).toBe(true);
     expect(roleAtLeast('member', 'organiser')).toBe(false);
     expect(roleAtLeast('nobody', 'member')).toBe(false);
+  });
+
+  // A typo in the required role must refuse, not let every member through.
+  it('an unknown required role answers false for every role', () => {
+    for (const role of ROLES) expect(roleAtLeast(role, 'organsier')).toBe(false);
+    expect(roleAtLeast('member', undefined)).toBe(false);
+    expect(roleAtLeast(undefined, undefined)).toBe(false);
   });
 });
