@@ -30,12 +30,18 @@ describe('production start', () => {
     expect(readConfig({ ...PROD, BOOTSTRAP_TOKEN: LONG }).bootstrapToken).toBe(LONG);
   });
 
+  it('starts at the cost floor (10), and at 4 outside production', () => {
+    expect(readConfig({ ...PROD, BCRYPT_COST: '10' }).bcryptCost).toBe(10);
+    expect(readConfig({ ...PROD, NODE_ENV: 'development', BCRYPT_COST: '4' }).bcryptCost).toBe(4);
+  });
+
   it.each([
     ['a short session secret', { SESSION_SECRET: 'change-me' }, /SESSION_SECRET/],
     ['an http origin', { PUBLIC_ORIGIN: 'http://se.example' }, /https/],
     ['insecure cookies', { COOKIE_SECURE: 'false' }, /COOKIE_SECURE/],
     ['a loose CSRF check', { CSRF_STRICT: 'false' }, /CSRF_STRICT/],
     ['a short bootstrap token', { BOOTSTRAP_TOKEN: 'abc' }, /BOOTSTRAP_TOKEN/],
+    ['a password-hashing cost under 10', { BCRYPT_COST: '9' }, /BCRYPT_COST/],
   ])('refuses %s', (_name, change, message) => {
     expect(() => readConfig({ ...PROD, ...change })).toThrow(message);
   });

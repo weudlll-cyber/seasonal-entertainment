@@ -93,7 +93,7 @@ commit, which the client build carries for the update notice):
 | `TRUST_PROXY`                       | `0` (must be set explicitly in production)    | number of reverse proxies in front                                                   |
 | `COOKIE_SECURE`                     | `true` in production                          | Secure session cookie                                                                |
 | `CSRF_STRICT`                       | `true`                                        | refuse state changes without Origin/Referer                                          |
-| `BCRYPT_COST`                       | `12`                                          | password hashing cost (4–15)                                                         |
+| `BCRYPT_COST`                       | `12`                                          | password hashing cost (4–15; production refuses under 10)                            |
 | `REQUIRE_STAFF_2FA`                 | `true`                                        | organisers/admins must use 2FA; `false` only outside production                      |
 | `CHAT_RETENTION_DAYS`               | `90`                                          | default of the "Keep messages" setting (docs/SETTINGS.md)                            |
 | `CHAT_MAX_CONNECTIONS_PER_MEMBER`   | `5`                                           | default of "Open connections per member" (docs/SETTINGS.md)                          |
