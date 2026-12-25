@@ -8,7 +8,8 @@
 //              that exists is refused; with it, the old files are moved aside (renamed with
 //              ".before-restore-<time>"), never deleted. The site must be stopped while it
 //              runs (docs/DEPLOYMENT.md, "Restoring"). Then the call recordings from their own
-//              backups (restoreRecordings; each one missing is named). scripts/restore.mjs
+//              backups (restoreRecordings; each one missing is named; a recording name that is
+//              not a plain file name is refused). scripts/restore.mjs
 //              runs it.
 // ============================================================
 
@@ -75,12 +76,20 @@ export function restoreBackup({
   return { manifest, movedAside };
 }
 
+// One file name, not a path: no slash or backslash, no "..", not absolute.
+const isPlainName = (name) =>
+  typeof name === 'string' &&
+  /^[^/\\]+$/.test(name) &&
+  !name.includes('..') &&
+  !path.isAbsolute(name);
+
 // After the database and media are back: the call recordings, from their own backups
 // (recordings.js), decrypted on the owner's PC into `fromDir` (or null when none were brought).
 // Every finished recording the restored database names is put into media/recordings unless it
 // is there already (an archive from before 2026-11-11 still holds them). Returns { restored,
 // present, missing }: file names copied now, found in place, and those with no file anywhere,
-// which the caller reports (never skipped silently).
+// which the caller reports (never skipped silently). A name that is not a plain file name
+// (a slash, a backslash, "..", absolute) throws before anything is copied.
 export function restoreRecordings({ databasePath, mediaDir, fromDir }) {
   const db = new Database(databasePath, { readonly: true, fileMustExist: true });
   let files;
@@ -91,6 +100,14 @@ export function restoreRecordings({ databasePath, mediaDir, fromDir }) {
       .map((r) => r.file);
   } finally {
     db.close();
+  }
+  // The names come from the backup's own database: a name that is not one plain file name would
+  // reach outside the recordings folder, so the whole restore of recordings is refused.
+  const odd = files.find((file) => !isPlainName(file));
+  if (odd !== undefined) {
+    throw new Error(
+      `a recording name in the backup is not a plain file name: ${JSON.stringify(odd)}`
+    );
   }
   const target = path.join(mediaDir, RECORDINGS);
   mkdirSync(target, { recursive: true });
