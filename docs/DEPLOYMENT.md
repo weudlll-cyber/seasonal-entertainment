@@ -741,6 +741,11 @@ sudo /opt/seasonal-entertainment/deploy/install.sh --update
    answered (Enter: none, then never again); `--update --coingecko` asks it again,
    `--update --yes` never asks.
 
+The trust model, accepted: the fetched commit's installer runs as root, and what makes it
+trustworthy is the GitHub account and the transport; no signature of a commit or tag is checked.
+A checkout other people can write to is refused (`refuse_unsafe_checkout`). Requiring a signed
+tag for `--update` would need the owner to sign releases first.
+
 An older installer, such as the first deployment's (2026-11-01), does not tell the new one that
 it took the backup, so the first `--update` from it still ends with a second backup; later ones
 take one.
