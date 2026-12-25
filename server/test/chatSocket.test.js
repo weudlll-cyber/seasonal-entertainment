@@ -7,7 +7,7 @@
 //              hidden-message notices, and nobody can subscribe to a room they may not read.
 // ============================================================
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { connect, listeningChat, stopServer } from './helpers/chatSocket.js';
 import { makeStaff } from './helpers/testApp.js';
 
@@ -54,6 +54,24 @@ describe('chat WebSocket', () => {
     expect(event.message).toMatchObject({ body: 'live!', room: 'general', isGuest: true });
     expect(event.message).not.toHaveProperty('authorGuest');
     reader.ws.close();
+  });
+
+  // Without an 'error' listener the library's event for a frame above maxPayload is thrown and
+  // ends the server: the oversized sender is closed (1009) and another client is still served.
+  it('an oversized frame closes only its sender; the server answers another client', async () => {
+    const url = await listening();
+    const sender = connect(url);
+    const other = connect(url);
+    await sender.opened;
+    await other.opened;
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    sender.ws.send('x'.repeat(5000));
+    expect(await sender.closed).toBe(1009);
+    expect(logged).toHaveBeenCalledWith(expect.stringContaining('Max payload size exceeded'));
+    expect(logged.mock.calls.flat().join(' ')).not.toContain('xxxxx');
+    logged.mockRestore();
+    expect(await other.subscribe('general')).toEqual({ type: 'subscribed', room: 'general' });
+    other.ws.close();
   });
 
   it('a guest cannot subscribe to a members-only room', async () => {

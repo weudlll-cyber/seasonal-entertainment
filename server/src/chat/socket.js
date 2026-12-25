@@ -16,7 +16,8 @@
 //              and embed together), at most `chat.maxGuestConnectionsPerIp` per address for
 //              guests; one more is accepted and
 //              closed at once with TOO_MANY_CONNECTIONS, which the client shows and does not
-//              retry in a loop (client/src/chat/connection.js).
+//              retry in a loop (client/src/chat/connection.js). A frame above 4096 bytes or any
+//              other socket error closes that socket only (it is logged, without the frame).
 // ============================================================
 
 import { WebSocketServer } from 'ws';
@@ -70,6 +71,13 @@ function serve(ws, { hub, db }) {
       return ws.send(JSON.stringify({ type: 'error', error: 'not_allowed' }));
     }
     ws.send(JSON.stringify({ type: 'subscribed', room: room.slug }));
+  });
+  // Without a listener an 'error' event (an oversized or malformed frame) would be thrown and
+  // end the whole server. The library already closes such a socket (1009 for a frame above
+  // maxPayload); this logs the message only (never the frame) and closes any other still open.
+  ws.on('error', (error) => {
+    console.error(`[chat] socket closed after an error: ${error.message}`);
+    if (ws.readyState === ws.OPEN) ws.close();
   });
   ws.on('close', () => hub.remove(ws));
 }
