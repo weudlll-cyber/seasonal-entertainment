@@ -10,6 +10,7 @@
 #              root. Usage: calls-cert.sh <caddy container> <calls domain> <cert dir> <calls dir>
 #              e.g. calls-cert.sh seasonal-site-caddy-1 calls.example.org /etc/seasonal/calls-cert
 #              /opt/seasonal-entertainment/deploy/calls
+#              The domain must be a host name (lower case letters, digits, dots, hyphens).
 # ============================================================
 
 set -eu
@@ -17,9 +18,20 @@ CADDY="$1"
 DOMAIN="$2"
 CERT_DIR="$3"
 CALLS_DIR="$4"
+
+# The domain is a host name (the installer checks it with this same pattern, install.sh): checked
+# here too, because it reaches a shell inside the container and file names under Caddy's storage.
+# The first test refuses any other character (a newline included), the second the shape.
+case "$DOMAIN" in
+  *[!a-z0-9.-]*) echo "calls-cert: the calls domain is not a host name" >&2; exit 1 ;;
+esac
+printf '%s\n' "$DOMAIN" | grep -Eq '^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$' ||
+  { echo "calls-cert: the calls domain is not a host name" >&2; exit 1; }
+
 # Caddy's storage: one folder per domain under a folder named after the ACME directory
-# (Let's Encrypt, or a staging or test CA), so the CA folder is found, not assumed.
-SOURCE="$(docker exec "$CADDY" sh -c "ls -d /data/caddy/certificates/*/$DOMAIN 2>/dev/null | head -n 1")"
+# (Let's Encrypt, or a staging or test CA), so the CA folder is found, not assumed. The domain
+# goes to the shell in the container as an argument ($1), never inside the command text.
+SOURCE="$(docker exec "$CADDY" sh -c 'ls -d /data/caddy/certificates/*/"$1" 2>/dev/null | head -n 1' _ "$DOMAIN")"
 [ -n "$SOURCE" ] || { echo "calls-cert: Caddy has no certificate for $DOMAIN yet" >&2; exit 1; }
 
 mkdir -p "$CERT_DIR"

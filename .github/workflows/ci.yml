@@ -23,7 +23,8 @@
 #              deploy/test/server-hardening.test.sh, deploy/test/games.test.sh,
 #              deploy/test/push.test.sh, deploy/test/recovery-key.test.sh,
 #              deploy/test/outage.test.sh, deploy/test/watchdog.test.sh,
-#              deploy/test/loadtest.test.sh) and shellcheck over the installer, its tests, the
+#              deploy/test/loadtest.test.sh, deploy/test/calls-cert.test.sh) and shellcheck over
+#              the installer, its tests, the
 #              watchdog, the load test and the PC-side shell scripts (deploy/install.sh,
 #              deploy/install/, deploy/test/, deploy/site/watchdog/, deploy/calls/loadtest.sh,
 #              deploy/pc/), and that the scripts the
@@ -290,6 +291,9 @@ jobs:
       - name: The call load test's plan (steps, limits, keys never shown)
         run: bash deploy/test/loadtest.test.sh
 
+      - name: The calls certificate hand-over (a calls domain that is no host name is refused)
+        run: bash deploy/test/calls-cert.test.sh
+
       - name: The scripts started directly are executable in git
         run: bash deploy/test/executable.test.sh
 
@@ -347,7 +351,7 @@ jobs:
           deploy/test/push.test.sh deploy/test/recovery-key.test.sh deploy/test/outage.test.sh
           deploy/test/watchdog.test.sh deploy/site/watchdog/seasonal-watchdog.sh
           deploy/calls/loadtest.sh deploy/test/loadtest.test.sh deploy/test/executable.test.sh
-          deploy/test/renovate.test.sh
+          deploy/test/calls-cert.test.sh deploy/test/renovate.test.sh
           deploy/test/prepare-nginx.sh deploy/test/prepare-ufw.sh
           deploy/pc/get-seasonal-backups.sh deploy/pc/get-seasonal-backups.test.sh
 
