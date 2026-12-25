@@ -1,0 +1,56 @@
+docs/design/se-style/StyleBlocks2.dc.html | read | 19-1
+docs/design/se-style/StyleBlocks2Dark.dc.html | read | 19-1
+docs/design/se-style/StyleSubpages.dc.html | read | 19-1
+docs/design/se-style/StyleSubpagesDark.dc.html | read | 19-1
+eslint.config.js | read | no finding
+knip.json | read | 19-8
+package.json | read | 19-8
+playwright.config.js | read | no finding
+renovate.json | read | no finding
+scripts/backup.mjs | read | 19-12
+scripts/bootstrap-admin.mjs | read | no finding
+scripts/build-app-icons.mjs | read | 19-3
+scripts/build-bot-fixtures.mjs | read | 19-3
+scripts/build-brand-images.mjs | read | 19-3, 19-13
+scripts/build-season-marks.mjs | read | no finding
+scripts/calls-binary.mjs | read | 19-3
+scripts/calls-dev.mjs | read | no finding
+scripts/coverage.mjs | read | 19-3, 19-7
+scripts/create-dev-admin.mjs | read | 19-9
+scripts/dev-game-status.mjs | read | no finding
+scripts/dev-watch.mjs | read | 19-3
+scripts/dev.mjs | read | 19-7
+scripts/e2e.mjs | read | 19-7, 19-14
+scripts/export-steps.mjs | read | 19-3
+scripts/pictures/candidates.mjs | read | no finding
+scripts/pictures/chatViews.mjs | read | 19-5, 19-6
+scripts/pictures/demo.mjs | read | 19-4, 19-7
+scripts/pictures/embedViews.mjs | read | no finding
+scripts/pictures/findings.mjs | read | 19-4
+scripts/pictures/kitBuild.mjs | read | no finding
+scripts/pictures/requests.mjs | read | no finding
+scripts/pictures/review.mjs | read | 19-3
+scripts/pictures/reviewArgs.mjs | read | 19-4
+scripts/pictures/seed.mjs | read | 19-5, 19-6, 19-7
+scripts/pictures/settings.mjs | read | 19-3, 19-4
+scripts/pictures/shoot.mjs | read | 19-5
+scripts/pictures/stage.mjs | read | 19-5, 19-6
+scripts/restore.mjs | read | no finding
+scripts/stopTree.mjs | read | no finding
+scripts/verify.mjs | read | 19-7
+server/package.json | read | 19-8
+server/seeds/chat-media/README.md | read | no finding
+server/src/accounts/accountChanges.js | read | 19-2
+server/src/accounts/accountIds.js | read | no finding
+server/src/accounts/bootstrap.js | read | 19-10
+server/src/accounts/credentials.js | read | no finding
+server/src/accounts/deleteRoutes.js | read | 19-11
+server/src/accounts/deletion.js | read | 19-11
+server/src/accounts/deletionJournal.js | read | 19-2, 19-12
+server/src/accounts/deletionReplay.js | read | no finding
+server/src/accounts/gameHosts.js | read | no finding
+server/src/accounts/identityProof.js | read | no finding
+server/src/accounts/loginRoutes.js | read | no finding
+server/src/accounts/passwordProof.js | read | no finding
+server/src/accounts/passwords.js | read | no finding
+server/src/accounts/registrationOpen.js | read | no finding

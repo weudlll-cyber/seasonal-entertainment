@@ -1,0 +1,46 @@
+server/src/chat/store.js | read | no finding
+server/src/chat/unreadRoutes.js | read | no finding
+server/src/chat/viewer.js | read | 22-16
+server/src/config.js | read | 22-4, 22-13
+server/src/db/addColumns.js | read | no finding
+server/src/db/database.js | read | 22-15
+server/src/db/like.js | read | no finding
+server/src/directFiles/routes.js | read | 22-4, 22-5, 22-6
+server/src/directFiles/schema.js | read | no finding
+server/src/directFiles/store.js | read | no finding
+server/src/discord/adminRoutes.js | read | 22-4
+server/src/discord/api.js | read | no finding
+server/src/discord/config.js | read | 22-4
+server/src/discord/droppedGrants.js | read | no finding
+server/src/discord/iconLink.js | read | no finding
+server/src/discord/index.js | read | no finding
+server/src/discord/refresh.js | read | 22-10, 22-17
+server/src/discord/routes.js | read | 22-4, 22-10
+server/src/discord/schema.js | read | 22-9
+server/src/discord/seed/steps.json | read | no finding
+server/src/discord/stepStore.js | read | no finding
+server/src/discord/steps.js | read | 22-9, 22-17
+server/src/discord/store.js | read | 22-4
+server/src/discord/tokenBox.js | read | no finding
+server/src/discord/username.js | read | no finding
+server/src/embed/adminRoutes.js | read | 22-3
+server/src/embed/auth.js | read | 22-3, 22-12
+server/src/embed/guestTokens.js | read | 22-12
+server/src/embed/origins.js | read | 22-11
+server/src/embed/routes.js | read | 22-3
+server/src/embed/schema.js | read | no finding
+server/src/embed/tokens.js | read | no finding
+server/src/games/adminRoutes.js | read | no finding
+server/src/games/embedded.js | read | no finding
+server/src/games/embeddedRoutes.js | read | 22-7
+server/src/games/memberSummary.js | read | 22-14
+server/src/games/openRounds.js | read | 22-2, 22-8
+server/src/games/openRoundsContract.js | read | no finding
+server/src/games/routes.js | read | no finding
+server/src/games/schema.js | read | no finding
+server/src/games/seed.js | read | 22-1
+server/src/games/statusFixture.js | read | no finding
+server/src/games/store.js | read | no finding
+server/src/games/testers.js | read | 22-2
+server/src/http/access.js | read | no finding
+server/src/http/bodies.js | read | no finding

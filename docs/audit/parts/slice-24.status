@@ -1,0 +1,56 @@
+server/src/profiles/schema.js | read | no finding
+server/src/profiles/store.js | read | no finding
+server/src/push/config.js | read | 24-1, 24-5
+server/src/push/routes.js | read | 24-1
+server/src/push/schema.js | read | no finding
+server/src/push/send.js | read | 24-1
+server/src/push/store.js | read | 24-5
+server/src/recap/job.js | read | no finding
+server/src/recap/routes.js | read | no finding
+server/src/recap/sources.js | read | 24-4
+server/src/recap/text.js | read | no finding
+server/src/reference/coingecko.js | read | no finding
+server/src/reference/routes.js | read | no finding
+server/src/reference/schema.js | read | no finding
+server/src/reference/sync.js | read | 24-4
+server/src/season/routes.js | read | no finding
+server/src/secretKey.js | read | no finding
+server/src/settings/adminRoutes.js | read | no finding
+server/src/settings/bannerRoutes.js | read | no finding
+server/src/settings/change.js | read | no finding
+server/src/settings/definitions.js | read | no finding
+server/src/settings/derived.js | read | 24-4
+server/src/settings/groups/accounts.js | read | no finding
+server/src/settings/groups/alerts.js | read | no finding
+server/src/settings/groups/banner.js | read | no finding
+server/src/settings/groups/calls.js | read | no finding
+server/src/settings/groups/chat.js | read | 24-4
+server/src/settings/groups/embed.js | read | no finding
+server/src/settings/groups/home.js | read | no finding
+server/src/settings/groups/recap.js | read | 24-11
+server/src/settings/schema.js | read | no finding
+server/src/settings/store.js | read | 24-11
+server/src/settings/types.js | read | no finding
+server/src/twofa/gate.js | read | no finding
+server/src/twofa/routes.js | read | no finding
+server/src/twofa/schema.js | read | no finding
+server/src/twofa/secretBox.js | read | 24-2
+server/src/twofa/store.js | read | 24-2
+server/src/twofa/totp.js | read | 24-2
+server/src/uploads/fileLinks.js | read | no finding
+server/src/uploads/process.js | read | 24-3, 24-4
+server/src/uploads/routes.js | read | 24-3, 24-4, 24-10, 24-11
+server/src/uploads/schema.js | read | no finding
+server/src/uploads/store.js | read | no finding
+server/src/uploads/view.js | read | 24-10
+server/src/uploads/voiceClaim.js | read | no finding
+server/test/access.test.js | read | no finding
+server/test/accessBeforeLookup.test.js | read | 24-6
+server/test/accountDelete.test.js | read | 24-9
+server/test/accountDeleteData.test.js | read | 24-8, 24-9
+server/test/accounts.test.js | read | no finding
+server/test/accountsRebuild.test.js | read | no finding
+server/test/adminUsers.test.js | read | no finding
+server/test/backup.test.js | read | 24-7, 24-8
+server/test/backupEncrypted.test.js | read | 24-7, 24-8
+server/test/backupRecordings.test.js | read | 24-7

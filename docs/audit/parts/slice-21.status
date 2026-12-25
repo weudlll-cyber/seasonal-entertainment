@@ -1,0 +1,43 @@
+server/src/calls/reminders.js | read | 21-4
+server/src/calls/roomState.js | read | 21-5
+server/src/calls/routes.js | read | 21-5, 21-6, 21-14, 21-16
+server/src/calls/schema.js | read | 21-9, 21-16
+server/src/calls/service.js | read | no finding
+server/src/calls/shared.js | read | no finding
+server/src/calls/sharedRoutes.js | read | 21-6
+server/src/calls/spotlight.js | read | no finding
+server/src/calls/spotlightRoutes.js | read | 21-12
+server/src/calls/spotlightUpdate.js | read | no finding
+server/src/calls/stageRoutes.js | read | 21-13
+server/src/calls/staleCalls.js | read | no finding
+server/src/calls/store.js | read | no finding
+server/src/calls/team.js | read | 21-6, 21-16
+server/src/chat/accountData.js | read | no finding
+server/src/chat/authorSteps.js | read | 21-7
+server/src/chat/directPartner.js | read | no finding
+server/src/chat/directReportRoutes.js | read | 21-15
+server/src/chat/directReportStore.js | read | 21-16
+server/src/chat/directRoutes.js | read | no finding
+server/src/chat/directStore.js | read | no finding
+server/src/chat/favouriteRoutes.js | read | no finding
+server/src/chat/favouriteStore.js | read | no finding
+server/src/chat/guestIdentity.js | read | 21-3, 21-16
+server/src/chat/hub.js | read | no finding
+server/src/chat/memberRoutes.js | read | 21-15
+server/src/chat/memberSearch.js | read | no finding
+server/src/chat/mentions.js | read | 21-7
+server/src/chat/messageInput.js | read | no finding
+server/src/chat/messages.js | read | 21-7
+server/src/chat/moderationRoutes.js | read | 21-15
+server/src/chat/mount.js | read | 21-7, 21-8
+server/src/chat/pins.js | read | 21-7
+server/src/chat/readMarkers.js | read | no finding
+server/src/chat/retention.js | read | 21-2, 21-15, 21-16
+server/src/chat/roomDeletion.js | read | no finding
+server/src/chat/roomLoader.js | read | no finding
+server/src/chat/routes.js | read | 21-7, 21-15, 21-16
+server/src/chat/sanctionRefusal.js | read | no finding
+server/src/chat/schema.js | read | 21-9, 21-16
+server/src/chat/seed.js | read | no finding
+server/src/chat/senderLimit.js | read | 21-10
+server/src/chat/socket.js | read | 21-1, 21-11, 21-15

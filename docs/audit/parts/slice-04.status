@@ -1,0 +1,53 @@
+client/src/api/http.js | read | no finding
+client/src/api/http.test.js | read | no finding
+client/src/app/AccountCard.css | read | 04-1
+client/src/app/AccountCard.jsx | read | no finding
+client/src/app/App.jsx | read | 04-5, 04-6
+client/src/app/App.test.jsx | read | 04-8
+client/src/app/ChatDrawer.css | read | 04-1, 04-5
+client/src/app/ChatDrawer.jsx | read | 04-10
+client/src/app/ChatTabs.css | read | no finding
+client/src/app/ChatTabs.jsx | read | no finding
+client/src/app/DirectTab.jsx | read | no finding
+client/src/app/DrawerRooms.jsx | read | 04-7
+client/src/app/IconButton.jsx | read | 04-4, 04-5
+client/src/app/Layout.css | read | 04-2, 04-9
+client/src/app/Layout.jsx | read | 04-2, 04-5, 04-9
+client/src/app/LazyBoundary.jsx | read | 04-2
+client/src/app/RoomPicker.css | read | 04-5, 04-7
+client/src/app/RoomPicker.jsx | read | 04-7
+client/src/app/Sidebar.css | read | 04-1
+client/src/app/Sidebar.jsx | read | no finding
+client/src/app/SidebarCompact.css | read | 04-1, 04-3
+client/src/app/SidebarRail.css | read | 04-1, 04-3
+client/src/app/SiteBanner.css | read | 04-2
+client/src/app/SiteBanner.jsx | read | 04-2
+client/src/app/UnreadDots.jsx | read | no finding
+client/src/app/UpdateNotice.jsx | read | 04-2
+client/src/app/chatDrawer.test.jsx | read | 04-8
+client/src/app/chatDrawerState.js | read | 04-10
+client/src/app/dates.js | read | no finding
+client/src/app/drawerDirect.test.jsx | read | 04-8
+client/src/app/drawerFavourites.test.jsx | read | 04-8
+client/src/app/iconTooltips.test.jsx | read | no finding
+client/src/app/icons.jsx | read | 04-4
+client/src/app/navigation.js | read | 04-9
+client/src/app/serviceWorker.js | read | no finding
+client/src/app/serviceWorkerClick.test.js | read | no finding
+client/src/app/siteSettings.test.jsx | read | no finding
+client/src/app/staleChunks.js | read | no finding
+client/src/app/staleChunks.test.jsx | read | no finding
+client/src/app/storage.js | read | 04-5
+client/src/app/sw.js | read | no finding
+client/src/app/updateNotice.test.jsx | read | no finding
+client/src/app/useRail.js | read | no finding
+client/src/assets/seasons/seasonMarks.test.js | read | no finding
+client/src/brand/FormLogo.jsx | read | no finding
+client/src/brand/PageHeader.css | read | no finding
+client/src/brand/PageHeader.jsx | read | no finding
+client/src/brand/PageHeader.test.jsx | read | 04-8
+client/src/brand/brand.js | read | 04-7
+client/src/brand/brandImages.test.js | read | no finding
+client/src/brand/seasonPattern.css | read | no finding
+client/src/calls/Audience.jsx | read | no finding
+client/src/calls/CallActions.jsx | read | no finding

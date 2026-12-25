@@ -1,0 +1,49 @@
+client/src/chat/chatPreviews.test.jsx | read | 08-12
+client/src/chat/chatScroll.test.jsx | read | 08-1, 08-12
+client/src/chat/chatUploads.test.jsx | read | 08-12
+client/src/chat/connection.js | read | 08-2, 08-3, 08-9
+client/src/chat/connectionLimit.test.jsx | read | no finding
+client/src/chat/directFile.js | read | 08-5, 08-7
+client/src/chat/directFiles.test.jsx | read | 08-12
+client/src/chat/directLinkPreview.test.jsx | read | 08-12
+client/src/chat/directOlder.test.jsx | read | 08-1, 08-12
+client/src/chat/directPanel.test.jsx | read | 08-12
+client/src/chat/directView.js | read | no finding
+client/src/chat/emojis.js | read | no finding
+client/src/chat/events.js | read | 08-3
+client/src/chat/favourites.js | read | 08-6, 08-9
+client/src/chat/fileSize.js | read | no finding
+client/src/chat/index.js | read | no finding
+client/src/chat/mediaLibrary.js | read | no finding
+client/src/chat/mediaLibrary.test.jsx | read | 08-12
+client/src/chat/memberSearch.test.jsx | read | 08-12
+client/src/chat/mentions.test.jsx | read | 08-12
+client/src/chat/mute.test.jsx | read | no finding
+client/src/chat/reportDirect.test.jsx | read | 08-12
+client/src/chat/safetyNumber.test.jsx | read | no finding
+client/src/chat/safetyStore.js | read | 08-10
+client/src/chat/scrollPin.test.jsx | read | 08-1
+client/src/chat/staffBadge.test.jsx | read | no finding
+client/src/chat/staffBadges.js | read | no finding
+client/src/chat/stepBadge.test.jsx | read | no finding
+client/src/chat/systemMessage.test.jsx | read | no finding
+client/src/chat/unread.js | read | 08-9
+client/src/chat/unread.test.jsx | read | 08-12
+client/src/chat/useChatRoom.js | read | 08-2, 08-8, 08-11
+client/src/chat/useChatRooms.js | read | 08-4
+client/src/chat/useDirect.js | read | 08-6, 08-8
+client/src/chat/useDirectConversation.js | read | 08-5, 08-6, 08-7, 08-8, 08-11
+client/src/chat/useDirectLinkPreview.js | read | no finding
+client/src/chat/useFileLinks.js | read | no finding
+client/src/chat/useMemberSearch.js | read | no finding
+client/src/chat/useMessageJump.js | read | 08-11
+client/src/chat/useNewMessageCount.js | read | 08-2
+client/src/chat/useOlderOnTop.js | read | 08-1, 08-9
+client/src/chat/usePersonalEvents.js | read | 08-2, 08-3
+client/src/chat/usePins.js | read | 08-11
+client/src/chat/useRoomGlimpse.js | read | 08-2
+client/src/chat/useRoomToShow.js | read | no finding
+client/src/chat/useSafetyNumber.js | read | 08-7, 08-10
+client/src/chat/useScrollPin.js | read | 08-1, 08-9
+client/src/chat/useVoiceDraft.js | read | no finding
+client/src/chat/userStar.test.jsx | read | 08-12

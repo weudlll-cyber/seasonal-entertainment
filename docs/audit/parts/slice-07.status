@@ -1,0 +1,49 @@
+client/src/chat/ChatPanelVariants.css | read | 07-8, 07-9
+client/src/chat/ChatPicker.css | read | no finding
+client/src/chat/ChatPicker.jsx | read | 07-9, 07-10
+client/src/chat/ChatPins.css | read | 07-8, 07-9
+client/src/chat/ChatSafety.css | read | 07-8
+client/src/chat/ChatUnread.css | read | 07-8
+client/src/chat/ComposerAttachment.jsx | read | no finding
+client/src/chat/ComposerUpload.jsx | read | no finding
+client/src/chat/ConnectionLimitNotice.jsx | read | 07-1
+client/src/chat/DirectConversation.jsx | read | 07-4, 07-5, 07-7, 07-9
+client/src/chat/DirectFile.jsx | read | no finding
+client/src/chat/DirectMessage.jsx | read | 07-3, 07-4
+client/src/chat/DirectPanel.jsx | read | no finding
+client/src/chat/LowMessageList.jsx | read | 07-2, 07-6
+client/src/chat/MemberSearch.jsx | read | 07-10
+client/src/chat/MentionSuggestions.jsx | read | 07-10
+client/src/chat/MenuButton.jsx | read | 07-9, 07-10
+client/src/chat/MessageFile.jsx | read | no finding
+client/src/chat/MessageList.jsx | read | 07-7
+client/src/chat/MessageMenu.jsx | read | 07-9
+client/src/chat/MessageParts.jsx | read | no finding
+client/src/chat/NameMenu.jsx | read | no finding
+client/src/chat/PinBar.jsx | read | 07-2
+client/src/chat/PreviewCard.jsx | read | 07-4
+client/src/chat/ReportDirectDialog.jsx | read | 07-10
+client/src/chat/RoomBell.jsx | read | no finding
+client/src/chat/RoomPanel.jsx | read | no finding
+client/src/chat/RoomStar.jsx | read | no finding
+client/src/chat/RoomTabs.jsx | read | no finding
+client/src/chat/SafetyNumberDialog.jsx | read | 07-10
+client/src/chat/StepBadge.css | read | 07-8, 07-9
+client/src/chat/StepBadge.jsx | read | no finding
+client/src/chat/ToggleButton.jsx | read | no finding
+client/src/chat/UnreadCount.jsx | read | no finding
+client/src/chat/UserStar.jsx | read | no finding
+client/src/chat/VoiceButton.jsx | read | 07-9
+client/src/chat/VoiceDraftPanel.jsx | read | no finding
+client/src/chat/VoicePlayer.css | read | 07-8
+client/src/chat/VoicePlayer.jsx | read | no finding
+client/src/chat/accountStore.js | read | no finding
+client/src/chat/chatAccount.test.jsx | read | no finding
+client/src/chat/chatCatchUp.test.jsx | read | 07-9
+client/src/chat/chatComposer.test.jsx | read | no finding
+client/src/chat/chatFavourites.test.jsx | read | 07-9
+client/src/chat/chatFigure.test.jsx | read | 07-9
+client/src/chat/chatMedia.test.jsx | read | no finding
+client/src/chat/chatModule.test.js | read | 07-6
+client/src/chat/chatPanel.test.jsx | read | 07-9
+client/src/chat/chatPins.test.jsx | read | no finding

@@ -1,0 +1,49 @@
+client/src/profiles/FigureEditor.css | read | 14-3
+client/src/profiles/FigureEditor.jsx | read | 14-9
+client/src/profiles/GameResults.jsx | read | no finding
+client/src/profiles/MemberProfilePage.jsx | read | 14-10
+client/src/profiles/ProfileName.jsx | read | no finding
+client/src/profiles/ProfileSettings.jsx | read | 14-9, 14-10
+client/src/profiles/figureEditor.test.jsx | read | 14-7
+client/src/profiles/figureParts.js | read | 14-8
+client/src/profiles/figurePng.js | read | 14-8
+client/src/profiles/gameResults.test.jsx | read | 14-7
+client/src/profiles/profile.css | read | 14-10
+client/src/profiles/profilePath.js | read | no finding
+client/src/profiles/profiles.test.jsx | read | 14-7, 14-10
+client/src/session/RequireUser.jsx | read | no finding
+client/src/session/SessionContext.jsx | read | 14-10
+client/src/session/SessionEndedNotice.jsx | read | 14-10
+client/src/session/credentials.js | read | 14-6
+client/src/session/credentials.test.js | read | no finding
+client/src/session/nextPage.js | read | 14-1
+client/src/session/nextPage.test.js | read | no finding
+client/src/session/passwordHashing.js | read | 14-6
+client/src/session/passwordHashing.test.js | read | no finding
+client/src/session/passwordHashing.worker.js | read | no finding
+client/src/session/returnCheck.js | read | no finding
+client/src/session/returnPath.test.jsx | read | 14-7
+client/src/session/sessionEnded.test.jsx | read | 14-7
+client/src/styles/base.css | read | 14-2, 14-3, 14-5, 14-10
+client/src/styles/botAdminTheme.css | read | 14-5, 14-10
+client/src/styles/botAdminTheme.test.js | read | 14-4, 14-10
+client/src/styles/fonts.css | read | no finding
+client/src/styles/forms.css | read | 14-5
+client/src/styles/tokens.css | read | no finding
+client/src/test/accountSections.js | read | no finding
+client/src/test/directFixtures.js | read | no finding
+client/src/test/fakeLiveKit.js | read | no finding
+client/src/test/fakeRecorder.js | read | no finding
+client/src/test/fakeSocket.js | read | 14-10
+client/src/test/foreignEmbed.jsx | read | no finding
+client/src/test/keyServer.js | read | no finding
+client/src/test/memoryDeviceKey.js | read | no finding
+client/src/test/memoryIndexedDb.js | read | no finding
+client/src/test/mockApi.js | read | no finding
+client/src/test/renderApp.jsx | read | 14-7
+client/src/test/setup.js | read | no finding
+client/src/test/voiceRoom.jsx | read | no finding
+client/vite.config.js | read | no finding
+deploy/calls/.env.example | read | no finding
+deploy/calls/Caddyfile | read | no finding
+deploy/calls/docker-compose.recording.yml | read | 14-11
