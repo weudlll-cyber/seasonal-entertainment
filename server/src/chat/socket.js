@@ -17,7 +17,8 @@
 //              guests; one more is accepted and
 //              closed at once with TOO_MANY_CONNECTIONS, which the client shows and does not
 //              retry in a loop (client/src/chat/connection.js). A frame above 4096 bytes or any
-//              other socket error closes that socket only (it is logged, without the frame).
+//              other socket error closes that socket only (it is logged, without the frame); so
+//              does a socket that sends more than 30 messages in a minute.
 // ============================================================
 
 import { WebSocketServer } from 'ws';
@@ -56,9 +57,23 @@ function embedTokenOf(req) {
 // site's. Browsers always send Origin on a WebSocket upgrade, so a missing one is refused.
 const originAllowed = (req, config) => req.headers.origin === selfOrigin(req, config);
 
-// Subscribing to rooms: the only thing a client says on the socket.
+// Subscribing to rooms: the only thing a client says on the socket. A page subscribes once per
+// room it shows (and again after a reconnect, on a new socket), so a socket that sends more than
+// MESSAGES_PER_MINUTE messages in a minute is not a page: it is closed (1008, policy).
+const MESSAGES_PER_MINUTE = 30;
+const MINUTE_MS = 60_000;
+const POLICY_VIOLATION = 1008;
+
 function serve(ws, { hub, db }) {
+  let windowStart = Date.now();
+  let sent = 0;
   ws.on('message', (data) => {
+    const now = Date.now();
+    if (now - windowStart >= MINUTE_MS) {
+      windowStart = now;
+      sent = 0;
+    }
+    if (++sent > MESSAGES_PER_MINUTE) return ws.close(POLICY_VIOLATION, 'too many messages');
     let request;
     try {
       request = JSON.parse(String(data));

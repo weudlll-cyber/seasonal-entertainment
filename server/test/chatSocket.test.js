@@ -74,6 +74,21 @@ describe('chat WebSocket', () => {
     other.ws.close();
   });
 
+  it('closes a socket that sends more than 30 messages in a minute; others are served', async () => {
+    const url = await listening();
+    const flooder = connect(url);
+    const other = connect(url);
+    await flooder.opened;
+    await other.opened;
+    for (let i = 0; i < 31; i += 1) {
+      flooder.ws.send(JSON.stringify({ type: 'subscribe', room: 'general' }));
+    }
+    expect(await flooder.closed).toBe(1008);
+    expect(flooder.events.filter((e) => e.type === 'subscribed')).toHaveLength(30);
+    expect(await other.subscribe('general')).toEqual({ type: 'subscribed', room: 'general' });
+    other.ws.close();
+  });
+
   it('a guest cannot subscribe to a members-only room', async () => {
     const url = await listening();
     const guest = connect(url);
