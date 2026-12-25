@@ -8,7 +8,7 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { deleteExpiredChat } from '../src/chat/retention.js';
+import { deleteExpiredChat, startChatRetention } from '../src/chat/retention.js';
 import { auditActions, bodies, chatApp, post } from './helpers/chat.js';
 import { makeStaff, registerUser, setRole } from './helpers/testApp.js';
 
@@ -108,5 +108,14 @@ describe('retention', () => {
     t.db.prepare('UPDATE chat_messages SET created_at = ? WHERE id = ?').run(longAgo, old.id);
     expect(deleteExpiredChat(t.db, 90)).toBe(1);
     expect(await bodies(member, 'general')).toEqual(['new']);
+  });
+
+  it('a run that fails is logged and skipped, at start too', () => {
+    t = chatApp();
+    t.db.close();
+    const lines = [];
+    const stop = startChatRetention(t.db, t.config, (line) => lines.push(line));
+    stop();
+    expect(lines).toEqual([expect.stringMatching(/^\[chat\] retention round skipped: /)]);
   });
 });

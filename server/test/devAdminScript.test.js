@@ -5,16 +5,19 @@
 // Description: Guards `npm run dev:admin` (scripts/create-dev-admin.mjs): run on a throw-away
 //              database, it creates the admin with 2FA and exits on its own, also a second time;
 //              run again with a stale secret in DEV-ADMIN.txt, it writes the stored secret back
-//              into the file and leaves the 2FA row exactly as it was. A timer left running
+//              into the file and leaves the 2FA row exactly as it was; run with
+//              NODE_ENV=production, it refuses before it writes anything. A timer left running
 //              would keep it alive: only the time from its last line ("Dev admin ready.") to
 //              its exit is limited, so a slow, loaded machine does not count as a hang. Runs
 //              at the tests' bcrypt cost, as every
 //              other server test (helpers/testApp.js): the hashing strength is not what is
-//              tested, and the production cost made each run several times slower.
+//              tested, and the production cost made each run several times slower. Every run
+//              is pointed at a .env inside its temporary folder (DEV_ADMIN_ENV_FILE), so no
+//              test creates or changes the repository's real .env.
 // ============================================================
 
-import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +35,7 @@ function throwAwayEnv() {
     DATABASE_PATH: path.join(dir, 'seasonal.db'),
     MEDIA_DIR: path.join(dir, 'media'),
     BCRYPT_COST: '4',
+    DEV_ADMIN_ENV_FILE: path.join(dir, '.env'),
   };
 }
 
@@ -74,6 +78,21 @@ function run(env) {
     });
   });
 }
+
+// The check comes before the script's first write (the .env's SESSION_SECRET): a run in
+// production changes nothing, not even the temporary .env it is pointed at.
+it('refuses to run in production before it writes anything', { timeout: 120_000 }, () => {
+  const env = throwAwayEnv();
+  const result = spawnSync(process.execPath, [script], {
+    env: { ...process.env, ...env, NODE_ENV: 'production' },
+    encoding: 'utf8',
+  });
+  expect(result.status).not.toBe(0);
+  expect(result.stderr).toContain('create-dev-admin is for development only');
+  expect(result.stdout).not.toContain('SESSION_SECRET');
+  expect(existsSync(env.DEV_ADMIN_ENV_FILE)).toBe(false);
+  expect(existsSync(path.join(dir, 'DEV-ADMIN.txt'))).toBe(false);
+});
 
 it(
   'creates the dev admin and exits on its own, twice',

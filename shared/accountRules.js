@@ -59,7 +59,10 @@ export function validateEmail(email) {
   return null;
 }
 
-// True when `role` is at least `required` in the order above.
+// True when `role` is at least `required` in the order above. An unknown role, or an unknown
+// required role (a typo), answers false: never "everyone passes".
 export function roleAtLeast(role, required) {
-  return ROLES.indexOf(role) >= ROLES.indexOf(required) && ROLES.includes(role);
+  const have = ROLES.indexOf(role);
+  const need = ROLES.indexOf(required);
+  return have >= 0 && need >= 0 && have >= need;
 }

@@ -15,8 +15,9 @@
 //              auth key from it with the shared crypto helper (docs/AUTH.md, "Login key split").
 //              Password, TOTP secret and recovery codes go ONLY to data/DEV-ADMIN.txt
 //              (gitignored). Also adds a SESSION_SECRET to .env so dev logins survive
-//              restarts. Safe to run again. Refuses to run with NODE_ENV=production. Ends with
-//              "Dev admin ready." once everything is closed.
+//              restarts (the file named by DEV_ADMIN_ENV_FILE instead of .env, if set). Safe to
+//              run again. Refuses to run with NODE_ENV=production, before it
+//              writes the .env. Ends with "Dev admin ready." once everything is closed.
 // ============================================================
 
 import { randomBytes } from 'node:crypto';
@@ -38,14 +39,21 @@ const USERNAME = 'devadmin';
 const DONE_LINE = 'Dev admin ready.';
 const random = (bytes) => randomBytes(bytes).toString('base64url');
 
-if (!existsSync(ENV_FILE) || !/^SESSION_SECRET=./m.test(readFileSync(ENV_FILE, 'utf8'))) {
-  appendFileSync(ENV_FILE, `SESSION_SECRET=${random(32)}\n`);
+const DEV_ONLY = 'create-dev-admin is for development only';
+// Refused before anything is written: the .env below is only ever touched in development.
+if (process.env.NODE_ENV === 'production') throw new Error(DEV_ONLY);
+
+// DEV_ADMIN_ENV_FILE points the script at another file (devAdminScript.test.js: a temporary one).
+const envFile = process.env.DEV_ADMIN_ENV_FILE ?? ENV_FILE;
+if (!existsSync(envFile) || !/^SESSION_SECRET=./m.test(readFileSync(envFile, 'utf8'))) {
+  appendFileSync(envFile, `SESSION_SECRET=${random(32)}\n`);
   console.log('Added a SESSION_SECRET to .env');
 }
-process.loadEnvFile(ENV_FILE);
+process.loadEnvFile(envFile);
 
 const config = { ...readConfig(), bootstrapToken: random(24), backgroundJobs: false };
-if (config.isProduction) throw new Error('create-dev-admin is for development only');
+// The same check once more: .env itself may name NODE_ENV=production.
+if (config.isProduction) throw new Error(DEV_ONLY);
 const file = path.join(path.dirname(config.databasePath), 'DEV-ADMIN.txt');
 
 const db = openDatabase(config.databasePath);

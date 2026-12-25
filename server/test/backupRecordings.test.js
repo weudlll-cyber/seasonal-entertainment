@@ -133,6 +133,31 @@ it('unencrypted backups copy the recording as it is; a private key is refused', 
   await expect(run(NOW, 'AGE-SECRET-KEY-1QQQQ')).rejects.toThrow(/PRIVATE key/);
 });
 
+// The names come from the backup's database: one that reaches outside the recordings folder
+// is refused before anything is copied (a file named like it, placed beside the folders, stays
+// where it is and is not copied into the media folder).
+it.each(['../escaped.mp4', '..', 'a/b.mp4', 'sub\\x.mp4', '/etc/passwd', 'C:\\x.mp4'])(
+  'a restore refuses the recording name %s',
+  (name) => {
+    const db = openDatabase(databasePath);
+    db.prepare('UPDATE call_recordings SET file = ?, stopped_at = ? WHERE file = ?').run(
+      name,
+      'now',
+      'a.mp4'
+    );
+    db.close();
+    rmSync(path.join(mediaDir, 'recordings'), { recursive: true });
+    const brought = path.join(dir, 'brought');
+    mkdirSync(brought);
+    writeFileSync(path.join(dir, 'escaped.mp4'), 'planted');
+    expect(() => restoreRecordings({ databasePath, mediaDir, fromDir: brought })).toThrow(
+      /not a plain file name/
+    );
+    expect(existsSync(path.join(mediaDir, 'escaped.mp4'))).toBe(false);
+    expect(existsSync(path.join(mediaDir, 'recordings'))).toBe(false);
+  }
+);
+
 it('a restore puts recordings back from their backups and names each missing one', () => {
   const db = openDatabase(databasePath);
   db.prepare("UPDATE call_recordings SET stopped_at = 'now' WHERE file = 'b.mp4'").run();
