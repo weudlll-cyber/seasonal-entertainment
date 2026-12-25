@@ -55,8 +55,11 @@ export async function uploadDirectFile(partnerId, file, seconds = null) {
 }
 
 // A received file's bytes, decrypted with the key from the message; null when it does not
-// open (changed or cut short on the way).
+// open (changed or cut short on the way, or its id is not a stored id). The id comes from the
+// sender's message: the server stores a whole number (1, 2, ...), so anything else, say
+// "5/../../x", never goes into the address.
 export async function openDirectFile(file) {
+  if (!Number.isInteger(file.id) || file.id < 1) return null;
   const { decryptFile } = await crypto();
   const res = await fetch(`/api/chat/direct/files/${file.id}`, { credentials: 'same-origin' });
   if (!res.ok) return null;

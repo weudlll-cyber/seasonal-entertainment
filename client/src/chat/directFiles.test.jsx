@@ -170,6 +170,22 @@ describe('receiving', () => {
     expect(blob.type).toBe('application/octet-stream');
   });
 
+  // The id inside the message is the sender's word: only a whole number is ever asked for.
+  it.each(['5/../../x', '5?x=1', -5, 0, 1.5, null])(
+    'a file id of %s is never put into an address; the file cannot be opened',
+    async (id) => {
+      const sent = await storedDirect(
+        21,
+        { id: 8, pair: zoe, keyId: 9 },
+        { id: 1, publicKey: mia.publicKey, keyId: 1 },
+        { text: 'odd', file: { id, key: 'a2V5', name: 'odd.png', type: 'image/png', bytes: 3 } }
+      );
+      const { calls, list } = await open({ messages: [sent] });
+      expect(await within(list).findByText('This file cannot be opened.')).toBeInTheDocument();
+      expect(calls.filter((c) => c.key.includes('files/'))).toEqual([]);
+    }
+  );
+
   // Reports zoe's message with its file shared; fileAnswer: what the server says to the copy.
   async function reportWithFile(fileAnswer) {
     const { message, files } = await received(PNG, 'holiday.png', 'image/png');
