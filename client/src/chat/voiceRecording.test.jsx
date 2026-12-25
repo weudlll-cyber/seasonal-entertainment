@@ -61,6 +61,16 @@ describe('who can record', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Record a voice message' }));
     expect(await screen.findByText('Recording')).toBeInTheDocument();
   });
+
+  it('a second click during the microphone prompt opens no second microphone', async () => {
+    await chat(MIA);
+    const button = await micButton();
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(await screen.findByText('Recording')).toBeInTheDocument();
+    expect(env.mic.getUserMedia).toHaveBeenCalledTimes(1);
+    expect(recorders).toHaveLength(1);
+  });
 });
 
 describe('recording, playing, sending', () => {
