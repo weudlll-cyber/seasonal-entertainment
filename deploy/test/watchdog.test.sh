@@ -153,6 +153,17 @@ else
   bad "no-address test: $(cat "$work/alerts/outage-test-result")"
 fi
 
+# A request line that is not the site's time is no request: nothing is sent or written back.
+before="$(mails)"
+rm -f "$work/alerts/outage-test-result"
+echo 'host file first line' >"$work/alerts/outage-test-request"
+run >/dev/null
+if [[ "$(mails)" == "$before" && ! -e "$work/alerts/outage-test-result" ]]; then
+  ok 'a request line that is not a timestamp is ignored'
+else
+  bad "odd request: $(cat "$work/alerts/outage-test-result" 2>/dev/null)"
+fi
+
 # The embedded games: asked like the site (file:// stand-ins for their health addresses).
 echo 'admin@example.org' >"$work/alerts/outage-alert-address"
 up
@@ -210,6 +221,46 @@ if [[ "$(mails)" == "$before" && "$(cat "$work/state/state")" == *'fails=0'* ]] 
   ok 'a game answered no is not asked; its failed check is cleared from the state'
 else
   bad "a game answered no: $(mails) mails, state: $(cat "$work/state/state")"
+fi
+
+# Run as root, the watchdog writes the test result as the data folder's owner, never as root: a
+# link the container's user planted there changes no file of the host (needs root or sudo -n).
+if [[ "$(id -u)" == 0 ]]; then as_root=(); elif sudo -n true 2>/dev/null; then as_root=(sudo -n); else as_root=(skip); fi
+if [[ "${as_root[0]:-}" == skip ]] || ! command -v setpriv >/dev/null; then
+  echo 'skip the root test: needs root (or sudo -n) and setpriv'
+else
+  owner_uid="$(stat -c %u "$work/alerts")"
+  [[ "$owner_uid" != 0 ]] || owner_uid=1000
+  secret="$work/host-secret"
+  chmod 755 "$work"
+  echo 'host file' | "${as_root[@]:+${as_root[@]}}" tee "$secret" >/dev/null
+  "${as_root[@]:+${as_root[@]}}" chmod 600 "$secret"
+  "${as_root[@]:+${as_root[@]}}" chown -R "$owner_uid" "$work/alerts"
+  "${as_root[@]:+${as_root[@]}}" chown root "$secret"
+  root_run() {
+    "${as_root[@]:+${as_root[@]}}" env WATCH_SITE_URL="$(file_url "$site")" WATCH_CALLS_URL="$(file_url "$calls")" \
+      WATCH_ALERT_DIR="$work/alerts" WATCH_STATE_DIR="$work/state" WATCH_SMTP_FILE="$smtp_file" \
+      WATCH_SITE_NAME=se.test WATCH_TIMEOUT=5 bash "$WATCHDOG" >/dev/null 2>&1
+  }
+  rm -f "$work/alerts/outage-test-result" "$work/alerts/outage-test-result.tmp"
+  ln -s "$secret" "$work/alerts/outage-test-result.tmp"
+  echo '2026-11-14T20:10:00.000Z' >"$work/alerts/outage-test-request"
+  root_run
+  if [[ "$("${as_root[@]:+${as_root[@]}}" cat "$secret")" == 'host file' ]]; then
+    ok 'as root: a link planted at the result file changes no file of the host'
+  else
+    bad 'as root: the result was written through a planted link'
+  fi
+  rm -f "$work/alerts/outage-test-result.tmp"
+  echo '2026-11-14T20:15:00.000Z' >"$work/alerts/outage-test-request"
+  root_run
+  if [[ "$(cat "$work/alerts/outage-test-result" 2>/dev/null)" == *'2026-11-14T20:15:00.000Z '* &&
+    "$(stat -c %u "$work/alerts/outage-test-result")" == "$owner_uid" ]]; then
+    ok 'as root: the result is written as the folder owner, readable as before'
+  else
+    bad 'as root: the result is missing or not the folder owner'"'"'s'
+  fi
+  "${as_root[@]:+${as_root[@]}}" rm -f "$secret"
 fi
 
 [[ "$failures" -eq 0 ]] || { echo "$failures failed"; exit 1; }
