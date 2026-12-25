@@ -14,8 +14,9 @@ import { api, upload } from '../api/http.js';
 import { StepIcon } from '../chat/index.js';
 import StepIconLink from './StepIconLink.jsx';
 
-// run(call): the page's runner (errors shown, list reloaded); move(step): -1 up, 1 down.
-export default function StepRow({ step, first, last, run, move }) {
+// run(call): the page's runner (errors shown, list reloaded); runConfirmed(question, call): the
+// same after a confirm step, with busy true while it runs; move(step): -1 up, 1 down.
+export default function StepRow({ step, first, last, run, runConfirmed, busy, move }) {
   function save(event) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -100,8 +101,12 @@ export default function StepRow({ step, first, last, run, move }) {
         <button
           className="button button--secondary"
           type="button"
-          disabled={step.rooms.length > 0}
-          onClick={() => run(() => api(`/admin/discord/steps/${step.id}`, { method: 'DELETE' }))}
+          disabled={step.rooms.length > 0 || busy}
+          onClick={() =>
+            runConfirmed(`Remove the step "${step.name}"?`, () =>
+              api(`/admin/discord/steps/${step.id}`, { method: 'DELETE' })
+            )
+          }
         >
           Remove
         </button>

@@ -19,7 +19,7 @@ import { useRunAndReload } from './useRunAndReload.js';
 
 export default function AdminDiscordPage() {
   const [data, setData] = useState(null);
-  const { error, setError, version, run } = useRunAndReload();
+  const { error, setError, version, run, busy, runConfirmed } = useRunAndReload();
 
   useEffect(() => {
     api('/admin/discord')
@@ -71,6 +71,8 @@ export default function AdminDiscordPage() {
                   first={step.id === steps[0].id}
                   last={step.id === steps.at(-1).id}
                   run={run}
+                  runConfirmed={runConfirmed}
+                  busy={busy}
                   move={move}
                 />
               ))}

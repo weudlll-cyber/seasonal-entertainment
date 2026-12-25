@@ -650,6 +650,10 @@ sets the new one; all of that user's sessions end), and delete an account (next 
 **The last active admin can be neither demoted nor locked nor deleted** — refused in the data
 layer itself (`guardLastAdmin`, `server/src/accounts/userAdmin.js`), so no route can bypass it
 _(race game)_; an admin cannot lock their own account either.
+On the page, a change of role, a lock or unlock and a change of a game right each ask first (a
+confirm question naming the person), and the row's controls stay off while the change runs
+(`client/src/admin/UserRow.jsx`); lifting a ban or mute, removing an embedding site and removing a
+Discord step ask the same way.
 
 Every admin action writes **exactly one** entry to the audit log (who, when, what, target, before
 and after, never a password) through the one helper `recordAudit`

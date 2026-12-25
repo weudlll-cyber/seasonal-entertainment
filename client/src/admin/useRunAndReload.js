@@ -7,16 +7,20 @@
 //              error, makes the change and bumps the version so the list loads again (a failure
 //              shows its message instead). Moved out of AdminChatPage, AdminChatMediaPage and
 //              AdminDiscordPage when the nightly copy check found the same block (decided
-//              2026-12-16).
+//              2026-12-16). runConfirmed adds the confirm step and the busy guard of a change
+//              that is hard to take back (lifting a ban, removing a Discord step).
 // ============================================================
 
 import { useState } from 'react';
 
-// { error, setError, version, reload, run }: version also keys rows that must be built anew
-// after every change.
+// { error, setError, version, reload, run, busy, runConfirmed }: version also keys rows that must
+// be built anew after every change. runConfirmed(question, call) is run(call) for a change that
+// is hard to take back: it asks first (window.confirm, as the admin area does elsewhere) and
+// takes no second click while the first one is still running; busy tells the buttons.
 export function useRunAndReload() {
   const [error, setError] = useState(null);
   const [version, setVersion] = useState(0);
+  const [busy, setBusy] = useState(false);
   const reload = () => setVersion((v) => v + 1);
   async function run(call) {
     setError(null);
@@ -27,5 +31,14 @@ export function useRunAndReload() {
       setError(err.message);
     }
   }
-  return { error, setError, version, reload, run };
+  async function runConfirmed(question, call) {
+    if (busy || !window.confirm(question)) return;
+    setBusy(true);
+    try {
+      await run(call);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return { error, setError, version, reload, run, busy, runConfirmed };
 }
