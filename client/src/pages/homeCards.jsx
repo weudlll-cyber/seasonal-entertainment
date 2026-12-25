@@ -7,14 +7,13 @@
 //              previous/next, dots and a pause; games/featuredRotation.js; "All games" always
 //              at its top right, as "All events" in Up next: one class, one line), "Up next" (the
 //              event bot's occurrences and the site's calls, merged by LandingPage.jsx; a call
-//              with the calls quarter, linking to its page; only the entries that fit whole,
-//              the kit's useWholeItems), the four season price tiles (price bot, docs/BOTS.md) and the
+//              with the calls quarter, linking to its page; where the box is lower than
+//              the entries, the list scrolls), the four season price tiles (price bot, docs/BOTS.md) and the
 //              link to the fair prices and charts (with the notice "Information only — not
 //              financial advice."); the faint logo part (Wash) the boxes share. Community and Next call have files of their own (CommunityCard.jsx,
 //              NextCallCard.jsx). Each box but the tiles carries a faint part of the logo.
 // ============================================================
 
-import { useWholeItems } from '@seasonal/kit/react';
 import { Link } from 'react-router';
 import { GAME_STATUS_LABELS } from '@seasonal-entertainment/shared/gameRules.js';
 import { formatWhen } from '../app/dates.js';
@@ -160,8 +159,6 @@ export function FeaturedGameCard({ games, timeZone }) {
 // soonest first }; null while loading.
 export function UpNextCard({ next, timeZone }) {
   const entries = next?.next ?? [];
-  // Only whole entries: the kit hides one that does not fit the box's height, never shows it cut.
-  const wholeItems = useWholeItems();
   return (
     <section className="card home__card home__upnext" aria-label="Up next">
       <Wash src={QUARTERS.events} />
@@ -176,7 +173,7 @@ export function UpNextCard({ next, timeZone }) {
       {next?.connected && next.next.length === 0 && (
         <p className="home__text">No events in the next seven days.</p>
       )}
-      <ul className="home__events" ref={wholeItems}>
+      <ul className="home__events" tabIndex={0}>
         {entries.map((entry) =>
           entry.call ? (
             <CallEntry key={`call-${entry.id}`} entry={entry} timeZone={timeZone} />

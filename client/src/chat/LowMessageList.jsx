@@ -7,13 +7,13 @@
 //              Guest or staff badge and text, wrapping to at most two lines (then an ellipsis,
 //              whole in the tooltip); an attachment or poll without text is named; a
 //              voice message also has its play button (ChatLowVoice.css: at least 24 px high).
-//              Up to three show, as many as fit whole (the kit's useWholeItems). Plain text only: no
+//              Up to three show; where the strip is lower than they are, the list scrolls and
+//              stays at the newest. Plain text only: no
 //              links, name menus or "…" menu, which have no room here. Showing the newest moves
 //              the read marker, as MessageList does.
 // ============================================================
 
-import { useWholeItems } from '@seasonal/kit/react';
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef } from 'react';
 import Breakable from '../components/Breakable.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import AuthorFigure from './AuthorFigure.jsx';
@@ -58,16 +58,12 @@ function parts(message) {
   ].filter(Boolean);
 }
 
-// newest: the kit never hides an item marked data-sk-own (the viewer's own, in its words), which
-// is how the newest message stays even where the strip is lower than it. Temporary: remove the
-// mark when the kit has a "keep at least one" setting (docs/BACKLOG.md, the useWholeItems finding).
-function LowMessage({ message, mentionsMe, newest }) {
+function LowMessage({ message, mentionsMe }) {
   const text = message.body || stands(message);
   return (
     <li
       className={`chat-low-message${message.hiddenAt ? ' chat-message--hidden' : ''}${mentionsMe ? ' chat-message--mention' : ''}`}
       title={`${message.author}: ${text}`}
-      data-sk-own={newest ? '' : undefined}
     >
       {/* One child inside the clamped box, so its parts flow as one text. */}
       <span className="chat-low-message__body two-lines">
@@ -94,15 +90,23 @@ export default function LowMessageList({ roomName, messages, onSeen }) {
     if (newestId) onSeen(newestId);
   }, [newestId, onSeen]);
   const shown = messages.slice(-SHOWN);
-  // Only whole messages, the newest first to keep: the kit hides the older ones that do not fit.
-  const wholeItems = useWholeItems({ fromEnd: true });
+  // Where the strip is lower than the messages, the list scrolls: it rests at the newest.
+  const list = useRef(null);
+  useLayoutEffect(() => {
+    const box = list.current;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [newestId]);
   return (
-    <ol ref={wholeItems} className="chat-low-messages" aria-label={`Messages in ${roomName}`}>
-      {shown.map((m, index) => (
+    <ol
+      ref={list}
+      className="chat-low-messages"
+      aria-label={`Messages in ${roomName}`}
+      tabIndex={0}
+    >
+      {shown.map((m) => (
         <LowMessage
           key={m.id}
           message={m}
-          newest={index === shown.length - 1}
           mentionsMe={Boolean(user) && (m.mentions ?? []).some((who) => who.id === user.id)}
         />
       ))}

@@ -8,7 +8,7 @@
                 box (homeBottomRow.css). From 1000px wide the page fits the window without
                 scrolling from 1024 x 600 on (its spacing follows the window in a straight
                 line, --home-* below), and no box is ever cut (on a shorter window the main
-                column scrolls instead; "Up next" shows only whole entries; what gives way
+                column scrolls instead; "Up next" scrolls inside its box; what gives way
                first: docs/DESIGN.md, "Home"); narrower, the
                 boxes stack two columns wide and the main column scrolls. The banner is in
                 homeBanner.css, "Up next" in homeEvents.css and the featured game's parts in
@@ -178,7 +178,7 @@
   .home__upnext .home__events {
     flex: 1 1 0;
     min-height: 0;
-    overflow: hidden;
+    overflow-y: auto;
     contain: size;
   }
 }
