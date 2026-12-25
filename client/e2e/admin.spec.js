@@ -29,6 +29,8 @@ test('an admin changes a role and finds it in the audit log', async ({ page, bas
 
   await page.goto('/admin');
   await page.getByRole('searchbox').fill(member);
+  // A role change asks first (a confirm dialog): accept it.
+  page.once('dialog', (dialog) => dialog.accept());
   await page.getByLabel(`Role for ${member}`).selectOption('organiser');
   await expect(page.getByText('Saved.')).toBeVisible();
 

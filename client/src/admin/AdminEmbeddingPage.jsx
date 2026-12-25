@@ -20,6 +20,7 @@ export default function AdminEmbeddingPage() {
   const [globals, setGlobals] = useState({});
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [busy, setBusy] = useState(false);
 
   function shown(data) {
     setOrigins(data.origins);
@@ -47,6 +48,17 @@ export default function AdminEmbeddingPage() {
     } catch (err) {
       setError(err.message);
       return false;
+    }
+  }
+
+  // Removing a site asks first and takes no second click while the first one runs.
+  async function remove(origin) {
+    if (busy || !window.confirm(`Remove ${origin}? It can no longer show the chat.`)) return;
+    setBusy(true);
+    try {
+      await change('DELETE', origin, `${origin} removed.`);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -88,7 +100,8 @@ export default function AdminEmbeddingPage() {
               <button
                 type="button"
                 className="link-button"
-                onClick={() => change('DELETE', origin, `${origin} removed.`)}
+                disabled={busy}
+                onClick={() => remove(origin)}
               >
                 Remove
               </button>

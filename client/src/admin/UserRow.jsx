@@ -10,7 +10,9 @@
 //              password reset checks the shared password rules and the repeated password
 //              (RepeatPasswordField.jsx) here and sends only a new salt and auth key derived from
 //              the password (session/credentials.js). Deleting the
-//              account asks for a confirmation first (docs/AUTH.md, "Deleting an account").
+//              account asks for a confirmation first (docs/AUTH.md, "Deleting an account"); so
+//              do a change of role, a lock or unlock and a change of a game right, whose
+//              controls are off while the change runs.
 // ============================================================
 
 import { useState } from 'react';
@@ -23,7 +25,7 @@ import { keysForNewPassword } from '../session/credentials.js';
 // the box and its name side by side (form-check, the site's checkbox with text), the whole line
 // the 44px target. An admin may do both for every game, so theirs are ticked and fixed.
 // route: the admin route of the grant; granted: the slugs an admin granted this account.
-function GameBoxes({ what, route, granted, user, games, label, change }) {
+function GameBoxes({ what, route, granted, user, games, label, confirmed, busy }) {
   return (
     <td className="admin-host-games">
       {games.map((game) => (
@@ -32,8 +34,14 @@ function GameBoxes({ what, route, granted, user, games, label, change }) {
             type="checkbox"
             aria-label={label(`May ${what} ${game.name}`)}
             checked={user.role === 'admin' || granted.includes(game.slug)}
-            disabled={user.role === 'admin'}
-            onChange={(e) => change(route, { game: game.slug, value: e.target.checked })}
+            disabled={user.role === 'admin' || busy}
+            onChange={(e) =>
+              confirmed(
+                route,
+                { game: game.slug, value: e.target.checked },
+                `${e.target.checked ? 'Allow' : 'Stop allowing'} ${user.username} to ${what} ${game.name}?`
+              )
+            }
           />
           <span>{game.name}</span>
         </label>
@@ -46,6 +54,7 @@ function GameBoxes({ what, route, granted, user, games, label, change }) {
 export default function UserRow({ user, games, onChanged }) {
   const [message, setMessage] = useState(null);
   const [resetting, setResetting] = useState(false);
+  const [busy, setBusy] = useState(false);
   const label = (what) => `${what} for ${user.username}`;
   const repeat = useRepeatPassword('newPassword');
 
@@ -58,6 +67,17 @@ export default function UserRow({ user, games, onChanged }) {
     } catch (err) {
       setMessage(err.message);
       return false;
+    }
+  }
+
+  // A change of role, lock or rights: asks first, and takes no second one while it runs.
+  async function confirmed(route, body, question) {
+    if (busy || !window.confirm(question)) return;
+    setBusy(true);
+    try {
+      await change(route, body);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -107,7 +127,16 @@ export default function UserRow({ user, games, onChanged }) {
         <select
           aria-label={label('Role')}
           value={user.role}
-          onChange={(e) => change('role', { role: e.target.value })}
+          disabled={busy}
+          onChange={(e) =>
+            confirmed(
+              'role',
+              { role: e.target.value },
+              e.target.value === 'admin'
+                ? `Give ${user.username} admin rights?`
+                : `Change the role of ${user.username} to ${e.target.value}?`
+            )
+          }
         >
           {ROLES.map((role) => (
             <option key={role} value={role}>
@@ -120,13 +149,13 @@ export default function UserRow({ user, games, onChanged }) {
         what="host"
         route="game-host"
         granted={user.hostGames}
-        {...{ user, games, label, change }}
+        {...{ user, games, label, confirmed, busy }}
       />
       <GameBoxes
         what="test"
         route="game-tester"
         granted={user.testGames}
-        {...{ user, games, label, change }}
+        {...{ user, games, label, confirmed, busy }}
       />
       <td>
         <label className="table-check">
@@ -134,7 +163,16 @@ export default function UserRow({ user, games, onChanged }) {
             type="checkbox"
             aria-label={label('Locked')}
             checked={user.locked}
-            onChange={(e) => change('lock', { locked: e.target.checked })}
+            disabled={busy}
+            onChange={(e) =>
+              confirmed(
+                'lock',
+                { locked: e.target.checked },
+                e.target.checked
+                  ? `Lock ${user.username}? They are signed out and cannot sign in.`
+                  : `Unlock ${user.username}? They have to sign in again.`
+              )
+            }
           />
         </label>
       </td>

@@ -10,7 +10,7 @@
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import App from '../app/App.jsx';
 import { mockApi, signedIn } from '../test/mockApi.js';
 
@@ -78,9 +78,28 @@ it('lists, adds, refuses and removes sites', async () => {
   });
 
   const game = within(sites).getByText('https://game.example').closest('li');
+  vi.spyOn(window, 'confirm').mockReturnValue(true); // removing asks first (adminConfirm.test.jsx)
   fireEvent.click(within(game).getByRole('button', { name: 'Remove' }));
   expect(await screen.findByText('https://game.example removed.')).toBeInTheDocument();
   expect(within(sites).queryByText('https://game.example')).toBeNull();
+});
+
+it('removing a site asks first; declined, nothing is sent', async () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  const calls = mockApi({
+    ...signedIn(ADA),
+    'GET /admin/embed-origins': listed(['https://game.example']),
+  });
+  render(
+    <MemoryRouter initialEntries={['/admin/embedding']}>
+      <App />
+    </MemoryRouter>
+  );
+  fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+  expect(confirm).toHaveBeenCalledWith(
+    'Remove https://game.example? It can no longer show the chat.'
+  );
+  expect(calls.filter((c) => c.key === 'DELETE /admin/embed-origins')).toEqual([]);
 });
 
 it("sets a site's own rule for guests: inherit (showing the global value), on or off", async () => {
