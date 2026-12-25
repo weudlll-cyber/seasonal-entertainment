@@ -53,5 +53,6 @@ const res = await fetch(`http://127.0.0.1:${port}/api/auth/bootstrap`, {
 const body = await res.json().catch(() => ({}));
 if (res.status !== 201) fail(`refused (${res.status}): ${body.message ?? 'no answer'}`);
 console.log(`[bootstrap-admin] admin "${body.user.username}" created.`);
-console.log('[bootstrap-admin] Next: log in on the site and set up 2FA; then remove');
-console.log('[bootstrap-admin] BOOTSTRAP_TOKEN from site.env and restart the site.');
+console.log('[bootstrap-admin] Next: log in on the site and set up 2FA. The installer removes');
+console.log('[bootstrap-admin] BOOTSTRAP_TOKEN from site.env itself; run by hand, remove it');
+console.log('[bootstrap-admin] from site.env and restart the site.');
