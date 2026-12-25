@@ -1,0 +1,43 @@
+client/e2e/twoFactor.spec.js | read | no finding
+client/e2e/unread.spec.js | read | no finding
+client/e2e/updates.spec.js | read | no finding
+client/e2e/voice.spec.js | read | 03-10
+client/e2e/voiceBrowsers.spec.js | read | 03-10
+client/index.html | read | 03-6
+client/package.json | read | no finding
+client/public/manifest.webmanifest | read | no finding
+client/serviceWorkerPlugin.js | read | 03-1
+client/src/admin/AdminAuditPage.jsx | read | 03-9
+client/src/admin/AdminChatMediaPage.jsx | read | 03-4, 03-5, 03-9
+client/src/admin/AdminChatPage.jsx | read | 03-5, 03-8
+client/src/admin/AdminDirectReports.jsx | read | no finding
+client/src/admin/AdminDiscordPage.jsx | read | 03-4, 03-9
+client/src/admin/AdminEmbeddingPage.jsx | read | 03-2, 03-3
+client/src/admin/AdminGamesPage.jsx | read | 03-2, 03-3
+client/src/admin/AdminInfoListPage.jsx | read | 03-2, 03-4
+client/src/admin/AdminLayout.jsx | read | no finding
+client/src/admin/AdminRecap.jsx | read | 03-2
+client/src/admin/AdminSettingsPage.jsx | read | 03-5
+client/src/admin/AdminUsersPage.jsx | read | 03-2
+client/src/admin/GameForm.jsx | read | 03-8
+client/src/admin/InfoEditorPage.jsx | read | no finding
+client/src/admin/MediaItemRow.jsx | read | 03-3
+client/src/admin/MediaPackSection.jsx | read | 03-4, 03-5
+client/src/admin/MediaUploadForm.jsx | read | 03-9
+client/src/admin/OutageTestMail.jsx | read | 03-7
+client/src/admin/RoomStepRule.jsx | read | 03-8
+client/src/admin/SettingForm.jsx | read | 03-8
+client/src/admin/SiteRules.jsx | read | 03-8
+client/src/admin/StepIconLink.jsx | read | no finding
+client/src/admin/StepRow.jsx | read | 03-4, 03-6, 03-9
+client/src/admin/UserRow.jsx | read | 03-2, 03-3
+client/src/admin/admin.css | read | 03-6
+client/src/admin/adminChatMedia.test.jsx | read | no finding
+client/src/admin/adminDirectReports.test.jsx | read | no finding
+client/src/admin/adminDiscord.test.jsx | read | no finding
+client/src/admin/adminEmbedding.test.jsx | read | 03-6
+client/src/admin/adminPages.test.jsx | read | 03-6
+client/src/admin/adminRecap.test.jsx | read | no finding
+client/src/admin/adminSettings.test.jsx | read | no finding
+client/src/admin/outageTestMail.test.jsx | read | 03-7
+client/src/admin/useRunAndReload.js | read | 03-2

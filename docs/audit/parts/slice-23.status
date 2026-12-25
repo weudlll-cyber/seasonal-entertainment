@@ -1,0 +1,61 @@
+server/src/http/csrf.js | read | no finding
+server/src/http/errors.js | read | no finding
+server/src/http/fixtureServer.js | read | no finding
+server/src/http/loadById.js | read | no finding
+server/src/http/rateLimit.js | read | no finding
+server/src/http/securityHeaders.js | read | no finding
+server/src/http/session.js | read | no finding
+server/src/http/tokenMatches.js | read | no finding
+server/src/http/validate.js | read | 23-2, 23-3, 23-4
+server/src/index.js | read | 23-4
+server/src/info/adminRoutes.js | read | 23-2
+server/src/info/routes.js | read | no finding
+server/src/info/schema.js | read | no finding
+server/src/info/seed.js | read | 23-5
+server/src/info/seed/charts-and-trading.md | read | no finding
+server/src/info/seed/disclaimer.md | read | no finding
+server/src/info/seed/earlier-seeds.json | read | 23-5
+server/src/info/seed/faq.md | read | no finding
+server/src/info/seed/farming.md | read | no finding
+server/src/info/seed/how-it-works.md | read | no finding
+server/src/info/seed/imprint.md | read | no finding
+server/src/info/seed/mining.md | read | no finding
+server/src/info/seed/official-channels.md | read | no finding
+server/src/info/seed/privacy.md | read | 23-9
+server/src/info/seed/risks.md | read | no finding
+server/src/info/seed/security-audits.md | read | no finding
+server/src/info/seed/team.md | read | no finding
+server/src/info/seed/what-are-seasonal-tokens.md | read | no finding
+server/src/info/store.js | read | 23-2
+server/src/keys/handover.js | read | no finding
+server/src/keys/routes.js | read | no finding
+server/src/keys/schema.js | read | no finding
+server/src/keys/store.js | read | 23-4
+server/src/media/adminRoutes.js | read | 23-1, 23-2
+server/src/media/files.js | read | 23-4
+server/src/media/icons.js | read | 23-1, 23-8
+server/src/media/imageCheck.js | read | 23-1
+server/src/media/routes.js | read | 23-7
+server/src/media/schema.js | read | no finding
+server/src/media/seed.js | read | 23-4
+server/src/media/store.js | read | 23-2, 23-7
+server/src/media/trackCheck.js | read | no finding
+server/src/polls/changes.js | read | no finding
+server/src/polls/lists.js | read | 23-7
+server/src/polls/routes.js | read | 23-3
+server/src/polls/schema.js | read | 23-6
+server/src/polls/store.js | read | 23-4, 23-7
+server/src/previews/directPreview.js | read | 23-10
+server/src/previews/fetchImage.js | read | 23-4
+server/src/previews/fetchPreview.js | read | no finding
+server/src/previews/ipPolicy.js | read | no finding
+server/src/previews/parseMeta.js | read | no finding
+server/src/previews/routes.js | read | no finding
+server/src/previews/safeFetch.js | read | no finding
+server/src/previews/schema.js | read | no finding
+server/src/previews/service.js | read | 23-10
+server/src/previews/store.js | read | no finding
+server/src/productionConfig.js | read | no finding
+server/src/profiles/adminRoutes.js | read | 23-11
+server/src/profiles/figure.js | read | no finding
+server/src/profiles/routes.js | read | 23-11

@@ -1,0 +1,30 @@
+server/test/pictureFindings.test.js | read | 28-8
+server/test/pollLoad.test.js | read | 28-3, 28-4
+server/test/polls.test.js | read | 28-2, 28-3
+server/test/pollsAnonymous.test.js | read | 28-3
+server/test/presence.test.js | read | 28-2
+server/test/previewFetch.test.js | read | no finding
+server/test/previewLog.test.js | read | no finding
+server/test/previewParse.test.js | read | no finding
+server/test/priceBotAdminAuthorize.test.js | read | 28-5
+server/test/productionConfig.test.js | read | 28-7
+server/test/profileFigure.test.js | read | 28-6
+server/test/profiles.test.js | read | 28-9
+server/test/proxyLogs.test.js | read | no finding
+server/test/push.test.js | read | 28-2, 28-10
+server/test/raceRoomSlug.test.js | read | no finding
+server/test/recap.test.js | read | 28-11
+server/test/recordingArchive.test.js | read | 28-1
+server/test/recordingPreview.test.js | read | 28-1, 28-9
+server/test/recordingShare.test.js | read | 28-1
+server/test/recordingStart.test.js | read | no finding
+server/test/recoveryCodes.test.js | read | 28-2, 28-7
+server/test/referencePrices.test.js | read | 28-13
+server/test/requestBodies.test.js | read | no finding
+server/test/reviewPictures.test.js | read | 28-8
+server/test/seasonFeed.test.js | read | 28-12
+server/test/secretFilesIgnored.test.js | read | no finding
+server/test/securityHeaders.test.js | read | 28-1
+server/test/sessionIdle.test.js | read | no finding
+server/test/sessionSweep.test.js | read | no finding
+server/test/settingTypes.test.js | read | no finding

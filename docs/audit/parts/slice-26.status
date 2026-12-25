@@ -1,0 +1,30 @@
+server/test/chatPins.test.js | read | 26-4
+server/test/chatPreviews.test.js | read | 26-7, 26-8
+server/test/chatRooms.test.js | read | no finding
+server/test/chatSocket.test.js | read | no finding
+server/test/chatStaffAccess.test.js | read | no finding
+server/test/commandGuard.test.js | read | no finding
+server/test/config.test.js | read | 26-8
+server/test/deletionJournal.test.js | read | 26-4, 26-8
+server/test/devAdminScript.test.js | read | 26-8
+server/test/devWatch.test.js | read | 26-8
+server/test/direct.test.js | read | no finding
+server/test/directFiles.test.js | read | 26-8
+server/test/directPaging.test.js | read | no finding
+server/test/directPreview.test.js | read | 26-5
+server/test/directReads.test.js | read | no finding
+server/test/directReport.test.js | read | 26-4
+server/test/directSocket.test.js | read | 26-7
+server/test/discordAdmin.test.js | read | 26-8
+server/test/discordGrants.test.js | read | 26-1
+server/test/discordKeys.test.js | read | 26-1
+server/test/discordLogin.test.js | read | 26-1, 26-6, 26-8
+server/test/discordRoles.test.js | read | 26-1, 26-2
+server/test/discordRooms.test.js | read | 26-2, 26-7
+server/test/discordRoomsRecheck.test.js | read | 26-2, 26-7
+server/test/discordSeed.test.js | read | no finding
+server/test/discordSignupClaim.test.js | read | 26-1
+server/test/droppedTables.test.js | read | no finding
+server/test/embedFiles.test.js | read | 26-3
+server/test/embedGuests.test.js | read | 26-3
+server/test/embedOrigins.test.js | read | 26-3

@@ -1,0 +1,38 @@
+client/src/calls/openGamesBox.test.jsx | read | no finding
+client/src/calls/quickStart.test.jsx | read | no finding
+client/src/calls/recordingLabel.js | read | 06-7
+client/src/calls/recordingPreview.test.jsx | read | no finding
+client/src/calls/recordingShare.test.jsx | read | no finding
+client/src/calls/recordings.css | read | no finding
+client/src/calls/recordingsArchive.test.jsx | read | no finding
+client/src/calls/shareSwitch.test.jsx | read | no finding
+client/src/calls/shareWithGames.js | read | 06-11
+client/src/calls/speakerFigure.test.jsx | read | 06-7
+client/src/calls/speakerTile.css | read | 06-7
+client/src/calls/stage.css | read | no finding
+client/src/calls/stage.test.jsx | read | no finding
+client/src/calls/stageModel.js | read | 06-1, 06-7
+client/src/calls/stageModel.test.js | read | no finding
+client/src/calls/stageOverlay.css | read | no finding
+client/src/calls/teamOnly.test.jsx | read | 06-11
+client/src/calls/testRoom.js | read | no finding
+client/src/calls/useCallRoom.js | read | 06-1, 06-3, 06-7, 06-10
+client/src/calls/useCalls.js | read | no finding
+client/src/calls/useCallsSummary.js | read | 06-6
+client/src/calls/useNarrowWindow.js | read | 06-4
+client/src/calls/useOpenGames.js | read | 06-6
+client/src/chat/AuthorFigure.css | read | 06-2
+client/src/chat/AuthorFigure.jsx | read | no finding
+client/src/chat/ChatButton.jsx | read | no finding
+client/src/chat/ChatComposer.css | read | 06-4, 06-5
+client/src/chat/ChatComposer.jsx | read | 06-9
+client/src/chat/ChatDirect.css | read | no finding
+client/src/chat/ChatFavourites.css | read | no finding
+client/src/chat/ChatLow.css | read | 06-5, 06-8
+client/src/chat/ChatLowVoice.css | read | no finding
+client/src/chat/ChatMenu.css | read | 06-2
+client/src/chat/ChatMessage.css | read | 06-2
+client/src/chat/ChatMessage.jsx | read | no finding
+client/src/chat/ChatNotice.jsx | read | no finding
+client/src/chat/ChatPanel.css | read | 06-2, 06-7
+client/src/chat/ChatPanel.jsx | read | 06-9

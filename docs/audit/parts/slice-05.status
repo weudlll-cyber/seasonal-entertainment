@@ -1,0 +1,43 @@
+client/src/calls/CallCard.jsx | read | no finding
+client/src/calls/CallChat.jsx | read | 05-4, 05-7
+client/src/calls/CallControls.jsx | read | no finding
+client/src/calls/CallForm.jsx | read | no finding
+client/src/calls/CallNotices.jsx | read | 05-4, 05-6, 05-7
+client/src/calls/CallPolls.jsx | read | no finding
+client/src/calls/CallRecordings.jsx | read | no finding
+client/src/calls/CallStage.jsx | read | 05-4
+client/src/calls/EventSelect.jsx | read | no finding
+client/src/calls/FullscreenButton.jsx | read | 05-1
+client/src/calls/LiveBadge.css | read | no finding
+client/src/calls/LiveBadge.jsx | read | no finding
+client/src/calls/OpenGamesBox.jsx | read | 05-5
+client/src/calls/RecordingChapters.jsx | read | 05-8
+client/src/calls/RecordingConsent.jsx | read | 05-2
+client/src/calls/RecordingItem.jsx | read | 05-3, 05-8
+client/src/calls/RecordingPreviewPicker.jsx | read | 05-8
+client/src/calls/ShareRecording.jsx | read | no finding
+client/src/calls/ShareSwitch.jsx | read | 05-8
+client/src/calls/SpeakerStandIn.jsx | read | 05-6
+client/src/calls/SpeakerTile.jsx | read | no finding
+client/src/calls/Stage.jsx | read | no finding
+client/src/calls/TeamOnly.css | read | no finding
+client/src/calls/TeamOnly.jsx | read | 05-3, 05-8
+client/src/calls/TrackMedia.jsx | read | no finding
+client/src/calls/audience.css | read | 05-4, 05-6
+client/src/calls/callChatEnded.test.jsx | read | no finding
+client/src/calls/callControls.css | read | 05-4, 05-6
+client/src/calls/callDelete.test.jsx | read | 05-3
+client/src/calls/callIntent.js | read | no finding
+client/src/calls/callLayout.test.jsx | read | 05-7
+client/src/calls/callNotices.test.jsx | read | 05-7
+client/src/calls/callOpenGames.css | read | 05-5
+client/src/calls/callPage.css | read | 05-4, 05-5, 05-6
+client/src/calls/callPage.test.jsx | read | no finding
+client/src/calls/callParts.test.jsx | read | no finding
+client/src/calls/callPolls.test.jsx | read | no finding
+client/src/calls/callRecording.test.jsx | read | no finding
+client/src/calls/calls.css | read | 05-4
+client/src/calls/callsPage.test.jsx | read | no finding
+client/src/calls/captureFrame.js | read | no finding
+client/src/calls/deleteCall.js | read | 05-3
+client/src/calls/leftCall.js | read | no finding

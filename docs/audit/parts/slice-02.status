@@ -1,0 +1,47 @@
+client/e2e/composerNarrow.spec.js | read | 02-3, 02-8
+client/e2e/devProxy.spec.js | read | no finding
+client/e2e/direct.spec.js | read | 02-2, 02-3
+client/e2e/directPicture.spec.js | read | 02-2
+client/e2e/directReport.spec.js | read | 02-3
+client/e2e/disclaimer.spec.js | read | 02-10
+client/e2e/discord.spec.js | read | 02-2
+client/e2e/discordConfirm.spec.js | read | 02-2
+client/e2e/drawnBox.js | read | no finding
+client/e2e/embed.spec.js | read | 02-6
+client/e2e/embedForeign.spec.js | read | 02-3, 02-6
+client/e2e/embedLow.spec.js | read | 02-1, 02-7, 02-8
+client/e2e/embeddedCall.js | read | no finding
+client/e2e/events.spec.js | read | 02-12
+client/e2e/fakeDiscordPreload.mjs | read | no finding
+client/e2e/fakeMedia.js | read | no finding
+client/e2e/frames.js | read | no finding
+client/e2e/gameLinks.spec.js | read | 02-1
+client/e2e/games.spec.js | read | no finding
+client/e2e/globalSetup.js | read | no finding
+client/e2e/info.spec.js | read | no finding
+client/e2e/keys.spec.js | read | no finding
+client/e2e/layout.spec.js | read | 02-5, 02-9, 02-10
+client/e2e/layoutMenus.spec.js | read | no finding
+client/e2e/layoutShared.js | read | 02-4, 02-8, 02-10
+client/e2e/manageEvents.spec.js | read | 02-10
+client/e2e/members.js | read | 02-2, 02-3
+client/e2e/menuChecks.js | read | no finding
+client/e2e/menuCompact.spec.js | read | no finding
+client/e2e/openRounds.spec.js | read | 02-1
+client/e2e/opticalCentres.js | read | no finding
+client/e2e/passwordWorker.spec.js | read | 02-10
+client/e2e/polls.spec.js | read | 02-1, 02-8, 02-10
+client/e2e/ports.js | read | 02-6
+client/e2e/prices.spec.js | read | 02-9
+client/e2e/profiles.spec.js | read | 02-8
+client/e2e/push.spec.js | read | no finding
+client/e2e/recordingPreview.spec.js | read | 02-1, 02-2, 02-8
+client/e2e/recordingShare.spec.js | read | 02-1, 02-2
+client/e2e/requestLog.js | read | no finding
+client/e2e/roomRows.spec.js | read | 02-1
+client/e2e/seasonMarks.spec.js | read | no finding
+client/e2e/siteBanner.spec.js | read | no finding
+client/e2e/smoke.spec.js | read | 02-10
+client/e2e/speed.spec.js | read | 02-8, 02-9, 02-11
+client/e2e/start.spec.js | read | 02-10
+client/e2e/theme.spec.js | read | no finding

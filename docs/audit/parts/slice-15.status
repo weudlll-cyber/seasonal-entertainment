@@ -1,0 +1,32 @@
+deploy/calls/docker-compose.yml | read | 15-13
+deploy/calls/livekit.yaml | read | 15-12, 15-13
+deploy/calls/loadtest.sh | read | 15-11
+deploy/install.sh | read | 15-2, 15-3, 15-5, 15-12, 15-14, 15-15
+deploy/install/answers.example | read | 15-12
+deploy/install/caddy/www.caddy | read | no finding
+deploy/install/certbot-hook.sh | read | 15-5
+deploy/install/lib/auto-updates.sh | read | 15-5
+deploy/install/lib/bot-admin.sh | read | 15-1
+deploy/install/lib/bot-embed.sh | read | 15-1, 15-5, 15-6
+deploy/install/lib/common.sh | read | 15-3, 15-5, 15-6, 15-15
+deploy/install/lib/config.sh | read | 15-5, 15-13, 15-17
+deploy/install/lib/detect.sh | read | no finding
+deploy/install/lib/discord.sh | read | 15-15
+deploy/install/lib/firewall.sh | read | 15-4, 15-13
+deploy/install/lib/games.sh | read | 15-3, 15-4, 15-6, 15-9
+deploy/install/lib/maintain.sh | read | 15-9
+deploy/install/lib/manage.sh | read | 15-4, 15-7, 15-12
+deploy/install/lib/nginx-default.sh | read | 15-4, 15-16
+deploy/install/lib/nginx.sh | read | 15-4, 15-5
+deploy/install/lib/outage.sh | read | 15-5, 15-6, 15-7, 15-9, 15-15
+deploy/install/lib/packages.sh | read | 15-5
+deploy/install/lib/price-bot-admin.sh | read | 15-1
+deploy/install/lib/push.sh | read | 15-6
+deploy/install/lib/services.sh | read | 15-4, 15-7, 15-8, 15-13, 15-17
+deploy/install/lib/update-copy.sh | read | no finding
+deploy/install/lib/update.sh | read | 15-2, 15-3, 15-14
+deploy/nginx/catch-all.conf | read | 15-16
+deploy/pc/Get-SeasonalBackups.ps1 | read | no finding
+deploy/pc/SeasonalBackups.Tests.ps1 | read | 15-12
+deploy/pc/SeasonalBackups.psm1 | read | 15-10
+deploy/pc/get-seasonal-backups.sh | read | 15-4, 15-10

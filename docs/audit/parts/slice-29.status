@@ -1,0 +1,44 @@
+server/test/settings.test.js | read | no finding
+server/test/settingsCallsAccounts.test.js | read | no finding
+server/test/settingsChat.test.js | read | no finding
+server/test/totp.test.js | read | no finding
+server/test/twoFactor.test.js | read | 29-1
+server/test/twoFactorAtRest.test.js | read | 29-1
+server/test/twoFactorSessions.test.js | read | 29-1
+server/test/unread.test.js | read | no finding
+server/test/uploadAccess.test.js | read | no finding
+server/test/uploads.test.js | read | 29-2
+server/test/voiceMessages.test.js | read | 29-2
+server/test/voiceTracks.test.js | read | no finding
+server/vitest.config.js | read | 29-8
+shared/accountRules.js | read | 29-4, 29-5
+shared/accountRules.test.js | read | 29-4, 29-5
+shared/callEntries.js | read | 29-7
+shared/callPeople.js | read | no finding
+shared/callRoom.js | read | no finding
+shared/callRoom.test.js | read | no finding
+shared/chapterRules.js | read | no finding
+shared/chapterRules.test.js | read | no finding
+shared/chatRules.js | read | no finding
+shared/chatRules.test.js | read | no finding
+shared/crypto.js | read | 29-6
+shared/crypto.test.js | read | no finding
+shared/cryptoFormat.js | read | 29-6
+shared/disclaimer.js | read | no finding
+shared/discordLadders.js | read | no finding
+shared/gameRules.js | read | no finding
+shared/localPath.js | read | 29-3
+shared/localPath.test.js | read | 29-3
+shared/localWeek.js | read | no finding
+shared/localWeek.test.js | read | no finding
+shared/package.json | read | no finding
+shared/pollRules.js | read | no finding
+shared/pollRules.test.js | read | no finding
+shared/priceChange.js | read | no finding
+shared/profileRules.js | read | no finding
+shared/seasonClock.js | read | no finding
+shared/seasonClock.test.js | read | no finding
+shared/siteSettings.js | read | 29-8
+shared/vitest.config.js | read | 29-8
+tsconfig.nightly.d.ts | read | no finding
+tsconfig.nightly.json | read | no finding

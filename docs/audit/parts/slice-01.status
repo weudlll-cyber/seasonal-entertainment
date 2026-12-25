@@ -1,0 +1,51 @@
+.claude/hooks/command-guard.mjs | read | 01-1, 01-2
+.claude/settings.json | read | 01-1, 01-2
+.dependency-cruiser.cjs | read | no finding
+.dockerignore | read | no finding
+.env.example | read | 01-13
+.gitattributes | read | no finding
+.github/workflows/browser.yml | read | no finding
+.github/workflows/ci.yml | read | 01-3, 01-4, 01-5
+.github/workflows/codeql.yml | read | no finding
+.github/workflows/knip.yml | read | 01-5
+.github/workflows/nightly.yml | read | 01-5, 01-6
+.github/workflows/static.yml | read | 01-5
+.github/workflows/sweep.yml | read | no finding
+.github/zap-rules.conf | read | no finding
+.github/zizmor.yml | read | 01-6
+.gitignore | read | 01-2
+.gitleaksignore | read | no finding
+.prettierignore | read | no finding
+.prettierrc | read | no finding
+.semgrepignore | read | no finding
+.trivyignore.yaml | read | no finding
+CLAUDE.md | read | 01-4
+LICENSE | read | no finding
+README.md | read | no finding
+SECURITY.md | read | 01-7
+client/botAdminThemePlugin.js | read | 01-8
+client/e2e/accountDelete.spec.js | read | 01-11
+client/e2e/accountDeleteAdmin.spec.js | read | no finding
+client/e2e/accountDesktop.spec.js | read | 01-12
+client/e2e/accountKeys.js | read | no finding
+client/e2e/accountNarrow.spec.js | read | 01-12
+client/e2e/accountSections.js | read | no finding
+client/e2e/accounts.spec.js | read | 01-10
+client/e2e/admin.spec.js | read | 01-10, 01-11
+client/e2e/adminState.js | read | 01-10
+client/e2e/adminUserRow.spec.js | read | 01-11
+client/e2e/botAdminTheme.spec.js | read | 01-12
+client/e2e/callDelete.spec.js | read | no finding
+client/e2e/callEmbed.spec.js | read | 01-9
+client/e2e/callFit.spec.js | read | 01-9
+client/e2e/callLayout.spec.js | read | 01-9
+client/e2e/callPage.js | read | 01-9
+client/e2e/callPolls.spec.js | read | 01-9
+client/e2e/callShare.spec.js | read | 01-9
+client/e2e/callShared.spec.js | read | 01-9
+client/e2e/calls.spec.js | read | 01-9
+client/e2e/chat.spec.js | read | 01-10, 01-11
+client/e2e/chatDrawer.spec.js | read | 01-10
+client/e2e/chatMedia.spec.js | read | no finding
+client/e2e/chatPanels.spec.js | read | 01-10
+client/e2e/composer.js | read | no finding

@@ -1,0 +1,30 @@
+client/src/pages/LandingPage.css | read | 12-5, 12-6
+client/src/pages/LandingPage.jsx | read | 12-2, 12-8
+client/src/pages/LandingPage.test.jsx | read | 12-1
+client/src/pages/LoginPage.jsx | read | 12-4
+client/src/pages/ManageEventsPage.jsx | read | 12-7
+client/src/pages/ManagePriceBotPage.jsx | read | 12-7
+client/src/pages/NextCallCard.jsx | read | 12-3
+client/src/pages/NotFoundPage.jsx | read | no finding
+client/src/pages/PollsPage.jsx | read | no finding
+client/src/pages/RecordingPage.jsx | read | 12-8
+client/src/pages/RecordingsPage.jsx | read | 12-8
+client/src/pages/RegisterPage.jsx | read | 12-4
+client/src/pages/SeasonClock.jsx | read | no finding
+client/src/pages/StartPage.css | read | no finding
+client/src/pages/StartPage.jsx | read | no finding
+client/src/pages/accountPages.test.jsx | read | no finding
+client/src/pages/accountSections.test.jsx | read | no finding
+client/src/pages/accountSettings.test.jsx | read | no finding
+client/src/pages/bannerPage.test.jsx | read | no finding
+client/src/pages/chatPages.test.jsx | read | no finding
+client/src/pages/chatRoomChoice.test.jsx | read | no finding
+client/src/pages/eventsPage.test.jsx | read | no finding
+client/src/pages/featuredGames.test.jsx | read | no finding
+client/src/pages/gamesPages.test.jsx | read | no finding
+client/src/pages/homeBanner.css | read | no finding
+client/src/pages/homeBottomRow.css | read | 12-1, 12-5
+client/src/pages/homeCards.jsx | read | 12-1, 12-6
+client/src/pages/homeEvents.css | read | no finding
+client/src/pages/homeGame.css | read | no finding
+client/src/pages/homeLive.test.jsx | read | no finding

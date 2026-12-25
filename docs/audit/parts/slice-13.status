@@ -1,0 +1,36 @@
+client/src/pages/homePoll.css | read | no finding
+client/src/pages/infoPages.test.jsx | read | 13-1
+client/src/pages/loginNext.test.jsx | read | 13-1
+client/src/pages/manageEventsPage.test.jsx | read | 13-8
+client/src/pages/managePriceBotPage.test.jsx | read | 13-8
+client/src/pages/priceTiles.css | read | 13-7
+client/src/pages/seasonClock.test.jsx | read | no finding
+client/src/pages/startPage.test.jsx | read | no finding
+client/src/pages/twoFactorPages.test.jsx | read | 13-1
+client/src/polls/ChatPollCard.jsx | read | no finding
+client/src/polls/Countdown.jsx | read | 13-9
+client/src/polls/PollCard.jsx | read | 13-6, 13-9
+client/src/polls/PollForm.jsx | read | 13-9
+client/src/polls/PollResults.jsx | read | no finding
+client/src/polls/PollVote.jsx | read | 13-2
+client/src/polls/aboveKeyboard.js | read | 13-2
+client/src/polls/chatPolls.test.jsx | read | no finding
+client/src/polls/polls.css | read | 13-9
+client/src/polls/polls.test.jsx | read | 13-9
+client/src/polls/usePolls.js | read | no finding
+client/src/prices/Converter.jsx | read | 13-3, 13-5
+client/src/prices/FairPriceTable.jsx | read | 13-3
+client/src/prices/PriceChart.jsx | read | 13-4
+client/src/prices/PricesPage.jsx | read | 13-3, 13-9
+client/src/prices/TokenPicker.jsx | read | no finding
+client/src/prices/chartGeometry.js | read | 13-4
+client/src/prices/coinSelection.js | read | no finding
+client/src/prices/coinSelection.test.js | read | no finding
+client/src/prices/comparisonChart.test.jsx | read | no finding
+client/src/prices/fairAndConverter.test.jsx | read | no finding
+client/src/prices/fairPrice.js | read | 13-3
+client/src/prices/fairPrice.test.js | read | no finding
+client/src/prices/priceFormat.js | read | 13-3
+client/src/prices/prices.css | read | 13-5
+client/src/prices/prices.test.jsx | read | 13-1
+client/src/prices/referencePrices.test.jsx | read | 13-1

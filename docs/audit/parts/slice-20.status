@@ -1,0 +1,48 @@
+server/src/accounts/routes.js | read | 20-9, 20-11
+server/src/accounts/schema.js | read | 20-9
+server/src/accounts/userAdmin.js | read | no finding
+server/src/accounts/userStore.js | read | 20-9
+server/src/admin/auditRoutes.js | read | no finding
+server/src/admin/userRoutes.js | read | 20-10
+server/src/alerts/outageFiles.js | read | no finding
+server/src/alerts/routes.js | read | 20-11
+server/src/app.js | read | 20-11
+server/src/audit/auditLog.js | read | no finding
+server/src/audit/schema.js | read | no finding
+server/src/backup/archive.js | read | 20-12
+server/src/backup/backup.js | read | 20-1
+server/src/backup/encrypted.js | read | no finding
+server/src/backup/files.js | read | no finding
+server/src/backup/recordings.js | read | 20-1
+server/src/backup/restore.js | read | 20-12
+server/src/bots/adminAuthorizeRoutes.js | read | no finding
+server/src/bots/botDb.js | read | no finding
+server/src/bots/events.js | read | 20-1
+server/src/bots/fixtureNetwork.js | read | no finding
+server/src/bots/fixtures.js | read | 20-1
+server/src/bots/images.js | read | 20-1
+server/src/bots/miningRates.js | read | no finding
+server/src/bots/prices.js | read | 20-1
+server/src/bots/routes.js | read | 20-1, 20-13
+server/src/buildInfo.js | read | no finding
+server/src/calls/calendar.js | read | no finding
+server/src/calls/chapterRoutes.js | read | 20-2
+server/src/calls/chapters.js | read | no finding
+server/src/calls/config.js | read | 20-11
+server/src/calls/deleteCall.js | read | 20-4
+server/src/calls/endCall.js | read | 20-3
+server/src/calls/eventLink.js | read | 20-1
+server/src/calls/eventRoutes.js | read | no finding
+server/src/calls/grants.js | read | no finding
+server/src/calls/joinRoutes.js | read | no finding
+server/src/calls/middleware.js | read | no finding
+server/src/calls/mp4Duration.js | read | 20-6
+server/src/calls/participants.js | read | no finding
+server/src/calls/people.js | read | no finding
+server/src/calls/recordingPreview.js | read | 20-5
+server/src/calls/recordingPreviewRoutes.js | read | 20-2, 20-4
+server/src/calls/recordingRoutes.js | read | 20-2, 20-3, 20-4
+server/src/calls/recordingShare.js | read | 20-2, 20-7
+server/src/calls/recordingStart.js | read | 20-8
+server/src/calls/recordings.js | read | 20-5, 20-11
+server/src/calls/reminderRoutes.js | read | no finding

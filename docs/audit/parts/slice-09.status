@@ -1,0 +1,52 @@
+client/src/chat/voiceDirect.test.jsx | read | no finding
+client/src/chat/voiceDraft.js | read | 09-7, 09-8
+client/src/chat/voiceLevel.js | read | no finding
+client/src/chat/voiceLevel.test.js | read | no finding
+client/src/chat/voiceLimits.test.jsx | read | no finding
+client/src/chat/voiceMeter.test.jsx | read | no finding
+client/src/chat/voicePlaying.test.jsx | read | no finding
+client/src/chat/voiceRecording.test.jsx | read | no finding
+client/src/chat/voiceRules.js | read | no finding
+client/src/chat/voiceRules.test.js | read | no finding
+client/src/chat/voiceUpload.js | read | no finding
+client/src/components/Breakable.jsx | read | no finding
+client/src/components/BusyButton.jsx | read | 09-2
+client/src/components/ChangePasswordForm.jsx | read | 09-1
+client/src/components/ConfirmDelete.jsx | read | no finding
+client/src/components/DeleteAccountForm.jsx | read | 09-1, 09-3
+client/src/components/Disclosure.css | read | no finding
+client/src/components/Disclosure.jsx | read | 09-8
+client/src/components/FormField.jsx | read | no finding
+client/src/components/Markdown.jsx | read | no finding
+client/src/components/Markdown.test.jsx | read | no finding
+client/src/components/NotAdvice.jsx | read | no finding
+client/src/components/PrivacySettings.jsx | read | 09-1
+client/src/components/RepeatPasswordField.jsx | read | no finding
+client/src/components/SecondFactorForm.jsx | read | 09-3
+client/src/components/TwoFactorDisable.jsx | read | 09-1, 09-2, 09-3
+client/src/components/TwoFactorSetup.jsx | read | 09-1, 09-2
+client/src/components/busyButton.test.jsx | read | no finding
+client/src/components/deleteAccount.test.jsx | read | no finding
+client/src/components/pictureTypes.js | read | 09-5
+client/src/components/privacySettings.test.jsx | read | 09-6
+client/src/components/twoFactorDisable.test.jsx | read | no finding
+client/src/components/useAttempt.js | read | 09-1
+client/src/devPages/ChatPanelsTestPage.jsx | read | no finding
+client/src/devPages/EmbedDemoPage.jsx | read | 09-8
+client/src/devPages/GameCallTestPage.jsx | read | 09-8
+client/src/devPages/StripTestPage.jsx | read | 09-6
+client/src/devPages/TestGamePage.jsx | read | no finding
+client/src/discord/Discord.css | read | 09-8
+client/src/discord/DiscordButton.jsx | read | no finding
+client/src/discord/DiscordConfirmGate.jsx | read | no finding
+client/src/discord/DiscordReason.jsx | read | no finding
+client/src/discord/DiscordSection.jsx | read | 09-1, 09-8
+client/src/discord/DiscordSignupHint.jsx | read | no finding
+client/src/discord/FirstPasswordForm.jsx | read | 09-1
+client/src/discord/discordLinks.js | read | 09-8
+client/src/discord/discordPages.test.jsx | read | no finding
+client/src/embed/ChannelPicker.jsx | read | no finding
+client/src/embed/ChatPageLink.jsx | read | no finding
+client/src/embed/EmbedAccount.jsx | read | no finding
+client/src/embed/EmbedCall.css | read | 09-4
+client/src/embed/EmbedCallPage.jsx | read | no finding

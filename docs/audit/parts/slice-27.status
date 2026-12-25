@@ -1,0 +1,40 @@
+server/test/embedSocket.test.js | read | 27-1
+server/test/embedTokens.test.js | read | 27-9
+server/test/embeddedFeed.test.js | read | 27-6
+server/test/embeddedGames.test.js | read | no finding
+server/test/envExample.test.js | read | no finding
+server/test/gameHosts.test.js | read | no finding
+server/test/gameResults.test.js | read | 27-4, 27-8
+server/test/gameRooms.test.js | read | 27-4
+server/test/games.test.js | read | no finding
+server/test/health.test.js | read | no finding
+server/test/helpers/accountKeys.js | read | 27-3
+server/test/helpers/calls.js | read | no finding
+server/test/helpers/chat.js | read | 27-2
+server/test/helpers/chatSocket.js | read | 27-1
+server/test/helpers/direct.js | read | no finding
+server/test/helpers/embed.js | read | no finding
+server/test/helpers/embeddedGames.js | read | 27-4
+server/test/helpers/fakeDiscord.js | read | no finding
+server/test/helpers/fakeGame.js | read | no finding
+server/test/helpers/keys.js | read | 27-6
+server/test/helpers/media.js | read | no finding
+server/test/helpers/polls.js | read | no finding
+server/test/helpers/previewNet.js | read | no finding
+server/test/helpers/steps.js | read | no finding
+server/test/helpers/testApp.js | read | 27-6, 27-10
+server/test/helpers/uploads.js | read | no finding
+server/test/info.test.js | read | 27-2
+server/test/infoSeed.test.js | read | 27-5
+server/test/keyHandover.test.js | read | 27-1, 27-7
+server/test/keyRecovery.test.js | read | no finding
+server/test/keys.test.js | read | no finding
+server/test/loginKeySplit.test.js | read | 27-6
+server/test/loginLimits.test.js | read | 27-6
+server/test/mediaSeed.test.js | read | no finding
+server/test/mediaUpload.test.js | read | no finding
+server/test/memberSearch.test.js | read | no finding
+server/test/mentions.test.js | read | no finding
+server/test/notifyEvents.test.js | read | 27-1, 27-7
+server/test/openRounds.test.js | read | 27-8
+server/test/outageAlerts.test.js | read | 27-8

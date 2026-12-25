@@ -1,0 +1,42 @@
+deploy/pc/get-seasonal-backups.test.sh | read | no finding
+deploy/site/.env.example | read | 16-4
+deploy/site/Caddyfile | read | 16-1, 16-4
+deploy/site/Dockerfile | read | 16-4
+deploy/site/caddy/calls.caddy | read | 16-9
+deploy/site/calls-cert.sh | read | 16-3
+deploy/site/docker-compose.yml | read | 16-4, 16-7
+deploy/site/routes/.gitkeep | read | no finding
+deploy/site/systemd/seasonal-backup.service | read | no finding
+deploy/site/systemd/seasonal-backup.timer | read | no finding
+deploy/site/systemd/seasonal-calls-cert.service | read | 16-7
+deploy/site/systemd/seasonal-calls-cert.timer | read | no finding
+deploy/site/systemd/seasonal-watchdog.service | read | no finding
+deploy/site/systemd/seasonal-watchdog.timer | read | no finding
+deploy/site/watchdog/seasonal-watchdog.sh | read | 16-1, 16-5, 16-6, 16-7
+deploy/test/Corefile | read | no finding
+deploy/test/backup-listing.test.sh | read | no finding
+deploy/test/bot-admin-token.test.sh | read | no finding
+deploy/test/checks-bot-admin.sh | read | 16-7
+deploy/test/checks.sh | read | 16-7
+deploy/test/discord.test.sh | read | no finding
+deploy/test/executable.test.sh | read | no finding
+deploy/test/fake-smtp.py | read | no finding
+deploy/test/games.test.sh | read | 16-1
+deploy/test/loadtest.test.sh | read | no finding
+deploy/test/maintain.test.sh | read | no finding
+deploy/test/outage.test.sh | read | no finding
+deploy/test/pebble.json | read | no finding
+deploy/test/prepare-nginx.sh | read | no finding
+deploy/test/prepare-ufw.sh | read | no finding
+deploy/test/price-bot-admin.test.sh | read | no finding
+deploy/test/push.test.sh | read | no finding
+deploy/test/recovery-key.test.sh | read | no finding
+deploy/test/renovate.test.sh | read | no finding
+deploy/test/run-installer.exp | read | no finding
+deploy/test/run.sh | read | 16-2, 16-7
+deploy/test/server-hardening.test.sh | read | no finding
+deploy/test/server.Dockerfile | read | no finding
+deploy/test/stub-bot.py | read | no finding
+deploy/test/update-copy.test.sh | read | no finding
+deploy/test/watchdog.test.sh | read | no finding
+docs/ADDING-A-GAME.md | read | 16-1, 16-8

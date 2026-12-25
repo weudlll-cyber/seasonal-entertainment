@@ -1,0 +1,39 @@
+client/src/keys/deviceHandover.test.jsx | read | 11-6
+client/src/keys/deviceKey.js | read | 11-8
+client/src/keys/deviceKey.test.js | read | no finding
+client/src/keys/keyActions.js | read | no finding
+client/src/keys/keyFlows.test.jsx | read | no finding
+client/src/keys/passwordlessKeys.test.jsx | read | no finding
+client/src/keys/unlock.test.jsx | read | no finding
+client/src/main.jsx | read | no finding
+client/src/notify/NotificationSettings.jsx | read | 11-1
+client/src/notify/NotificationsMenu.jsx | read | no finding
+client/src/notify/PushSwitch.jsx | read | no finding
+client/src/notify/notifications.test.jsx | read | no finding
+client/src/notify/push.js | read | 11-3
+client/src/notify/pushFailure.js | read | no finding
+client/src/notify/pushPending.js | read | 11-3
+client/src/notify/pushSwitch.test.jsx | read | no finding
+client/src/notify/systemNotify.js | read | no finding
+client/src/notify/turnOn.js | read | no finding
+client/src/notify/useSystemNotifications.js | read | no finding
+client/src/pages/AccountPage.css | read | no finding
+client/src/pages/AccountPage.jsx | read | no finding
+client/src/pages/AccountSecurity.jsx | read | no finding
+client/src/pages/BannerPage.jsx | read | no finding
+client/src/pages/BotAdminFrame.css | read | no finding
+client/src/pages/BotAdminFrame.jsx | read | 11-7
+client/src/pages/CallEventItem.jsx | read | no finding
+client/src/pages/CallPage.jsx | read | 11-5
+client/src/pages/CallsPage.jsx | read | 11-5
+client/src/pages/ChatPage.jsx | read | no finding
+client/src/pages/CommunityCard.jsx | read | 11-2
+client/src/pages/DiscordSignupPage.jsx | read | 11-4
+client/src/pages/EventItem.jsx | read | no finding
+client/src/pages/EventsPage.css | read | no finding
+client/src/pages/EventsPage.jsx | read | no finding
+client/src/pages/GamesPage.css | read | no finding
+client/src/pages/GamesPage.jsx | read | no finding
+client/src/pages/HomePollCard.jsx | read | 11-9
+client/src/pages/InfoIndexPage.jsx | read | no finding
+client/src/pages/InfoPage.jsx | read | no finding

@@ -1,0 +1,41 @@
+client/src/embed/EmbedCallView.jsx | read | 10-5
+client/src/embed/EmbedChat.css | read | no finding
+client/src/embed/EmbedChatPage.jsx | read | 10-6, 10-12
+client/src/embed/EmbedDirect.jsx | read | no finding
+client/src/embed/EmbedLoginPage.jsx | read | no finding
+client/src/embed/EmbedSharedCallPage.jsx | read | 10-7
+client/src/embed/callView.js | read | 10-8
+client/src/embed/callView.test.js | read | no finding
+client/src/embed/embedAuth.js | read | 10-12
+client/src/embed/embedCall.test.jsx | read | no finding
+client/src/embed/embedCallLow.test.jsx | read | no finding
+client/src/embed/embedChat.test.jsx | read | no finding
+client/src/embed/embedChatLow.test.jsx | read | no finding
+client/src/embed/embedFiles.test.jsx | read | no finding
+client/src/embed/embedForeign.test.jsx | read | no finding
+client/src/embed/embedForeignDirect.test.jsx | read | no finding
+client/src/embed/embedGuests.test.jsx | read | no finding
+client/src/embed/embedLoginPopup.test.jsx | read | no finding
+client/src/embed/embedProtocol.js | read | no finding
+client/src/embed/embedSharedCall.test.jsx | read | no finding
+client/src/embed/useEmbedLogin.js | read | 10-4, 10-11
+client/src/embed/useEmbedTheme.js | read | no finding
+client/src/embed/useLowFrame.js | read | no finding
+client/src/games/GameLink.jsx | read | no finding
+client/src/games/GameLink.test.jsx | read | no finding
+client/src/games/OpenComingSoon.jsx | read | no finding
+client/src/games/OpenRoundHint.jsx | read | no finding
+client/src/games/featuredRotation.js | read | 10-9
+client/src/games/gameBand.js | read | 10-10
+client/src/games/gameBand.test.js | read | 10-10
+client/src/games/gameImages.js | read | no finding
+client/src/games/openRounds.css | read | no finding
+client/src/keys/DeviceRequestPrompt.jsx | read | 10-1, 10-3
+client/src/keys/DeviceUnlock.jsx | read | 10-3, 10-4
+client/src/keys/KeyContext.jsx | read | 10-2
+client/src/keys/Keys.css | read | no finding
+client/src/keys/PasswordlessKeys.jsx | read | 10-13
+client/src/keys/PrivateMessagesSection.jsx | read | no finding
+client/src/keys/RecoveryCodeShown.jsx | read | no finding
+client/src/keys/RecoveryOffer.jsx | read | 10-1
+client/src/keys/UnlockPanel.jsx | read | 10-13
