@@ -11,7 +11,9 @@
 //              its exit is limited, so a slow, loaded machine does not count as a hang. Runs
 //              at the tests' bcrypt cost, as every
 //              other server test (helpers/testApp.js): the hashing strength is not what is
-//              tested, and the production cost made each run several times slower.
+//              tested, and the production cost made each run several times slower. Every run
+//              is pointed at a .env inside its temporary folder (DEV_ADMIN_ENV_FILE), so no
+//              test creates or changes the repository's real .env.
 // ============================================================
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -33,6 +35,7 @@ function throwAwayEnv() {
     DATABASE_PATH: path.join(dir, 'seasonal.db'),
     MEDIA_DIR: path.join(dir, 'media'),
     BCRYPT_COST: '4',
+    DEV_ADMIN_ENV_FILE: path.join(dir, '.env'),
   };
 }
 
@@ -77,18 +80,17 @@ function run(env) {
 }
 
 // The check comes before the script's first write (the .env's SESSION_SECRET): a run in
-// production changes nothing. Whether the .env is there is only looked at, never read.
+// production changes nothing, not even the temporary .env it is pointed at.
 it('refuses to run in production before it writes anything', { timeout: 120_000 }, () => {
-  const envFile = fileURLToPath(new URL('../../.env', import.meta.url));
-  const hadEnvFile = existsSync(envFile);
+  const env = throwAwayEnv();
   const result = spawnSync(process.execPath, [script], {
-    env: { ...process.env, ...throwAwayEnv(), NODE_ENV: 'production' },
+    env: { ...process.env, ...env, NODE_ENV: 'production' },
     encoding: 'utf8',
   });
   expect(result.status).not.toBe(0);
   expect(result.stderr).toContain('create-dev-admin is for development only');
   expect(result.stdout).not.toContain('SESSION_SECRET');
-  expect(existsSync(envFile)).toBe(hadEnvFile);
+  expect(existsSync(env.DEV_ADMIN_ENV_FILE)).toBe(false);
   expect(existsSync(path.join(dir, 'DEV-ADMIN.txt'))).toBe(false);
 });
 
