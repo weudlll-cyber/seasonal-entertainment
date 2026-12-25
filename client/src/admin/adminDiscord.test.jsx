@@ -13,7 +13,7 @@
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import App from '../app/App.jsx';
 import { mockApi, signedIn, withFeatures } from '../test/mockApi.js';
 
@@ -45,6 +45,7 @@ function adminPage(features = { discord: true }) {
     ...withFeatures(ADMIN, features),
     'GET /admin/discord': { body: DATA },
     'PUT /admin/discord/steps/1': { body: { ok: true } },
+    'DELETE /admin/discord/steps/2': { body: { ok: true } },
     'POST /admin/discord/ladders/holder/order': { body: { ok: true } },
     'POST /admin/discord/steps/2/icon?': { body: { ok: true } },
     // The server's answer to a link: refused unless it is on Discord's image host.
@@ -113,6 +114,20 @@ describe('Admin → Discord steps', () => {
     // The highest step cannot go higher, the lowest no lower.
     expect(screen.getByRole('button', { name: 'Move Silver up the ladder' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Move Holder down the ladder' })).toBeDisabled();
+  });
+
+  it('removing a step asks first, naming it; declined, nothing is sent', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const calls = adminPage();
+    const bronze = (await screen.findByRole('textbox', { name: 'Name of Bronze' })).closest('li');
+    fireEvent.click(within(bronze).getByRole('button', { name: 'Remove' }));
+    expect(confirm).toHaveBeenCalledWith('Remove the step "Bronze"?');
+    expect(calls.filter((c) => c.key === 'DELETE /admin/discord/steps/2')).toEqual([]);
+    confirm.mockReturnValue(true);
+    fireEvent.click(within(bronze).getByRole('button', { name: 'Remove' }));
+    await expect
+      .poll(() => calls.find((c) => c.key === 'DELETE /admin/discord/steps/2'))
+      .toBeTruthy();
   });
 
   it('uploads an icon as the raw body, and keeps a step a room names', async () => {

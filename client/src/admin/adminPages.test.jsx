@@ -11,7 +11,7 @@
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deriveAccountKeys } from '@seasonal-entertainment/shared/crypto.js';
 import App from '../app/App.jsx';
 import { formatWhen } from '../app/dates.js';
@@ -60,6 +60,8 @@ describe('access to /admin', () => {
 });
 
 describe('users page', () => {
+  // A change of role, lock or rights asks first (adminConfirm.test.jsx): these tests say yes.
+  beforeEach(() => vi.spyOn(window, 'confirm').mockReturnValue(true));
   const answers = (overrides = {}) => ({
     ...signedIn(admin),
     'GET /admin/users?q=': { body: { ok: true, games: GAMES, users: [bert] } },
@@ -135,6 +137,69 @@ describe('users page', () => {
     expect(await screen.findByText('Saved.')).toBeInTheDocument();
     expect(calls.find((c) => c.key === 'POST /admin/users/2/role').body).toEqual({
       role: 'organiser',
+    });
+  });
+
+  describe('confirm steps', () => {
+    const sent = (calls, key) => calls.filter((c) => c.key === key);
+
+    it('a role change names the person; admin rights are asked for in plain words', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const calls = mockApi(answers({ 'POST /admin/users/2/role': { body: { ok: true } } }));
+      renderAt('/admin/users');
+      const role = await screen.findByLabelText('Role for bert');
+      fireEvent.change(role, { target: { value: 'admin' } });
+      expect(confirm).toHaveBeenLastCalledWith('Give bert admin rights?');
+      fireEvent.change(role, { target: { value: 'organiser' } });
+      expect(confirm).toHaveBeenLastCalledWith('Change the role of bert to organiser?');
+      expect(sent(calls, 'POST /admin/users/2/role')).toEqual([]);
+      expect(role).toHaveValue('member');
+    });
+
+    it('a lock and an unlock ask first; nothing is sent when the admin says no', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const calls = mockApi(answers({ 'POST /admin/users/2/lock': { body: { ok: true } } }));
+      renderAt('/admin/users');
+      const box = await screen.findByLabelText('Locked for bert');
+      fireEvent.click(box);
+      expect(confirm).toHaveBeenLastCalledWith(expect.stringContaining('Lock bert?'));
+      expect(sent(calls, 'POST /admin/users/2/lock')).toEqual([]);
+      confirm.mockReturnValue(true);
+      fireEvent.click(box);
+      expect(await screen.findByText('Saved.')).toBeInTheDocument();
+      expect(sent(calls, 'POST /admin/users/2/lock')[0].body).toEqual({ locked: true });
+    });
+
+    it('a change of a game right asks first and names the game', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const calls = mockApi(answers({ 'POST /admin/users/2/game-host': { body: { ok: true } } }));
+      renderAt('/admin/users');
+      fireEvent.click(await screen.findByLabelText('May host Seasonal Bingo Royale for bert'));
+      expect(confirm).toHaveBeenCalledWith('Allow bert to host Seasonal Bingo Royale?');
+      fireEvent.click(screen.getByLabelText('May host Seasonal Mini Games for bert'));
+      expect(confirm).toHaveBeenLastCalledWith('Stop allowing bert to host Seasonal Mini Games?');
+      expect(sent(calls, 'POST /admin/users/2/game-host')).toEqual([]);
+    });
+
+    it('while a change runs its controls are off and a second click sends nothing', async () => {
+      let release;
+      const calls = mockApi(
+        answers({
+          'POST /admin/users/2/role': () =>
+            new Promise((resolve) => {
+              release = () => resolve({ body: { ok: true } });
+            }),
+        })
+      );
+      renderAt('/admin/users');
+      const role = await screen.findByLabelText('Role for bert');
+      fireEvent.change(role, { target: { value: 'organiser' } });
+      await vi.waitFor(() => expect(role).toBeDisabled());
+      expect(screen.getByLabelText('Locked for bert')).toBeDisabled();
+      fireEvent.change(role, { target: { value: 'admin' } });
+      expect(sent(calls, 'POST /admin/users/2/role')).toHaveLength(1);
+      release();
+      await vi.waitFor(() => expect(role).toBeEnabled());
     });
   });
 

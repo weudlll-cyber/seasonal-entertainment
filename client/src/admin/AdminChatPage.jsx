@@ -109,7 +109,7 @@ export default function AdminChatPage() {
   const [data, setData] = useState({ rooms: [], reports: [], sanctions: [] });
   // The Discord steps for the rooms' rules; null while Discord login is not set up.
   const [steps, setSteps] = useState(null);
-  const { error, setError, version, run } = useRunAndReload();
+  const { error, setError, version, run, busy, runConfirmed } = useRunAndReload();
 
   useEffect(() => {
     Promise.all([api('/admin/chat/rooms'), api('/chat/reports'), api('/chat/sanctions')])
@@ -203,7 +203,12 @@ export default function AdminChatPage() {
             <button
               className="link-button"
               type="button"
-              onClick={() => run(() => api(`/chat/sanctions/${s.id}/lift`, { method: 'POST' }))}
+              disabled={busy}
+              onClick={() =>
+                runConfirmed(`Lift the ${s.kind} of ${s.target}?`, () =>
+                  api(`/chat/sanctions/${s.id}/lift`, { method: 'POST' })
+                )
+              }
             >
               Lift
             </button>

@@ -576,7 +576,10 @@ watches answers again:
   (`/data` in the container; on the host the volume's folder, which the watchdog reads while
   the site is down; `server/src/alerts/`). **"Send a test e-mail"** under it asks the watchdog
   for one: it goes out on the next run, within 2 minutes, and the page shows whether it was
-  sent or why not ("Check again").
+  sent or why not ("Check again"). The watchdog runs as root but never writes into that folder
+  as root: it writes the result (`outage-test-result`) as the folder's owner (`setpriv`), so a
+  link the container planted there reaches nothing the container could not touch itself
+  (`deploy/test/watchdog.test.sh`, the root test).
 - **The mail account** that sends: the installer asks once, optionally, for the SMTP server
   (e.g. `smtp.gmail.com`; Enter: no e-mails, not asked again), its port (587, STARTTLS; 465 for
   TLS), the user (the full address for Gmail) and the password (typed, not shown; in an answers

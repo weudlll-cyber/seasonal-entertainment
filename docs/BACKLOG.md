@@ -19,6 +19,7 @@ Found by the audit of 2026-12-23 and not fixed in it (each is a change of behavi
 ### Needs the owner's decision
 
 - **Up next and Community: the kit's "and N more" line** (`data-sk-more-line`): not added for now (decided 2026-12-22); the owner may still decide otherwise.
+- **Caddy mode: LiveKit's signalling port 7880 binds 0.0.0.0** because the site's Caddy container reaches it via host-gateway (`deploy/site/caddy/calls.caddy:14`, `deploy/install/lib/config.sh:193`); only the firewall keeps it closed. Latent, never observed; LiveKit still demands a signed token. Decide with the one-installer step (step 7).
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
   the site is live (only exact `https://` origins).
 

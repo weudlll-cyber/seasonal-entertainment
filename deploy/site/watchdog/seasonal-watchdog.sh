@@ -11,7 +11,8 @@
 #              2026-11-25); after 2 failed checks in a row it sends one "down" e-mail naming
 #              every part that failed, and once all answer again one "back up" e-mail, nothing
 #              in between. It also sends the admin page's "Send a test e-mail" and writes back
-#              how that went. The recipient comes from a file the site writes
+#              how that went (as the data folder's owner, never as root there). The recipient
+#              comes from a file the site writes
 #              (server/src/alerts/outageFiles.js), the mail account from the root-only file the
 #              installer writes; the password goes to curl on its standard input, never on a
 #              command line, and is never printed. Only bash and curl (its SMTP support).
@@ -42,6 +43,8 @@ for entry in ${WATCH_RESOLVE:-}; do resolve+=(--resolve "$entry"); done
 # One plain address, as the site's setting allows (settings/groups/alerts.js): one recipient,
 # nothing that could start a header of its own.
 ADDRESS_RE='^[^][:space:]@<>()",;:\\[]+@[^][:space:]@<>()",;:\\[]+\.[^][:space:]@<>()",;:\\[]+$'
+
+REQUEST_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$'
 
 kv() { sed -n "s/^$2=//p" "$1" 2>/dev/null | tail -n 1; }
 now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
@@ -137,11 +140,29 @@ join_names() {
   printf '%s' "$out"
 }
 
+# The result goes into the site's data folder, which the container's user owns and can fill with
+# links. Root never writes, changes or renames there: run as root, the three steps run as the
+# folder's owner (setpriv), so a link planted in the folder reaches only what that owner may
+# touch anyway. A folder owned by root has nothing the container could have planted.
+write_result() {
+  local file="$WATCH_ALERT_DIR/outage-test-result" owner
+  local -a as=()
+  if ((EUID == 0)); then
+    owner="$(stat -c '%u:%g' "$WATCH_ALERT_DIR")" || return 1
+    [[ "${owner%%:*}" == 0 ]] || as=(setpriv --reuid "${owner%%:*}" --regid "${owner##*:}" --clear-groups)
+  fi
+  printf '%s\n' "$1" | "${as[@]}" bash -c \
+    'cat >"$1.tmp" && chmod 644 "$1.tmp" && mv -f "$1.tmp" "$1"' _ "$file"
+}
+
 # "Send a test e-mail" on the admin page: the newest request, once; the outcome back to the site.
 test_mail() {
   local requested result to
   requested="$(head -n 1 "$WATCH_ALERT_DIR/outage-test-request" 2>/dev/null | tr -d '\r')"
-  [[ -n "$requested" && "$requested" != "$(kv "$STATE" tested)" ]] || return 0
+  # Only the exact time the site writes (toISOString, server/src/alerts/outageFiles.js): the line
+  # goes back into the result file, so anything else (a link to some host file) is no request.
+  [[ "$requested" =~ $REQUEST_RE ]] || return 0
+  [[ "$requested" != "$(kv "$STATE" tested)" ]] || return 0
   if ! to="$(recipient)"; then
     REASON='no outage alert address is saved'
     result="failed $requested $(now) $REASON"
@@ -152,9 +173,7 @@ test_mail() {
     result="failed $requested $(now) $REASON"
   fi
   echo "test e-mail: ${result%% *}"
-  printf '%s\n' "$result" >"$WATCH_ALERT_DIR/outage-test-result.tmp" &&
-    chmod 644 "$WATCH_ALERT_DIR/outage-test-result.tmp" &&
-    mv -f "$WATCH_ALERT_DIR/outage-test-result.tmp" "$WATCH_ALERT_DIR/outage-test-result"
+  write_result "$result"
   tested="$requested"
 }
 
