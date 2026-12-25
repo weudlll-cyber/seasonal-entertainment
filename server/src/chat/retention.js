@@ -13,7 +13,7 @@
 //              uploads never sent are
 //              deleted after an hour, unused link previews after the cache time, and guest
 //              names unused for 30 days (the session lifetime) are released. Runs at start and
-//              then every six hours.
+//              then every six hours; a run that fails is logged and skipped.
 // ============================================================
 
 import {
@@ -94,13 +94,19 @@ export function runChatRetention(db, config, now = Date.now()) {
   return { messages, uploadFiles, previewFiles };
 }
 
+// A failing run is logged and skipped, as the stale-call and reminder jobs do: at start it must
+// not stop the server, and on the timer it must not end the process.
 export function startChatRetention(db, config, log = console.log) {
   const run = () => {
-    const { messages, uploadFiles } = runChatRetention(db, config);
-    if (messages || uploadFiles) {
-      log(
-        `[chat] retention: deleted ${messages} messages older than ${getSetting(db, 'chat.retentionDays')} days and ${uploadFiles} uploaded files`
-      );
+    try {
+      const { messages, uploadFiles } = runChatRetention(db, config);
+      if (messages || uploadFiles) {
+        log(
+          `[chat] retention: deleted ${messages} messages older than ${getSetting(db, 'chat.retentionDays')} days and ${uploadFiles} uploaded files`
+        );
+      }
+    } catch (error) {
+      log(`[chat] retention round skipped: ${error.message}`);
     }
   };
   run();
