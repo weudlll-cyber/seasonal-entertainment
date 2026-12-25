@@ -153,6 +153,17 @@ else
   bad "no-address test: $(cat "$work/alerts/outage-test-result")"
 fi
 
+# A request line that is not the site's time is no request: nothing is sent or written back.
+before="$(mails)"
+rm -f "$work/alerts/outage-test-result"
+echo 'host file first line' >"$work/alerts/outage-test-request"
+run >/dev/null
+if [[ "$(mails)" == "$before" && ! -e "$work/alerts/outage-test-result" ]]; then
+  ok 'a request line that is not a timestamp is ignored'
+else
+  bad "odd request: $(cat "$work/alerts/outage-test-result" 2>/dev/null)"
+fi
+
 # The embedded games: asked like the site (file:// stand-ins for their health addresses).
 echo 'admin@example.org' >"$work/alerts/outage-alert-address"
 up

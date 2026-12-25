@@ -44,6 +44,8 @@ for entry in ${WATCH_RESOLVE:-}; do resolve+=(--resolve "$entry"); done
 # nothing that could start a header of its own.
 ADDRESS_RE='^[^][:space:]@<>()",;:\\[]+@[^][:space:]@<>()",;:\\[]+\.[^][:space:]@<>()",;:\\[]+$'
 
+REQUEST_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$'
+
 kv() { sed -n "s/^$2=//p" "$1" 2>/dev/null | tail -n 1; }
 now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 
@@ -157,7 +159,10 @@ write_result() {
 test_mail() {
   local requested result to
   requested="$(head -n 1 "$WATCH_ALERT_DIR/outage-test-request" 2>/dev/null | tr -d '\r')"
-  [[ -n "$requested" && "$requested" != "$(kv "$STATE" tested)" ]] || return 0
+  # Only the exact time the site writes (toISOString, server/src/alerts/outageFiles.js): the line
+  # goes back into the result file, so anything else (a link to some host file) is no request.
+  [[ "$requested" =~ $REQUEST_RE ]] || return 0
+  [[ "$requested" != "$(kv "$STATE" tested)" ]] || return 0
   if ! to="$(recipient)"; then
     REASON='no outage alert address is saved'
     result="failed $requested $(now) $REASON"
