@@ -61,7 +61,7 @@
   .se-chat--rooms .chat-rooms__item {
     flex: none;
     max-width: 100%;
-    grid-template-columns: minmax(0, auto) 2.75rem 44px 44px;
+    grid-template-columns: minmax(0, auto) 2.75rem var(--hit-target) var(--hit-target);
   }
 }
 

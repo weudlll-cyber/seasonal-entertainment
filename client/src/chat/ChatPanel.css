@@ -18,11 +18,11 @@
   --chat-accent: var(--color-accent);
   --chat-danger: var(--color-danger);
   --chat-success: var(--color-success);
-  --chat-strong: var(--font-weight-strong, 700);
-  --chat-radius: var(--radius, 6px);
-  --chat-space-1: var(--space-1, 0.5rem);
-  --chat-space-2: var(--space-2, 1rem);
-  --chat-space-3: var(--space-3, 1.5rem);
+  --chat-strong: var(--font-weight-strong);
+  --chat-radius: var(--radius);
+  --chat-space-1: var(--space-1);
+  --chat-space-2: var(--space-2);
+  --chat-space-3: var(--space-3);
   /* A column that fills whatever height its container gives it. */
   display: flex;
   flex-direction: column;
@@ -34,7 +34,7 @@
 
 /* The module's own controls: they do not rely on the host page's button styles. */
 .se-chat .chat-button {
-  min-height: var(--hit-target, 44px);
+  min-height: var(--hit-target);
   font: inherit;
   font-weight: var(--chat-strong);
   padding: var(--chat-space-1) var(--chat-space-2);
@@ -108,7 +108,7 @@
    accessible name keep the full name). The row draws the background. */
 .se-chat .chat-room {
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--hit-target);
   padding: 0 var(--chat-space-1);
   border: 0;
   border-radius: var(--chat-radius);

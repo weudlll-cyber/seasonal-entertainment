@@ -15,5 +15,5 @@
   align-self: center;
   vertical-align: middle;
   border-radius: 50%;
-  background: var(--chat-border, var(--color-border));
+  background: var(--color-border);
 }

@@ -28,14 +28,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { DisconnectReason, Room, RoomEvent, Track } from 'livekit-client';
 import { ApiError, api } from '../api/http.js';
 import { announceLeft } from './leftCall.js';
-import {
-  isChromium,
-  personOf,
-  recordingOf,
-  recordingStateOf,
-  shareAudioNotice,
-  spotlightOf,
-} from './stageModel.js';
+import { isChromium, personOf, roomStateOf, shareAudioNotice } from './stageModel.js';
 
 // Every event that changes what the page shows.
 const REDRAW = [
@@ -189,7 +182,7 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
   // Turning something on that is sent (microphone, camera, screen) while a recording runs,
   // for someone who has not confirmed it yet: asked first.
   const sending = (turningOn, work) => {
-    if (turningOn && recordingOf(room.current?.metadata) && !consented.current) {
+    if (turningOn && roomStateOf(room.current?.metadata).recording && !consented.current) {
       setConsent({
         run: async () => {
           consented.current = true;
@@ -258,8 +251,7 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
   };
 
   const current = room.current;
-  const recording = recordingOf(current?.metadata);
-  const { state: recordingState, failedAt: recordingFailedAt } = recordingStateOf(
+  const { spotlight, recording, recordingState, recordingFailedAt } = roomStateOf(
     current?.metadata
   );
   // A recording that starts while this member is in the call: its banner, once per start.
@@ -287,7 +279,7 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
     kind,
     room: current,
     people,
-    spotlight: spotlightOf(current?.metadata),
+    spotlight,
     recording,
     recordingState,
     recordingFailedAt,
