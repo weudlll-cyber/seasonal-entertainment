@@ -8,7 +8,7 @@
 //              (user.game_tester, the same way), lock/unlock, reset password (a new salt and auth key derived in
 //              the admin's browser, docs/AUTH.md; noted for the games as "rights"), delete an account (accounts/deletion.js;
 //              never the last admin, never the admin's own: that is the account page's, with
-//              the password). Each change writes exactly one audit entry; a password reset
+//              the password). Each change writes exactly one audit entry, in the transaction of the change; a password reset
 //              ends all of that user's sessions (epoch bump). Role, lock, password changes and
 //              deletion close that user's chat sockets (chat/mount.js).
 // ============================================================
@@ -81,9 +81,13 @@ export function adminUserRoutes(
     });
     if (!input) return;
     const before = { role: req.target.role };
-    if (!guarded(res, () => setRole(db, req.target, input.role))) return;
+    const change = () =>
+      db.transaction(() => {
+        setRole(db, req.target, input.role);
+        audit(req, 'user.role', before, { role: input.role });
+      })();
+    if (!guarded(res, change)) return;
     chatSessions.accountChanged(req.target.id);
-    audit(req, 'user.role', before, { role: input.role });
     res.json({ ok: true });
   });
 
@@ -95,13 +99,16 @@ export function adminUserRoutes(
       value: isBoolean('value'),
     });
     if (!input) return;
-    const changed = set(db, req.target, input.game, input.value);
-    audit(
-      req,
-      action,
-      { game: input.game, value: changed ? !input.value : input.value },
-      { game: input.game, value: input.value }
-    );
+    db.transaction(() => {
+      const changed = set(db, req.target, input.game, input.value);
+      const previous = changed ? !input.value : input.value;
+      audit(
+        req,
+        action,
+        { game: input.game, value: previous },
+        { game: input.game, value: input.value }
+      );
+    })();
     res.json({ ok: true });
   };
   router.post(
@@ -123,16 +130,14 @@ export function adminUserRoutes(
     if (input.locked && req.target.id === req.user.id) {
       return sendError(res, 409, 'self_lock', 'You cannot lock your own account.');
     }
-    if (!guarded(res, () => setLocked(db, req.target, input.locked))) return;
+    const change = () =>
+      db.transaction(() => {
+        const before = { locked: req.target.locked };
+        setLocked(db, req.target, input.locked);
+        audit(req, input.locked ? 'user.lock' : 'user.unlock', before, { locked: input.locked });
+      })();
+    if (!guarded(res, change)) return;
     chatSessions.accountChanged(req.target.id);
-    audit(
-      req,
-      input.locked ? 'user.lock' : 'user.unlock',
-      { locked: req.target.locked },
-      {
-        locked: input.locked,
-      }
-    );
     res.json({ ok: true });
   });
 
@@ -146,9 +151,9 @@ export function adminUserRoutes(
     db.transaction(() => {
       noteAccountChange(db, req.target.id, 'rights');
       setPasswordHash(db, req.target.id, verifier, input.salt);
+      audit(req, 'user.password_reset', null, { sessionsEnded: true });
     })();
     chatSessions.accountChanged(req.target.id);
-    audit(req, 'user.password_reset', null, { sessionsEnded: true });
     res.json({ ok: true });
   });
 

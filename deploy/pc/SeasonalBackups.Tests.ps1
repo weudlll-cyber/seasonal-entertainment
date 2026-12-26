@@ -117,18 +117,23 @@ $server = New-TempDir
 $local = New-TempDir
 New-Item -ItemType Directory -Path (Join-Path $server 'recordings'), (Join-Path $local 'recordings') | Out-Null
 Set-Content -Path (Join-Path $server (Stamp 9)) -Value 'backup 9'
-Set-Content -Path (Join-Path $server 'recordings\a.mp4.age') -Value 'recording a'
-Set-Content -Path (Join-Path $server 'recordings\b.mp4.age') -Value 'recording b, backed up again'
-Set-Content -Path (Join-Path $server 'recordings\c.mp4.age.gone') -Value '2026-11-01T03:30:00.000Z'
-Set-Content -Path (Join-Path $local 'recordings\b.mp4.age') -Value 'recording b'
+# The names the server gives a recording (recordingStart.js), once backed up.
+$recA = 'call-1-1767000000000-aa11bb22.mp4.age'
+$recB = 'call-2-1767000000001-cc33dd44.mp4.age'
+Set-Content -Path (Join-Path $server "recordings\$recA") -Value 'recording a'
+Set-Content -Path (Join-Path $server "recordings\$recB") -Value 'recording b, backed up again'
+Set-Content -Path (Join-Path $server 'recordings\call-3-1767000000002-ee55ff66.mp4.age.gone') -Value '2026-11-01T03:30:00.000Z'
+Set-Content -Path (Join-Path $server 'recordings\odd name;x.mp4.age') -Value 'recording x'
+Set-Content -Path (Join-Path $local "recordings\$recB") -Value 'recording b'
 Invoke-Run $server $local (New-FakeSftp $server)
-Assert-Equal 'recording a' (Get-Content -Path (Join-Path $local 'recordings\a.mp4.age')) 'a new recording arrived'
-Assert-Equal 'recording b, backed up again' (Get-Content -Path (Join-Path $local 'recordings\b.mp4.age')) `
+Assert-Equal 'recording a' (Get-Content -Path (Join-Path $local "recordings\$recA")) 'a new recording arrived'
+Assert-Equal 'recording b, backed up again' (Get-Content -Path (Join-Path $local "recordings\$recB")) `
     'one of another size is fetched again'
-Assert-Equal $false (Test-Path (Join-Path $local 'recordings\c.mp4.age.gone')) 'only the backups, no marks'
-Remove-Item -Path (Join-Path $server 'recordings\a.mp4.age')
+Assert-Equal $false (Test-Path (Join-Path $local 'recordings\call-3-1767000000002-ee55ff66.mp4.age.gone')) 'only the backups, no marks'
+Assert-Equal $false (Test-Path (Join-Path $local 'recordings\odd name;x.mp4.age')) 'a name the server never gives is not fetched'
+Remove-Item -Path (Join-Path $server "recordings\$recA")
 Invoke-Run $server $local (New-FakeSftp $server)
-Assert-Equal $true (Test-Path (Join-Path $local 'recordings\a.mp4.age')) 'a recording gone from the server stays here'
+Assert-Equal $true (Test-Path (Join-Path $local "recordings\$recA")) 'a recording gone from the server stays here'
 $log = Get-Content -Path (Join-Path $local 'run.log')
 Assert-Equal $true (($log | Where-Object { $_ -match 'recordings: \d+ fetched$' } | Select-Object -Last 1) -match ': 0 fetched$') `
     'nothing fetched again'
@@ -141,10 +146,10 @@ $failed = $null
 try { Invoke-Run $server $local (New-FakeSftp $server) } catch { $failed = "$_" }
 Assert-Equal $null $failed 'an empty server folder is no error'
 New-Item -ItemType Directory -Path (Join-Path $server 'recordings') | Out-Null
-Set-Content -Path (Join-Path $server 'recordings\d.mp4.age') -Value 'recording d'
+Set-Content -Path (Join-Path $server 'recordings\call-4-1767000000003-99aa00bb.mp4.age') -Value 'recording d'
 try { Invoke-Run $server $local (New-FakeSftp $server) } catch { $failed = "$_" }
 Assert-Equal $null $failed 'only recordings/ on the server is no error'
-Assert-Equal 'recording d' (Get-Content -Path (Join-Path $local 'recordings\d.mp4.age')) 'its recording arrived'
+Assert-Equal 'recording d' (Get-Content -Path (Join-Path $local 'recordings\call-4-1767000000003-99aa00bb.mp4.age')) 'its recording arrived'
 $log = Get-Content -Path (Join-Path $local 'run.log')
 Assert-Equal $true (($log -join "`n") -match 'server has 0 backups, 0 new') 'the log says there is none yet'
 

@@ -4,7 +4,10 @@
 // Project:     Seasonal Entertainment
 // Description: Keeps this device unlocked for private messages across reloads and tabs, until
 //              logout: a local copy of the private key, encrypted (AES-GCM) with a Web Crypto
-//              key that cannot be exported, both held in IndexedDB. Nothing goes to
+//              key that cannot be exported, both held in IndexedDB. The limit: the key and the
+//              ciphertext sit in one entry, so script running on the site (XSS) can still call
+//              decrypt with the key object; "cannot be exported" stops copying the key bytes
+//              and no more. Nothing goes to
 //              localStorage. Without IndexedDB (a private window may block it) the device
 //              simply stays locked: every function then does nothing or answers null.
 // ============================================================

@@ -243,7 +243,8 @@ docs/DEPLOYMENT.md).
   one "The event bot's admin page does not answer right now." and a Retry button. The frame has no
   `sandbox`: the bot's page is same-origin and needs scripts, its own requests and forms, and a
   sandbox allowing all three protects nothing while it breaks the page's dialogs and downloads.
-  Staff without 2FA are led to set it up instead (the server would refuse them anyway).
+  An accepted risk: being same-origin, any XSS in a bot's admin app is an XSS on the site; the
+  real fix is an origin of its own for the bots (large, the owner's decision). Staff without 2FA are led to set it up instead (the server would refuse them anyway).
 - The chat button is left off that page, as in the admin area: it would cover the bot's buttons.
 
 **The request path** (production)
