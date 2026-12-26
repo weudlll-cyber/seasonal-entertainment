@@ -13,7 +13,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 // `empty` is the state of a guest; `fetchState()` returns the member's state from the server.
 // Returns load(userId) (rejects when the request fails), reload(userId) (the same, failures
-// ignored) and useAccountState(userId) (the current state; loads it on a change of account).
+// ignored), reloadSoon(userId, ms) (reload after ms; a new call within that time replaces the
+// waiting one) and useAccountState(userId) (the current state; loads it on a change of account).
 export function createAccountStore(empty, fetchState) {
   let state = empty;
   let loadedFor = null; // the account the state belongs to
@@ -42,6 +43,12 @@ export function createAccountStore(empty, fetchState) {
     if (loadedFor === userId) setState(next);
   }
   const reload = (userId) => load(userId).catch(() => {});
+  // One reload per burst of live events, however many components listen.
+  let timer = null;
+  const reloadSoon = (userId, ms) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => reload(userId), ms);
+  };
 
   function useAccountState(userId) {
     const current = useSyncExternalStore(subscribe, () => state);
@@ -56,5 +63,5 @@ export function createAccountStore(empty, fetchState) {
     return current;
   }
 
-  return { load, reload, useAccountState };
+  return { load, reload, reloadSoon, useAccountState };
 }

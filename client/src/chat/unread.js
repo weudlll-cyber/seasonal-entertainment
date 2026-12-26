@@ -15,11 +15,11 @@ import { useCallback } from 'react';
 import { api } from '../api/http.js';
 import { useSession } from '../session/SessionContext.jsx';
 import { createAccountStore } from './accountStore.js';
+import { roomPath } from './roomPath.js';
 import { usePersonalEvents } from './usePersonalEvents.js';
 
 const EMPTY = { rooms: {}, direct: {} };
 const DEBOUNCE_MS = 150;
-let timer = null;
 const store = createAccountStore(EMPTY, async () => {
   const data = await api('/chat/unread');
   return {
@@ -39,10 +39,7 @@ export function useUnread() {
   const userId = user?.id ?? null;
   const current = store.useAccountState(userId);
 
-  const onEvent = useCallback(() => {
-    clearTimeout(timer);
-    timer = setTimeout(() => store.reload(userId), DEBOUNCE_MS);
-  }, [userId]);
+  const onEvent = useCallback(() => store.reloadSoon(userId, DEBOUNCE_MS), [userId]);
   usePersonalEvents(onEvent);
 
   const rooms = Object.values(current.rooms);
@@ -52,8 +49,7 @@ export function useUnread() {
     muted: (slug) => current.rooms[slug]?.muted ?? false,
     mention: (slug) => current.rooms[slug]?.mentions ?? 0,
     // The server tells every tab ("muted"), which then recounts.
-    setMuted: (slug, on) =>
-      api(`/chat/rooms/${encodeURIComponent(slug)}/mute`, { method: on ? 'PUT' : 'DELETE' }),
+    setMuted: (slug, on) => api(`${roomPath(slug)}/mute`, { method: on ? 'PUT' : 'DELETE' }),
     direct: (partnerId) => current.direct[partnerId] ?? 0,
     roomTotal: sum(rooms.filter((r) => !r.muted).map((r) => r.count)),
     mentionTotal: sum(rooms.map((r) => r.mentions)),

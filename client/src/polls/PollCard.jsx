@@ -34,15 +34,22 @@ function endLine(poll) {
   return poll.endsAt ? `Ends ${formatWhen(poll.endsAt)}` : 'Ends by hand';
 }
 
+// When the results show, in words for the viewer and for the team (who read it about members).
+const RULE_WORDS = {
+  after_vote: { viewer: 'after you vote', team: 'after their vote' },
+  after_end: { viewer: 'after the poll ends', team: 'after the poll ends' },
+};
+
 // When the results show (decided 2026-11-11: every voter sees the rule); organisers and admins
 // see them live whatever it says.
 function resultsRule(poll, canManage) {
+  const afterEnd = poll.resultsWhen === 'after_end';
   // A vote has already met "after you vote": nothing left to announce to this viewer.
-  if (!canManage && poll.voted && poll.resultsWhen !== 'after_end') return null;
-  const rule = poll.resultsWhen === 'after_end' ? 'after the poll ends' : 'after you vote';
+  if (!canManage && poll.voted && !afterEnd) return null;
+  const words = RULE_WORDS[afterEnd ? 'after_end' : 'after_vote'];
   return canManage
-    ? `You see live results. Members: results ${rule === 'after you vote' ? 'after their vote' : rule}.`
-    : `Results ${rule}.`;
+    ? `You see live results. Members: results ${words.team}.`
+    : `Results ${words.viewer}.`;
 }
 
 // signedIn: whether someone is signed in (guests get a sign-in hint); canManage, canDelete:

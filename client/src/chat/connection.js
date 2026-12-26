@@ -18,7 +18,7 @@
 //              no cookie there: it offers its embed token as a subprotocol (api/http.js), and when
 //              that socket closes, asks whether the token still works (if not, it is dropped).
 //              Too many open connections of the account (or, for guests, the address): the
-//              server closes the new one with TOO_MANY_CONNECTIONS (server/src/chat/socket.js).
+//              server closes the new one with TOO_MANY_CONNECTIONS (shared/chatRules.js).
 //              Then no retry loop: the page says so (ConnectionLimitNotice.jsx) and tries again
 //              when the reader asks (retryConnection) or another tab of this browser closes
 //              its connection (a BroadcastChannel message). Open again after a drop, it tells
@@ -26,11 +26,10 @@
 //              (app/UpdateNotice.jsx).
 // ============================================================
 
+import { TOO_MANY_CONNECTIONS } from '@seasonal-entertainment/shared/chatRules.js';
 import { api, socketProtocols } from '../api/http.js';
 
 const RECONNECT_MS = 3000;
-// The server's close code for one connection too many (server/src/chat/socket.js).
-export const TOO_MANY_CONNECTIONS = 4008;
 // An unused socket is closed after the current render, not during it: a panel that leaves and
 // comes straight back (React's StrictMode remounts every effect in development) reuses it.
 const listeners = new Map(); // room slug -> Set of event handlers

@@ -102,7 +102,7 @@ export function useDirectConversation(partnerId, keyId, privateKey) {
   }
 
   // payload: { text, mediaItemId?, preview?, file? }. true when sent.
-  async function send(payload, partnerKey = state.data?.partnerKey, retry = true) {
+  async function send(payload, partnerKey = current.data?.partnerKey, retry = true) {
     setError(null);
     try {
       const { encryptDirect } = await crypto();

@@ -108,7 +108,9 @@
   --radius-pill: 999px;
   --hit-target: 44px;
 
-  /* Shell (docs/DESIGN.md: the sidebar becomes a top bar below 760px) */
+  /* Shell (docs/DESIGN.md: the sidebar becomes a top bar below 760px). The 760px breakpoint is
+     written in the media queries (CSS cannot read a token there) and as PHONE_MAX_WIDTH in
+     embed/callView.js: change them together. */
   --sidebar-width: 248px;
   /* The sidebar as an icon rail (a call page). */
   --rail-width: 4.5rem;

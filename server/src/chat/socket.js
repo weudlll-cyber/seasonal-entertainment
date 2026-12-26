@@ -21,6 +21,7 @@
 //              does a socket that sends more than 30 messages in a minute.
 // ============================================================
 
+import { TOO_MANY_CONNECTIONS } from '@seasonal-entertainment/shared/chatRules.js';
 import { WebSocketServer } from 'ws';
 import { findActiveToken } from '../embed/tokens.js';
 import { selfOrigin } from '../http/csrf.js';
@@ -31,8 +32,6 @@ import { findRoomBySlug } from './store.js';
 export const CHAT_SOCKET_PATH = '/ws/chat';
 const CHAT_PROTOCOL = 'se-chat';
 const EMBED_PROTOCOL_PREFIX = 'se-embed.';
-// Close code from the private range: too many open connections (the client knows it).
-export const TOO_MANY_CONNECTIONS = 4008;
 
 // The client's address as Express's req.ip sees it with "trust proxy" set to a hop count: the
 // last `trustProxy` X-Forwarded-For entries were added by our own proxies.

@@ -13,6 +13,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { joinRoom } from './connection.js';
+import { roomPath } from './roomPath.js';
 
 // A pushed event applied to the pins (newest first). A hidden message's pin goes for everyone:
 // the server unpins it in the same step (and says so with "unpinned" too).
@@ -40,7 +41,7 @@ export function usePins(room, user, enabled = true) {
     if (!enabled || !known) return undefined;
     let current = true; // a load for an earlier room or reader must not land here
     const load = () =>
-      api(`/chat/rooms/${room}/pins`)
+      api(`${roomPath(room)}/pins`)
         .then((data) => current && setPins(data.pins ?? []))
         .catch(() => {}); // no pins shown is the calm failure; the next subscribe retries
     setPins([]);
