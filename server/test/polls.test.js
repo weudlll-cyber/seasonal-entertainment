@@ -37,7 +37,7 @@ import {
   shown,
   vote,
 } from './helpers/polls.js';
-import { seedTestSteps } from './helpers/steps.js';
+import { GOLDEN, linkDiscord, mapStep, seedTestSteps, stepId } from './helpers/steps.js';
 import { setSetting } from '../src/settings/store.js';
 import { makeStaff, registerUser } from './helpers/testApp.js';
 
@@ -189,31 +189,25 @@ it('lists open polls newest first, then ended ones newest first', async () => {
 
 describe('who may vote', () => {
   // Golden (Holder ladder) mapped to a Discord role; links an account holding these roles.
-  const GOLDEN = '1110000000000000004';
   const PLATINUM = '1110000000000000005';
-  const stepId = (name) => t.db.prepare('SELECT id FROM discord_steps WHERE name = ?').get(name).id;
-  function link(userId, roleIds) {
-    t.db
-      .prepare(
-        `INSERT INTO discord_links (user_id, discord_id, discord_name, status, role_ids, linked_at,
-           next_refresh_at) VALUES (?, ?, 'd', 'member', ?, 'now', 'later')`
-      )
-      .run(userId, String(400000000000000000n + BigInt(userId)), JSON.stringify(roleIds));
-  }
 
   it('a step poll: that step or a higher one in its ladder; everyone sees it', async () => {
     const { olga, mia, ben } = await setup();
     await seedTestSteps(t.db);
-    t.db.prepare('UPDATE discord_steps SET role_id = ? WHERE name = ?').run(GOLDEN, 'Golden');
-    t.db.prepare('UPDATE discord_steps SET role_id = ? WHERE name = ?').run(PLATINUM, 'Platinum');
+    mapStep(t.db, 'Golden', GOLDEN);
+    mapStep(t.db, 'Platinum', PLATINUM);
     const { user: kim, agent: kimAgent } = await registerUser(t, 'kim');
-    link(kim.id, [PLATINUM]);
+    linkDiscord(t.db, kim.id, [PLATINUM]);
     const unknown = await olga
       .post('/api/polls')
       .send({ ...CHOICE, voters: 'steps', steps: [9999] });
     expect(unknown.body.message).toBe('Please choose among the Discord steps.');
 
-    const poll = await create(olga, { ...CHOICE, voters: 'steps', steps: [stepId('Golden')] });
+    const poll = await create(olga, {
+      ...CHOICE,
+      voters: 'steps',
+      steps: [stepId(t.db, 'Golden')],
+    });
     expect(poll).toMatchObject({ voters: 'steps', steps: ['Golden'] });
     expect(poll.stepRule).toBeUndefined();
     const [friday] = optionIds(poll);

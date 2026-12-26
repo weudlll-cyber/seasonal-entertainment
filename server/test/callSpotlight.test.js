@@ -11,7 +11,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { nextSpotlight } from '../src/calls/spotlight.js';
-import { callApp, join, liveCall, organiser } from './helpers/calls.js';
+import { callApp, join, lastMetadata, liveCall, organiser } from './helpers/calls.js';
 import { registerUser } from './helpers/testApp.js';
 
 describe('the rule', () => {
@@ -89,7 +89,7 @@ describe('the routes', () => {
     const annIn = await join(ann.agent, service, call);
     return { olga, call, host, mia, miaIn, ann, annIn };
   }
-  const metadata = () => service.log.filter(([kind]) => kind === 'metadata').at(-1)?.[1];
+  const metadata = () => lastMetadata(service);
   // The recording's part of the same metadata (roomState.js) while none runs.
   const NOT_RECORDING = { recording: false, recordingState: null, recordingFailedAt: null };
 

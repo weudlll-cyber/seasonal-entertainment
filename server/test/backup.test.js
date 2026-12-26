@@ -11,7 +11,6 @@
 //              and the restore script deletes again an account deleted after the backup.
 // ============================================================
 
-import { execFileSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -23,17 +22,20 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import Database from 'better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { noteDeletion } from '../src/accounts/deletionJournal.js';
 import { KEEP_DAYS, makeBackup } from '../src/backup/backup.js';
 import { checkDatabase } from '../src/backup/files.js';
 import { restoreBackup, verifyBackup } from '../src/backup/restore.js';
-import { makeTestApp, registerUser } from './helpers/testApp.js';
+import {
+  DAY_MS,
+  backupRoot,
+  backupSite,
+  restoreTarget,
+  runScript,
+  usernames,
+} from './helpers/backup.js';
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = new Date('2026-10-19T03:00:00.000Z');
 
 let t;
@@ -47,30 +49,18 @@ afterEach(() => {
   rmSync(work, { recursive: true, force: true });
 });
 
-// A running site with two members and one media file.
+// A running site with two members and one media file (helpers/backup.js).
 async function site() {
-  t = makeTestApp();
-  await registerUser(t, 'anna');
-  await registerUser(t, 'ben');
-  mkdirSync(path.join(t.config.mediaDir, 'library'), { recursive: true });
-  writeFileSync(path.join(t.config.mediaDir, 'library', 'spring.webp'), 'sticker bytes');
-  return { databasePath: t.config.databasePath, mediaDir: t.config.mediaDir };
+  const { t: app, ...data } = await backupSite();
+  t = app;
+  return data;
 }
-const usernames = (file) => {
-  const db = new Database(file, { readonly: true });
-  const names = db.prepare('SELECT username FROM users ORDER BY id').all();
-  db.close();
-  return names.map((row) => row.username);
-};
-const backupRoot = () => path.join(work, 'backups');
-const target = () => ({
-  databasePath: path.join(work, 'restored', 'seasonal.db'),
-  mediaDir: path.join(work, 'restored', 'media'),
-});
+const root = () => backupRoot(work);
+const target = () => restoreTarget(work);
 
 it('backs up a running site and restores it, sound, into another place', async () => {
   const data = await site();
-  const { dir, manifest } = await makeBackup({ ...data, backupRoot: backupRoot(), now: NOW });
+  const { dir, manifest } = await makeBackup({ ...data, backupRoot: root(), now: NOW });
   expect(path.basename(dir)).toBe('2026-10-19T03-00-00Z');
   expect(manifest.media.files).toBe(1);
 
@@ -85,21 +75,18 @@ it('backs up a running site and restores it, sound, into another place', async (
 it(`keeps ${KEEP_DAYS} days of backups and deletes older ones and failed leftovers`, async () => {
   const data = await site();
   const old = (days) => new Date(NOW - days * DAY_MS);
-  await makeBackup({ ...data, backupRoot: backupRoot(), now: old(KEEP_DAYS + 1) });
-  await makeBackup({ ...data, backupRoot: backupRoot(), now: old(KEEP_DAYS - 1) });
-  mkdirSync(path.join(backupRoot(), '2026-10-18T03-00-00Z.partial'));
-  const { pruned } = await makeBackup({ ...data, backupRoot: backupRoot(), now: NOW });
+  await makeBackup({ ...data, backupRoot: root(), now: old(KEEP_DAYS + 1) });
+  await makeBackup({ ...data, backupRoot: root(), now: old(KEEP_DAYS - 1) });
+  mkdirSync(path.join(root(), '2026-10-18T03-00-00Z.partial'));
+  const { pruned } = await makeBackup({ ...data, backupRoot: root(), now: NOW });
   expect(pruned.sort()).toEqual(['2026-10-04T03-00-00Z', '2026-10-18T03-00-00Z.partial']);
-  expect(readdirSync(backupRoot()).sort()).toEqual([
-    '2026-10-06T03-00-00Z',
-    '2026-10-19T03-00-00Z',
-  ]);
+  expect(readdirSync(root()).sort()).toEqual(['2026-10-06T03-00-00Z', '2026-10-19T03-00-00Z']);
 });
 
 describe('restoring refuses', () => {
   it('a tampered database and an incomplete backup', async () => {
     const data = await site();
-    const { dir } = await makeBackup({ ...data, backupRoot: backupRoot(), now: NOW });
+    const { dir } = await makeBackup({ ...data, backupRoot: root(), now: NOW });
     writeFileSync(path.join(dir, 'seasonal.db'), 'not a database any more');
     expect(() => verifyBackup(dir)).toThrow(/checksum/);
     expect(() => restoreBackup({ backupDir: dir, ...target() })).toThrow(/checksum/);
@@ -110,7 +97,7 @@ describe('restoring refuses', () => {
 
   it('existing data without force; with force it is moved aside, log and all', async () => {
     const data = await site();
-    const { dir } = await makeBackup({ ...data, backupRoot: backupRoot(), now: NOW });
+    const { dir } = await makeBackup({ ...data, backupRoot: root(), now: NOW });
     const restored = target();
     restoreBackup({ backupDir: dir, ...restored });
     writeFileSync(`${restored.databasePath}-wal`, 'old log');
@@ -130,7 +117,7 @@ describe('restoring refuses', () => {
     const oldLog = `${restored.databasePath}-wal.before-restore-${stamp}`;
     expect(readFileSync(oldLog, 'utf8')).toBe('old log');
     const log = `${restored.databasePath}-wal`;
-    if (existsSync(log)) expect(readFileSync(log, 'utf8')).not.toContain('old log');
+    expect(existsSync(log) ? readFileSync(log, 'utf8') : '').not.toContain('old log');
     expect(usernames(restored.databasePath)).toEqual(['anna', 'ben']);
   });
 });
@@ -143,19 +130,13 @@ it('the scripts back up and restore from the command line', async () => {
     NODE_ENV: 'development',
     DATABASE_PATH: data.databasePath,
     MEDIA_DIR: data.mediaDir,
-    BACKUP_DIR: backupRoot(),
+    BACKUP_DIR: root(),
     BACKUP_ENCRYPTION: 'off', // the plain folder; encrypted backups: backupEncrypted.test.js
   };
-  const run = (script, args = [], extra = {}) =>
-    execFileSync(process.execPath, [path.join(repoRoot, 'scripts', script), ...args], {
-      cwd: work, // not the repository: its own .env must not be read
-      env: { ...env, ...extra },
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+  const run = (script, args, extra) => runScript(work, env, script, args, extra);
   expect(run('backup.mjs')).toMatch(/1 media files; removed 0 old backups/);
-  const [name] = readdirSync(backupRoot());
-  const dir = path.join(backupRoot(), name);
+  const [name] = readdirSync(root());
+  const dir = path.join(root(), name);
   expect(run('restore.mjs', [dir, '--check'])).toMatch(/is sound/);
   const restored = target();
   // ben's account is deleted after the backup (accounts/deletionJournal.js): the restore

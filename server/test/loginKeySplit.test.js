@@ -16,13 +16,12 @@ import bcrypt from 'bcrypt';
 import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openDatabase } from '../src/db/database.js';
-import { keysFor, logIn } from './helpers/accountKeys.js';
+import { PASSWORD, keysFor, logIn } from './helpers/accountKeys.js';
 import { makeTestApp, registerUser } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());
 
-const PASSWORD = 'correct-horse-1';
 const prelogin = (username) => t.client().post('/api/auth/prelogin').send({ username });
 const shape = (body) => ({
   keys: Object.keys(body).sort(),

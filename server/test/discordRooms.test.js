@@ -13,54 +13,43 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { post } from './helpers/chat.js';
-import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
-import { seedTestSteps } from './helpers/steps.js';
+import {
+  closeSockets,
+  cookieOf,
+  listeningChat,
+  liveSocket,
+  stopServer,
+} from './helpers/chatSocket.js';
+import {
+  FARMER_SILVER,
+  GOLDEN,
+  SILVER,
+  linkDiscord,
+  mapRoleIds,
+  seedTestSteps,
+  stepId,
+  whalesRoom,
+} from './helpers/steps.js';
 import { makeStaff, registerUser } from './helpers/testApp.js';
 
 let t;
 let server;
 afterEach(async () => {
+  await closeSockets();
   await stopServer(server);
   server = null;
   t?.close();
 });
 
-const GOLDEN = '1110000000000000004';
-const SILVER = '1110000000000000003';
-const FARMER_SILVER = '1120000000000000003';
-
-const stepId = (name) => t.db.prepare('SELECT id FROM discord_steps WHERE name = ?').get(name).id;
-const map = (name, roleId) =>
-  t.db.prepare('UPDATE discord_steps SET role_id = ? WHERE name = ?').run(roleId, name);
-
-// Links an account to Discord with these role ids, as a read would have stored them.
-function link(userId, roleIds, status = 'member') {
-  t.db
-    .prepare(
-      `INSERT INTO discord_links (user_id, discord_id, discord_name, status, role_ids, linked_at, next_refresh_at)
-       VALUES (?, ?, 'd', ?, ?, 'now', 'later')
-       ON CONFLICT (user_id) DO UPDATE SET status = excluded.status, role_ids = excluded.role_ids`
-    )
-    .run(userId, String(400000000000000000n + BigInt(userId)), status, JSON.stringify(roleIds));
-}
-
 // A listening app with the steps mapped, a room open from Golden (Holder) or Farmer Silver, and
 // members with and without the steps.
 async function setup() {
-  ({ t, server } = await listeningChat());
-  const url = `ws://127.0.0.1:${server.address().port}/ws/chat`;
+  let url;
+  ({ t, server, url } = await listeningChat());
   await seedTestSteps(t.db);
-  map('Golden', GOLDEN);
-  map('Silver', SILVER);
-  map('Farmer Silver', FARMER_SILVER);
+  mapRoleIds(t.db);
   const { agent: admin } = await makeStaff(t, 'boss', 'admin');
-  const created = await admin.post('/api/admin/chat/rooms').send({
-    slug: 'whales',
-    name: 'Whales',
-    readAccess: 'members',
-    writeAccess: 'members',
-    stepIds: [stepId('Golden'), stepId('Farmer Silver')],
-  });
+  const created = await admin.post('/api/admin/chat/rooms').send(whalesRoom(t.db));
   expect(created.status).toBe(201);
   const people = {};
   for (const [name, roles] of [
@@ -70,7 +59,7 @@ async function setup() {
     ['dora', [FARMER_SILVER]],
   ]) {
     people[name] = await registerUser(t, name);
-    if (roles) link(people[name].user.id, roles);
+    if (roles) linkDiscord(t.db, people[name].user.id, roles);
   }
   return { url, admin, people };
 }
@@ -90,7 +79,7 @@ describe('the room editor', () => {
       name: 'Whales',
       readAccess: 'members',
       writeAccess: 'members',
-      stepIds: [stepId('Golden'), stepId('Silver')],
+      stepIds: [stepId(t.db, 'Golden'), stepId(t.db, 'Silver')],
     });
     expect(two.status).toBe(400);
     const unknown = await admin.put(`/api/admin/chat/rooms/${whales.id}`).send({
@@ -122,8 +111,8 @@ describe('a room for steps', () => {
       .prepare("SELECT id FROM discord_steps WHERE ladder = 'holder' ORDER BY position")
       .all()
       .map((r) => r.id);
-    const order = holder.filter((id) => id !== stepId('Silver'));
-    order.push(stepId('Silver'));
+    const order = holder.filter((id) => id !== stepId(t.db, 'Silver'));
+    order.push(stepId(t.db, 'Silver'));
     order.forEach((id, i) =>
       t.db.prepare('UPDATE discord_steps SET position = ? WHERE id = ?').run(i + 1, id)
     );
@@ -132,16 +121,16 @@ describe('a room for steps', () => {
 
   it('is closed to a link that needs a Discord login again', async () => {
     const { people } = await setup();
-    link(people.bert.user.id, [GOLDEN], 'needs_login');
+    linkDiscord(t.db, people.bert.user.id, [GOLDEN], 'needs_login');
     expect(await readStatus(people.bert.agent)).toBe(404);
   });
 
   it('closes at once when steps drop, also for an open socket', async () => {
     const { url, people } = await setup();
-    const bert = connect(url, { cookie: cookieOf(people.bert.agent) });
+    const bert = liveSocket(url, { cookie: cookieOf(people.bert.agent) });
     await bert.opened;
     expect((await bert.subscribe('whales')).type).toBe('subscribed');
-    link(people.bert.user.id, []);
+    linkDiscord(t.db, people.bert.user.id, []);
     t.app.locals.chat.sessions.stepsChanged(people.bert.user.id);
     const refused = await bert.next('error');
     expect(refused).toMatchObject({ error: 'not_allowed', room: 'whales' });
@@ -151,7 +140,6 @@ describe('a room for steps', () => {
     expect((await post(people.dora.agent, 'whales', 'after')).status).toBe(201);
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(bert.events.some((e) => e.type === 'message')).toBe(false);
-    bert.ws.close();
   });
 });
 

@@ -11,7 +11,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { readConfig } from '../src/config.js';
-import { logIn } from './helpers/accountKeys.js';
+import { PASSWORD, logIn } from './helpers/accountKeys.js';
 import {
   TEST_RECOVERY_CODE_KEY,
   TEST_SECRET_KEY,
@@ -69,16 +69,16 @@ describe('failed logins per username', () => {
 
   it('locks one username after too many failures, whether it exists or not', async () => {
     t = makeTestApp({ rateLimits: { loginAccount: { windowMs: 60_000, max: 3 } } });
-    await registerUser(t, 'anna', 'correct-horse-1');
-    await registerUser(t, 'bob', 'correct-horse-1');
+    await registerUser(t, 'anna', PASSWORD);
+    await registerUser(t, 'bob', PASSWORD);
     for (const name of ['anna', 'nobody']) {
       for (let i = 0; i < 3; i++) expect((await login(name)).status).toBe(401);
     }
-    const existing = await login('ANNA', 'correct-horse-1'); // names are case-insensitive
+    const existing = await login('ANNA', PASSWORD); // names are case-insensitive
     const missing = await login('nobody');
     expect([existing.status, missing.status]).toEqual([429, 429]);
     expect(existing.body).toEqual(missing.body);
     // Another account from the same address is not affected.
-    expect((await login('bob', 'correct-horse-1')).status).toBe(200);
+    expect((await login('bob', PASSWORD)).status).toBe(200);
   });
 });

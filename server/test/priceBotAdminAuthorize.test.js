@@ -13,7 +13,7 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { auditActions } from './helpers/chat.js';
+import { auditActions, auditRows } from './helpers/chat.js';
 import { makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
 
 let t;
@@ -28,8 +28,7 @@ const authorize = (agent, method = 'GET', uri = '/price-bot-admin/admin') =>
     .set('X-Original-URI', uri)
     .set('X-Bot-Admin-Token', TOKEN);
 
-const auditRows = () =>
-  t.db.prepare('SELECT actor_name, action, target_type, target_id, after FROM audit_log').all();
+const AUDIT = 'actor_name, action, target_type, target_id, after';
 
 function expectClean(res) {
   expect(res.headers['cache-control']).toBe('no-store');
@@ -94,7 +93,7 @@ describe('who is let through', () => {
     const { agent } = await makeStaff(t, 'ada', 'admin');
     const res = await agent.get('/api/price-bot-admin/authorize');
     expect(res.status).toBe(403);
-    expect(auditRows()).toEqual([]);
+    expect(auditRows(t, AUDIT)).toEqual([]);
   });
 });
 
@@ -106,7 +105,7 @@ describe('changes: the Origin rule and the audit log', () => {
       .set('Content-Type', 'application/json')
       .send({ name: 'body-must-not-be-kept' });
     expect(res.status).toBe(204);
-    const rows = auditRows();
+    const rows = auditRows(t, AUDIT);
     expect(rows).toEqual([
       {
         actor_name: 'ada',
@@ -132,7 +131,9 @@ describe('changes: the Origin rule and the audit log', () => {
     for (const method of ['PUT', 'PATCH', 'DELETE']) {
       expect((await authorize(agent, method)).status).toBe(204);
     }
-    expect(auditRows().map((row) => row.action)).toEqual(Array(3).fill('price_bot_admin.change'));
+    expect(auditRows(t, AUDIT).map((row) => row.action)).toEqual(
+      Array(3).fill('price_bot_admin.change')
+    );
   });
 
   it('a foreign Origin on a change: 403 cross_origin, nothing audited', async () => {
@@ -141,7 +142,7 @@ describe('changes: the Origin rule and the audit log', () => {
     const res = await authorize(agent, 'POST').set('Origin', 'https://evil.example');
     expect(res.status).toBe(403);
     expect(res.body.error).toBe('cross_origin');
-    expect(auditRows()).toEqual([]);
+    expect(auditRows(t, AUDIT)).toEqual([]);
   });
 });
 

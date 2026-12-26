@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LINK_MS } from '../src/uploads/fileLinks.js';
 import { setSetting } from '../src/settings/store.js';
 import { chatApp } from './helpers/chat.js';
-import { SITE, approveSite, requestToken, tokenAgent } from './helpers/embed.js';
+import { approveSite, requestToken, setSiteRule, tokenAgent } from './helpers/embed.js';
 import { makeImage } from './helpers/media.js';
 import { registerUser } from './helpers/testApp.js';
 import { PDF, sendFile, upload } from './helpers/uploads.js';
@@ -45,8 +45,7 @@ async function membersOnlyImage(here) {
 const linksOf = (site, id) => site.post(`/api/chat/files/${id}/links`);
 // A plain request without cookie or token, as an <img> in the frame makes it.
 const fetchPlain = (url) => request(t.app).get(url);
-const siteRule = (rule, value) =>
-  t.embedAdmin.put('/api/admin/embed-origins/rules').send({ origin: SITE, rule, value });
+const siteRule = (rule, value) => setSiteRule(t, rule, value);
 
 describe('both off (the default)', () => {
   it('an upload and a link with an embed token are refused', async () => {

@@ -11,31 +11,26 @@
 //              and restore from the decrypted .tar (a timeout of their own, measured: SCRIPTS).
 // ============================================================
 
-import { execFileSync } from 'node:child_process';
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import Database from 'better-sqlite3';
-import { Decrypter, generateIdentity, identityToRecipient } from 'age-encryption';
+import { generateIdentity, identityToRecipient } from 'age-encryption';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { openBackup } from '../src/backup/archive.js';
 import { checkDatabase } from '../src/backup/files.js';
 import { makeEncryptedBackup } from '../src/backup/encrypted.js';
 import { restoreBackup } from '../src/backup/restore.js';
-import { makeTestApp, registerUser } from './helpers/testApp.js';
+import {
+  DAY_MS,
+  backupRoot,
+  backupSite,
+  decryptAge,
+  restoreTarget,
+  runScript,
+  usernames,
+} from './helpers/backup.js';
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NOW = new Date('2026-10-19T03:00:00.000Z');
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 let t;
 let work;
@@ -53,32 +48,18 @@ afterEach(() => {
 });
 
 async function site() {
-  t = makeTestApp();
-  await registerUser(t, 'anna');
-  await registerUser(t, 'ben');
-  mkdirSync(path.join(t.config.mediaDir, 'library'), { recursive: true });
-  writeFileSync(path.join(t.config.mediaDir, 'library', 'spring.webp'), 'sticker bytes');
+  const { t: app, ...data } = await backupSite();
+  t = app;
   t.db.pragma('wal_checkpoint(TRUNCATE)'); // the scripts open the file from another process
-  return { databasePath: t.config.databasePath, mediaDir: t.config.mediaDir };
+  return data;
 }
-const backupRoot = () => path.join(work, 'backups');
-const target = () => ({
-  databasePath: path.join(work, 'restored', 'seasonal.db'),
-  mediaDir: path.join(work, 'restored', 'media'),
-});
-const usernames = (file) => {
-  const db = new Database(file, { readonly: true });
-  const names = db.prepare('SELECT username FROM users ORDER BY id').all();
-  db.close();
-  return names.map((row) => row.username);
-};
+const root = () => backupRoot(work);
+const target = () => restoreTarget(work);
 
 // What the owner's PC does: age -d -i key.txt <file> > <file without .age>.
 async function decryptOnThePc(file) {
-  const decrypter = new Decrypter();
-  decrypter.addIdentity(identity);
   const tar = file.replace(/\.age$/, '');
-  writeFileSync(tar, await decrypter.decrypt(readFileSync(file)));
+  writeFileSync(tar, await decryptAge(identity, file));
   return tar;
 }
 
@@ -86,11 +67,11 @@ it('holds nothing readable, and decrypts into a backup that restores sound', asy
   const data = await site();
   const { file, manifest } = await makeEncryptedBackup({
     ...data,
-    backupRoot: backupRoot(),
+    backupRoot: root(),
     recipient,
     now: NOW,
   });
-  expect(readdirSync(backupRoot())).toEqual(['2026-10-19T03-00-00Z.tar.age']);
+  expect(readdirSync(root())).toEqual(['2026-10-19T03-00-00Z.tar.age']);
   expect(manifest.media.files).toBe(1);
   const sealed = readFileSync(file);
   expect(sealed.subarray(0, 21).toString()).toBe('age-encryption.org/v1');
@@ -115,23 +96,23 @@ it('refuses a private key or no key, before anything is written', async () => {
   for (const [key, message] of [
     [identity, /PRIVATE key/],
     ['', /BACKUP_RECIPIENT is not set/],
-    ['age1notakey', /./],
+    ['age1notakey', /Unknown letter/], // age's own refusal of a text that is no public key
   ]) {
     await expect(
-      makeEncryptedBackup({ ...data, backupRoot: backupRoot(), recipient: key, now: NOW })
+      makeEncryptedBackup({ ...data, backupRoot: root(), recipient: key, now: NOW })
     ).rejects.toThrow(message);
   }
-  expect(existsSync(backupRoot())).toBe(false);
+  expect(existsSync(root())).toBe(false);
 });
 
 it('prunes encrypted backups older than 14 days', async () => {
   const data = await site();
-  const make = (now) => makeEncryptedBackup({ ...data, backupRoot: backupRoot(), recipient, now });
+  const make = (now) => makeEncryptedBackup({ ...data, backupRoot: root(), recipient, now });
   await make(new Date(NOW - 15 * DAY_MS));
   await make(new Date(NOW - 13 * DAY_MS));
   const { pruned } = await make(NOW);
   expect(pruned).toEqual(['2026-10-04T03-00-00Z.tar.age']);
-  expect(readdirSync(backupRoot()).sort()).toEqual([
+  expect(readdirSync(root()).sort()).toEqual([
     '2026-10-06T03-00-00Z.tar.age',
     '2026-10-19T03-00-00Z.tar.age',
   ]);
@@ -153,22 +134,16 @@ it(
       NODE_ENV: 'development',
       DATABASE_PATH: data.databasePath,
       MEDIA_DIR: data.mediaDir,
-      BACKUP_DIR: backupRoot(),
+      BACKUP_DIR: root(),
     };
     delete env.BACKUP_ENCRYPTION;
-    const run = (script, args = [], extra = {}) =>
-      execFileSync(process.execPath, [path.join(repoRoot, 'scripts', script), ...args], {
-        cwd: work, // not the repository: its own .env must not be read
-        env: { ...env, ...extra },
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
+    const run = (script, args, extra) => runScript(work, env, script, args, extra);
     expect(() => run('backup.mjs')).toThrow(/BACKUP_RECIPIENT is not set/);
     expect(run('backup.mjs', [], { BACKUP_RECIPIENT: recipient })).toMatch(
       /\.tar\.age \(encrypted\)/
     );
-    const [name] = readdirSync(backupRoot());
-    const tar = await decryptOnThePc(path.join(backupRoot(), name));
+    const [name] = readdirSync(root());
+    const tar = await decryptOnThePc(path.join(root(), name));
     expect(run('restore.mjs', [tar, '--check'])).toMatch(/is sound/);
     const restored = target();
     const extra = { DATABASE_PATH: restored.databasePath, MEDIA_DIR: restored.mediaDir };

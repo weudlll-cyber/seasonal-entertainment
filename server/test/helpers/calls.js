@@ -80,6 +80,10 @@ export function fakeCallService({ recordingDir } = {}) {
   };
 }
 
+// The room metadata the stand-in service was last given (parsed), undefined before any.
+export const lastMetadata = (service) =>
+  service.log.filter(([kind]) => kind === 'metadata').at(-1)?.[1];
+
 // { t, service }: an app with the seeded chat rooms whose calls use the stand-in service.
 export function callApp(overrides) {
   const service = fakeCallService({ recordingDir: overrides?.calls?.recording?.dir });

@@ -15,7 +15,14 @@ import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setSetting } from '../src/settings/store.js';
 import { chatApp } from './helpers/chat.js';
-import { SITE, approveSite, removeSite } from './helpers/embed.js';
+import {
+  APPROVED_DEFAULTS,
+  SITE,
+  approveSite,
+  checkSite,
+  removeSite,
+  setSiteRule,
+} from './helpers/embed.js';
 import { ORIGIN, makeStaff } from './helpers/testApp.js';
 
 let t;
@@ -74,9 +81,8 @@ describe('guests writing on another site', () => {
   });
 
   it("a site's own rule beats the global setting, for writing and reading", async () => {
-    const admin = await approved();
-    const rule = (name, value) =>
-      admin.put('/api/admin/embed-origins/rules').send({ origin: SITE, rule: name, value });
+    await approved();
+    const rule = (name, value) => setSiteRule(t, name, value);
     setSetting(t.db, 'embed.guestsWrite', true);
     await rule('guestsWrite', 'off');
     expect((await say(frame(), 'no')).status).toBe(403);
@@ -132,18 +138,9 @@ describe('guests writing on another site', () => {
 describe("admins set a site's rules", () => {
   it('per rule: inherit, on or off, audited; /api/embed/check reports what holds', async () => {
     const admin = await approved();
-    const check = async () =>
-      (await t.client().get(`/api/embed/check?origin=${encodeURIComponent(SITE)}`)).body;
-    expect(await check()).toEqual({
-      ok: true,
-      allowed: true,
-      guestsRead: true,
-      guestsWrite: false,
-      uploads: false,
-      images: false,
-    });
-    const set = (rule, value) =>
-      admin.put('/api/admin/embed-origins/rules').send({ origin: SITE, rule, value });
+    const check = () => checkSite(t);
+    expect(await check()).toEqual(APPROVED_DEFAULTS);
+    const set = (rule, value) => setSiteRule(t, rule, value);
     expect((await set('guestsWrite', 'maybe')).status).toBe(400);
     expect((await set('nonsense', 'on')).status).toBe(400);
     const changed = await set('guestsWrite', 'on');

@@ -16,7 +16,7 @@ import { createApp } from '../../src/app.js';
 import { readConfig } from '../../src/config.js';
 import { openDatabase } from '../../src/db/database.js';
 import { sealSecret } from '../../src/twofa/secretBox.js';
-import { registration } from './accountKeys.js';
+import { PASSWORD, registration } from './accountKeys.js';
 
 export const ORIGIN = 'http://se.test';
 // The tests' SECRET_ENCRYPTION_KEY (32 bytes as base64), so no development-key warning.
@@ -38,6 +38,7 @@ const OFFLINE = {
 
 // previewNetwork: the pretend internet for link previews (helpers/previewNet.js);
 // botImageNetwork: the same for the event bot's images (offline unless a test hands one in);
+// gameStatusNetwork: the same for the games' sign-up status URLs (openRounds);
 // callService: a stand-in call service (helpers/calls.js); without one, calls are off;
 // discordFetch: the pretend Discord (helpers/fakeDiscord.js), with overrides.discord its config.
 export function makeTestApp(
@@ -94,7 +95,7 @@ export function makeTestApp(
 
 // Registers an account through the real route, as a browser does (accountKeys.js); returns the
 // logged-in agent and the user.
-export async function registerUser(t, name = 'anna', password = 'correct-horse-1') {
+export async function registerUser(t, name = 'anna', password = PASSWORD) {
   const agent = t.client();
   const res = await agent.post('/api/auth/register').send(await registration(name, password));
   if (res.status !== 201) throw new Error(`register ${name} failed: ${res.status} ${res.text}`);

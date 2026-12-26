@@ -3,7 +3,8 @@
 // Path:        server/test/helpers/chatSocket.js
 // Project:     Seasonal Entertainment
 // Description: Chat WebSocket test helpers: a real listening server with the seeded rooms and
-//              the socket attached, and a client socket that collects every pushed event.
+//              the socket attached, and client sockets that collect every pushed event and close
+//              again after the test.
 // ============================================================
 
 import { WebSocket } from 'ws';
@@ -58,4 +59,26 @@ export function connect(url, { origin = ORIGIN, cookie, protocols = [] } = {}) {
     return Promise.race([next('subscribed'), next('error')]);
   };
   return { ws, events, opened, closed, next, subscribe };
+}
+
+// Sockets opened by liveSocket in the running test file (each file has its own module).
+const live = [];
+
+// connect() that registers the socket for closeSockets(), so a test never leaks it.
+export function liveSocket(url, options) {
+  const socket = connect(url, options);
+  live.push(socket);
+  return socket;
+}
+
+// For afterEach, before the server and the database close: an open socket closes with the
+// handshake (the hub hears the close, the online count), any other is dropped; resolves once all
+// are closed.
+export async function closeSockets() {
+  const sockets = live.splice(0);
+  for (const { ws } of sockets) {
+    if (ws.readyState === WebSocket.OPEN) ws.close();
+    else ws.terminate();
+  }
+  await Promise.all(sockets.map((socket) => socket.closed));
 }
