@@ -24,7 +24,7 @@ import { keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';
 import DiscordButton from './DiscordButton.jsx';
 import DiscordReason from './DiscordReason.jsx';
-import { goToDiscord } from './discordLinks.js';
+import { discordStartUrl } from './discordLinks.js';
 import { StepList } from '../chat/index.js';
 import './Discord.css';
 
@@ -117,7 +117,8 @@ export default function DiscordSection() {
             button="Link Discord"
             run={async (authKey) => {
               await api('/auth/discord/link', { method: 'POST', body: { authKey } });
-              goToDiscord('link', BACK_HERE);
+              // Leaves the page for Discord and comes back here.
+              window.location.assign(discordStartUrl('link', BACK_HERE));
             }}
           />
         </>

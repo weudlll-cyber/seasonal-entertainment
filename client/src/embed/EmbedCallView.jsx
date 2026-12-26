@@ -90,6 +90,13 @@ export function RefusedView({ href }) {
   );
 }
 
+// Nothing to show: no call is shared (text), or the first answer has not come (no text).
+export function EmptyView({ text }) {
+  return (
+    <main className="embed-call embed-call--refused">{text && <p role="status">{text}</p>}</main>
+  );
+}
+
 export default function EmbedCallView({
   id,
   allowed,
@@ -143,6 +150,8 @@ export default function EmbedCallView({
   const text = stateText(status, gone, live.status);
   // Who speaks now, else the spotlight, else the first speaker: the strip's name.
   const speaking = talking[0] ?? spotlightSpeaker(live.spotlight, speakers) ?? speakers[0];
+  // The words of the bars: who speaks while joined, else what the view says instead.
+  const who = joined ? speaking?.name : text;
   const leave = joined && <ViewButton icon="leave" label="Leave" onClick={live.controls.leave} />;
 
   let content;
@@ -195,7 +204,7 @@ export default function EmbedCallView({
     );
   } else if (form === 'low') {
     // The one place for words here, so an error takes it too.
-    const line = live.error || (joined ? speaking?.name : text);
+    const line = live.error || who;
     content = (
       <div className="embed-call__bar embed-call__bar--low">
         <span className="embed-call__info">
@@ -218,11 +227,8 @@ export default function EmbedCallView({
       <div className={`embed-call__bar embed-call__bar--${form}`}>
         <span className="embed-call__marks">{marks}</span>
         {form === 'strip' && (
-          <span
-            className="embed-call__name two-lines"
-            title={(joined ? speaking?.name : text) ?? undefined}
-          >
-            <Breakable text={(joined ? speaking?.name : text) ?? ''} />
+          <span className="embed-call__name two-lines" title={who ?? undefined}>
+            <Breakable text={who ?? ''} />
           </span>
         )}
         {form === 'column' && text && <span className="embed-call__hidden">{text}</span>}

@@ -5,11 +5,12 @@
 // Description: The one definition of the site's navigation: the sidebar's main items (with
 //              their icons and season dots; Polls has no season of its own), the Calls item, the staff items (Site banner,
 //              Admin, Manage events, Manage price bot) and who sees them, the legal links (with "Not financial
-//              advice"), and the admin area's sections.
+//              advice"), and the admin area's sections, and which pages get the chat button.
 //              Used by the sidebar, the admin layout and their tests.
 // ============================================================
 
 import { DISCLAIMER_PATH } from '@seasonal-entertainment/shared/disclaimer.js';
+import { inEmbedLoginFlow } from '../session/nextPage.js';
 
 // Sidebar order (decided 2026-10-17). "Seasonal Tokens" is the info section. `dot`: the
 // season colour of the section's quarter of the logo, shown as a small dot (docs/DESIGN.md).
@@ -49,6 +50,16 @@ const MANAGE_PRICE_BOT_ITEM = {
   label: 'Manage price bot',
   icon: 'managePriceBot',
 };
+
+// Pages without the chat button and drawer: the full chat page and a call page (its own chat)
+// have the chat already; the admin area and the bots' pages (whose own buttons the chat button
+// would cover) keep the screen to themselves; the login popup is a small window for one step.
+const NO_CHAT_BUTTON = [MANAGE_EVENTS_ITEM.to, MANAGE_PRICE_BOT_ITEM.to, '/chat'];
+export const hasChatButton = (pathname, search) =>
+  !NO_CHAT_BUTTON.includes(pathname) &&
+  !isCallPage(pathname) &&
+  !pathname.startsWith('/admin') &&
+  !inEmbedLoginFlow(search);
 
 // The items below the divider for this account: Admin for admins only (as before the shell),
 // Site banner for organisers, Manage events for both while it is set up, Manage price bot for

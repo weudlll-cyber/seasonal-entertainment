@@ -10,6 +10,7 @@
 //              the row names those rooms).
 // ============================================================
 
+import { STEP_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
 import { api, upload } from '../api/http.js';
 import { StepIcon } from '../chat/index.js';
 import StepIconLink from './StepIconLink.jsx';
@@ -42,7 +43,7 @@ export default function StepRow({ step, first, last, run, runConfirmed, busy, mo
           name="name"
           aria-label={`Name of ${step.name}`}
           defaultValue={step.name}
-          maxLength={40}
+          maxLength={STEP_NAME_MAX}
           required
         />
         <input

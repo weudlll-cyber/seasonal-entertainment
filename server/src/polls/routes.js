@@ -24,8 +24,9 @@
 import express from 'express';
 import { validatePoll, validateVote } from '@seasonal-entertainment/shared/pollRules.js';
 import { recordAudit } from '../audit/auditLog.js';
-import { canDelete, canManage } from '../calls/routes.js';
+import { canDelete } from '../calls/routes.js';
 import { findCall } from '../calls/store.js';
+import { isTeam } from '../calls/team.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { loadById } from '../http/loadById.js';
@@ -79,7 +80,7 @@ export function pollRoutes(db, config, chat) {
     let steps;
     return {
       userId: req.user?.id ?? null,
-      team: canManage(req),
+      team: isTeam(req),
       get steps() {
         steps ??= req.user ? stepsOfUser(db, req.user.id) : [];
         return steps;
@@ -108,7 +109,7 @@ export function pollRoutes(db, config, chat) {
       ok: true,
       // The server's clock, so a countdown to a poll's end does not trust the visitor's own.
       serverTime: Date.now(),
-      canManage: canManage(req),
+      canManage: isTeam(req),
       canDelete: canDelete(req),
       // ?call=<id>: that call's polls only (its page), all of them. Otherwise every open poll
       // and the ended ones from ?from=<id> up, or the newest page; next: the from for a page more.
@@ -116,7 +117,7 @@ export function pollRoutes(db, config, chat) {
         ? pollsPage(db, viewerOf(req), Date.now(), queryId(req, 'from'))
         : { polls: callPolls(db, viewerOf(req), callId) }),
       // The steps a poll can be limited to, for the create form.
-      ...(canManage(req)
+      ...(isTeam(req)
         ? { steps: listSteps(db).map(({ id, ladder, name }) => ({ id, ladder, name })) }
         : {}),
     });
@@ -159,7 +160,7 @@ export function pollRoutes(db, config, chat) {
     res.json({
       ok: true,
       serverTime: Date.now(),
-      canManage: canManage(req),
+      canManage: isTeam(req),
       canDelete: canDelete(req),
       poll: shownPoll(db, req.poll, viewerOf(req)),
     });

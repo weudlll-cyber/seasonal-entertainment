@@ -33,7 +33,7 @@ AUDIO_PUBLISHERS=2
 STEP_SECONDS=180
 SAMPLE_SECONDS=10
 MAX_LOAD=5
-MIN_FREE_KB=$((1536 * 1024)) # 1.5 GB
+MIN_FREE_MB=1536
 TOTAL_SECONDS=1200
 RUN_ID="se-loadtest-$(date +%Y%m%d-%H%M%S)"
 
@@ -63,18 +63,21 @@ fi
 [[ -n "$api_key" && -n "$api_secret" ]] ||
   die "no LiveKit key in $ENV_SOURCE (LIVEKIT_API_KEY/SECRET or LIVEKIT_KEYS)"
 
-# One step's generator, as an argument list (the keys only through --env-file).
+# One step's generator, as the argument list `cmd` (the keys only through --env-file).
 step_command() {
   local subscribers="$1" env_file="$2"
-  echo docker run --rm --name "$RUN_ID-$subscribers" --network host --cpus 2 --memory 2g \
-    --env-file "$env_file" "$CLI_IMAGE" load-test --url "$URL" --room "$RUN_ID-$subscribers" \
-    --video-publishers "$VIDEO_PUBLISHERS" --audio-publishers "$AUDIO_PUBLISHERS" \
-    --subscribers "$subscribers" --duration "${STEP_SECONDS}s"
+  cmd=(docker run --rm --name "$RUN_ID-$subscribers" --network host --cpus 2 --memory 2g
+    --env-file "$env_file" "$CLI_IMAGE" load-test --url "$URL" --room "$RUN_ID-$subscribers"
+    --video-publishers "$VIDEO_PUBLISHERS" --audio-publishers "$AUDIO_PUBLISHERS"
+    --subscribers "$subscribers" --duration "${STEP_SECONDS}s")
 }
 
 if [[ "$DRY_RUN" == yes ]]; then
   say "dry run: nothing is started. Keys found in $ENV_SOURCE (not shown)."
-  for n in "${SUBSCRIBERS[@]}"; do say "step $n subscribers: $(step_command "$n" '<a temporary file, mode 600>')"; done
+  for n in "${SUBSCRIBERS[@]}"; do
+    step_command "$n" '<a temporary file, mode 600>'
+    say "step $n subscribers: ${cmd[*]}"
+  done
   say "samples every ${SAMPLE_SECONDS}s; stops when the 1-min load > $MAX_LOAD or free memory < 1.5 GB, on Ctrl-C, after ${TOTAL_SECONDS}s in all"
   exit 0
 fi
@@ -98,7 +101,7 @@ cleanup() {
   done
   rm -rf "$WORK"
 }
-trap 'aborted="Ctrl-C"; cleanup; say "stopped by Ctrl-C; log: $LOG"; exit 130' INT TERM
+trap 'say "stopped by Ctrl-C; log: $LOG"; exit 130' INT TERM
 trap cleanup EXIT
 
 # The containers to watch, by their compose service (empty when one is not running).
@@ -129,7 +132,7 @@ say "log: $LOG"
 for n in "${SUBSCRIBERS[@]}"; do
   [[ -z "$aborted" ]] || break
   out="$WORK/step-$n.out"
-  read -ra cmd <<<"$(step_command "$n" "$ENV_FILE")"
+  step_command "$n" "$ENV_FILE"
   say "step: $VIDEO_PUBLISHERS video + $AUDIO_PUBLISHERS audio publishers, $n subscribers, ${STEP_SECONDS}s"
   "${cmd[@]}" >"$out" 2>&1 &
   pid=$!
@@ -150,7 +153,7 @@ for n in "${SUBSCRIBERS[@]}"; do
     printf '%s step=%s livekit=%s egress=%s site=%s load1=%s freeKB=%s\n' "$(date -Is)" "$n" \
       "$lk" "$eg" "$st" "$load" "$free" >>"$LOG"
     if awk -v l="$load" -v m="$MAX_LOAD" 'BEGIN { exit !(l > m) }'; then aborted="load $load > $MAX_LOAD"; fi
-    ((free < MIN_FREE_KB)) && aborted="free memory $((free / 1024)) MB < 1536 MB"
+    ((free < MIN_FREE_MB * 1024)) && aborted="free memory $((free / 1024)) MB < $MIN_FREE_MB MB"
     ((SECONDS - started > TOTAL_SECONDS)) && aborted="the ${TOTAL_SECONDS}s limit"
     if [[ -n "$aborted" ]]; then
       say "stopping at once: $aborted"

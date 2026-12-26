@@ -23,8 +23,8 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: var(--hit-target);
+  height: var(--hit-target);
   padding: 0;
   border: 1px solid var(--chat-border-strong);
   border-radius: 50%;
@@ -36,7 +36,7 @@
 .se-chat .chat-voice__position {
   flex: 1 1 6rem;
   min-width: 4rem;
-  height: 44px;
+  height: var(--hit-target);
   margin: 0;
 }
 
@@ -68,8 +68,8 @@
 }
 
 .se-chat .chat-voice-draft .chat-button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--hit-target);
+  min-height: var(--hit-target);
 }
 
 /* The recording dot, still while the member prefers no motion. */

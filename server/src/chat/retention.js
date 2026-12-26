@@ -27,6 +27,7 @@ import { getSetting } from '../settings/store.js';
 import { deleteOrphanUploads } from '../uploads/store.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const ROUND_MS = 6 * 60 * 60 * 1000; // one retention round every 6 hours
 const GUEST_NAME_DAYS = 30;
 const REVIEWED_COPY_DAYS = 90;
 
@@ -110,7 +111,7 @@ export function startChatRetention(db, config, log = console.log) {
     }
   };
   run();
-  const timer = setInterval(run, 6 * 60 * 60 * 1000);
+  const timer = setInterval(run, ROUND_MS);
   timer.unref(); // never keeps the process alive on its own
   return () => clearInterval(timer);
 }

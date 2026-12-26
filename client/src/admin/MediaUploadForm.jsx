@@ -12,15 +12,15 @@
 //              refused ones and why (AdminChatMediaPage), shown here.
 // ============================================================
 
+import { MEDIA_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
 import { useState } from 'react';
 import { upload } from '../api/http.js';
 
 const ACCEPT = { sticker: 'image/webp,image/png', gif: 'image/gif,image/webp' };
-const NAME_MAX = 60; // the server's limit for an item name (server/src/media/adminRoutes.js)
 
 // "wave.final.gif" -> "wave.final"; a name without the dot part keeps it whole.
 const nameFromFile = (fileName) =>
-  (fileName.replace(/\.[^.]*$/, '') || fileName).trim().slice(0, NAME_MAX);
+  (fileName.replace(/\.[^.]*$/, '') || fileName).trim().slice(0, MEDIA_NAME_MAX);
 
 // refused: [{ file, reason }] of the last upload; onUploaded(refused) when all are done.
 export default function MediaUploadForm({ pack, refused = [], onUploaded }) {

@@ -14,8 +14,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, api } from '../api/http.js';
 import { shareReportFiles } from './directFile.js';
-import { mergeMessages } from './useChatRoom.js';
-import { useDirectEvents } from './useDirect.js';
+import { mergeMessages } from './messageList.js';
+import { useDirectEvents } from './useDirectEvents.js';
 
 const crypto = () => import('@seasonal-entertainment/shared/crypto.js');
 
@@ -102,7 +102,7 @@ export function useDirectConversation(partnerId, keyId, privateKey) {
   }
 
   // payload: { text, mediaItemId?, preview?, file? }. true when sent.
-  async function send(payload, partnerKey = state.data?.partnerKey, retry = true) {
+  async function send(payload, partnerKey = current.data?.partnerKey, retry = true) {
     setError(null);
     try {
       const { encryptDirect } = await crypto();

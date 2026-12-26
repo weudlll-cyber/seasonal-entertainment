@@ -15,11 +15,10 @@
 // ============================================================
 
 import sodiumModule from 'libsodium-wrappers-sumo';
-import { SALT_BYTES } from './cryptoFormat.js';
+import { KEY_BYTES, SALT_BYTES } from './cryptoFormat.js';
 
 // The package is CommonJS: its types have no `default`, a bundler may add one.
 const sodium = /** @type {any} */ (sodiumModule).default ?? sodiumModule;
-const KEY_BYTES = 32;
 // libsodium's KDF context is exactly 8 bytes: "se-auth" and "se-wrap" as C strings, i.e. with
 // their terminating NUL byte.
 const AUTH_CONTEXT = 'se-auth\0';
@@ -29,9 +28,12 @@ const WRAP_CONTEXT = 'se-wrap\0';
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const CODE_GROUPS = 6;
 const CODE_GROUP_LENGTH = 5;
-// Safety number: 12 groups of 5 digits, each from 5 bytes of the hash.
+// Safety number: 12 groups of 5 digits, each from 5 bytes of the hash (GROUP_BYTES: 2^40 is far
+// above 10^5, so the digits are as good as uniform). The handover code reads 5 bytes of its hash.
 const SAFETY_GROUPS = 12;
 const SAFETY_DIGITS = 5;
+const GROUP_BYTES = 5;
+const HANDOVER_HASH_BYTES = 8; // generichash's output length: at least GROUP_BYTES
 
 // Every function waits for the WebAssembly module itself, so callers never have to.
 const ready = () => sodium.ready;
@@ -224,9 +226,9 @@ export async function decryptFile(data, keyBase64) {
 // public key, so a key swapped on the way shows another code.
 export async function handoverCode(publicKeyBase64) {
   await ready();
-  const hash = sodium.crypto_generichash(8, unb64(publicKeyBase64));
+  const hash = sodium.crypto_generichash(HANDOVER_HASH_BYTES, unb64(publicKeyBase64));
   let value = 0;
-  for (let i = 0; i < 5; i += 1) value = value * 256 + hash[i];
+  for (let i = 0; i < GROUP_BYTES; i += 1) value = value * 256 + hash[i];
   const digits = String(value % 1_000_000).padStart(6, '0');
   return `${digits.slice(0, 3)} ${digits.slice(3)}`;
 }
@@ -275,7 +277,7 @@ export async function safetyNumber(publicKeyA, publicKeyB) {
   const groups = [];
   for (let g = 0; g < SAFETY_GROUPS; g += 1) {
     let value = 0;
-    for (let i = 0; i < 5; i += 1) value = value * 256 + hash[g * 5 + i];
+    for (let i = 0; i < GROUP_BYTES; i += 1) value = value * 256 + hash[g * GROUP_BYTES + i];
     groups.push(String(value % 10 ** SAFETY_DIGITS).padStart(SAFETY_DIGITS, '0'));
   }
   return groups;

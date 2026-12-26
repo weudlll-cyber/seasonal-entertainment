@@ -21,7 +21,7 @@
   align-items: center;
   gap: var(--chat-space-1);
   width: 100%;
-  min-height: 44px;
+  min-height: var(--hit-target);
   padding: 0.25rem var(--chat-space-1);
   border: 1px solid var(--chat-border);
   border-radius: var(--chat-radius);
@@ -53,12 +53,12 @@
   display: flex;
   align-items: center;
   gap: var(--chat-space-1);
-  min-height: 44px;
+  min-height: var(--hit-target);
 }
 
 .se-chat .chat-direct__header .chat-link-button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--hit-target);
+  min-height: var(--hit-target);
   text-decoration: none;
   font-size: 1.25rem;
 }
@@ -118,7 +118,7 @@
 /* "Find a member": the field, and its list of up to 10 names below it. */
 .se-chat .chat-member-search input {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--hit-target);
   padding: 0 var(--chat-space-1);
   border: 1px solid var(--chat-border-strong);
   border-radius: var(--chat-radius);
@@ -139,7 +139,7 @@
   flex-wrap: wrap;
   align-items: center;
   column-gap: var(--chat-space-1);
-  min-height: 44px;
+  min-height: var(--hit-target);
   /* As a conversation row: a two-line name keeps clear of the highlight's edge. */
   padding: 0.25rem var(--chat-space-1);
   border-radius: var(--chat-radius);
@@ -169,7 +169,7 @@
    row's star stands in the same column. */
 .se-chat .chat-direct-list__row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
+  grid-template-columns: minmax(0, 1fr) var(--hit-target);
   align-items: center;
   gap: 0.25rem;
 }
@@ -195,7 +195,7 @@
 }
 
 .se-chat:has(.chat-member-search__results:not([hidden])) .chat-direct-list__row {
-  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  grid-template-columns: minmax(0, 1fr) var(--hit-target) var(--hit-target);
 }
 
 .se-chat .chat-member-search__list,

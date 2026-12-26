@@ -7,13 +7,12 @@
 //              may vote (PollVote), the rule of when its results show ("Results after you
 //              vote" / "after the poll ends"; organisers and admins: live), "You voted" with
 //              the way to change it where the poll allows, the results when the server shows
-//              them (PollResults),
-//              otherwise why not ("Results after the end", "Sign in to vote", "Voting from
-//              <steps>" for a member without the step); a team poll says so; a call's poll
-//              counts down (Countdown) and, on the Polls page, links its call. Organisers and
-//              admins end it early, extend it, and switch anonymous before the first vote;
-//              admins delete it after a question. Every change reloads the lists
-//              (pollsChanged).
+//              them (PollResults), otherwise why not ("Results after the end", "Sign in to
+//              vote", "Voting from <steps>" for a member without the step); a team poll says
+//              so; a call's poll counts down (Countdown) and, on the Polls page, links its
+//              call. Organisers and admins end it early, extend it, and switch anonymous
+//              before the first vote; admins delete it after a question. Every change reloads
+//              the lists (pollsChanged).
 // ============================================================
 
 import { useState } from 'react';
@@ -34,15 +33,22 @@ function endLine(poll) {
   return poll.endsAt ? `Ends ${formatWhen(poll.endsAt)}` : 'Ends by hand';
 }
 
+// When the results show, in words for the viewer and for the team (who read it about members).
+const RULE_WORDS = {
+  after_vote: { viewer: 'after you vote', team: 'after their vote' },
+  after_end: { viewer: 'after the poll ends', team: 'after the poll ends' },
+};
+
 // When the results show (decided 2026-11-11: every voter sees the rule); organisers and admins
 // see them live whatever it says.
 function resultsRule(poll, canManage) {
+  const afterEnd = poll.resultsWhen === 'after_end';
   // A vote has already met "after you vote": nothing left to announce to this viewer.
-  if (!canManage && poll.voted && poll.resultsWhen !== 'after_end') return null;
-  const rule = poll.resultsWhen === 'after_end' ? 'after the poll ends' : 'after you vote';
+  if (!canManage && poll.voted && !afterEnd) return null;
+  const words = RULE_WORDS[afterEnd ? 'after_end' : 'after_vote'];
   return canManage
-    ? `You see live results. Members: results ${rule === 'after you vote' ? 'after their vote' : rule}.`
-    : `Results ${rule}.`;
+    ? `You see live results. Members: results ${words.team}.`
+    : `Results ${words.viewer}.`;
 }
 
 // signedIn: whether someone is signed in (guests get a sign-in hint); canManage, canDelete:

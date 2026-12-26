@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { FormMessage } from '../components/FormField.jsx';
 import MediaPackSection from './MediaPackSection.jsx';
+import { swapped } from './reorder.js';
 import { useRunAndReload } from './useRunAndReload.js';
 
 export default function AdminChatMediaPage() {
@@ -32,8 +33,11 @@ export default function AdminChatMediaPage() {
   }
 
   function move(index, step) {
-    const ids = packs.map((p) => p.id);
-    [ids[index], ids[index + step]] = [ids[index + step], ids[index]];
+    const ids = swapped(
+      packs.map((p) => p.id),
+      index,
+      step
+    );
     run(() => api('/admin/chat/media/packs/reorder', { method: 'POST', body: { ids } }));
   }
 

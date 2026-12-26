@@ -13,26 +13,22 @@ import express from 'express';
 import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
-import { makeLimiter } from '../http/rateLimit.js';
 import { validBody } from '../http/validate.js';
 import { occurrenceIdField, pickedOccurrence, upcomingOccurrences } from './eventLink.js';
 import { callSteps } from './middleware.js';
-import { shown } from './routes.js';
+import { shown } from './shown.js';
 import { findCall, setCallEvent } from './store.js';
 
-// chat: mountChat's handle (the call's chat room slug in the answer, as routes.js shows it).
+// chat: mountChat's handle (the call's chat room slug in the answer, as shown.js builds it).
 export function callEventRoutes(db, config, service, chat) {
   const router = express.Router();
-  const perUser = makeLimiter(config.rateLimits.callManage, {
-    keyGenerator: (req) => `user:${req.user.id}`,
-  });
-  const { configured, loadCall } = callSteps(db, config, service);
+  const { configured, loadCall, perManager } = callSteps(db, config, service);
 
   router.get('/bot-occurrences', allow('organiser'), configured, (_req, res) => {
     res.json({ ok: true, occurrences: upcomingOccurrences(config) });
   });
 
-  router.put('/:id/event', allow('organiser'), configured, loadCall, perUser, (req, res) => {
+  router.put('/:id/event', allow('organiser'), configured, loadCall, perManager, (req, res) => {
     const input = validBody(req, res, { botOccurrenceId: occurrenceIdField });
     if (!input) return;
     if (req.call.status !== 'scheduled') {

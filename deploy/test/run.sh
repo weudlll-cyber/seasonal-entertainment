@@ -255,8 +255,6 @@ update_backup_taken() {
   [[ -n "$file" ]] && on_server test -s "$file"
 }
 
-# output_has FROM TEXT / output_lacks FROM TEXT: the results from line FROM on (one run's
-# output) hold TEXT, or do not.
 # The optional catch-all for unknown names (deploy/nginx/catch-all.conf; docs/DEPLOYMENT.md,
 # "Unknown names: a catch-all"), added as the docs say. From then on unknown names get no
 # answer, and every later check compares with that.
@@ -275,8 +273,10 @@ no_http_answer() {
 }
 http_answer() { ! no_http_answer; }
 
-# grep reads a process substitution, not a pipe: under pipefail, grep -q stopping at the match
-# could kill tail with SIGPIPE and turn the match into a failure (SC2337).
+# output_has FROM TEXT / output_lacks FROM TEXT: the results from line FROM on (one run's
+# output) hold TEXT, or do not. grep reads a process substitution, not a pipe: under pipefail,
+# grep -q stopping at the match could kill tail with SIGPIPE and turn the match into a failure
+# (SC2337).
 output_has() { grep -qF -- "$2" < <(tail -n +"$1" "$RESULTS"); }
 output_lacks() { ! output_has "$@"; }
 

@@ -72,11 +72,15 @@ export function markDelivered(db, endpoint) {
   db.prepare('UPDATE push_subscriptions SET used_at = ? WHERE endpoint = ?').run(now(), endpoint);
 }
 
-// Every subscription to send to now, as web-push wants them. Ones made for another key go
-// first (they could never be delivered); a locked account's are skipped (setLocked removes
-// them, this is the second guard).
-export function subscriptionsToSend(db, vapidKey, { teamOnly = false } = {}) {
+// Subscriptions made for another key can never be delivered: the sender drops them before it
+// reads the list (push/send.js, callStarted).
+export function dropStaleKeySubscriptions(db, vapidKey) {
   db.prepare('DELETE FROM push_subscriptions WHERE vapid_key != ?').run(vapidKey);
+}
+
+// Every subscription to send to now, as web-push wants them; a locked account's are skipped
+// (setLocked removes them, this is the second guard).
+export function subscriptionsToSend(db, { teamOnly = false } = {}) {
   // A team-only call (calls/team.js) is announced to organisers and admins alone.
   const roles = teamOnly ? ROLES.filter((role) => roleAtLeast(role, 'organiser')) : ROLES;
   return db

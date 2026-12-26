@@ -16,7 +16,7 @@ const ITEM_COLUMNS = `id, pack_id AS packId, name, alt, credit, file, mime, widt
 
 const toPack = (row) => row && { ...row, active: row.active === 1 };
 // What the client gets: the file only as a URL on this site.
-const toItem = (row) => {
+export const publicItem = (row) => {
   if (!row) return row;
   const { file, ...item } = row;
   return { ...item, active: item.active === 1, url: mediaUrl(file) };
@@ -42,7 +42,7 @@ export function listLibrary(db, { activeOnly = false } = {}) {
     `SELECT ${ITEM_COLUMNS} FROM media_items WHERE pack_id = ? ${activeOnly ? 'AND active = 1' : ''}
      ORDER BY position, id`
   );
-  return packs.map((pack) => ({ ...pack, items: items.all(pack.id).map(toItem) }));
+  return packs.map((pack) => ({ ...pack, items: items.all(pack.id).map(publicItem) }));
 }
 
 export function createPack(db, { name, kind }) {
@@ -73,8 +73,6 @@ export function reorderPacks(db, ids) {
 export function findItem(db, id) {
   return db.prepare(`SELECT ${ITEM_COLUMNS} FROM media_items WHERE id = ?`).get(id);
 }
-
-export const publicItem = toItem;
 
 // image: the checked image ({ mime, width, height }); file: its generated name on disk.
 export function addItem(db, packId, { name, alt, credit }, image, file, bytes) {

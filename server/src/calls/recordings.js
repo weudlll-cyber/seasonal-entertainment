@@ -102,6 +102,18 @@ export function dropStartingRecording(db, recording, { notice }) {
 export const recordingFailedAt = (db, callId) =>
   db.prepare('SELECT recording_failed_at AS at FROM calls WHERE id = ?').get(callId)?.at ?? null;
 
+// What a call's clients read of its recording: whether one runs (also while it starts), how far
+// it is, and when the last start failed. The room's metadata (roomState.js) and the call's
+// answer (routes.js) both take it from here.
+export function recordingView(db, callId) {
+  const running = activeRecording(db, callId);
+  return {
+    recording: Boolean(running),
+    recordingState: running ? stateOf(running) : null,
+    recordingFailedAt: recordingFailedAt(db, callId),
+  };
+}
+
 // true when this stopped it (a second stop at the same time does nothing).
 export function markRecordingStopped(db, id) {
   return (

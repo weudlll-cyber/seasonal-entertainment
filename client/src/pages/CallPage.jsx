@@ -35,7 +35,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { api, ApiError } from '../api/http.js';
-import CallChat, { useChatCollapsed } from '../calls/CallChat.jsx';
+import CallChat from '../calls/CallChat.jsx';
+import { useChatCollapsed } from '../calls/useChatCollapsed.js';
 import CallPolls from '../calls/CallPolls.jsx';
 import CallRecordings from '../calls/CallRecordings.jsx';
 import { useCallIntent } from '../calls/callIntent.js';

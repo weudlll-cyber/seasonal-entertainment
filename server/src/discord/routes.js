@@ -47,7 +47,7 @@ import { beginSecondFactor } from '../twofa/routes.js';
 import { isTwoFactorEnabled } from '../twofa/store.js';
 import { CALLBACK_PATH } from './config.js';
 import { claimSignup, dropGrant, dropSignup, signupExpired } from './droppedGrants.js';
-import { storeRead } from './refresh.js';
+import { readMember, storeRead } from './refresh.js';
 import { DiscordTakenError, deleteLink, findLink, findLinkByDiscordId, saveRead } from './store.js';
 import { openToken, sealToken } from './tokenBox.js';
 import { suggestUsername } from './username.js';
@@ -146,9 +146,7 @@ export function discordRoutes(db, appConfig, discord) {
   // Back to `page` with ?discord=<reason>; counted as a failure unless `counted` is false.
   function back(res, page, reason, { counted = true } = {}) {
     if (counted) res.locals.discordFailed = true;
-    const url = new URL(page, 'http://x');
-    url.searchParams.set('discord', reason);
-    res.redirect(`${url.pathname}${url.search}`);
+    res.redirect(`${page}?discord=${encodeURIComponent(reason)}`);
   }
 
   async function logIn(req, res, flow, discordUser, tokens) {
@@ -180,12 +178,11 @@ export function discordRoutes(db, appConfig, discord) {
     // revoked: that would end the grant just given too.
     const earlier = req.session.discordSignup;
     if (earlier && earlier.discordId !== discordUser.id) await dropSignup(db, discord, earlier);
-    let member;
-    try {
-      member = { status: 'member', roleIds: await discord.api.memberRoles(tokens.accessToken) };
-    } catch (err) {
-      member = { status: err.kind === 'not_member' ? 'not_member' : 'member', roleIds: [] };
-    }
+    // A sign-up during a Discord outage goes on as a member without roles.
+    const member = await readMember(discord.api, tokens.accessToken).catch(() => ({
+      status: 'member',
+      roleIds: [],
+    }));
     req.session.discordSignup = {
       discordId: discordUser.id,
       discordName: discordUser.username,

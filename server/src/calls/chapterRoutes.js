@@ -12,7 +12,7 @@ import express from 'express';
 import { chapterError, parseDuration } from '@seasonal-entertainment/shared/chapterRules.js';
 import { sendError } from '../http/errors.js';
 import { addChapter, deleteChapter, findChapter, updateChapter } from './chapters.js';
-import { recordingSteps } from './recordingRoutes.js';
+import { recordingSteps } from './middleware.js';
 import { recordingLength } from './recordings.js';
 
 export function chapterRoutes(db, config, service) {

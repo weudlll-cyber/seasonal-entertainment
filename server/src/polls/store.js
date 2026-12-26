@@ -299,6 +299,7 @@ export function shownPoll(db, poll, viewer, at = Date.now()) {
   const voted = viewer.userId !== null && hasVoted(db, poll.id, viewer.userId);
   const seesResults = viewer.team || !open || (poll.results === 'after_vote' && voted);
   const { stepRule, ...rest } = poll;
+  const mayVote = mayVoteIn(poll, viewer);
   return {
     ...rest,
     // The rule ("after_vote" / "after_end"); `results` below are the results themselves.
@@ -308,8 +309,8 @@ export function shownPoll(db, poll, viewer, at = Date.now()) {
     open,
     votes: voteCount(db, poll.id),
     voted,
-    mayVote: mayVoteIn(poll, viewer),
-    canVote: mayVoteIn(poll, viewer) && open && (!voted || mayChange(poll, at)),
+    mayVote,
+    canVote: mayVote && open && (!voted || mayChange(poll, at)),
     myVote: voted && !poll.anonymous ? ownBallot(db, poll, viewer.userId) : null,
     results: seesResults ? resultsOf(db, poll, viewer) : null,
   };

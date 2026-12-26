@@ -7,8 +7,8 @@
 //              site's library, a link preview card made while writing: useDirectLinkPreview,
 //              unless the member switched it off; a file, encrypted in this browser before it
 //              is uploaded: directFile.js, while the "Files in direct messages" setting is on),
-//              a notice wherever
-//              the partner's security key changed (older pages too), older messages on reaching
+//              a notice wherever the partner's security key changed (older pages too), older
+//              messages on reaching
 //              the top (or with "Load older messages"), and the composer. A message made for an
 //              earlier key cannot be read and says so. The partner's messages can be reported
 //              (ReportDirectDialog: shared only with consent). The header's "…" opens "Verify
@@ -27,7 +27,7 @@ import MenuButton from './MenuButton.jsx';
 import ReportDirectDialog from './ReportDirectDialog.jsx';
 import SafetyNumberDialog from './SafetyNumberDialog.jsx';
 import { showDirect } from './directView.js';
-import { uploadDirectFile } from './directFile.js';
+import { messageFile, uploadDirectFile } from './directFile.js';
 import { voiceFile } from './voiceUpload.js';
 import { itemsById, useMediaLibrary } from './mediaLibrary.js';
 import PreviewCard from './PreviewCard.jsx';
@@ -81,19 +81,16 @@ export default function DirectConversation({ partner, me, keyId, privateKey, voi
   const card = linkPreview.card;
   // This conversation's uploads by id: the composer hands back only the id when sending.
   const uploads = useRef(new Map());
-  async function uploadFile(file) {
-    const done = await uploadDirectFile(partner.id, file);
+  const remember = (done) => {
     uploads.current.set(done.id, done);
     return done;
-  }
+  };
+  const uploadFile = async (file) => remember(await uploadDirectFile(partner.id, file));
 
   // A recording goes the same encrypted way as a file, saying that it is a voice message (its
   // length travels inside the message, never in the clear).
-  async function uploadVoice(blob, seconds) {
-    const done = await uploadDirectFile(partner.id, voiceFile(blob), seconds);
-    uploads.current.set(done.id, done);
-    return done;
-  }
+  const uploadVoice = async (blob, seconds) =>
+    remember(await uploadDirectFile(partner.id, voiceFile(blob), seconds));
 
   async function sendReport(body) {
     const sent = await conversation.report(body);
@@ -243,14 +240,7 @@ export default function DirectConversation({ partner, me, keyId, privateKey, voi
               ...(attachment?.itemId && { mediaItemId: attachment.itemId }),
               // The file's key, name and type travel only inside the encrypted message.
               ...(attachment?.uploadId && {
-                file: (({ id, key, name, type, bytes, seconds }) => ({
-                  id,
-                  key,
-                  name,
-                  type,
-                  bytes,
-                  ...(seconds && { seconds }),
-                }))(uploads.current.get(attachment.uploadId)),
+                file: messageFile(uploads.current.get(attachment.uploadId)),
               }),
               // The card travels inside the encrypted message, as the writer saw it.
               ...(card && { preview: card }),

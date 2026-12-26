@@ -49,7 +49,7 @@ export function gapsIn(points, maxGap) {
   return breaks;
 }
 
-// The index of the point whose x lies closest to `x` (points sorted by x).
+// The index of the point whose x lies closest to `x` (the first one on a tie).
 export function nearestIndex(points, x) {
   let best = 0;
   points.forEach(([px], i) => {

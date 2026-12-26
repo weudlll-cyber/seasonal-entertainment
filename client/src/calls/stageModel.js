@@ -7,7 +7,8 @@
 //              hidden listeners last), finding a listener, which speaker is shown large (the
 //              server's spotlight, docs/CALLS.md "Spotlight"; without one, a screen share — so a
 //              share shows even when the spotlight update failed, SE-CALLS-2), and the notices
-//              around screen sharing with sound (Chromium browsers can send it, others cannot).
+//              around screen sharing with sound (Chromium browsers can send it, others cannot),
+//              and the room metadata (spotlight and recording state) read in one parse.
 // ============================================================
 
 // The name the server gives a member who hides their online status (calls/people.js).
@@ -78,37 +79,26 @@ export function findListeners(listeners, query) {
   return listeners.filter((p) => !isHidden(p) && p.name.toLowerCase().includes(wanted));
 }
 
-// The room metadata the server sets: { spotlight: { identity, by } | null }. Anything else
-// (empty, broken) means nobody is highlighted.
-export function spotlightOf(metadata) {
-  try {
-    const spotlight = JSON.parse(metadata || '{}').spotlight;
-    return spotlight && typeof spotlight === 'object' ? spotlight : null;
-  } catch {
-    return null;
-  }
-}
-
-// Whether the server says a recording runs ({ recording: true } in the same metadata).
-export function recordingOf(metadata) {
-  try {
-    return JSON.parse(metadata || '{}').recording === true;
-  } catch {
-    return false;
-  }
-}
-
-// How far the recording is ({ recordingState, recordingFailedAt } in the same metadata): state
-// 'starting' or 'waiting' (the egress does not record yet; waiting: started with the call, for
-// the first speaker), 'active' or null; failedAt: when the last start
-// failed, or null. A server from before the two states says only recording: true, read as active.
-export function recordingStateOf(metadata) {
+// The room metadata the server sets, read once (anything else, empty or broken, means nobody
+// is highlighted and no recording):
+// - spotlight: { identity, by } or null.
+// - recording: whether the server says a recording runs ({ recording: true }).
+// - recordingState: how far it is, 'starting' or 'waiting' (the egress does not record yet;
+//   waiting: started with the call, for the first speaker), 'active', or null. A server from
+//   before the two states says only recording: true, read as active.
+// - recordingFailedAt: when the last start failed, or null.
+export function roomStateOf(metadata) {
   try {
     const parsed = JSON.parse(metadata || '{}');
-    const state = parsed.recording === true ? (parsed.recordingState ?? 'active') : null;
-    return { state, failedAt: parsed.recordingFailedAt ?? null };
+    const recording = parsed.recording === true;
+    return {
+      spotlight: parsed.spotlight && typeof parsed.spotlight === 'object' ? parsed.spotlight : null,
+      recording,
+      recordingState: recording ? (parsed.recordingState ?? 'active') : null,
+      recordingFailedAt: parsed.recordingFailedAt ?? null,
+    };
   } catch {
-    return { state: null, failedAt: null };
+    return { spotlight: null, recording: false, recordingState: null, recordingFailedAt: null };
   }
 }
 

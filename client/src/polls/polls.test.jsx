@@ -8,8 +8,9 @@
 //              anonymous and checks the answer first; results with counts and names; organisers
 //              and admins read the written answers, create polls (a warning when free text is
 //              on, steps to choose) and end one early; "Show older" loads the archive's next
-//              page, which a reload keeps; the list reloads on the live "polls" event; who may vote ("Voting from …", team polls), the home box's dropdown
-//              vote and the sidebar's dot with its spoken count.
+//              page, which a reload keeps; the list reloads on the live "polls" event; who may
+//              vote ("Voting from …", team polls), the home box's dropdown vote and the
+//              sidebar's dot with its spoken count.
 // ============================================================
 
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';

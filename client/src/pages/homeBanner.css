@@ -100,8 +100,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--hit-target);
+  height: var(--hit-target);
   border: 3px solid var(--mark);
   border-radius: 50%;
   background: var(--color-card-strong);

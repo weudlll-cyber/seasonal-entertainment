@@ -37,6 +37,8 @@ const IDLE = Object.freeze({
 });
 
 const TICK_MS = 250;
+// After this many failed deliveries the stored upload is dropped and made again (it may expire).
+const DELIVERIES_BEFORE_REUPLOAD = 2;
 const MESSAGES = {
   NotAllowedError:
     'The microphone is blocked. Allow it for this site in the browser, then try again.',
@@ -215,7 +217,7 @@ class VoiceDraft {
       this.#uploaded ??= await upload(blob, seconds);
       if (!(await deliver(this.#uploaded))) {
         this.#deliveryFailures += 1;
-        if (this.#deliveryFailures >= 2) this.#uploaded = null;
+        if (this.#deliveryFailures >= DELIVERIES_BEFORE_REUPLOAD) this.#uploaded = null;
         throw new Error('The message could not be sent.');
       }
     } catch (err) {

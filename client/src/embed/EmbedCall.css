@@ -35,8 +35,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--hit-target);
+  height: var(--hit-target);
   padding: 0;
   border: 1px solid var(--color-border-strong);
   border-radius: 50%;
@@ -168,7 +168,7 @@
   display: inline-flex;
   gap: 0.375rem;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--hit-target);
 }
 
 /* The collapsed column (desktop) and the phone's strip. */

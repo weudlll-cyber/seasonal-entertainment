@@ -23,7 +23,7 @@
 }
 
 .se-chat.se-chat--low .chat-voice__button {
-  width: 44px;
+  width: var(--hit-target);
   height: max(100%, 24px);
   border-radius: 12px;
 }

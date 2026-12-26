@@ -10,9 +10,9 @@
 // ============================================================
 
 import { request } from '@playwright/test';
+import './env.mjs';
+import { ADMIN_STATE } from '../../client/e2e/adminState.js';
 import { ORIGIN } from './settings.mjs';
-
-const { ADMIN_STATE } = await import('../../client/e2e/adminState.js');
 
 // members: MEMBERS; the viewer (first) joins only in the pictures themselves.
 export async function joinCall(browser, callId, signIn, members) {

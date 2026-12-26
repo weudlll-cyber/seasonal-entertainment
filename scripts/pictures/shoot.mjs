@@ -20,6 +20,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
+import './env.mjs';
+import { MEMBER_PASSWORD } from '../../client/e2e/members.js';
 import { findCandidates } from './candidates.mjs';
 import * as chat from './chatViews.mjs';
 import { embedViews, frameIn } from './embedViews.mjs';
@@ -30,8 +32,6 @@ import { seed } from './seed.mjs';
 import { DATA, MEMBERS, ORIGIN, OUTPUT, VIEWER, WINDOWS } from './settings.mjs';
 
 /* global document */
-
-const { MEMBER_PASSWORD } = await import('../../client/e2e/members.js');
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const branch = git('rev-parse', '--abbrev-ref', 'HEAD');

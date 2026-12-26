@@ -12,7 +12,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { FakeSocket } from '../test/fakeSocket.js';
 import ConnectionLimitNotice from './ConnectionLimitNotice.jsx';
-import { joinRoom, TOO_MANY_CONNECTIONS } from './connection.js';
+import { TOO_MANY_CONNECTIONS } from '@seasonal-entertainment/shared/chatRules.js';
+import { joinRoom } from './connection.js';
 
 const TEXT = 'You have the chat open in too many windows (at most 5). Close one and try again.';
 let leave;

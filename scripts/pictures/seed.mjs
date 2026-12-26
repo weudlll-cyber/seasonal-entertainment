@@ -12,14 +12,12 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { request } from '@playwright/test';
+import './env.mjs';
+import globalSetup from '../../client/e2e/globalSetup.js';
+import { ADMIN_STATE } from '../../client/e2e/adminState.js';
+import { MEMBER_PASSWORD, addMember } from '../../client/e2e/members.js';
+import { authKeyFor } from '../../client/e2e/accountKeys.js';
 import { BOT_DIR, MEMBERS, ORIGIN, VIEWER, demoEnv } from './settings.mjs';
-
-// Before the e2e helpers load: they read SE_E2E_DIR when imported.
-Object.assign(process.env, demoEnv());
-const { default: globalSetup } = await import('../../client/e2e/globalSetup.js');
-const { ADMIN_STATE } = await import('../../client/e2e/adminState.js');
-const { MEMBER_PASSWORD, addMember } = await import('../../client/e2e/members.js');
-const { authKeyFor } = await import('../../client/e2e/accountKeys.js');
 
 const HOUR = 60 * 60_000;
 const headers = { Origin: ORIGIN };

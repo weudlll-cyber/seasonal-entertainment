@@ -64,7 +64,6 @@ export function embedHeaders() {
   return { 'X-Embed-Origin': site, ...(guest && { 'X-Embed-Guest': guest }) };
 }
 
-// Returns the function that stops listening.
 /** @returns {() => void} the unsubscribe, usable as an effect cleanup */
 export function onEmbedTokenDropped(listener) {
   listeners.add(listener);

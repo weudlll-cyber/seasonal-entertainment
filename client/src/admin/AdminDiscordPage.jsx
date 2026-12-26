@@ -10,10 +10,12 @@
 //              right-click the role and "Copy Role ID"). Steps never grant rights on the site.
 // ============================================================
 
+import { STEP_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
 import { LADDER_NAMES } from '@seasonal-entertainment/shared/discordLadders.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { FormMessage } from '../components/FormField.jsx';
+import { swapped } from './reorder.js';
 import StepRow from './StepRow.jsx';
 import { useRunAndReload } from './useRunAndReload.js';
 
@@ -29,9 +31,8 @@ export default function AdminDiscordPage() {
 
   // by: 1 one step higher, -1 one lower (the server keeps the order lowest first).
   function move(step, by) {
-    const ids = data.steps.filter((s) => s.ladder === step.ladder).map((s) => s.id);
-    const at = ids.indexOf(step.id);
-    [ids[at], ids[at + by]] = [ids[at + by], ids[at]];
+    const same = data.steps.filter((s) => s.ladder === step.ladder).map((s) => s.id);
+    const ids = swapped(same, same.indexOf(step.id), by);
     run(() =>
       api(`/admin/discord/ladders/${step.ladder}/order`, { method: 'POST', body: { ids } })
     );
@@ -82,7 +83,7 @@ export default function AdminDiscordPage() {
                 name="name"
                 aria-label={`New ${LADDER_NAMES[ladder]} step`}
                 placeholder="New step name"
-                maxLength={40}
+                maxLength={STEP_NAME_MAX}
                 required
               />
               <button className="button button--secondary" type="submit">

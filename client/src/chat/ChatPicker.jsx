@@ -4,8 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: The picker next to the chat message field: tabs Emoji | Stickers | GIFs. Emojis
 //              go into the text at the cursor; a sticker or GIF becomes the message's one
-//              attachment (sent with the text). Stickers and
-//              GIFs are for members only (decided 2026-10-17): guests see only Emoji and a hint.
+//              attachment (sent with the text). Stickers and GIFs are for members only (decided
+//              2026-10-17): guests see only Emoji and a hint.
 //              The library (active packs in order, mediaLibrary.js, shared with the direct
 //              messages) loads the first time a media tab opens.
 // ============================================================

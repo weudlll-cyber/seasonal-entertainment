@@ -3,9 +3,7 @@
 // Path:        client/src/chat/MessageMenu.jsx
 // Project:     Seasonal Entertainment
 // Description: A message's "…" button (visible on hover and focus, always on touch screens)
-//              with its actions in a keyboard-operable menu (MenuButton) — the same actions,
-//              permissions and server routes as the former row of links under each message:
-//              Report for everyone; for moderators Hide and Ban (both ask first), Mute 10 min /
+//              with its actions in a keyboard-operable menu (MenuButton): Report for everyone; for moderators Hide and Ban (both ask first), Mute 10 min /
 //              1 h / 24 h, Remove file, Remove preview, Pin or Unpin (the room's pin bar,
 //              PinBar.jsx). Also a direct message's Report.
 // ============================================================
@@ -15,7 +13,7 @@ import MenuButton from './MenuButton.jsx';
 const MUTES = [10, 60, 1440];
 const muteLabel = (minutes) => `Mute ${minutes < 60 ? `${minutes} min` : `${minutes / 60} h`}`;
 
-// The actions a viewer has on a room message, as before: onAction(action, message, minutes).
+// The actions a viewer has on a room message: onAction(action, message, minutes).
 export function roomMessageActions(message, moderator, onAction) {
   const act = (action, minutes) => () => onAction(action, message, minutes);
   const items = [{ label: 'Report', run: act('report') }];
