@@ -25,7 +25,6 @@ describe('section page header', () => {
     async (path, title, file) => {
       mockApi({
         ...GUEST,
-        'GET /games': { body: { ok: true, games: [] } },
         'GET /chat/rooms': { body: { ok: true, rooms: [] } },
       });
       renderApp(path);

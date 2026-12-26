@@ -104,7 +104,6 @@ async function drawerFor(session, { unlocked = false, unread = 0 } = {}) {
       state.unread = 0;
       return { body: { ok: true } };
     },
-    'GET /games': { body: { ok: true, games: [] } },
   });
   renderApp('/games');
   fireEvent.click(screen.getByRole('button', { name: /^Chat(:|$)/ }));

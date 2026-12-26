@@ -33,7 +33,6 @@ beforeEach(() => {
         messagesAnswer([msg(i + 1, r.slug)]),
       ])
     ),
-    'GET /games': { body: { ok: true, games: [] } },
     'GET /info': { body: { ok: true, pages: [] } },
   });
 });
@@ -158,7 +157,6 @@ describe('remembered per browser', () => {
       'GET /chat/rooms': {
         body: { ok: true, rooms: [], me: { guestName: null, moderator: false } },
       },
-      'GET /games': { body: { ok: true, games: [] } },
     });
     renderApp('/games');
     fireEvent.click(launcher());

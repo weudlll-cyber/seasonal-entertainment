@@ -141,7 +141,7 @@ const MEMBER_SHOWN = /^anna\s?Member\s?, your account$/;
 describe('coming back to the tab or window', () => {
   // A page that loads only public data: it never gets a 401 by itself.
   async function gamesPage() {
-    const answers = { ...signedIn(anna), 'GET /games': { body: { ok: true, games: [] } } };
+    const answers = signedIn(anna);
     const calls = mockApi(answers);
     renderApp('/games');
     await screen.findByRole('link', { name: MEMBER_SHOWN });

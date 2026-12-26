@@ -13,8 +13,6 @@ import { describe, expect, it } from 'vitest';
 import { GUEST, PRELOGIN, mockApi, signedIn, withSettings } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
-const DATA = { 'GET /games': { body: { ok: true, games: [] } } };
-
 describe('registration', () => {
   it('closed: the page says so and offers the login', async () => {
     mockApi(withSettings(GUEST, { 'accounts.registrationOpen': false }));
@@ -36,7 +34,7 @@ describe('2FA for every member', () => {
   const mia = { id: 4, username: 'mia', role: 'member' };
 
   it('a member who must set it up sees the banner', async () => {
-    mockApi({ ...signedIn({ ...mia, twoFactorRequired: true }), ...DATA });
+    mockApi(signedIn({ ...mia, twoFactorRequired: true }));
     await renderApp('/games');
     expect(
       await screen.findByText(/This site requires two-factor authentication for every member/)
@@ -48,7 +46,6 @@ describe('2FA for every member', () => {
     mockApi({
       ...GUEST,
       ...PRELOGIN,
-      ...DATA,
       'POST /auth/login': { body: { ok: true, user } },
     });
     await renderApp('/login?next=/games');

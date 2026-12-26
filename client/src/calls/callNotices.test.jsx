@@ -22,7 +22,6 @@ const ahead = (minutes) => new Date(Date.now() + minutes * 60_000 - 5_000).toISO
 const CALL = { id: 3, title: 'Town hall', scheduledFor: ahead(10) };
 const reminder = (kind) => ({ type: 'callReminder', kind, call: CALL });
 const DATA = {
-  'GET /games': { body: { ok: true, games: [] } },
   'GET /calls/summary': { body: { ok: true, configured: true, live: false } },
 };
 

@@ -7,7 +7,8 @@
 //              body returning one (or a promise of one, to hold an answer back); { bytes }
 //              answers binary data (a Uint8Array, read with arrayBuffer()); { headers } are the
 //              answer's response headers (read with headers.get). Returns the
-//              list of calls made ({ key, body, headers }). Unknown calls fail the test.
+//              list of calls made ({ key, body, headers }). Unknown calls fail the test, except
+//              GET /games, which answers no games unless the test says otherwise.
 //              signedIn(user) answers the session and the member's own profile (the account
 //              page's Profile section). PRELOGIN answers the login key split's pre-login step
 //              with a fixed salt; NO_KEY
@@ -18,6 +19,10 @@
 
 import { vi } from 'vitest';
 
+// Answers every page asks for and few tests care about: used when a test gives no answer of its
+// own (the app shell lists the games: none).
+const HARMLESS = { 'GET /games': { body: { ok: true, games: [] } } };
+
 export function mockApi(answers) {
   const calls = [];
   vi.stubGlobal(
@@ -27,7 +32,7 @@ export function mockApi(answers) {
       // JSON bodies are parsed; a file (upload) is passed through as it is.
       const sent = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
       calls.push({ key, body: sent, headers: init.headers ?? {} });
-      const answer = answers[key];
+      const answer = answers[key] ?? HARMLESS[key];
       if (!answer) throw new Error(`unexpected API call ${key}`);
       const {
         status = 200,

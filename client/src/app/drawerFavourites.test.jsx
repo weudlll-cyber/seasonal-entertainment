@@ -23,7 +23,6 @@ function api(session) {
       ROOMS.map((r) => [`GET /chat/rooms/${r.slug}/messages`, messagesAnswer()])
     ),
     'GET /chat/favourites': { body: { ok: true, rooms: ['help'], users: [] } },
-    'GET /games': { body: { ok: true, games: [] } },
   });
 }
 

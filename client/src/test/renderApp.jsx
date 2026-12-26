@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: Test helper: renders the whole app at a path (inside a MemoryRouter). With
 //              `{ where: true }` it also renders the router's location (path, query and
-//              anchor) as an <output>, which `where()` reads.
+//              anchor) as an <output>, which `where()` reads; `beside` is more to render in the
+//              same router (a link to follow, say).
 // ============================================================
 
 import { render, screen } from '@testing-library/react';
@@ -19,11 +20,12 @@ function Where() {
 // Where the router is now, as a browser's address bar would show it (needs `{ where: true }`).
 export const where = () => screen.getByTestId('where').textContent;
 
-export function renderApp(path, { where: showWhere = false } = {}) {
+export function renderApp(path, { where: showWhere = false, beside = null } = {}) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <App />
       {showWhere && <Where />}
+      {beside}
     </MemoryRouter>
   );
 }

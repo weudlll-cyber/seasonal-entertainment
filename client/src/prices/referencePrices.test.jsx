@@ -107,7 +107,6 @@ it('without the key: ETH and POL are not connected; with no seasons either, no c
 it('the home price card stays the four seasons only', async () => {
   const calls = mockApi({
     ...GUEST,
-    'GET /games': { body: { ok: true, games: [] } },
     'GET /prices': { body: SEASONS },
   });
   renderApp('/');

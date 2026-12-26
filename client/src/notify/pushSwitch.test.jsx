@@ -237,7 +237,6 @@ it('a turn-on that a closed page left unfinished is finished on the next page lo
   localStorage.setItem(PENDING_KEY, JSON.stringify({ userId: 1, at: Date.now() }));
   const calls = mockApi({
     ...signedIn({ username: 'mia', role: 'member' }),
-    'GET /games': { body: { ok: true, games: [] } },
     'GET /push': { body: { ok: true, publicKey: KEY } },
     'POST /push/subscriptions': SAVED,
   });

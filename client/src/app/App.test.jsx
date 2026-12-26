@@ -15,9 +15,7 @@ import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 import { staffNavFor } from './navigation.js';
 
-const NO_DATA = {
-  'GET /games': { body: { ok: true, games: [] } },
-};
+const NO_DATA = {};
 
 function renderAt(path, session = GUEST) {
   mockApi({ ...session, ...NO_DATA });

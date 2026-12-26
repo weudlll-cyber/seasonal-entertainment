@@ -45,7 +45,6 @@ const PRICES = {
 };
 const HOME = {
   ...GUEST,
-  'GET /games': { body: { ok: true, games: [] } },
 };
 
 describe('home tiles', () => {
