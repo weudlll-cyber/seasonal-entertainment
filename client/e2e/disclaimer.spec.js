@@ -8,10 +8,11 @@
 // ============================================================
 
 import { expect, test } from '@playwright/test';
+import { DESKTOP_VIEWPORT } from './layoutShared.js';
 
 const ROUTES = ['/', '/games', '/events', '/chat', '/calls', '/info', '/info/prices'];
 
-test.use({ viewport: { width: 1280, height: 720 } });
+test.use({ viewport: DESKTOP_VIEWPORT });
 
 test('every main route links "Not financial advice" to the published Disclaimer', async ({
   page,

@@ -10,8 +10,8 @@
 //              The call's chat uses the chat module's compact composer (one row).
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
-import { ADMIN_STATE } from './adminState.js';
+import { expect, test } from '@playwright/test';
+import { ADMIN_STATE, adminApi } from './adminState.js';
 import { openCall } from './callPage.js';
 import { expectOneRowComposer } from './composer.js';
 import { fakeMedia, needsFakeScreen } from './fakeMedia.js';
@@ -24,11 +24,7 @@ test('a screen share shows large even when the spotlight update fails', async ({
   baseURL,
 }) => {
   test.setTimeout(180_000);
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const api = await adminApi(baseURL);
   const call = (await (await api.post('/api/calls', { data: { title: 'Share test' } })).json())
     .call;
   expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);

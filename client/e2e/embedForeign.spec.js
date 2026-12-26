@@ -17,23 +17,22 @@ import { expect, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
 import { frameOf, refused } from './frames.js';
 import { MEMBER_PASSWORD, memberPage } from './members.js';
-import { DEV_PROXY_URL, SERVER_PORT } from './ports.js';
+import { DEV_PROXY_URL, SERVER_URL } from './ports.js';
 
-const SERVER = `http://127.0.0.1:${SERVER_PORT}`;
 const GAME = DEV_PROXY_URL; // another origin than the site: the "game site"
-const EMBED = `${SERVER}/embed/chat?room=general`;
+const EMBED = `${SERVER_URL}/embed/chat?room=general`;
 
 test('a member chats privately in the chat embedded on an approved site', async ({ browser }) => {
   const canary = `from-the-game-${randomBytes(6).toString('hex')}`;
   // Both members have their key pairs (first login); the fan's own browser is closed again.
   const pal = await memberPage(browser, 'embedpal');
   await (await memberPage(browser, 'embedfan')).page.context().close();
-  const admin = await browser.newContext({ storageState: ADMIN_STATE, baseURL: SERVER });
+  const admin = await browser.newContext({ storageState: ADMIN_STATE, baseURL: SERVER_URL });
   const site = (method) =>
     admin.request.fetch('/api/admin/embed-origins', {
       method,
       data: { origin: GAME },
-      headers: { Origin: SERVER },
+      headers: { Origin: SERVER_URL },
     });
 
   const hostContext = await browser.newContext();
@@ -57,7 +56,7 @@ test('a member chats privately in the chat embedded on an approved site', async 
   const opening = host.waitForEvent('popup');
   await chat.getByRole('button', { name: 'Log in', exact: true }).click();
   const popup = await opening;
-  await expect(popup).toHaveURL(`${SERVER}/embed-login?origin=${encodeURIComponent(GAME)}`);
+  await expect(popup).toHaveURL(`${SERVER_URL}/embed-login?origin=${encodeURIComponent(GAME)}`);
   await expect(popup.getByText(GAME)).toBeVisible();
   await popup.getByRole('link', { name: 'Log in' }).click();
   const login = popup.getByRole('main');
@@ -106,7 +105,7 @@ test('a member chats privately in the chat embedded on an approved site', async 
   const heard = await host.evaluate(() => window.fromChat);
   expect(heard.length).toBeGreaterThan(0);
   expect(
-    heard.every(([origin, data]) => origin === SERVER && data.source === 'seasonal-chat')
+    heard.every(([origin, data]) => origin === SERVER_URL && data.source === 'seasonal-chat')
   ).toBe(true);
   expect(JSON.stringify(heard)).not.toContain(canary);
 

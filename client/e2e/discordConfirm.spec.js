@@ -12,9 +12,9 @@
 //              and a link to General says only "This room isn't available." (RoomPanel).
 // ============================================================
 
-import Database from 'better-sqlite3';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
+import { withDatabase } from './members.js';
 import { DISCORD_SERVER_URL, FAKE_DISCORD_PORT, FAKE_DISCORD_USER } from './ports.js';
 
 const DISCORD_DATABASE = path.join(process.env.SE_E2E_DIR, 'discord.db');
@@ -47,15 +47,16 @@ async function useFakeDiscord(page) {
 
 // As if the Discord login were older than its 10 minutes (server/src/accounts/identityProof.js).
 function endDiscordProof(username) {
-  const db = new Database(DISCORD_DATABASE);
-  try {
-    db.prepare(
-      `UPDATE sessions SET sess = json_set(sess, '$.discordProofAt', 0)
+  withDatabase(
+    (db) =>
+      db
+        .prepare(
+          `UPDATE sessions SET sess = json_set(sess, '$.discordProofAt', 0)
        WHERE json_extract(sess, '$.userId') = (SELECT id FROM users WHERE username = ?)`
-    ).run(username);
-  } finally {
-    db.close();
-  }
+        )
+        .run(username),
+    { file: DISCORD_DATABASE }
+  );
 }
 
 // Logs in with Discord, landing on /chat: signs up the first time, a later login goes straight in.
@@ -73,27 +74,27 @@ async function logInWithDiscord(page) {
 
 // General open only from a step with LOCKED_ROLE (a step of the test's own), or open again.
 function lockGeneral(locked) {
-  const db = new Database(DISCORD_DATABASE);
-  try {
-    if (locked) {
-      db.prepare(
-        `INSERT OR IGNORE INTO discord_steps (ladder, name, position, role_id)
+  withDatabase(
+    (db) => {
+      if (locked) {
+        db.prepare(
+          `INSERT OR IGNORE INTO discord_steps (ladder, name, position, role_id)
          VALUES ('holder', 'Locksmith', 98, ?)`
-      ).run(LOCKED_ROLE);
-      db.prepare(
-        `INSERT OR IGNORE INTO room_step_rules (room_id, step_id)
+        ).run(LOCKED_ROLE);
+        db.prepare(
+          `INSERT OR IGNORE INTO room_step_rules (room_id, step_id)
          SELECT r.id, s.id FROM chat_rooms r, discord_steps s
          WHERE r.slug = 'general' AND s.role_id = ?`
-      ).run(LOCKED_ROLE);
-    } else {
-      db.prepare(
-        'DELETE FROM room_step_rules WHERE step_id IN (SELECT id FROM discord_steps WHERE role_id = ?)'
-      ).run(LOCKED_ROLE);
-      db.prepare('DELETE FROM discord_steps WHERE role_id = ?').run(LOCKED_ROLE);
-    }
-  } finally {
-    db.close();
-  }
+        ).run(LOCKED_ROLE);
+      } else {
+        db.prepare(
+          'DELETE FROM room_step_rules WHERE step_id IN (SELECT id FROM discord_steps WHERE role_id = ?)'
+        ).run(LOCKED_ROLE);
+        db.prepare('DELETE FROM discord_steps WHERE role_id = ?').run(LOCKED_ROLE);
+      }
+    },
+    { file: DISCORD_DATABASE }
+  );
 }
 
 test('"Confirm with Discord" on the Direct tab comes back to the Direct tab', async ({ page }) => {

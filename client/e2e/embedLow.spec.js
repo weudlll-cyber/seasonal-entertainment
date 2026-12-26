@@ -17,7 +17,7 @@
 
 import { expect, request as newRequest, test } from '@playwright/test';
 import axe from 'axe-core';
-import { ADMIN_STATE } from './adminState.js';
+import { adminApi } from './adminState.js';
 import { frameView } from './embeddedCall.js';
 import { frameOf } from './frames.js';
 import { addMember, memberPage } from './members.js';
@@ -153,11 +153,7 @@ test('a voice message in the low chat has a play button of 24 px or more, the la
   browser,
   baseURL,
 }) => {
-  const admin = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const admin = await adminApi(baseURL);
   await admin.post('/api/admin/chat/rooms', {
     data: {
       slug: 'voicestrip',
@@ -245,11 +241,7 @@ test('the low chat and call fit a 100 px docked strip at 16 and 32 px', async ({
   baseURL,
 }) => {
   test.setTimeout(240_000);
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const api = await adminApi(baseURL);
   const call = (await (await api.post('/api/calls', { data: { title: 'Strip night' } })).json())
     .call;
   expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);

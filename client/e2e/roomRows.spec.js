@@ -10,8 +10,8 @@
 //              Announcements) it makes one with a name too long for the column (admin API).
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
-import { ADMIN_STATE } from './adminState.js';
+import { expect, test } from '@playwright/test';
+import { ADMIN_STATE, adminApi } from './adminState.js';
 
 // Signed in as the run's admin: a member, so every row has its star and bell.
 test.use({ storageState: ADMIN_STATE });
@@ -26,11 +26,7 @@ const ROW_MAX = 45;
 
 // One test for both sizes: the room is made once (a second worker would get a conflict).
 test('room rows line up at 1440 x 900 and 1280 x 720', async ({ page, baseURL }) => {
-  const admin = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const admin = await adminApi(baseURL);
   const created = await admin.post('/api/admin/chat/rooms', {
     data: { ...LONG_ROOM, readAccess: 'members', writeAccess: 'members' },
   });

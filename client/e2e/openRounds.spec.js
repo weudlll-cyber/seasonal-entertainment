@@ -14,8 +14,8 @@
 
 import { rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, request as newRequest, test } from '@playwright/test';
-import { ADMIN_STATE } from './adminState.js';
+import { expect, test } from '@playwright/test';
+import { adminApi } from './adminState.js';
 
 const FIXTURE = path.join(process.env.SE_E2E_DIR, 'game-status-fixture.json');
 const NAME = 'Open rounds e2e';
@@ -36,11 +36,7 @@ test('the Featured game box leads with an open sign-up and rotates; the games pa
 }) => {
   test.setTimeout(90_000);
   writeFileSync(FIXTURE, JSON.stringify({ version: 1, rounds: [ROUND] }));
-  const admin = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const admin = await adminApi(baseURL);
   const created = await admin.post('/api/admin/games', {
     data: {
       name: NAME,

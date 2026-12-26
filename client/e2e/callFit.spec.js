@@ -11,8 +11,8 @@
 //              would cut a 16:9 camera visibly.
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
-import { ADMIN_STATE } from './adminState.js';
+import { expect, test } from '@playwright/test';
+import { ADMIN_STATE, adminApi } from './adminState.js';
 import { openCall } from './callPage.js';
 import { memberPage } from './members.js';
 import { fakeMedia, needsFakeMedia } from './fakeMedia.js';
@@ -73,11 +73,7 @@ test('cameras keep their picture; the listener panel scrolls only when it must',
   baseURL,
 }) => {
   test.setTimeout(240_000);
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const api = await adminApi(baseURL);
   const call = (await (await api.post('/api/calls', { data: { title: 'Fit' } })).json()).call;
   expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);
 
