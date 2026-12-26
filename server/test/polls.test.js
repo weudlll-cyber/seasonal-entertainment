@@ -18,11 +18,7 @@
 //              helpers/polls.js.
 // ============================================================
 
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { openDatabase } from '../src/db/database.js';
 import { callApp, liveCall, newCall } from './helpers/calls.js';
 import { auditActions } from './helpers/chat.js';
 import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
@@ -37,6 +33,7 @@ import {
   shown,
   vote,
 } from './helpers/polls.js';
+import { withOldDatabase } from './helpers/oldDatabase.js';
 import { GOLDEN, linkDiscord, mapStep, seedTestSteps, stepId } from './helpers/steps.js';
 import { setSetting } from '../src/settings/store.js';
 import { makeStaff, registerUser } from './helpers/testApp.js';
@@ -394,27 +391,24 @@ it("members' open pages hear of every change at once", async () => {
 });
 
 it('an older polls table (an earlier state of the branch) is brought up to date on start', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'se-polls-'));
-  const file = path.join(dir, 'old.db');
-  try {
-    let db = openDatabase(file);
-    // The first polls table: without voters, call_id and room_id.
-    db.exec(`DROP TABLE poll_step_rules; DROP TABLE poll_ballot_links; DROP TABLE poll_voters;
-      DROP TABLE poll_ballot_options; DROP TABLE poll_ballots; DROP TABLE poll_options;
-      DROP TABLE polls;
-      CREATE TABLE polls (id INTEGER PRIMARY KEY, question TEXT NOT NULL, kind TEXT NOT NULL,
-        multiple INTEGER NOT NULL DEFAULT 0, other_text INTEGER NOT NULL DEFAULT 0,
-        results TEXT NOT NULL, anonymous INTEGER NOT NULL, ends_at TEXT, ended_at TEXT,
-        created_by INTEGER, created_at TEXT NOT NULL);`);
-    db.close();
-    db = openDatabase(file);
-    const columns = db
-      .prepare('PRAGMA table_info(polls)')
-      .all()
-      .map((c) => c.name);
-    expect(columns).toEqual(expect.arrayContaining(['voters', 'call_id', 'room_id']));
-    db.close();
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  withOldDatabase(
+    (db) => {
+      // The first polls table: without voters, call_id and room_id.
+      db.exec(`DROP TABLE poll_step_rules; DROP TABLE poll_ballot_links; DROP TABLE poll_voters;
+        DROP TABLE poll_ballot_options; DROP TABLE poll_ballots; DROP TABLE poll_options;
+        DROP TABLE polls;
+        CREATE TABLE polls (id INTEGER PRIMARY KEY, question TEXT NOT NULL, kind TEXT NOT NULL,
+          multiple INTEGER NOT NULL DEFAULT 0, other_text INTEGER NOT NULL DEFAULT 0,
+          results TEXT NOT NULL, anonymous INTEGER NOT NULL, ends_at TEXT, ended_at TEXT,
+          created_by INTEGER, created_at TEXT NOT NULL);`);
+    },
+    (db) => {
+      const columns = db
+        .prepare('PRAGMA table_info(polls)')
+        .all()
+        .map((c) => c.name);
+      expect(columns).toEqual(expect.arrayContaining(['voters', 'call_id', 'room_id']));
+    },
+    { current: true }
+  );
 });

@@ -119,13 +119,7 @@ describe('voice messages in rooms', () => {
 
   it('the default is 20 minutes, and the largest file and the daily quota still apply', async () => {
     const { mia } = await start({
-      uploads: {
-        maxBytes: 3000,
-        dailyBytes: 5000,
-        thumbWidth: 480,
-        pendingMinutes: 60,
-        nameMax: 100,
-      },
+      uploads: { maxBytes: 3000, dailyBytes: 5000 },
     });
     expect((await voice(mia, WEBM, 1200)).status).toBe(201);
     expect((await voice(mia, WEBM, 1203)).status).toBe(400);

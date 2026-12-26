@@ -9,9 +9,10 @@
 //              recordings of the week); a token without price data has no line, and without the
 //              price bot there is no price part; the last line is the not-financial-advice notice;
 //              "Weekly recap" notifications are off by default and reach only members who turned
-//              them on and may read the room (a rule for Discord steps may close it); admins can post one now (audited), nobody else. Its settings: off posts
-//              nothing; another weekday and hour move it; moving them never posts twice in one
-//              week; the room is a choice of the rooms everyone reads.
+//              them on and may read the room (a rule for Discord steps may close it); admins can
+//              post one now (audited), nobody else. Its settings: off posts nothing; another
+//              weekday and hour move it; moving them never posts twice in one week; the room is a
+//              choice of the rooms everyone reads.
 // ============================================================
 
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -77,7 +78,7 @@ describe('posting', () => {
     expect(weeklyRecapRound(deps(), MONDAY_NINE - 60_000)).toBe(false); // 08:59
     expect(weeklyRecapRound(deps(), MONDAY_NINE)).toBe(true);
     expect(weeklyRecapRound(deps(), MONDAY_NINE + 60_000)).toBe(false);
-    // A restart: new job state, the same database.
+    // A second round with the same database.
     expect(weeklyRecapRound(deps(), MONDAY_NINE + 2 * DAY)).toBe(false);
     expect(recapsIn('announcements')).toHaveLength(1);
     // The next Monday's.
@@ -213,10 +214,6 @@ describe('content', () => {
         )
       ).toBe(true);
     }
-    expect(eventLines).toContain(
-      `- ${formatDateTime(MONDAY_NINE + 2 * DAY, 'UTC', MONDAY_NINE)}: Community call, a call on this site: /calls/${callId}`
-    );
-
     // Written in UTC, labelled (decided 2026-11-11): Wednesday 09:00 in Vienna is 08:00 UTC.
     expect(eventLines).toContain(
       `- Wednesday 28 October, 08:00\u00a0UTC: Community call, a call on this site: /calls/${callId}`

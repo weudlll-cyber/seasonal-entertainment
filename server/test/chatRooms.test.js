@@ -7,14 +7,10 @@
 //              existing database gets the flag without changing who may write today.
 // ============================================================
 
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
-import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it } from 'vitest';
 import { listRooms } from '../src/chat/store.js';
-import { openDatabase } from '../src/db/database.js';
 import { auditActions, chatApp, post } from './helpers/chat.js';
+import { withOldDatabase } from './helpers/oldDatabase.js';
 import { makeStaff, registerUser } from './helpers/testApp.js';
 
 let t;
@@ -58,22 +54,21 @@ describe('room editor', () => {
   });
 
   it('an existing database gets the flag: open rooms stay guest-writable, others not', () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'se-migrate-'));
-    const file = path.join(dir, 'old.db');
-    const old = new Database(file);
-    old.exec(`CREATE TABLE chat_rooms (id INTEGER PRIMARY KEY, slug TEXT NOT NULL UNIQUE,
-      name TEXT NOT NULL, read_access TEXT NOT NULL, write_access TEXT NOT NULL,
-      position INTEGER NOT NULL DEFAULT 0);
-      INSERT INTO chat_rooms (slug, name, read_access, write_access) VALUES
-        ('general', 'General', 'everyone', 'everyone'),
-        ('announcements', 'Announcements', 'everyone', 'organisers');`);
-    old.close();
-    const db = openDatabase(file);
-    expect(listRooms(db).map((r) => [r.slug, r.guestWritable])).toEqual([
-      ['general', true],
-      ['announcements', false],
-    ]);
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
+    withOldDatabase(
+      (old) => {
+        old.exec(`CREATE TABLE chat_rooms (id INTEGER PRIMARY KEY, slug TEXT NOT NULL UNIQUE,
+          name TEXT NOT NULL, read_access TEXT NOT NULL, write_access TEXT NOT NULL,
+          position INTEGER NOT NULL DEFAULT 0);
+          INSERT INTO chat_rooms (slug, name, read_access, write_access) VALUES
+            ('general', 'General', 'everyone', 'everyone'),
+            ('announcements', 'Announcements', 'everyone', 'organisers');`);
+      },
+      (db) => {
+        expect(listRooms(db).map((r) => [r.slug, r.guestWritable])).toEqual([
+          ['general', true],
+          ['announcements', false],
+        ]);
+      }
+    );
   });
 });

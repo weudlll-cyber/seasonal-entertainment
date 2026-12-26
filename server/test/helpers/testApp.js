@@ -6,9 +6,11 @@
 //              fast bcrypt, no background timers and rate limits high enough not to interfere
 //              unless a test lowers them, and no real internet for link previews. client()
 //              returns a cookie-keeping agent that sends the site's Origin, as a browser would.
+//              builtClient: a temporary built-client folder of one index.html; PRODUCTION_ENV: a
+//              valid production environment for readConfig.
 // ============================================================
 
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
@@ -25,6 +27,16 @@ export const TEST_SECRET_KEY = Buffer.from('a-test-key-for-2fa-secrets-32-by').t
 export const TEST_RECOVERY_CODE_KEY = Buffer.from('a-test-key-for-recovery-codes-32').toString(
   'base64'
 );
+// A valid production environment (what readConfig reads); a test changes or removes a key to
+// see a refusal.
+export const PRODUCTION_ENV = {
+  NODE_ENV: 'production',
+  SESSION_SECRET: 'x'.repeat(32),
+  SECRET_ENCRYPTION_KEY: TEST_SECRET_KEY,
+  RECOVERY_CODE_KEY: TEST_RECOVERY_CODE_KEY,
+  TRUST_PROXY: '1',
+  PUBLIC_ORIGIN: 'https://se.example',
+};
 const ROOMY = { windowMs: 60_000, max: 1000 };
 // Tests never reach the real internet: without a pretend one, every lookup fails.
 const OFFLINE = {
@@ -69,6 +81,7 @@ export function makeTestApp(
     chat: { ...base.chat, rate: { member: ROOMY, guest: ROOMY }, ...overrides.chat },
     linkPreviews: { ...base.linkPreviews, ...overrides.linkPreviews },
     bots: { ...base.bots, ...overrides.bots },
+    uploads: { ...base.uploads, ...overrides.uploads },
   };
   const db = openDatabase(config.databasePath);
   const app = createApp({
@@ -91,6 +104,14 @@ export function makeTestApp(
       rmSync(dir, { recursive: true, force: true });
     },
   };
+}
+
+// A new temporary folder holding a built client of one index.html, for clientDist; the caller
+// deletes it.
+export function builtClient(html = '<!doctype html><title>shell</title>') {
+  const dir = mkdtempSync(path.join(tmpdir(), 'se-client-'));
+  writeFileSync(path.join(dir, 'index.html'), html);
+  return dir;
 }
 
 // Registers an account through the real route, as a browser does (accountKeys.js); returns the
