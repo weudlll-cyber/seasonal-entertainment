@@ -8,7 +8,7 @@
 //              and unread counts: readMarkers.js.
 // ============================================================
 
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
 
 const COLUMNS = `id, sender_id AS senderId, recipient_id AS recipientId,
   sender_key_id AS senderKeyId, recipient_key_id AS recipientKeyId, nonce, ciphertext,
@@ -21,7 +21,7 @@ export function addDirect(db, message) {
          (sender_id, recipient_id, sender_key_id, recipient_key_id, nonce, ciphertext, created_at)
        VALUES (@senderId, @recipientId, @senderKeyId, @recipientKeyId, @nonce, @ciphertext, @at)`
     )
-    .run({ ...message, at: now() });
+    .run({ ...message, at: isoNow() });
   return db.prepare(`SELECT ${COLUMNS} FROM direct_messages WHERE id = ?`).get(lastInsertRowid);
 }
 

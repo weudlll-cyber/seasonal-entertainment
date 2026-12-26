@@ -10,6 +10,8 @@
 //              messages are the partner's after the marker. Also which rooms a member muted.
 // ============================================================
 
+import { isoNow } from '../db/isoNow.js';
+
 // Ids of the rooms the member muted (their unread messages stay out of the room total).
 export function mutedRoomIds(db, userId) {
   return new Set(
@@ -24,7 +26,7 @@ export function setRoomMuted(db, userId, roomId, muted) {
   if (muted) {
     db.prepare(
       'INSERT OR IGNORE INTO chat_room_mutes (user_id, room_id, created_at) VALUES (?, ?, ?)'
-    ).run(userId, roomId, new Date().toISOString());
+    ).run(userId, roomId, isoNow());
   } else {
     db.prepare('DELETE FROM chat_room_mutes WHERE user_id = ? AND room_id = ?').run(userId, roomId);
   }

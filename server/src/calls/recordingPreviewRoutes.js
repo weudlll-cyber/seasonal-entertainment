@@ -20,7 +20,7 @@ import express from 'express';
 import { allow } from '../http/access.js';
 import { rawBody } from '../http/bodies.js';
 import { sendError } from '../http/errors.js';
-import { deleteFiles } from '../profiles/routes.js';
+import { deleteFiles } from '../profiles/store.js';
 import { findPreview, removeRecordingPreview, setRecordingPreview } from './recordingPreview.js';
 import { recordingSteps } from './middleware.js';
 import { isTeam } from './team.js';

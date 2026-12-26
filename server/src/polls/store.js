@@ -20,8 +20,7 @@
 // ============================================================
 
 import { passesStepRule } from '../discord/steps.js';
-
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
 
 const COLUMNS = `p.id, p.question, p.kind, p.multiple, p.other_text AS otherText, p.results,
   p.anonymous, p.voters, p.ends_at AS endsAt, p.ended_at AS endedAt, p.created_at AS createdAt,
@@ -82,7 +81,7 @@ export function createPoll(db, input, user) {
           input.voters,
           input.endsAt === null ? null : new Date(input.endsAt).toISOString(),
           user.id,
-          now(),
+          isoNow(),
           input.callId ?? null,
           input.roomId ?? null
         ).lastInsertRowid
@@ -197,7 +196,7 @@ export function castVote(db, poll, userId, ballot) {
 
 export function endPoll(db, id) {
   const ended =
-    db.prepare('UPDATE polls SET ended_at = ? WHERE id = ? AND ended_at IS NULL').run(now(), id)
+    db.prepare('UPDATE polls SET ended_at = ? WHERE id = ? AND ended_at IS NULL').run(isoNow(), id)
       .changes === 1;
   dropEndedLinks(db);
   return ended;
@@ -208,7 +207,7 @@ export function endCallPolls(db, callId) {
   const ended =
     db
       .prepare('UPDATE polls SET ended_at = ? WHERE call_id = ? AND ended_at IS NULL')
-      .run(now(), callId).changes > 0;
+      .run(isoNow(), callId).changes > 0;
   dropEndedLinks(db);
   return ended;
 }

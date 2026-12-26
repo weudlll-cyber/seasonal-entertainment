@@ -12,8 +12,7 @@
 // ============================================================
 
 import { ROLES, roleAtLeast } from '@seasonal-entertainment/shared/accountRules.js';
-
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
 
 // Devices per account (decided 2026-11-13): enough for every real member, and a bound on what
 // one account makes the site send at each call start.
@@ -22,7 +21,7 @@ const MAX_PER_ACCOUNT = 10;
 // sub: the browser's PushSubscription as JSON ({ endpoint, keys: { p256dh, auth } }).
 export function saveSubscription(db, userId, sub, vapidKey) {
   db.transaction(() => {
-    const at = now();
+    const at = isoNow();
     db.prepare(
       `INSERT INTO push_subscriptions
          (user_id, endpoint, p256dh, auth, vapid_key, created_at, used_at)
@@ -65,11 +64,14 @@ export const checkSubscription = (db, userId, endpoint, vapidKey) =>
       `UPDATE push_subscriptions SET used_at = ?
        WHERE user_id = ? AND endpoint = ? AND vapid_key = ?`
     )
-    .run(now(), userId, endpoint, vapidKey).changes === 1;
+    .run(isoNow(), userId, endpoint, vapidKey).changes === 1;
 
 // The push service took a message for it.
 export function markDelivered(db, endpoint) {
-  db.prepare('UPDATE push_subscriptions SET used_at = ? WHERE endpoint = ?').run(now(), endpoint);
+  db.prepare('UPDATE push_subscriptions SET used_at = ? WHERE endpoint = ?').run(
+    isoNow(),
+    endpoint
+  );
 }
 
 // Subscriptions made for another key can never be delivered: the sender drops them before it

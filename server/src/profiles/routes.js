@@ -36,6 +36,7 @@ import { makeLimiter } from '../http/rateLimit.js';
 import { currentKeyId } from '../keys/store.js';
 import { cleanFigure, shownFigure, storedFigure } from './figure.js';
 import {
+  deleteFiles,
   findProfile,
   removePicture,
   setAbout,
@@ -70,9 +71,6 @@ function profileView(db, profile, viewer, urlOf) {
     ...(profile.id === viewer.id && { showGameResults: !profile.hideGameResults }),
   };
 }
-
-// The files a change took away, deleted once it is written (through the chat handle).
-export const deleteFiles = (chat, files) => files.forEach((file) => chat.images.remove(file));
 
 // chat: mountChat()'s handle (chat/mount.js), the only way into the chat area; gameResults:
 // games/memberSummary.js's createGameResults.

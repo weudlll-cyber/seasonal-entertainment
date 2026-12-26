@@ -9,7 +9,7 @@
 //              the player figure's code (read in profiles/figure.js).
 // ============================================================
 
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
 
 // The account and its profile; null for no such account. Locked accounts are found too: the
 // routes decide what that means.
@@ -34,14 +34,14 @@ function ensureRow(db, userId) {
   db.prepare(
     `INSERT INTO member_profiles (user_id, updated_at) VALUES (?, ?)
      ON CONFLICT (user_id) DO NOTHING`
-  ).run(userId, now());
+  ).run(userId, isoNow());
 }
 
 export function setAbout(db, userId, about) {
   ensureRow(db, userId);
   db.prepare('UPDATE member_profiles SET about = ?, updated_at = ? WHERE user_id = ?').run(
     about,
-    now(),
+    isoNow(),
     userId
   );
 }
@@ -51,7 +51,7 @@ export function setGameResultsShown(db, userId, shown) {
   ensureRow(db, userId);
   db.prepare(
     'UPDATE member_profiles SET hide_game_results = ?, updated_at = ? WHERE user_id = ?'
-  ).run(shown ? 0 : 1, now(), userId);
+  ).run(shown ? 0 : 1, isoNow(), userId);
 }
 
 // The player figure (profiles/figure.js): code, already checked by the caller.
@@ -59,7 +59,7 @@ export function setFigure(db, userId, code) {
   ensureRow(db, userId);
   db.prepare('UPDATE member_profiles SET figure = ?, updated_at = ? WHERE user_id = ?').run(
     code,
-    now(),
+    isoNow(),
     userId
   );
 }
@@ -82,7 +82,7 @@ export function setPicture(db, userId, stored) {
     db.prepare(
       `UPDATE member_profiles SET picture_file = ?, picture_thumb = ?, picture_mime = ?,
               picture_at = ?, updated_at = ? WHERE user_id = ?`
-    ).run(stored.file, stored.thumbFile, stored.mime, now(), now(), userId);
+    ).run(stored.file, stored.thumbFile, stored.mime, isoNow(), isoNow(), userId);
     return replaced;
   })();
 }
@@ -94,10 +94,13 @@ export function removePicture(db, userId) {
     db.prepare(
       `UPDATE member_profiles SET picture_file = NULL, picture_thumb = NULL, picture_mime = NULL,
               picture_at = NULL, updated_at = ? WHERE user_id = ?`
-    ).run(now(), userId);
+    ).run(isoNow(), userId);
     return removed;
   })();
 }
+
+// The files a change took away, deleted once it is written (through the chat handle's images).
+export const deleteFiles = (chat, files) => files.forEach((file) => chat.images.remove(file));
 
 // For the account's deletion (chat/accountData.js): the picture's files.
 export const profileFilesOf = pictureFiles;

@@ -8,8 +8,8 @@
 // ============================================================
 
 import { mediaUrl } from './files.js';
+import { isoNow } from '../db/isoNow.js';
 
-const now = () => new Date().toISOString();
 const PACK_COLUMNS = 'id, name, kind, position, active';
 const ITEM_COLUMNS = `id, pack_id AS packId, name, alt, credit, file, mime, width, height, bytes,
   position, active`;
@@ -94,7 +94,7 @@ export function addItem(db, packId, { name, alt, credit }, image, file, bytes) {
       image.height,
       bytes,
       packId,
-      now()
+      isoNow()
     );
   return findItem(db, Number(lastInsertRowid));
 }

@@ -16,7 +16,7 @@
 //              and embed together), at most `chat.maxGuestConnectionsPerIp` per address for
 //              guests; one more is accepted and
 //              closed at once with TOO_MANY_CONNECTIONS, which the client shows and does not
-//              retry in a loop (client/src/chat/connection.js). A frame above 4096 bytes or any
+//              retry in a loop (client/src/chat/connection.js). A frame above MAX_FRAME_BYTES (4096) or any
 //              other socket error closes that socket only (it is logged, without the frame); so
 //              does a socket that sends more than 30 messages in a minute.
 // ============================================================
@@ -32,6 +32,7 @@ import { findRoomBySlug } from './store.js';
 export const CHAT_SOCKET_PATH = '/ws/chat';
 const CHAT_PROTOCOL = 'se-chat';
 const EMBED_PROTOCOL_PREFIX = 'se-embed.';
+const MAX_FRAME_BYTES = 4096;
 
 // The client's address as Express's req.ip sees it with "trust proxy" set to a hop count: the
 // last `trustProxy` X-Forwarded-For entries were added by our own proxies.
@@ -100,7 +101,7 @@ function serve(ws, { hub, db }) {
 export function attachChatSocket(server, { hub, sessionParser, db, config, embedOrigins }) {
   const wss = new WebSocketServer({
     noServer: true,
-    maxPayload: 4096,
+    maxPayload: MAX_FRAME_BYTES,
     // A client that names protocols (the embed) gets "se-chat" back; others name none.
     handleProtocols: (protocols) => (protocols.has(CHAT_PROTOCOL) ? CHAT_PROTOCOL : false),
   });
