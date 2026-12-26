@@ -14,7 +14,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { auditActions } from './helpers/chat.js';
-import { makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
+import { makeStaff, makeTestApp, registerUser, setRole } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t.close());
@@ -62,6 +62,18 @@ describe('who is let through', () => {
     const guest = await authorize(t.client());
     expect(guest.status).toBe(401);
     expectClean(guest);
+  });
+
+  it('an admin without 2FA: 403 two_factor_required, nothing audited', async () => {
+    t = makeTestApp({ priceBotAdminEmbedded: true });
+    const { agent, user } = await registerUser(t, 'otto');
+    setRole(t, user.id, 'admin');
+    const res = await authorize(agent, 'POST', '/price-bot-admin/api/groups/7');
+    expect(res.status).toBe(403);
+    expect(res.body.error).toBe('two_factor_required');
+    expect(res.headers['x-acting-user']).toBeUndefined();
+    expectClean(res);
+    expect(auditRows()).toEqual([]);
   });
 
   it('a locked admin: the session ends, 401', async () => {
