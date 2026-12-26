@@ -166,11 +166,9 @@
   .se-chat--full .chat-composer__actions .chat-picker:has(.chat-picker__panel) {
     flex: 1 1 100%;
   }
-}
 
-/* The microphone is an icon with its name below 600px, where Attach file, Poll and Send would
-   otherwise need a second line (composerNarrow.spec.js). */
-@media (max-width: 599.98px) {
+  /* The microphone is an icon with its name, where Attach file, Poll and Send would otherwise
+     need a second line (composerNarrow.spec.js). */
   .se-chat--full .chat-composer .chat-button--voice {
     justify-content: center;
     width: 44px;

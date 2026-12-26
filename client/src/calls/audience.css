@@ -62,7 +62,16 @@
 }
 
 .audience-chip {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.375rem 0.25rem 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-2);
 }
 
 /* Expanded: the whole list, scrolling inside its own capped height (a scrollbar only when it
@@ -83,18 +92,6 @@
   background: var(--color-surface-2);
   color: var(--color-text-muted);
   font-weight: var(--font-weight-strong);
-}
-
-.audience-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  max-width: 100%;
-  min-height: 2.5rem;
-  padding: 0.25rem 0.375rem 0.25rem 0.25rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface-2);
 }
 
 /* A raised hand: autumn orange border and hand, and first in the list. */
