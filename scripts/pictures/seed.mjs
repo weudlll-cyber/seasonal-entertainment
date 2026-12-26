@@ -8,10 +8,10 @@
 //              an open game round. Reuses the browser tests' admin and member helpers.
 // ============================================================
 
-import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { request } from '@playwright/test';
+import { runNpm } from '../run.mjs';
 import { BOT_DIR, MEMBERS, ORIGIN, VIEWER, demoEnv } from './settings.mjs';
 
 // Before the e2e helpers load: they read SE_E2E_DIR when imported.
@@ -165,11 +165,7 @@ export async function seed() {
   await seedPolls(people, admin);
   seedEvents();
   const liveCall = await seedCalls(people, admin);
-  const rounds = spawnSync('npm run dev:game-status -- on', {
-    stdio: 'inherit',
-    shell: true,
-    env: demoEnv(),
-  });
+  const rounds = runNpm('npm run dev:game-status -- on', { stdio: 'inherit', env: demoEnv() });
   if (rounds.status !== 0) throw new Error('dev:game-status failed');
   await Promise.all([admin, ...people].map((api) => api.dispose()));
   return { liveCall };

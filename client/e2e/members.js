@@ -10,7 +10,8 @@
 //              in, in a browser of its own, and records what that browser sends; it works for
 //              a first login and a later one alike, also when two browsers log the same member
 //              in at once (--repeat-each runs a file's repeats in parallel workers).
-//              E2E_DATABASE: the run's database, for specs that look into it.
+//              E2E_DATABASE: the run's database, for specs that look into it; withDatabase()
+//              opens it (or another file) for one synchronous step and closes it again.
 //              addMember() adds one more the same way, for a spec that uses one up (deletes it)
 //              or needs a name of its own, and returns the key that signs it in by the API.
 //              The whole run has 60 logins in the browser (each asks for the salt first, limited
@@ -29,6 +30,17 @@ import { recordRequests } from './requestLog.js';
 
 export const MEMBER_PASSWORD = 'member-horse-1';
 export const E2E_DATABASE = path.join(process.env.SE_E2E_DIR, 'e2e.db');
+
+// Runs fn(db) on the run's database (or on `file`), closes it again and returns fn's answer;
+// readonly for a look only. fn must not be async: the database is closed when it returns.
+export function withDatabase(fn, { readonly = false, file = E2E_DATABASE } = {}) {
+  const db = new Database(file, { readonly });
+  try {
+    return fn(db);
+  } finally {
+    db.close();
+  }
+}
 // One account per spec that needs its own, so specs running in parallel never share one.
 const MEMBERS = [
   'keyskip',
@@ -142,16 +154,13 @@ export async function postInChat(page) {
 }
 
 // What the run's database holds about the account: its row and its room messages.
-export function stored(username) {
-  const db = new Database(E2E_DATABASE, { readonly: true });
-  try {
-    return {
+export const stored = (username) =>
+  withDatabase(
+    (db) => ({
       accounts: db.prepare('SELECT COUNT(*) AS n FROM users WHERE username = ?').get(username).n,
       messages: db
         .prepare('SELECT COUNT(*) AS n FROM chat_messages WHERE author_name = ?')
         .get(username).n,
-    };
-  } finally {
-    db.close();
-  }
-}
+    }),
+    { readonly: true }
+  );

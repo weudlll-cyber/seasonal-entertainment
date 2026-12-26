@@ -22,7 +22,6 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import FormLogo from '../brand/FormLogo.jsx';
 import {
-  MINIMUM_AGE,
   PASSWORD_MIN,
   USERNAME_HINT,
   validateEmail,
@@ -30,6 +29,7 @@ import {
   validateUsername,
 } from '@seasonal-entertainment/shared/accountRules.js';
 import { api } from '../api/http.js';
+import AgeConfirmation, { ageProblem } from '../components/AgeConfirmation.jsx';
 import { FormField, FormMessage } from '../components/FormField.jsx';
 import { RepeatPasswordField, useRepeatPassword } from '../components/RepeatPasswordField.jsx';
 import { useKeys } from '../keys/KeyContext.jsx';
@@ -61,12 +61,11 @@ export default function RegisterPage() {
       validateUsername(input.username) ??
       validateEmail(input.email) ??
       validatePassword(password) ??
-      (input.ageConfirmed ? null : `Please confirm that you are at least ${MINIMUM_AGE}.`);
+      ageProblem(input.ageConfirmed);
     if (problem) return setError(problem);
     setError(null);
     if (!repeat.matches(form)) return;
     setBusy(true);
-    setError(null);
     try {
       const { salt, authKey, wrapKey } = await keysForNewPassword(password);
       const body = { ...input, salt, authKey };
@@ -99,13 +98,14 @@ export default function RegisterPage() {
     );
   }
 
+  const embedded = inEmbedLoginFlow(params);
   return (
     <section className="page">
       <h1>Register</h1>
       <form className="form" onSubmit={onSubmit} noValidate>
         {/* Not in the chat's small login popup: there the fields come first. */}
-        {!inEmbedLoginFlow(params) && <FormLogo />}
-        {features.discord && !inEmbedLoginFlow(params) && (
+        {!embedded && <FormLogo />}
+        {features.discord && !embedded && (
           <>
             <DiscordSignupHint next={params.get('next') ?? undefined} />
             <p className="discord-or">or with email and a password (no Discord steps)</p>
@@ -127,10 +127,7 @@ export default function RegisterPage() {
           hint={`At least ${PASSWORD_MIN} characters.`}
         />
         <RepeatPasswordField {...repeat.fieldProps} />
-        <label className="form-check">
-          <input type="checkbox" name="ageConfirmed" />
-          <span>I am at least {MINIMUM_AGE} years old.</span>
-        </label>
+        <AgeConfirmation />
         <FormMessage error={error} />
         <BusyButton busy={busy}>Create account</BusyButton>
       </form>

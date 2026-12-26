@@ -9,7 +9,7 @@
 
 // One sliding window: allow(key) is true (and counts) while key has fewer than max events in
 // the last windowMs. max is a number or a function read at each call (a site setting). Also
-// used for link-preview fetches (previews/service.js).
+// used for link-preview fetches (makePreviewLimit below).
 export function makeWindowLimit({ max, windowMs }) {
   const recent = new Map(); // key -> timestamps inside the window
   const maxNow = typeof max === 'function' ? max : () => max;
@@ -24,6 +24,15 @@ export function makeWindowLimit({ max, windowMs }) {
     }
     return allowed;
   };
+}
+
+// The limit on link-preview fetches (config.linkPreviews): one window per account and one for
+// the whole site, both must allow. The function returned is true (and counts) when this account may
+// fetch now. Each call makes its own counters (the room previews and the direct previews keep theirs).
+export function makePreviewLimit({ perUser, overall }) {
+  const forUser = makeWindowLimit(perUser);
+  const forSite = makeWindowLimit(overall);
+  return (userId) => forUser(`user:${userId}`) && forSite('all');
 }
 
 // Members and guests have separate windows (guests stricter).

@@ -3,7 +3,8 @@
 // Path:        scripts/backup.mjs
 // Project:     Seasonal Entertainment
 // Description: `node scripts/backup.mjs`: one consistent backup of the database and the media
-//              folder into BACKUP_DIR, deleting backups older than 14 days. Encrypted by default
+//              folder into BACKUP_DIR, deleting backups older than KEEP_DAYS
+//              (server/src/backup/backup.js). Encrypted by default
 //              (decision rule of 2026-10-19, owner may change it): BACKUP_ENCRYPTION=on (the
 //              default) needs BACKUP_RECIPIENT, the owner's age public key, and writes one
 //              <UTC time>.tar.age (server/src/backup/encrypted.js); BACKUP_ENCRYPTION=off writes
@@ -16,7 +17,7 @@
 // ============================================================
 
 import { existsSync } from 'node:fs';
-import { makeBackup } from '../server/src/backup/backup.js';
+import { KEEP_DAYS, makeBackup } from '../server/src/backup/backup.js';
 import { makeEncryptedBackup } from '../server/src/backup/encrypted.js';
 import { backupRecordings } from '../server/src/backup/recordings.js';
 import { ENV_FILE, readConfig } from '../server/src/config.js';
@@ -52,7 +53,7 @@ try {
   console.log(
     `[backup] recordings: ${recordings.added.length} new, ${recordings.again.length} again ` +
       `(changed), ${recordings.kept.length} kept, ${recordings.waiting.length} still recording, ` +
-      `${recordings.pruned.length} removed (deleted on the site more than 14 days ago)`
+      `${recordings.pruned.length} removed (deleted on the site more than ${KEEP_DAYS} days ago)`
   );
 } catch (error) {
   fail(error.message);

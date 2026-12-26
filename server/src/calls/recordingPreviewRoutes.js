@@ -20,14 +20,14 @@ import express from 'express';
 import { allow } from '../http/access.js';
 import { rawBody } from '../http/bodies.js';
 import { sendError } from '../http/errors.js';
-import { deleteFiles } from '../profiles/routes.js';
+import { queryId } from '../http/validate.js';
 import { findPreview, removeRecordingPreview, setRecordingPreview } from './recordingPreview.js';
 import { recordingSteps } from './recordingRoutes.js';
 import { isTeam } from './team.js';
 
 const VARIANTS = { full: 'previewFile', thumb: 'previewThumb' };
 
-// chat: mountChat's handle (its images: storePicture, pictureMaxBytes, remove).
+// chat: mountChat's handle (its images: storePicture, pictureMaxBytes, removeAll).
 export function recordingPreviewRoutes(db, config, service, chat) {
   const router = express.Router();
   const { steps, enabled, audit, manage, loadRecording } = recordingSteps(db, config, service);
@@ -41,7 +41,7 @@ export function recordingPreviewRoutes(db, config, service, chat) {
     enabled,
     (req, res) => {
       const team = isTeam(req);
-      const found = findPreview(db, Number.parseInt(req.params.rid, 10) || 0, { team });
+      const found = findPreview(db, queryId(req.params.rid) ?? 0, { team });
       const file = found?.[VARIANTS[req.params.variant]];
       if (!file) return sendError(res, 404, 'not_found', 'No such image.');
       // A new image is a new address (recordingPreview.js), so this one may be kept a day. The
@@ -63,7 +63,7 @@ export function recordingPreviewRoutes(db, config, service, chat) {
       if (!picture?.ok) {
         return sendError(res, 400, 'invalid_file', picture?.message ?? 'No image was sent.');
       }
-      deleteFiles(chat, setRecordingPreview(db, req.recording.id, picture.stored));
+      chat.images.removeAll(setRecordingPreview(db, req.recording.id, picture.stored));
       audit(req, 'call.recording_preview_set', req.call, {
         title: req.call.title,
         recording: req.recording.id,
@@ -74,7 +74,7 @@ export function recordingPreviewRoutes(db, config, service, chat) {
 
   router.delete('/:id/recordings/:rid/preview', ...manage, loadRecording, (req, res) => {
     const removed = removeRecordingPreview(db, req.recording.id);
-    deleteFiles(chat, removed);
+    chat.images.removeAll(removed);
     // Only an image that was there is a change worth an entry.
     if (removed.length) {
       audit(req, 'call.recording_preview_remove', req.call, {

@@ -10,23 +10,20 @@
 // ============================================================
 
 import { randomBytes } from 'node:crypto';
-import Database from 'better-sqlite3';
 import { expect, test } from '@playwright/test';
-import { E2E_DATABASE, memberPage } from './members.js';
+import { memberPage, withDatabase } from './members.js';
 
-const databaseText = () => {
-  const db = new Database(E2E_DATABASE, { readonly: true });
-  try {
-    return db
-      .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
-      .all()
-      .flatMap(({ name }) => db.prepare(`SELECT * FROM ${name}`).all())
-      .map((row) => JSON.stringify(row))
-      .join('\n');
-  } finally {
-    db.close();
-  }
-};
+const databaseText = () =>
+  withDatabase(
+    (db) =>
+      db
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+        .all()
+        .flatMap(({ name }) => db.prepare(`SELECT * FROM ${name}`).all())
+        .map((row) => JSON.stringify(row))
+        .join('\n'),
+    { readonly: true }
+  );
 
 test('a private message is readable only in the two browsers', async ({ browser }) => {
   const canary = `secret-canary-${randomBytes(6).toString('hex')}`;

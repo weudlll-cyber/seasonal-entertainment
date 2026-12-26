@@ -22,6 +22,7 @@ import AuthorFigure from './AuthorFigure.jsx';
 import MessageFile from './MessageFile.jsx';
 import MessageMenu, { roomMessageActions } from './MessageMenu.jsx';
 import { MessageMedia, MessageText } from './MessageParts.jsx';
+import { messageTime } from './messageTime.js';
 import NameMenu from './NameMenu.jsx';
 import PreviewCard from './PreviewCard.jsx';
 import StepBadge from './StepBadge.jsx';
@@ -29,9 +30,6 @@ import Icon from '../app/icons.jsx';
 import { STAFF_BADGES } from './staffBadges.js';
 import './ChatMessage.css';
 import './ChatPins.css';
-
-const time = (iso) =>
-  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 
 export default function ChatMessage({ message, moderator, onAction, focused = false }) {
   const { user } = useSession();
@@ -57,7 +55,7 @@ export default function ChatMessage({ message, moderator, onAction, focused = fa
         <StepBadge steps={message.authorSteps} />
         {message.isGuest && <span className="chat-badge">Guest</span>}
         {message.isSystem && <span className="chat-badge">Site</span>}
-        <time dateTime={message.createdAt}>{time(message.createdAt)}</time>
+        <time dateTime={message.createdAt}>{messageTime(message.createdAt)}</time>
         {message.pinned && (
           <span className="chat-pin-mark" role="img" aria-label="Pinned" title="Pinned">
             <Icon name="pin" size={14} />

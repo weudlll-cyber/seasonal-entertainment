@@ -16,7 +16,7 @@
 import express from 'express';
 import sharp from 'sharp';
 import { firstHttpsLink } from '@seasonal-entertainment/shared/chatRules.js';
-import { makeWindowLimit } from '../chat/senderLimit.js';
+import { makePreviewLimit } from '../chat/senderLimit.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { validBody } from '../http/validate.js';
@@ -49,10 +49,8 @@ async function smallImage(data) {
 // network: safeFetch's network (tests replace it; no real internet there).
 export function directPreviewRoutes(db, config, network = realNetwork) {
   const router = express.Router();
-  const settings = config.linkPreviews;
   // Counters only, keyed by account: no link is kept.
-  const perUser = makeWindowLimit(settings.perUser);
-  const overall = makeWindowLimit(settings.overall);
+  const mayFetch = makePreviewLimit(config.linkPreviews);
 
   router.post('/preview', allow('member'), async (req, res) => {
     const input = validBody(req, res, {
@@ -62,7 +60,7 @@ export function directPreviewRoutes(db, config, network = realNetwork) {
     if (!getSetting(db, 'chat.directPreviews') || req.user.dmLinkPreviews === false) {
       return sendError(res, 403, 'previews_off', 'Link previews are switched off.');
     }
-    if (!perUser(`user:${req.user.id}`) || !overall('all')) {
+    if (!mayFetch(req.user.id)) {
       return sendError(res, 429, 'rate_limited', 'Too many previews at once. Try again later.');
     }
     // A failure is no card, and is not logged: even a host would say which site was linked.

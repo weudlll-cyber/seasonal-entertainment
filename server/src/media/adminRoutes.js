@@ -13,7 +13,7 @@ import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { loadById } from '../http/loadById.js';
-import { required, validBody } from '../http/validate.js';
+import { required, sameIds, validBody } from '../http/validate.js';
 import { deleteMediaFile, saveMediaFile } from './files.js';
 import { ImageRejected, checkImage, libraryRules } from './imageCheck.js';
 import {
@@ -76,11 +76,7 @@ export function adminMediaRoutes(db, config) {
 
   router.post('/packs/reorder', allow('admin'), (req, res) => {
     const current = listLibrary(db).map((p) => p.id);
-    const sameSet = (ids) =>
-      Array.isArray(ids) && [...ids].sort().join() === [...current].sort().join();
-    const input = validBody(req, res, {
-      ids: (v) => (sameSet(v) ? null : 'ids must list every pack exactly once.'),
-    });
+    const input = validBody(req, res, { ids: sameIds('every pack', current) });
     if (!input) return;
     reorderPacks(db, input.ids);
     audit(req, 'media.pack_reorder', 'media_pack', null, { order: current }, { order: input.ids });

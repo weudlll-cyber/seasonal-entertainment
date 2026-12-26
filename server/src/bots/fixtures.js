@@ -22,6 +22,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import sharp from 'sharp';
+import { HOUR_MS, DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 const BOT_TOKENS = ['spring', 'summer', 'autumn', 'winter'];
 // The latest price and 24-hour change per token: the real order of magnitude (fractions of a
@@ -33,8 +34,6 @@ const LATEST = {
   autumn: { price: 0.002117, change24h: -0.0083 },
   winter: { price: 1234.5678, change24h: -0.1257 },
 };
-const HOUR_MS = 60 * 60_000;
-const DAY_MS = 24 * HOUR_MS;
 
 // A small seeded generator (mulberry32): the same data on every build.
 function seeded(seed) {

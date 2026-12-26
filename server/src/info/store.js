@@ -6,6 +6,8 @@
 //              writes, and reordering.
 // ============================================================
 
+import { setPositions } from '../db/positions.js';
+
 const COLUMNS = `id, slug, title, body, status, position, updated_by_name AS updatedBy,
   updated_at AS updatedAt`;
 const now = () => new Date().toISOString();
@@ -79,6 +81,5 @@ export function setStatus(db, id, status, editor) {
 
 // ids: every page id in the new order (the caller checks it is complete).
 export function reorder(db, ids) {
-  const set = db.prepare('UPDATE info_pages SET position = ? WHERE id = ?');
-  db.transaction(() => ids.forEach((id, index) => set.run(index + 1, id)))();
+  setPositions(db, 'info_pages', ids);
 }

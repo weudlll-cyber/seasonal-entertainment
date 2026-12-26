@@ -9,6 +9,7 @@
 //              has yet. Reading and computing steps: steps.js.
 // ============================================================
 
+import { setPositions } from '../db/positions.js';
 import { STEP_COLUMNS, listSteps } from './steps.js';
 import { roleIdCounts } from './store.js';
 
@@ -49,8 +50,7 @@ export function updateStep(db, id, { name, roleId }) {
 
 // ids: every step of the ladder, lowest first.
 export function reorderLadder(db, ids) {
-  const update = db.prepare('UPDATE discord_steps SET position = ? WHERE id = ?');
-  db.transaction(() => ids.forEach((id, index) => update.run(index + 1, id)))();
+  setPositions(db, 'discord_steps', ids);
 }
 
 export const ladderIds = (db, ladder) =>

@@ -11,10 +11,9 @@
 
 import { expect, test } from '@playwright/test';
 import { MEMBER_PASSWORD } from './members.js';
+import { DESKTOP_VIEWPORT } from './layoutShared.js';
 
-// These walk the desktop shell (header links, the menu always open): in the iPhone project they
-// get a desktop-wide window, the touch and WebKit engine stay.
-test.use({ viewport: { width: 1280, height: 720 } });
+test.use({ viewport: DESKTOP_VIEWPORT });
 
 test('the login derives its keys in a same-origin worker, within the CSP', async ({ page }) => {
   const workers = [];

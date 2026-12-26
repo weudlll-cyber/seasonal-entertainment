@@ -15,36 +15,24 @@ import { copyFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, request as newRequest, test } from '@playwright/test';
-import Database from 'better-sqlite3';
 import { ADMIN_STATE } from './adminState.js';
-import { E2E_DATABASE } from './members.js';
+import { storeRecording } from './storedRecording.js';
 
 const VIDEO = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'frames.mp4');
 const RECORDINGS = path.join(process.env.SE_E2E_DIR, 'recordings');
 
 // A finished three-second recording of a new call, its file in the run's recordings folder.
 async function storedRecording(baseURL, width) {
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
-  const title = `Preview check ${width} ${Date.now()}`;
-  const call = (await (await api.post('/api/calls', { data: { title } })).json()).call;
-  await api.dispose();
   const file = `preview-${width}-${Date.now()}.mp4`;
   mkdirSync(RECORDINGS, { recursive: true });
   copyFileSync(VIDEO, path.join(RECORDINGS, file));
-  const db = new Database(E2E_DATABASE);
-  const id = Number(
-    db
-      .prepare(
-        `INSERT INTO call_recordings (call_id, egress_id, file, started_at, stopped_at,
-           started_by, seconds) VALUES (?, 'e2e', ?, ?, ?, 'e2eadmin', 3)`
-      )
-      .run(call.id, file, '2026-11-14T18:00:00.000Z', '2026-11-14T18:00:03.000Z').lastInsertRowid
-  );
-  db.close();
+  const { id } = await storeRecording(baseURL, {
+    title: `Preview check ${width} ${Date.now()}`,
+    file,
+    seconds: 3,
+    startedAt: '2026-11-14T18:00:00.000Z',
+    stoppedAt: '2026-11-14T18:00:03.000Z',
+  });
   return id;
 }
 

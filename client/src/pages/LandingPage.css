@@ -269,8 +269,10 @@
     letter-spacing: 0.2em;
   }
 
+  /* The box's padding, and with it the "All ..." link's place (both read these). */
   .home__card {
-    padding: 1.125rem 1.25rem;
+    --home-pad-y: 1.125rem;
+    --home-pad-x: 1.25rem;
   }
 
   /* Half a phone is too narrow for their text: each takes the whole width. */
@@ -286,11 +288,5 @@
     /* A plain block ends the clamp; the clamp's box without a limit loses the spaces between
        its parts. */
     display: block;
-  }
-
-  /* Still on the first content line with the phone's padding. */
-  .home__card-more {
-    top: calc(1.125rem - (var(--hit-target) - 1lh) / 2);
-    inset-inline-end: 1.25rem;
   }
 }

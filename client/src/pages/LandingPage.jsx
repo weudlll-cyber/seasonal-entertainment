@@ -38,15 +38,15 @@ import './homeEvents.css';
 import './LandingPage.css';
 import './homeGame.css';
 import './homeBottomRow.css';
+import { DAY_MS, HOUR_MS } from '@seasonal-entertainment/shared/time.js';
 
-const HOUR_MS = 60 * 60_000;
 const UP_NEXT_COUNT = 2;
 
 // The seven days "Up next" covers, from the full hour, so every visitor in that hour asks the
 // bot the same (server-cached) question.
 function upNextRange() {
   const from = Math.floor(Date.now() / HOUR_MS) * HOUR_MS;
-  return { from, to: from + 7 * 24 * HOUR_MS };
+  return { from, to: from + 7 * DAY_MS };
 }
 
 // The event bot's occurrences in the window that still take place: { connected, next }.

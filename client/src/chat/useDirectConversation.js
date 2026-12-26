@@ -17,12 +17,12 @@ import { shareReportFiles } from './directFile.js';
 import { mergeMessages } from './useChatRoom.js';
 import { useDirectEvents } from './useDirect.js';
 
-const crypto = () => import('@seasonal-entertainment/shared/crypto.js');
+import { loadCrypto } from '../api/loadCrypto.js';
 
 // Each message with its payload ({ text, mediaItemId? }) or null when it does not open with
 // this key (made for an earlier key of either member), and the partner's key id.
 async function decryptAll(data, partnerId, key) {
-  const { decryptDirect } = await crypto();
+  const { decryptDirect } = await loadCrypto();
   return Promise.all(
     data.messages.map(async (m) => {
       const fromPartner = m.senderId === partnerId;
@@ -105,7 +105,7 @@ export function useDirectConversation(partnerId, keyId, privateKey) {
   async function send(payload, partnerKey = state.data?.partnerKey, retry = true) {
     setError(null);
     try {
-      const { encryptDirect } = await crypto();
+      const { encryptDirect } = await loadCrypto();
       const box = await encryptDirect(payload, partnerKey.publicKey, privateKey);
       await api(`/chat/direct/${partnerId}`, {
         method: 'POST',

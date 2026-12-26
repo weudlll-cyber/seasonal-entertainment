@@ -24,6 +24,9 @@ export const REFERENCE = [
   { id: 'pol', name: 'POL' },
   { id: 'btc', name: 'BTC' },
 ];
+// The seasons' ids in calendar order, and every coin's id to its name.
+export const SEASON_IDS = TOKENS.map((t) => t.id);
+export const NAME_OF = Object.fromEntries([...TOKENS, ...REFERENCE].map((t) => [t.id, t.name]));
 export const RANGES = ['24h', '7d', '30d', '1y', 'all'];
 export const RANGE_LABELS = {
   '24h': '24 h',

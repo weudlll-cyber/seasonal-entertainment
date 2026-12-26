@@ -9,9 +9,9 @@
 //              any table of that shape: the site's own ETH, POL and BTC prices (reference/) use it.
 // ============================================================
 
+import { HOUR_MS, DAY_MS } from '@seasonal-entertainment/shared/time.js';
+
 export const PRICE_TOKENS = ['spring', 'summer', 'autumn', 'winter'];
-const HOUR_MS = 60 * 60_000;
-const DAY_MS = 24 * HOUR_MS;
 // null: everything the bot has.
 export const PRICE_RANGES = {
   '24h': DAY_MS,

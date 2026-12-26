@@ -16,9 +16,7 @@ import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
 import { loadById } from '../http/loadById.js';
 import { sendError } from '../http/errors.js';
-import { withAuthorSteps } from './authorSteps.js';
-import { withMentions } from './mentions.js';
-import { findMessage, listPinned } from './messages.js';
+import { findMessage, listPinned, readerMessages } from './messages.js';
 import { roomLoader } from './roomLoader.js';
 import { chatViewer, isModerator } from './viewer.js';
 
@@ -26,12 +24,9 @@ const now = () => new Date().toISOString();
 
 // Pins as readers get them: each message with its author's steps and its mentions.
 function readable(db, pins) {
-  const messages = withAuthorSteps(
+  const messages = readerMessages(
     db,
-    withMentions(
-      db,
-      pins.map((p) => p.message)
-    )
+    pins.map((p) => p.message)
   );
   return pins.map((pin, i) => ({ ...pin, message: messages[i] }));
 }
@@ -67,10 +62,10 @@ export function chatPinRoutes(db, hub) {
       .run(req.message.id, req.message.roomId, req.user.id, pinnedAt).changes;
     if (added) {
       audit(req, 'chat.pin');
-      // Internal ids stay on the server, as in routes.js; every reader gets the same copy.
-      const { roomId, authorUserId, authorGuest, ...message } = findMessage(db, req.message.id);
+      // Every reader gets the same copy (readable strips the internal ids).
+      const message = findMessage(db, req.message.id);
       const [pin] = readable(db, [{ id: message.id, pinnedAt, message }]);
-      hub.broadcast(roomId, { type: 'pinned', pin });
+      hub.broadcast(message.roomId, { type: 'pinned', pin });
     }
     res.json({ ok: true });
   });

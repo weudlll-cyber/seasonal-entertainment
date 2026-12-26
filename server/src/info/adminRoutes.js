@@ -12,7 +12,7 @@ import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
 import { loadById } from '../http/loadById.js';
 import { sendError } from '../http/errors.js';
-import { required, validBody } from '../http/validate.js';
+import { required, sameIds, validBody } from '../http/validate.js';
 import {
   DuplicateSlugError,
   createPage,
@@ -121,11 +121,7 @@ export function adminInfoRoutes(db) {
 
   router.post('/reorder', allow('admin'), (req, res) => {
     const current = listAll(db).map((p) => p.id);
-    const sameSet = (ids) =>
-      Array.isArray(ids) && [...ids].sort().join() === [...current].sort().join();
-    const input = validBody(req, res, {
-      ids: (v) => (sameSet(v) ? null : 'ids must list every page exactly once.'),
-    });
+    const input = validBody(req, res, { ids: sameIds('every page', current) });
     if (!input) return;
     reorder(db, input.ids);
     audit(req, 'info.reorder', null, { order: current }, { order: input.ids });

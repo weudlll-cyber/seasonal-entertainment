@@ -11,10 +11,9 @@
 //              addMember), as this spec uses it up, and the run's admin (adminState.js).
 // ============================================================
 
-import Database from 'better-sqlite3';
 import { expect, test } from '@playwright/test';
 import { ADMIN, ADMIN_STATE } from './adminState.js';
-import { E2E_DATABASE, addMember, memberPage, postInChat, stored } from './members.js';
+import { addMember, memberPage, postInChat, stored, withDatabase } from './members.js';
 
 // The admin's own browser, on the users list filtered to `username`.
 async function usersPage(browser, username) {
@@ -38,16 +37,15 @@ async function clickDelete(page, username, accept) {
 
 // The audit rows of deletions of `username` (its name is in "before").
 function deletionEntries(username) {
-  const db = new Database(E2E_DATABASE, { readonly: true });
-  try {
-    return db
-      .prepare(
-        "SELECT actor_name AS actor, before FROM audit_log WHERE action = 'user.delete' AND before LIKE ?"
-      )
-      .all(`%"username":"${username}"%`);
-  } finally {
-    db.close();
-  }
+  return withDatabase(
+    (db) =>
+      db
+        .prepare(
+          "SELECT actor_name AS actor, before FROM audit_log WHERE action = 'user.delete' AND before LIKE ?"
+        )
+        .all(`%"username":"${username}"%`),
+    { readonly: true }
+  );
 }
 
 test('an admin deletes another account after confirming it', async ({ browser }) => {

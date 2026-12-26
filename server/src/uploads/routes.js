@@ -43,8 +43,8 @@ import {
 import { fileView } from './view.js';
 import { voiceClaim } from './voiceClaim.js';
 import { rawBody } from '../http/bodies.js';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { MIB } from '@seasonal-entertainment/shared/sizes.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 // embedOrigins: the approved sites (embed/origins.js), for the embed tokens of file links.
 export function uploadRoutes(db, config, hub, embedOrigins) {
@@ -108,7 +108,7 @@ export function uploadRoutes(db, config, hub, embedOrigins) {
     const since = new Date(Date.now() - DAY_MS).toISOString();
     const { maxBytes, dailyBytes } = uploadLimits(db);
     if (bytesUploadedSince(db, req.user.id, since) + req.body.length > dailyBytes) {
-      const mb = Math.round(dailyBytes / 1024 / 1024);
+      const mb = Math.round(dailyBytes / MIB);
       return sendError(res, 429, 'upload_quota', `Upload limit reached: ${mb} MB per 24 hours.`);
     }
     const voice = voiceClaim(db, req.query);

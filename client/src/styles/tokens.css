@@ -78,6 +78,7 @@
   /* The logo images faint behind content: on the home boxes and on sub pages. */
   --wash-home: 0.2;
   --wash-page: 0.16;
+  --wash-community: 0.24; /* on the Community box's night blue, both themes */
   --shadow-raised: 0 8px 24px rgb(18 22 28 / 14%);
   /* Dims the page behind a drawer opened over it */
   --color-scrim: rgb(0 0 0 / 40%);

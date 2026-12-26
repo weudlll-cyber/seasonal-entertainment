@@ -16,6 +16,7 @@ import { deleteExpiredChat } from '../src/chat/retention.js';
 import { deleteRoomData } from '../src/chat/roomDeletion.js';
 import { auditActions, bodies, chatApp, post } from './helpers/chat.js';
 import { makeStaff, registerUser, setRole } from './helpers/testApp.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 let t;
 afterEach(() => t?.close());
@@ -23,7 +24,6 @@ afterEach(() => t?.close());
 const pinsOf = async (agent, room) =>
   (await agent.get(`/api/chat/rooms/${room}/pins`)).body.pins.map((p) => p.message.body);
 const pinRows = () => t.db.prepare('SELECT COUNT(*) AS n FROM chat_pins').get().n;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 describe('pinning', () => {
   it('members and guests cannot pin or unpin; organisers need 2FA', async () => {

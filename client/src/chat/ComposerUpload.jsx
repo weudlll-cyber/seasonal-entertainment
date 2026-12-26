@@ -9,10 +9,11 @@
 
 import { useRef, useState } from 'react';
 import { upload } from '../api/http.js';
+import { PICTURE_TYPES } from '../components/pictureTypes.js';
 import ChatButton from './ChatButton.jsx';
 import ChatNotice from './ChatNotice.jsx';
 
-const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,application/pdf';
+const ACCEPT = `${PICTURE_TYPES},application/pdf`;
 
 const roomUpload = async (file) =>
   (await upload('/chat/uploads', file, { name: file.name })).upload;
