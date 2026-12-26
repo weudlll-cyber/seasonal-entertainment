@@ -297,10 +297,10 @@ The page fits, with the icons-only menu below 75rem, at 1024 x 600, 1280 x 630 a
 viewport). The kit owns the scroll and fit behaviour of the lists (`useWholeItems`); the layout
 rules here are being rebuilt with it (HANDOVER, section 4).
 
-**The home's column keeps a slim scrollbar's room** from 1000px wide (`Layout.css`;
-2026-12-13; 8px, in place of the home's end padding): at 630 to 720 high Chrome put a classic scrollbar in although everything fitted, and
-its width then made the lines wrap. With the room always kept the width cannot change, and the
-bar shows exactly where the home cannot fit, which says that it scrolls.
+**The home's column keeps a slim scrollbar's room** from 1000px wide (`Layout.css`; 8px, in
+place of the home's end padding; 2026-12-13): a classic scrollbar appearing would narrow the
+column and wrap lines. With the room always kept the width cannot change, and the bar shows
+exactly where the home cannot fit.
 
 **Nothing is cut and nothing lies over content** (decided 2026-12-13):
 
@@ -333,8 +333,7 @@ To make room (2026-10-21), in this order:
 - **b)** tighter spacing from the tokens: `--space-1` between the boxes, `--space-2` /
   `--space-3` inside them;
 - **c)** in Next call, "Add to calendar" and "Remind me on this site" side by side as round icon
-  buttons (calendar, bell; their full names as accessible names and tooltips): as text pills the
-  two need 289px where the box has 190px at 1280 x 720;
+  buttons (calendar, bell; their full names as accessible names and tooltips), not as text pills;
 - **d)** the Next call title clamped at 2 lines.
 
 A site call's title in "Up next" takes at most two lines, then an ellipsis (the whole title its
@@ -343,34 +342,28 @@ link's text and tooltip; 2026-12-13); "Up next" shows only whole entries.
 With all four, the top row gets a little more of the height than the bottom one (rows 1.05 :
 0.8 : 1.15) for "Up next"'s two pictured events.
 
-**Shorter and narrower windows** (2026-11-01; a 1500 x 940 window at 125 % display scaling
-leaves about 1200 x 650 for the page). Boxes were cut there, so the layout now holds without a
-minimum window:
+**Shorter and narrower windows** (decided 2026-11-01): the layout holds without a minimum
+window, and no box is cut:
 
-- **No row is lower than its boxes' content** (`minmax(min-content, …fr)`); the featured game's
-  label was cut at the top. Its label stays on the first line and the game is centred below it
-  with auto margins, which are 0 when it does not fit (nothing cut; 2026-11-04).
-  Where even the content does not fit (below about 1024 x 600), the main column scrolls; the rows
-  keep their proportions above that.
+- **No row is lower than its boxes' content** (`minmax(min-content, …fr)`). The featured game's
+  label stays on the first line and the game is centred below it with auto margins, which are 0
+  when it does not fit. Where even the content does not fit (below about 1024 x 600), the main
+  column scrolls; the rows keep their proportions above that.
 - **"Up next" shows only whole entries** (the kit's `useWholeItems`): an entry that does not fit is
   hidden (`display: none`, so out of reach), never shown cut. The list does not make its row taller.
 - **The price never runs under the season mark**: the mark has a column of its own, and the
   price's size is the text column's width shared by its characters (container units on the
   tile, its length from `PriceTiles`), so every price fits beside the mark, whatever its digits.
 - **The sidebar fits 650px without a scrollbar**: "Imprint", "Privacy" and "Not financial
-  advice" share one line (a small gap between the 44px targets); with the old gap the third
-  wrapped onto a second line. The fullest menu (Admin or Site banner, and Manage events) fits
-  609px of height, the 1277 x 609 CSS pixels a 1915 x 913 window leaves at 150 % browser zoom:
-  8px between nav, account card and legal links, 2px between the pills (they keep their 44px),
-  8px above the logo, none between the logo bar and the first pill, 8px at the bottom, 4px
-  around the divider and 8px above the account card. In a window under 660px high the pills are
-  40px tall instead of 44px (`sidebar.css`); 40px stays well above the 24px minimum target. A
-  shorter window or a larger zoom scrolls the menu (nothing is lost, it scrolls).
+  advice" share one line (a small gap between the 44px targets). The fullest menu (Admin or Site
+  banner, and Manage events) fits 609px of height (1277 x 609 CSS pixels, a 1915 x 913 window at
+  150 % browser zoom); the gaps are in `sidebar.css`, the pills keep their 44px. In a window under
+  660px high they are 40px tall (still well above the 24px minimum target). A shorter window or a
+  larger zoom scrolls the menu (nothing is lost).
 - **A narrow Fair price box** (one column of a 1280px window, beside Next call) drops its four
-  marks and takes the title on one line; its text wrapped so far that the Disclaimer link was
-  cut. Its text is 14px at line-height 1.3, as the date in Next call: where a wider system font
-  wraps it to three lines (Linux), at full size it made the page too high for a 150 % window
-  (2026-12-13).
+  marks and takes the title on one line, so the Disclaimer link is never cut. Its text is 14px at
+  line-height 1.3, as the date in Next call, so that a wider system font wrapping it to three
+  lines does not make the page too high for a 150 % window (2026-12-13).
 
 - **Rest fixes** (decided 2026-12-14): in an "Up next" box too narrow for a date in two lines
   beside the picture's column, the date takes the row's whole width. On the call page's stage
