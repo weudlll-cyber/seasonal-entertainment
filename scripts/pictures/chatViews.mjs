@@ -8,11 +8,8 @@
 //              member search.
 // ============================================================
 
-import { request } from '@playwright/test';
+import { send, signedInApi } from './api.mjs';
 import { MEMBERS, ORIGIN, VIEWER } from './settings.mjs';
-
-const { MEMBER_PASSWORD } = await import('../../client/e2e/members.js');
-const { authKeyFor } = await import('../../client/e2e/accountKeys.js');
 
 const PARTNER = MEMBERS[1];
 const DM_LINES = [
@@ -26,17 +23,11 @@ const DM_LINES = [
 // one named by as (its place among them: 0 the longest name, 3 to 5 the short ones).
 export async function posters() {
   const apis = [];
-  for (const name of MEMBERS.slice(1, 7)) {
-    const api = await request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN } });
-    const authKey = await authKeyFor(api, name, MEMBER_PASSWORD);
-    await api.post('/api/auth/login', { data: { username: name, authKey } });
-    apis.push(api);
-  }
+  for (const name of MEMBERS.slice(1, 7)) apis.push(await signedInApi(name));
   let next = 0;
   return async (body, as) => {
     const api = apis[as ?? next++ % apis.length];
-    const res = await api.post('/api/chat/rooms/general/messages', { data: { body } });
-    if (!res.ok()) throw new Error(`post: ${res.status()} ${await res.text()}`);
+    await send(api, 'post', '/api/chat/rooms/general/messages', { body });
   };
 }
 

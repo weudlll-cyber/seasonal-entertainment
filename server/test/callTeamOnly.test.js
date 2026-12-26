@@ -10,14 +10,12 @@
 //              recordings archive, one recording and its image, the shared-call read the games
 //              use (and its cache header), the call's polls and its chat room, the recap's
 //              sources and the push. Who may create one, that "Open to everyone" is one way,
-//              audited and for the team only, and that an older database gets the column.
+//              audited and for the team only (an older database: callSpotlightResilience.test.js).
 // ============================================================
 
 import { rmSync } from 'node:fs';
-import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it } from 'vitest';
 import { callRoomSlug } from '@seasonal-entertainment/shared/callRoom.js';
-import { CALLS_SCHEMA, migrateCalls } from '../src/calls/schema.js';
 import { findPreview } from '../src/calls/recordingPreview.js';
 import { findListedRecording } from '../src/calls/recordings.js';
 import { listCalls } from '../src/calls/store.js';
@@ -298,25 +296,5 @@ describe('Open to everyone', () => {
     expect(auditActions(t).filter((a) => a === 'call.open_to_everyone')).toHaveLength(1);
     const sent = await olga.put(`/api/calls/${team.id}/shared`).send({ shared: true });
     expect(sent.body.call.teamOnly).toBe(false);
-  });
-});
-
-describe('an older database', () => {
-  it('gets the column, with every call public', () => {
-    const db = new Database(':memory:');
-    db.exec('PRAGMA foreign_keys = OFF');
-    db.exec(CALLS_SCHEMA.replace(/,\s*team_only[^\n]*/, ''));
-    expect(
-      db
-        .prepare('PRAGMA table_info(calls)')
-        .all()
-        .map((c) => c.name)
-    ).not.toContain('team_only');
-    db.prepare(
-      "INSERT INTO calls (title, created_at, room_name) VALUES ('Old', 'now', 'call-old')"
-    ).run();
-    migrateCalls(db);
-    expect(db.prepare('SELECT team_only FROM calls').get()).toEqual({ team_only: 0 });
-    db.close();
   });
 });

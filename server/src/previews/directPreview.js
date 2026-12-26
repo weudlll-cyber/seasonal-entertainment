@@ -16,7 +16,7 @@
 import express from 'express';
 import sharp from 'sharp';
 import { firstHttpsLink } from '@seasonal-entertainment/shared/chatRules.js';
-import { makeWindowLimit } from '../chat/senderLimit.js';
+import { makeWindowLimit } from '../http/rateLimit.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { validBody } from '../http/validate.js';
