@@ -12,20 +12,18 @@
 
 import { firstHttpsLink } from '@seasonal-entertainment/shared/chatRules.js';
 import { findMessage } from '../chat/messages.js';
-import { makeWindowLimit } from '../chat/senderLimit.js';
+import { makePreviewLimit } from '../chat/senderLimit.js';
 import { deleteMediaFile } from '../media/files.js';
 import { getSetting } from '../settings/store.js';
 import { fetchPreview } from './fetchPreview.js';
 import { realNetwork } from './safeFetch.js';
 import { findPreview, savePreview, setMessagePreview } from './store.js';
-
-const HOUR_MS = 60 * 60 * 1000;
+import { HOUR_MS } from '@seasonal-entertainment/shared/time.js';
 
 // network: safeFetch's network (tests replace it; no real internet there).
 export function createPreviewService(db, config, hub, network = realNetwork) {
   const settings = config.linkPreviews;
-  const perUser = makeWindowLimit(settings.perUser);
-  const overall = makeWindowLimit(settings.overall);
+  const mayFetch = makePreviewLimit(settings);
   const inFlight = new Map(); // url -> promise of its saved preview
 
   async function previewFor(url, userId) {
@@ -35,7 +33,7 @@ export function createPreviewService(db, config, hub, network = realNetwork) {
     }
     if (inFlight.has(url)) return inFlight.get(url);
     // A fetch refused by a limit is not cached: the next message may get the card.
-    if (!perUser(`user:${userId}`) || !overall('all')) return null;
+    if (!mayFetch(userId)) return null;
     const job = fetchPreview(db, url, config, network)
       .catch(() => null)
       .then((data) => {

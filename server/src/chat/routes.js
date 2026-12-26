@@ -22,9 +22,8 @@ import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
 import { queryId } from '../http/validate.js';
-import { addMessage, findMessage, listAround, listMessages } from './messages.js';
-import { withAuthorSteps } from './authorSteps.js';
-import { storeMentions, withMentions } from './mentions.js';
+import { addMessage, findMessage, listAround, listMessages, readerMessages } from './messages.js';
+import { storeMentions } from './mentions.js';
 import { readMessageInput } from './messageInput.js';
 import { roomLoader } from './roomLoader.js';
 import { ensureGuest } from './guestIdentity.js';
@@ -98,12 +97,12 @@ export function chatRoutes(db, config, hub, previews, allowMessage) {
     if (aroundId !== undefined) {
       const page = listAround(db, req.room, aroundId, { moderator });
       if (!page) return sendError(res, 404, 'not_found', 'No such message.');
-      const messages = withAuthorSteps(db, withMentions(db, page.messages));
+      const messages = readerMessages(db, page.messages);
       return res.json({ ok: true, messages, newest: page.newest });
     }
     const afterId = queryId(req.query.after);
     const messages = listMessages(db, req.room, { moderator, afterId });
-    res.json({ ok: true, messages: withAuthorSteps(db, withMentions(db, messages)) });
+    res.json({ ok: true, messages: readerMessages(db, messages) });
   });
 
   router.post(
@@ -130,9 +129,8 @@ export function chatRoutes(db, config, hub, previews, allowMessage) {
       const message = addMessage(db, req.room, viewer, input);
       // Guests may type "@name" too: it notifies only a member who may read the room.
       const mentioned = storeMentions(db, config, req.room, message, input.body ?? '');
-      // Internal ids stay on the server; readers get only what the room shows.
-      const { roomId, authorUserId, authorGuest, ...rest } = message;
-      const [visible] = withAuthorSteps(db, withMentions(db, [rest]));
+      // Readers get only what the room shows (readerMessages strips the internal ids).
+      const [visible] = readerMessages(db, [message]);
       hub.broadcast(req.room.id, { type: 'message', message: visible });
       // Each mentioned member's own pages, for a browser notification (docs/CHAT.md,
       // "Notifications"): who, where, and the start of what they wrote.

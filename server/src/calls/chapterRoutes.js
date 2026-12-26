@@ -11,6 +11,7 @@
 import express from 'express';
 import { chapterError, parseDuration } from '@seasonal-entertainment/shared/chapterRules.js';
 import { sendError } from '../http/errors.js';
+import { loadById } from '../http/loadById.js';
 import { addChapter, deleteChapter, findChapter, updateChapter } from './chapters.js';
 import { recordingSteps } from './recordingRoutes.js';
 import { recordingLength } from './recordings.js';
@@ -32,11 +33,13 @@ export function chapterRoutes(db, config, service) {
     }
     return { at: parseDuration(req.body.at), title: req.body.title.trim() };
   };
-  const loadChapter = (req, res, next) => {
-    req.chapter = findChapter(db, req.recording.id, Number.parseInt(req.params.cid, 10));
-    if (!req.chapter) return sendError(res, 404, 'not_found', 'No such chapter.');
-    next();
-  };
+  const loadChapter = (req, res, next) =>
+    loadById(
+      (id) => findChapter(db, req.recording.id, id),
+      'chapter',
+      'chapter',
+      'cid'
+    )(req, res, next);
   const changed = (req, action, chapter) =>
     audit(req, action, req.call, { recording: req.recording.id, ...chapter });
 

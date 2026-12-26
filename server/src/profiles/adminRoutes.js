@@ -14,7 +14,6 @@ import { findUserById } from '../accounts/userStore.js';
 import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
 import { loadById } from '../http/loadById.js';
-import { deleteFiles } from './routes.js';
 import { removePicture, setAbout } from './store.js';
 
 // chat: mountChat()'s handle, for removing the picture's files.
@@ -43,7 +42,7 @@ export function adminProfileRoutes(db, chat) {
       audit(req, 'user.profile_picture_clear');
       return removed;
     })();
-    deleteFiles(chat, files);
+    chat.images.removeAll(files);
     res.json({ ok: true });
   });
 
