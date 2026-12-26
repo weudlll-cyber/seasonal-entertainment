@@ -10,8 +10,8 @@
 //              Calls page's answer, never an ended call; each linking to its page, a live one
 //              "Live now"), the Next call box only with a live or planned call, the four season
 //              tiles in calendar order with their marks (each price carrying its length, which
-//              sizes it beside the mark), only whole entries in "Up next" (the kit's
-//              useWholeItems hides one that would be cut), and the Community box leading to the chat. Prices
+//              sizes it beside the mark), "Up next" scrolling where it is
+//              lower than its entries, and the Community box leading to the chat. Prices
 //              themselves: prices.test.jsx.
 // ============================================================
 
@@ -232,43 +232,18 @@ describe('home', () => {
   });
 });
 
-describe('home: only whole entries in Up next', () => {
-  // The layout jsdom lacks: the list is 100px high, the entries end at 80px and 140px. The kit's
-  // useWholeItems measures the list's clientHeight and the entries' boxes.
-  beforeEach(() => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        disconnect() {}
-      }
-    );
-    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(100);
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function box() {
-      if (this.classList.contains('home__events')) return { top: 0, bottom: 100 };
-      const index = [...(this.parentElement?.children ?? [])].indexOf(this);
-      const bottom = this.tagName === 'LI' ? [80, 140][index] : 0;
-      return { top: bottom - 40, bottom };
-    });
-  });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-  });
-
-  it('an entry that would be cut is hidden and out of reach; the whole one stays', async () => {
+describe('home: Up next scrolls where it is lower than its entries', () => {
+  it('keeps every entry and takes a Tab stop, so a keyboard can scroll it (WCAG 2.1.1)', async () => {
     home({
       bot: {
         connected: true,
         occurrences: [occurrence(3, '2026-10-22T09:00:00Z'), occurrence(4, '2026-10-23T09:00:00Z')],
       },
     });
-    const items = await within(screen.getByRole('region', { name: 'Up next' })).findAllByRole(
-      'listitem',
-      { hidden: true }
-    );
-    await vi.waitFor(() => expect(items[1]).not.toBeVisible());
-    expect(items[0]).toBeVisible();
+    const region = screen.getByRole('region', { name: 'Up next' });
+    const items = await within(region).findAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0].parentElement).toHaveAttribute('tabindex', '0');
   });
 });
 

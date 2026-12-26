@@ -79,6 +79,18 @@ async function whole(locator, least = 0) {
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(least);
 }
 
+// The messages are a list that scrolls where they are more than it holds and rests at the newest
+// (the kit's way, K261): the newest shows whole, and so does every one while nothing is scrolled
+// out of sight. An older message may be partly out at the top; scrolling shows it.
+async function wholeRows(chat, rows) {
+  const scrolls = await chat
+    .getByRole('list', { name: /^Messages in / })
+    .evaluate((list) => list.scrollHeight > list.clientHeight + 1);
+  const shown = await rows.filter({ visible: true }).all();
+  for (const row of scrolls ? shown.slice(-1) : shown) await whole(row);
+  return shown;
+}
+
 const rootFont = (frame, size) =>
   frame.evaluate((px) => {
     document.documentElement.style.fontSize = px;
@@ -205,7 +217,7 @@ test('a voice message in the low chat has a play button of 24 px or more, the la
     await whole(chat.getByRole('textbox', { name: 'Message' }), 44);
     // Name and words may take both lines, so the voice message may show alone.
     await expect.poll(() => rows.filter({ visible: true }).count()).toBeGreaterThanOrEqual(1);
-    for (const row of await rows.filter({ visible: true }).all()) await whole(row);
+    await wholeRows(chat, rows);
     expect(await noScroll(chat)).toBe(true);
     expect(await findings(chat)).toEqual([]);
   }
@@ -291,8 +303,7 @@ test('the low chat and call fit a 100 px docked strip at 16 and 32 px', async ({
       .toBeGreaterThanOrEqual(size === '16px' ? 2 : 1);
     // Above the input at 16 px; at 32 px, where they would not fit there, beside it.
     const input = await picker.boundingBox();
-    for (const row of await rows.filter({ visible: true }).all()) {
-      await whole(row);
+    for (const row of await wholeRows(chat, rows)) {
       const line = await row.boundingBox();
       expect(line.width).toBeGreaterThanOrEqual(80);
       if (size === '16px') expect(line.y + line.height).toBeLessThanOrEqual(input.y);

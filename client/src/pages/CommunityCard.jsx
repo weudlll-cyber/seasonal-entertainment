@@ -7,12 +7,12 @@
 //              short text, time), kept live through the chat module's public useRoomGlimpse; "Open
 //              the chat" in its head row. When the newest message is more than 24 hours old, only
 //              the count and the button (decided 2026-10-21). Text only: an attachment shows as
-//              [image], [GIF], [voice message] or [file]. Only the messages that fit whole
-//              (the kit's useWholeItems, from the newest).
+//              [image], [GIF], [voice message] or [file]. Where the box is lower than the messages, the
+//              list scrolls and rests at the newest.
 // ============================================================
 
 import { formatLocal } from '@seasonal-entertainment/shared/localWeek.js';
-import { useWholeItems } from '@seasonal/kit/react';
+import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { deviceZone } from '../app/dates.js';
 import { QUARTERS } from '../brand/brand.js';
@@ -46,9 +46,12 @@ export default function CommunityCard({ now = Date.now }) {
   const { loaded, online, messages } = useRoomGlimpse();
   const newest = messages.at(-1);
   const recent = newest && now() - Date.parse(newest.createdAt) <= DAY_MS;
-  // Only whole messages, the newest first to keep: the kit hides an older one that does not fit
-  // the box's height, never shows it cut.
-  const wholeItems = useWholeItems({ fromEnd: true });
+  // Where the box has no room for all the messages, the list scrolls and rests at the newest.
+  const list = useRef(null);
+  useLayoutEffect(() => {
+    const box = list.current;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [messages, recent]);
 
   return (
     <section className="home__card home__community" aria-label="Community">
@@ -63,7 +66,12 @@ export default function CommunityCard({ now = Date.now }) {
       </div>
       {/* Older than a day: only the count and the button. */}
       {recent && (
-        <ul className="home__messages" aria-label="Newest messages in General" ref={wholeItems}>
+        <ul
+          className="home__messages"
+          aria-label="Newest messages in General"
+          ref={list}
+          tabIndex={0}
+        >
           {messages.map((m) => (
             <li key={m.id}>
               <span className="home__initial" aria-hidden="true">
