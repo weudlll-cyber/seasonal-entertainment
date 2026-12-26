@@ -5,7 +5,7 @@
 // Description: Media files on disk, in config.mediaDir (inside the gitignored data/ folder).
 //              File names are always generated here (random + the checked type's extension),
 //              never taken from an upload, so no name can reach outside the folder. Served at
-//              MEDIA_URL_PREFIX by app.js.
+//              MEDIA_URL_PREFIX (chat/mount.js).
 // ============================================================
 
 import { randomBytes } from 'node:crypto';

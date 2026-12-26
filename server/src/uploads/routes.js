@@ -5,8 +5,7 @@
 // Description: Chat file uploads (members only, decided 2026-10-17): upload a file (raw body,
 //              name in the query; while the "File uploads in rooms" setting is on; per-file
 //              size, daily quota and pixel limit from the site settings, rate limit), fetch it,
-//              and the
-//              moderators' "Remove file". A voice message (?voice=1&seconds=N, while "Voice
+//              and the moderators' "Remove file". A voice message (?voice=1&seconds=N, while "Voice
 //              messages in rooms" is on) is a recording of WebM or MP4, kept as it is and
 //              played from /files/:id/audio. Uploaded files are not public: every fetch checks
 //              that the viewer may read the message's room, hidden messages' files go to
@@ -22,7 +21,9 @@ import { recordAudit } from '../audit/auditLog.js';
 import { findMessage } from '../chat/messages.js';
 import { findRoom } from '../chat/store.js';
 import { canRead, chatViewer, isModerator } from '../chat/viewer.js';
+import { activeTokenById } from '../embed/tokens.js';
 import { allow } from '../http/access.js';
+import { rawBody } from '../http/bodies.js';
 import { sendError } from '../http/errors.js';
 import { loadById } from '../http/loadById.js';
 import { makeLimiter } from '../http/rateLimit.js';
@@ -30,7 +31,6 @@ import { deleteMediaFile } from '../media/files.js';
 import { ImageRejected } from '../media/imageCheck.js';
 import { imageMaxPixels, uploadLimits } from '../settings/derived.js';
 import { getSetting } from '../settings/store.js';
-import { activeTokenById } from '../embed/tokens.js';
 import { fileLinks } from './fileLinks.js';
 import { processUpload, processVoice } from './process.js';
 import {
@@ -42,7 +42,6 @@ import {
 } from './store.js';
 import { fileView } from './view.js';
 import { voiceClaim } from './voiceClaim.js';
-import { rawBody } from '../http/bodies.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

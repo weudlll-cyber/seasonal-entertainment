@@ -43,14 +43,14 @@ const forGuests =
     return counted ? limiter(req, res, next) : next();
   };
 
-// previews: the link-preview service (previews/service.js); allowMessage: the per-sender
-// rate limit, shared with direct messages (senderLimit.js, mount.js).
 // The Community box's room and how many of its newest messages it shows.
 const GLIMPSE_ROOM = 'general';
 const GLIMPSE_COUNT = 3;
 // A mention's notification shows at most this much of the message (docs/CHAT.md).
 const MENTION_TEXT_MAX = 80;
 
+// previews: the link-preview service (previews/service.js); allowMessage: the per-sender
+// rate limit, shared with direct messages (senderLimit.js, mount.js).
 export function chatRoutes(db, config, hub, previews, allowMessage) {
   const router = express.Router();
   const guestPostsPerIp = forGuests(makeLimiter(config.rateLimits.chatGuestPost));

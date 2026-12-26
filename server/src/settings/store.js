@@ -8,9 +8,8 @@
 //              effect at the next use without a restart. A default taken from the config
 //              (an env value today) needs bindSettingsConfig() once, at app start. The settings
 //              marked public go to every visitor with the session (publicSettings). Areas with
-//              a setting that is not
-//              defined here (the embedding sites, embed/origins.js; the recap's last week)
-//              read and write the stored text themselves.
+//              a setting that is not defined here (the embedding sites, embed/origins.js; the
+//              recap's last week) read and write the stored text themselves.
 // ============================================================
 
 import { GROUPS, SETTINGS } from './definitions.js';

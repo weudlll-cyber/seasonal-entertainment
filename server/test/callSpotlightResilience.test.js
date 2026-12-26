@@ -91,7 +91,7 @@ describe('a failing spotlight update', () => {
     });
     expect(JSON.stringify(res.body)).not.toMatch(/ECONNREFUSED/);
     expect(logged.mock.calls.flat().join(' ')).toMatch(/spotlight.*ECONNREFUSED/s);
-    // The call goes on: joining and raising hands still work.
+    // The call goes on: joining still works.
     expect((await olga.post(`/api/calls/${call.id}/join`)).status).toBe(200);
   });
 });

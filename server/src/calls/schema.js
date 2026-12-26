@@ -15,19 +15,14 @@
 //              length once read from the file, and its chosen preview image (recordingPreview.js:
 //              the files in the media folder, their type and when it was chosen); deleted by an
 //              organiser, or with its whole call by an admin (deleteCall.js: every table here goes
-//              with the call row, by cascade). Its chapter marks (chapters.js: a time and a title, set by organisers and
-//              admins; a new table, so CREATE TABLE IF NOT EXISTS adds it to an older database,
-//              SE-NIGHT-6), gone with the recording. Participants: one per call and person
-//              (participants.js). Reminders: a member's "Remind me on this site" with when each
-//              notice was delivered (reminders.js; a new table, so CREATE TABLE IF NOT EXISTS adds
-//              it to an older database, SE-HOME-LIVE-1). migrateCalls() brings an older calls table
-//              up (columns that came later: the spotlight, SE-CALLS-2; room_missing_since,
-//              SE-NIGHT-2; the bot occurrence link and a recording's length, SE-NIGHT-5; when a
-//              recording became active, a failed start and recording from the start,
-//              2026-11-07; a recording's preview image, 2026-11-14; shared with the games,
-//              shared.js, 2026-11-26; team_only, team.js, 2026-12-04: set when the call is made,
-//              cleared only by "Open to everyone") and makes the index that allows only one
-//              shared call.
+//              with the call row, by cascade). Its chapter marks (chapters.js: a time and a
+//              title, set by organisers and admins), gone with the recording. Participants: one
+//              per call and person (participants.js). Reminders: a member's "Remind me on this
+//              site" with when each notice was delivered (reminders.js). Tables are created with
+//              CREATE TABLE IF NOT EXISTS, so a new one reaches an older database by itself.
+//              migrateCalls() brings an older calls table up (the columns that came later) and
+//              makes the index that allows only one shared call (shared.js); team_only (team.js)
+//              is set when the call is made and cleared only by "Open to everyone".
 // ============================================================
 
 import { addMissingColumns } from '../db/addColumns.js';

@@ -5,7 +5,7 @@
 // Description: First-start chat media: when the library has no packs, the starter pack in
 //              server/seeds/chat-media/ (made from the owner's own files; sources and credits
 //              in its README) becomes four packs. Each file passes the same check as an upload
-///              and is copied into the media folder under a generated name. Safe when two
+//              and is copied into the media folder under a generated name. Safe when two
 //              starts run at once: only one of them seeds.
 // ============================================================
 

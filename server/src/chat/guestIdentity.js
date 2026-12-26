@@ -5,9 +5,8 @@
 // Description: A guest's identity in the chat: a unique guest name, given on the guest's first
 //              message or report (or when a guest joins a call, calls/), kept in the session;
 //              in a frame on another site, handed to the frame as a signed guest token instead
-//              (embed/guestTokens.js), which the frame keeps and sends back.
-//              Moved out of routes.js (2026-10-19) so the call area can use it through the
-//              chat's handle (mount.js).
+//              (embed/guestTokens.js), which the frame keeps and sends back. The call area uses
+//              it through the chat's handle (mount.js).
 // ============================================================
 
 import { sendError } from '../http/errors.js';
