@@ -41,7 +41,7 @@ export function deleteAccount(
 ) {
   // The link row goes with the account (cascade): its token is read before.
   const revokeDiscord = discord?.revokerFor(user.id) ?? (() => {});
-  const removed = db.transaction(() => {
+  const chatRemoved = db.transaction(() => {
     guardLastAdmin(db, user, { deleted: true });
     const removed = chatAccounts.deleteData(user.id);
     // Sessions are JSON in the session store's table; also a login half-way through 2FA.
@@ -57,7 +57,7 @@ export function deleteAccount(
   })();
   // Only after the commit: a deletion that failed leaves every file in place, tells open pages
   // nothing, and is never journaled (a restore would delete an account that still exists).
-  chatAccounts.afterCommit(removed);
+  chatAccounts.afterCommit(chatRemoved);
   revokeDiscord();
   if (!journal) return;
   try {

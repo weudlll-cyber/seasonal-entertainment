@@ -16,7 +16,7 @@
 import express from 'express';
 import QRCode from 'qrcode';
 import { authKeyField } from '../accounts/credentials.js';
-import { provesPassword } from '../accounts/passwordProof.js';
+import { provesPassword, provesPasswordAndFactor } from '../accounts/passwordProof.js';
 import { bumpSessionEpoch, findUserById, publicUser } from '../accounts/userStore.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
@@ -111,9 +111,14 @@ export function twoFactorRoutes(db, config, chatSessions) {
   router.post('/disable', allow('member'), perUser, async (req, res) => {
     const input = validBody(req, res, passwordInput);
     if (!input) return;
-    const passwordOk = await passwordMatches(req, input.authKey);
-    const factor = secondFactor(req.body);
-    if (!passwordOk || !(await acceptSecondFactor(db, config, req.user.id, factor))) {
+    const proved = await provesPasswordAndFactor(
+      db,
+      config,
+      req.user.id,
+      input.authKey,
+      secondFactor(req.body)
+    );
+    if (!proved) {
       return sendError(res, 401, 'invalid_credentials', 'Password or code is wrong.');
     }
     disableTwoFactor(db, req.user.id);
