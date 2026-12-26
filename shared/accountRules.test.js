@@ -33,7 +33,7 @@ describe('validatePassword', () => {
     expect(validatePassword('x'.repeat(PASSWORD_MIN - 1))).toMatch(/at least/);
     expect(validatePassword('x'.repeat(PASSWORD_MIN))).toBeNull();
   });
-  it('refuses more than 72 bytes, which bcrypt would silently cut', () => {
+  it('refuses more than 72 bytes (a limit kept from the bcrypt days)', () => {
     expect(validatePassword('ä'.repeat(37))).toMatch(/at most/);
   });
 });
