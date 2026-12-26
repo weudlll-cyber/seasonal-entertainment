@@ -9,11 +9,10 @@
 //              the 404 page, both inside the shell.
 // ============================================================
 
-import { render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
-import App from './App.jsx';
+import { renderApp } from '../test/renderApp.jsx';
 import { staffNavFor } from './navigation.js';
 
 const NO_DATA = {
@@ -22,11 +21,7 @@ const NO_DATA = {
 
 function renderAt(path, session = GUEST) {
   mockApi({ ...session, ...NO_DATA });
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
+  return renderApp(path);
 }
 
 const linksOf = (container) =>

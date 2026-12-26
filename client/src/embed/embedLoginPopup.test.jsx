@@ -11,13 +11,12 @@
 //              wrong password or a foreign opener gets no token at all.
 // ============================================================
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { deriveAccountKeys, newKeyPair, sealBytes } from '@seasonal-entertainment/shared/crypto.js';
-import App from '../app/App.jsx';
 import { FakeSocket } from '../test/fakeSocket.js';
 import { GUEST, PRELOGIN, PRELOGIN_SALT, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const SITE = 'https://game.example';
 const PASSWORD = 'correct-horse-1';
@@ -64,11 +63,7 @@ async function signedInPopup(extra = {}) {
 }
 
 function showPopup(origin = SITE) {
-  render(
-    <MemoryRouter initialEntries={[`/embed-login?origin=${encodeURIComponent(origin)}`]}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp(`/embed-login?origin=${encodeURIComponent(origin)}`);
 }
 
 const typePassword = (value) =>

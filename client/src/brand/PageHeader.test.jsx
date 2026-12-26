@@ -8,11 +8,10 @@
 //              client/src/calls/callsPage.test.jsx.
 // ============================================================
 
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import App from '../app/App.jsx';
 import { GUEST, mockApi } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const PAGES = [
   ['/games', 'Games', 'quarter-games'],
@@ -29,11 +28,7 @@ describe('section page header', () => {
         'GET /games': { body: { ok: true, games: [] } },
         'GET /chat/rooms': { body: { ok: true, rooms: [] } },
       });
-      render(
-        <MemoryRouter initialEntries={[path]}>
-          <App />
-        </MemoryRouter>
-      );
+      renderApp(path);
       const heading = await screen.findByRole('heading', { level: 1, name: title });
       const header = heading.closest('.page-header');
       expect(header.querySelector('.page-header__mark')).toHaveAttribute(

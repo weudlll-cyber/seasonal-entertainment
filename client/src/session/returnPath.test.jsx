@@ -8,20 +8,14 @@
 //              that would leave the site still ends on the account page (no open redirect).
 // ============================================================
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import App from '../app/App.jsx';
 import { GUEST, NO_KEY, PRELOGIN, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp, where } from '../test/renderApp.jsx';
 
 const anna = { id: 1, username: 'anna', email: 'anna@example.org', role: 'member' };
 
 // The whole address, so a test can read the query and the anchor.
-function Where() {
-  const { pathname, search, hash } = useLocation();
-  return <output data-testid="where">{pathname + search + hash}</output>;
-}
-const where = () => screen.getByTestId('where').textContent;
 
 // A guest at `path`, who can log in as anna.
 function guestAt(path) {
@@ -32,12 +26,7 @@ function guestAt(path) {
     'POST /auth/login': signedIn(anna)['GET /auth/session'],
     'GET /profiles/me': signedIn(anna)['GET /profiles/me'],
   });
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-      <Where />
-    </MemoryRouter>
-  );
+  renderApp(path, { where: true });
 }
 
 async function logIn() {

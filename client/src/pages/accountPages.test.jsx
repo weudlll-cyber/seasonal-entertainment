@@ -9,24 +9,15 @@
 //              leaves the browser: requests carry salts and auth keys only (docs/AUTH.md).
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { base64Length } from '@seasonal-entertainment/shared/cryptoFormat.js';
 import { deriveAccountKeys } from '@seasonal-entertainment/shared/crypto.js';
-import App from '../app/App.jsx';
 import { PASSWORDS_DIFFER } from '../components/RepeatPasswordField.jsx';
 import { GUEST, NO_KEY, PRELOGIN, PRELOGIN_SALT, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const anna = { id: 1, username: 'anna', email: 'anna@example.org', role: 'member' };
-
-function renderAt(path) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
-}
 
 const type = (label, value) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -37,7 +28,7 @@ const keysOf = (password) => deriveAccountKeys(password, PRELOGIN_SALT);
 describe('Register page', () => {
   it('refuses to send without the age confirmation', async () => {
     const calls = mockApi(GUEST);
-    renderAt('/register');
+    renderApp('/register');
     type('Username', 'anna');
     type('Email', 'anna@example.org');
     type('Password', 'correct-horse-1');
@@ -50,7 +41,7 @@ describe('Register page', () => {
 
   it('refuses to send when the repeated password differs, and says so at the field', async () => {
     const calls = mockApi(GUEST);
-    renderAt('/register');
+    renderApp('/register');
     type('Username', 'anna');
     type('Email', 'anna@example.org');
     type('Password', 'correct-horse-1');
@@ -72,7 +63,7 @@ describe('Register page', () => {
       },
       'POST /auth/register': { status: 201, body: { ok: true, user: anna } },
     });
-    renderAt(`/login?next=${encodeURIComponent(popup)}`);
+    renderApp(`/login?next=${encodeURIComponent(popup)}`);
     fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Register' }));
     type('Username', 'anna');
     type('Email', 'anna@example.org');
@@ -89,7 +80,7 @@ describe('Register page', () => {
 
   it('never sends a new member to another site', async () => {
     mockApi({ ...GUEST, 'POST /auth/register': { status: 201, body: { ok: true, user: anna } } });
-    renderAt('/register?next=%2F%2Fevil.example');
+    renderApp('/register?next=%2F%2Fevil.example');
     type('Username', 'anna');
     type('Email', 'anna@example.org');
     type('Password', 'correct-horse-1');
@@ -104,7 +95,7 @@ describe('Register page', () => {
       ...GUEST,
       'POST /auth/register': { status: 201, body: { ok: true, user: anna } },
     });
-    renderAt('/register');
+    renderApp('/register');
     type('Username', 'anna');
     type('Email', 'anna@example.org');
     type('Password', 'correct-horse-1');
@@ -137,7 +128,7 @@ describe('Register page', () => {
         },
       },
     });
-    renderAt('/register');
+    renderApp('/register');
     type('Username', 'anna');
     type('Email', 'anna@example.org');
     type('Password', 'correct-horse-1');
@@ -157,21 +148,21 @@ describe('Login page', () => {
 
   it("shows the logo on the card, but not in the chat's login popup", async () => {
     mockApi(login(401, {}));
-    const { unmount } = renderAt('/login');
+    const { unmount } = renderApp('/login');
     const form = (await screen.findByRole('button', { name: 'Log in' })).closest('form');
     expect([...form.querySelectorAll('.form-logo')].map((img) => img.getAttribute('src'))).toEqual([
       '/brand/logo.webp',
       '/brand/emblem.webp',
     ]);
     unmount();
-    renderAt('/login?next=%2Fembed-login%3Forigin%3Dhttps%253A%252F%252Fgame.example');
+    renderApp('/login?next=%2Fembed-login%3Forigin%3Dhttps%253A%252F%252Fgame.example');
     const popup = (await screen.findByRole('button', { name: 'Log in' })).closest('form');
     expect(popup.querySelector('.form-logo')).toBeNull();
   });
 
   it('shows the error for wrong credentials', async () => {
     mockApi(login(401, { ok: false, message: 'Wrong username or password.' }));
-    renderAt('/login');
+    renderApp('/login');
     type('Username', 'anna');
     type('Password', 'nope-nope-nope');
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
@@ -180,7 +171,7 @@ describe('Login page', () => {
 
   it('goes to ?next= after login, but never to another site', async () => {
     const calls = mockApi(login(200, { ok: true, user: anna }));
-    renderAt('/login?next=%2F%2Fevil.example');
+    renderApp('/login?next=%2F%2Fevil.example');
     type('Username', 'anna');
     type('Password', 'correct-horse-1');
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
@@ -198,7 +189,7 @@ describe('Login page', () => {
 describe('Account page', () => {
   it('sends a guest to the login page', async () => {
     mockApi(GUEST);
-    renderAt('/account');
+    renderApp('/account');
     expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument();
   });
 
@@ -209,7 +200,7 @@ describe('Account page', () => {
       ...NO_KEY,
       'POST /auth/password': { body: { ok: true } },
     });
-    renderAt('/account#password');
+    renderApp('/account#password');
     expect(await screen.findByText('anna@example.org')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^anna\s?Member\s?, your account$/ })).toHaveAttribute(
       'href',

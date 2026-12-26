@@ -8,12 +8,11 @@
 //              colour when they become favourites; guests get no star.
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { FakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
-import App from './App.jsx';
+import { renderApp } from '../test/renderApp.jsx';
 
 const ROOMS = [
   { slug: 'general', name: 'General', canWrite: true },
@@ -42,11 +41,7 @@ beforeEach(() => {
 });
 
 async function openPicker() {
-  render(
-    <MemoryRouter initialEntries={['/games']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/games');
   fireEvent.click(screen.getByRole('button', { name: 'Chat' }));
   const drawer = screen.getByRole('dialog', { name: 'Chat' });
   const picker = await within(drawer).findByRole('button', { name: 'Room: General' });

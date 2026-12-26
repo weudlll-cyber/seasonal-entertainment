@@ -17,16 +17,15 @@
 //              for it and for Notification.
 // ============================================================
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { FakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { BLOCKED_HELP } from './NotificationSettings.jsx';
 import { SUBSCRIBE_MS } from './push.js';
 import { PENDING_KEY } from './pushPending.js';
 import { PUSH_FINISHING, PUSH_UNSUPPORTED } from './PushSwitch.jsx';
+import { renderApp } from '../test/renderApp.jsx';
 
 // base64url both ways, as the browser code does it.
 const toKey = (bytes) =>
@@ -106,11 +105,7 @@ async function page({ publicKey = KEY, known = false, saved = SAVED } = {}) {
     'POST /push/subscriptions': saved,
     'DELETE /push/subscriptions': { body: { ok: true } },
   });
-  render(
-    <MemoryRouter initialEntries={['/account#notifications']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/account#notifications');
   await screen.findByRole('heading', { name: /^Notifications/ }); // its status line may follow
   return calls;
 }
@@ -247,11 +242,7 @@ it('a turn-on that a closed page left unfinished is finished on the next page lo
     'GET /push': { body: { ok: true, publicKey: KEY } },
     'POST /push/subscriptions': SAVED,
   });
-  render(
-    <MemoryRouter initialEntries={['/games']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/games');
   await waitFor(() => expect(calls.some((c) => c.key === 'POST /push/subscriptions')).toBe(true));
   await waitFor(() => expect(localStorage.getItem(PENDING_KEY)).toBeNull());
   expect(pushManager.subscribe).not.toHaveBeenCalled(); // the browser's subscription is used

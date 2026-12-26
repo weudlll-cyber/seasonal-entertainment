@@ -9,14 +9,13 @@
 //              icon, as for rooms); its tooltip says what a click does.
 // ============================================================
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { FakeSocket } from '../test/fakeSocket.js';
 import { resetDevice } from '../test/memoryDeviceKey.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { showDirect } from './directView.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 vi.mock('../keys/deviceKey.js', () => import('../test/memoryDeviceKey.js'));
 
@@ -91,11 +90,7 @@ async function chatPage() {
       body: { ok: true, members: [{ ...ANN, canReceive: true, online: false }] },
     },
   });
-  render(
-    <MemoryRouter initialEntries={['/chat']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/chat');
   fireEvent.click(await screen.findByRole('tab', { name: /^Direct/ }));
 }
 

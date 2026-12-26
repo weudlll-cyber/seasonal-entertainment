@@ -13,15 +13,14 @@
 //              nothing, and fast switching asks the server once.
 // ============================================================
 
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { deriveAccountKeys } from '@seasonal-entertainment/shared/crypto.js';
 import { api } from '../api/http.js';
-import App from '../app/App.jsx';
 import { browserKey, keyServer } from '../test/keyServer.js';
 import { resetDevice } from '../test/memoryDeviceKey.js';
 import { GUEST, PRELOGIN, PRELOGIN_SALT, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp, where } from '../test/renderApp.jsx';
 import { SESSION_ENDED } from './SessionEndedNotice.jsx';
 
 vi.mock('../keys/deviceKey.js', () => import('../test/memoryDeviceKey.js'));
@@ -35,22 +34,6 @@ const NOT_AUTHENTICATED = {
 
 beforeEach(() => resetDevice());
 
-// Shows where the router is, so a test can read the address.
-function Where() {
-  const { pathname, search } = useLocation();
-  return <output data-testid="where">{pathname + search}</output>;
-}
-const where = () => screen.getByTestId('where').textContent;
-
-function renderAt(path) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-      <Where />
-    </MemoryRouter>
-  );
-}
-
 // anna's account page with her key on the server, nothing on this device. `answers` stays the
 // live table of the stand-in API: a test changes it to end the session or to sign in again.
 async function accountPage() {
@@ -59,7 +42,7 @@ async function accountPage() {
   const server = keyServer(authKey, key);
   const answers = { ...signedIn(anna), ...PRELOGIN, ...server.answers };
   const calls = mockApi(answers);
-  renderAt('/account#private-messages');
+  renderApp('/account#private-messages', { where: true });
   return { answers, calls, server };
 }
 
@@ -100,7 +83,7 @@ describe('a sign-in that ended on the server', () => {
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: PASSWORD } });
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
-    await waitFor(() => expect(where()).toBe('/account'));
+    await waitFor(() => expect(where()).toBe('/account#private-messages'));
     expect(await section()).toBeInTheDocument();
     expect(screen.queryByText(SESSION_ENDED)).toBeNull();
     expect(server.state.key).toBeTruthy();
@@ -109,13 +92,13 @@ describe('a sign-in that ended on the server', () => {
   it('on a page for everyone it offers "Sign in" with the way back, and asks nothing again', async () => {
     const answers = { ...signedIn(anna), 'GET /games': NOT_AUTHENTICATED };
     const calls = mockApi(answers);
-    renderAt('/games?season=spring#calendar');
+    renderApp('/games?season=spring#calendar', { where: true });
     const notice = (await screen.findByText(SESSION_ENDED)).closest('p');
     expect(within(notice).getByRole('link', { name: 'Sign in' })).toHaveAttribute(
       'href',
       '/login?next=%2Fgames%3Fseason%3Dspring%23calendar'
     );
-    expect(where()).toBe('/games?season=spring');
+    expect(where()).toBe('/games?season=spring#calendar');
     expect(screen.getByRole('link', { name: 'Log in' })).toBeInTheDocument();
 
     // The page loads its list once more for a guest, and is refused again (this stand-in
@@ -137,7 +120,7 @@ describe('a sign-in that ended on the server', () => {
     await unlockWith('wrong-horse-1');
     expect(await screen.findByRole('alert')).toHaveTextContent('The password is wrong.');
     expect(screen.queryByText(SESSION_ENDED)).toBeNull();
-    expect(where()).toBe('/account');
+    expect(where()).toBe('/account#private-messages');
   });
 });
 
@@ -160,7 +143,7 @@ describe('coming back to the tab or window', () => {
   async function gamesPage() {
     const answers = { ...signedIn(anna), 'GET /games': { body: { ok: true, games: [] } } };
     const calls = mockApi(answers);
-    renderAt('/games');
+    renderApp('/games');
     await screen.findByRole('link', { name: MEMBER_SHOWN });
     expect(count(calls, 'GET /auth/session')).toBe(1);
     return { answers, calls };

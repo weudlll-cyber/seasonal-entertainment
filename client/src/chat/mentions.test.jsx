@@ -10,12 +10,11 @@
 //              also for a muted room.
 // ============================================================
 
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { FakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const MIA = { id: 1, username: 'mia', role: 'member' };
 const msg = (id, body, mentions) => ({
@@ -81,11 +80,7 @@ function chat(session, { muted = false } = {}) {
       },
     },
   });
-  render(
-    <MemoryRouter initialEntries={['/chat']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/chat');
 }
 
 const list = () => screen.getByRole('list', { name: 'Messages in General' });

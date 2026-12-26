@@ -19,8 +19,6 @@ beforeEach(() => {
   vi.stubGlobal('WebSocket', FakeSocket);
 });
 
-const renderAt = (path) => renderApp(path);
-
 const msg = (id, author, body, isGuest = false) => ({
   id,
   room: 'general',
@@ -56,7 +54,7 @@ describe('chat page', () => {
         body: { ok: true, message: msg(3, 'Guest-cd34', 'hello', true) },
       },
     });
-    await renderAt('/chat');
+    await renderApp('/chat');
     expect(
       await screen.findByRole('link', { name: 'https://seasonaltokens.org/' })
     ).toHaveAttribute('rel', 'nofollow noopener noreferrer ugc');
@@ -82,7 +80,7 @@ describe('chat page', () => {
         body: { ok: true, messages: [msg(1, 'bert', 'first')] },
       },
     });
-    await renderAt('/chat');
+    await renderApp('/chat');
     await screen.findByText('first');
     await vi.waitFor(() =>
       expect(FakeSocket.all.at(-1).sent).toEqual([{ type: 'subscribe', room: 'general' }])
@@ -107,7 +105,7 @@ describe('chat page', () => {
       },
       'POST /chat/messages/1/report': { body: { ok: true } },
     });
-    await renderAt('/chat');
+    await renderApp('/chat');
     const item = (await screen.findByText('spam')).closest('li');
     fireEvent.click(within(item).getByRole('button', { name: /^Actions for the message from/ }));
     const menu = within(item).getByRole('menu');
@@ -132,7 +130,7 @@ describe('chat page', () => {
         },
       },
     });
-    await renderAt('/chat');
+    await renderApp('/chat');
     await screen.findByText('second');
     await vi.waitFor(() =>
       expect(FakeSocket.all.at(-1).sent).toEqual([{ type: 'subscribe', room: 'general' }])
@@ -154,7 +152,7 @@ describe('chat page', () => {
       'POST /chat/messages/1/mute': { body: { ok: true } },
       'POST /chat/messages/1/ban': { body: { ok: true } },
     });
-    await renderAt('/chat');
+    await renderApp('/chat');
     const item = (await screen.findByText('spam')).closest('li');
     const more = within(item).getByRole('button', { name: /^Actions for the message from/ });
     fireEvent.click(more);
@@ -198,7 +196,7 @@ describe('admin chat page', () => {
       'GET /chat/sanctions': { body: { ok: true, sanctions: [] } },
       'PUT /admin/chat/rooms/1': { body: { ok: true } },
     });
-    await renderAt('/admin/chat');
+    await renderApp('/admin/chat');
     const flag = await screen.findByRole('checkbox', { name: 'Guests write in General' });
     expect(flag).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Guests write in new room' })).not.toBeChecked();
@@ -226,7 +224,7 @@ describe('admin chat page', () => {
       },
       'POST /chat/sanctions/7/lift': { body: { ok: true } },
     });
-    await renderAt('/admin/chat');
+    await renderApp('/admin/chat');
     const entry = (await screen.findByText('Guest-ab12')).closest('li');
     expect(entry).toHaveTextContent('(no end)');
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
@@ -250,7 +248,7 @@ describe('admin chat page', () => {
         },
       },
     });
-    await renderAt('/admin/chat');
+    await renderApp('/admin/chat');
     const entry = (await screen.findByText('Guest-ab12')).closest('li');
     fireEvent.click(within(entry).getByRole('button', { name: 'Lift' }));
     expect(confirm).toHaveBeenCalledWith('Lift the ban of Guest-ab12?');

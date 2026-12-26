@@ -859,7 +859,7 @@ bot's admin page".
   on the route logs a header.
 - Tests: `server/test/botAdminAuthorize.test.js` (every answer above, no-store, a fake
   `X-Bot-Admin-Token` never repeated, the audit entry without query or body);
-  `client/src/pages/manageEventsPage.test.jsx` and `client/e2e/manageEvents.spec.js` (the item and
+  `client/src/pages/manageBotPages.test.jsx` and `client/e2e/manageEvents.spec.js` (the item and
   the frame).
 - The sidebar's **Manage events** (organisers and admins, while set up) opens `/manage-events`,
   which shows the bot's page `/bot-admin/admin` in a same-origin frame; the client learns that the page is set up from
@@ -876,7 +876,7 @@ differences: it exists only while `PRICE_BOT_ADMIN_EMBEDDED=1` (else `404`); **W
 account `401`; the audit entry is `price_bot_admin.change` (target type `price_bot_admin`). The
 sidebar's **Manage price bot** (admins, while set up) opens `/manage-price-bot`; the client learns
 that the page is set up from `features.priceBotAdmin`. Tests:
-`server/test/priceBotAdminAuthorize.test.js`, `client/src/pages/managePriceBotPage.test.jsx`.
+`server/test/priceBotAdminAuthorize.test.js`, `client/src/pages/manageBotPages.test.jsx`.
 Setup and the bot's side: docs/BOTS.md, "The price bot's admin page".
 
 **Chat file uploads** are a member route (`POST /api/chat/uploads`); guests cannot upload or

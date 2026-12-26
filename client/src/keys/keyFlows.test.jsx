@@ -9,19 +9,18 @@
 //              key sealed for the new password; logging out deletes this device's copy.
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   deriveAccountKeys,
   deriveRecoveryKey,
   openSealed,
 } from '@seasonal-entertainment/shared/crypto.js';
-import App from '../app/App.jsx';
 import { openSection } from '../test/accountSections.js';
 import { browserKey, keyServer } from '../test/keyServer.js';
 import { deviceEntry, resetDevice } from '../test/memoryDeviceKey.js';
 import { GUEST, PRELOGIN, PRELOGIN_SALT, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 vi.mock('./deviceKey.js', () => import('../test/memoryDeviceKey.js'));
 
@@ -30,12 +29,6 @@ const anna = { id: 1, username: 'anna', email: 'anna@example.org', role: 'member
 
 beforeEach(() => resetDevice());
 
-const renderAt = (path) =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
 const type = (label, value) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
@@ -51,7 +44,7 @@ async function register() {
       return { status: 201, body: { ok: true, user: anna } };
     },
   });
-  renderAt('/register');
+  renderApp('/register');
   type('Username', 'anna');
   type('Email', 'anna@example.org');
   type('Password', PASSWORD);
@@ -112,7 +105,7 @@ describe('a signed-in member with an unlocked key', () => {
     const server = keyServer(current.authKey, key);
     resetDevice({ userId: 1, keyId: key.keyId, privateKey });
     const calls = mockApi({ ...signedIn(anna), ...PRELOGIN, ...server.answers, ...extra });
-    renderAt('/account#private-messages');
+    renderApp('/account#private-messages');
     await screen.findByText('Your private messages are unlocked on this device.');
     return { calls, privateKey };
   }

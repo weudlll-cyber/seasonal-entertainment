@@ -7,29 +7,20 @@
 //              banner leading staff without 2FA to the setup.
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { deriveAccountKeys } from '@seasonal-entertainment/shared/crypto.js';
-import App from '../app/App.jsx';
 import { openSection } from '../test/accountSections.js';
 import { GUEST, PRELOGIN, PRELOGIN_SALT, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const anna = { id: 1, username: 'anna', role: 'member', twoFactorEnabled: false };
-
-function renderAt(path) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
-}
 
 const type = (label, value) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 async function passwordStep() {
-  renderAt('/login');
+  renderApp('/login');
   type('Username', 'anna');
   type('Password', 'correct-horse-1');
   fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
@@ -77,7 +68,7 @@ describe('2FA setup on the account page', () => {
       },
       'POST /2fa/enable': { body: { ok: true, recoveryCodes: ['aaaa-bbbb', 'cccc-dddd'] } },
     });
-    renderAt('/account#two-factor');
+    renderApp('/account#two-factor');
     const start = await screen.findByRole('button', { name: 'Set up two-factor authentication' });
     // The 2FA form's own field: the page's "Private messages" section has a password field too
     // (shown once the key state is known; waited for, so this never depends on timing).
@@ -107,14 +98,14 @@ describe('2FA setup on the account page', () => {
 describe('staff banner', () => {
   it('leads an organiser without 2FA to the setup', async () => {
     mockApi(signedIn({ ...anna, role: 'organiser', twoFactorRequired: true }));
-    renderAt('/');
+    renderApp('/');
     const banner = await screen.findByText(/Your role requires two-factor authentication/);
     expect(banner.closest('p').querySelector('a')).toHaveAttribute('href', '/account#two-factor');
   });
 
   it('is not shown to members', async () => {
     mockApi(signedIn(anna));
-    renderAt('/');
+    renderApp('/');
     await screen.findByRole('link', { name: /^anna/ });
     expect(screen.queryByText(/Your role requires/)).toBeNull();
   });

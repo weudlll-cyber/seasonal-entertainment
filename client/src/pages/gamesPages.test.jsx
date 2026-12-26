@@ -12,18 +12,10 @@
 // ============================================================
 
 import { DEV_TEST_GAME } from '@seasonal-entertainment/shared/gameRules.js';
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import App from '../app/App.jsx';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
-
-const renderAt = (path) =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
+import { renderApp } from '../test/renderApp.jsx';
 
 const card = (name) => screen.getByRole('heading', { name }).closest('li');
 
@@ -66,7 +58,7 @@ describe('games page', () => {
         },
       },
     });
-    renderAt('/games');
+    renderApp('/games');
     await screen.findByRole('heading', { name: 'Seasonal Race' });
     expect(within(card('Seasonal Race')).getByText('Coming soon')).toBeInTheDocument();
     expect(within(card('Seasonal Race')).queryByRole('link')).toBeNull();
@@ -102,7 +94,7 @@ describe('"Coming soon" cards and their Open link', () => {
       ...signedIn({ id: 5, username: 'tess', role: 'member' }),
       'GET /games': { body: { ok: true, games: [soon(1, 'Race', true), soon(2, 'Cases', false)] } },
     });
-    renderAt('/games');
+    renderApp('/games');
     await screen.findByRole('heading', { name: 'Race' });
     for (const name of ['Race', 'Cases']) {
       expect(within(card(name)).getByText('Coming soon')).toBeInTheDocument();
@@ -151,7 +143,7 @@ describe('open sign-ups on the games page', () => {
         },
       },
     });
-    renderAt('/games');
+    renderApp('/games');
     await screen.findByRole('heading', { name: 'Bingo' });
     const bingo = within(card('Bingo'));
     expect(bingo.getByText('Sign-up open')).toBeInTheDocument();
@@ -198,7 +190,7 @@ describe('the fake game in development (npm run dev:game-status)', () => {
         },
       },
     });
-    renderAt('/games');
+    renderApp('/games');
     await screen.findByRole('heading', { name: 'Open rounds test' });
     const test = within(card('Open rounds test'));
     expect(test.getByRole('link', { name: 'Join Friday Royale' })).toHaveAttribute(
@@ -215,7 +207,7 @@ describe('the fake game in development (npm run dev:game-status)', () => {
   it('the dev build routes the placeholder page at that address, with or without the slash', async () => {
     for (const address of [DEV_TEST_GAME.path, `${DEV_TEST_GAME.path}/`]) {
       mockApi({ ...GUEST });
-      const { unmount } = renderAt(address);
+      const { unmount } = renderApp(address);
       expect(
         await screen.findByText('Test game — the sign-up would open here.')
       ).toBeInTheDocument();
@@ -231,7 +223,7 @@ describe('admin games', () => {
       'GET /admin/games': { body: { ok: true, games: [] } },
       'POST /admin/games': { status: 201, body: { ok: true, game: { id: 5 } } },
     });
-    renderAt('/admin/games');
+    renderApp('/admin/games');
     fireEvent.click(await screen.findByRole('button', { name: 'Add game' }));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Quiz' } });
     fireEvent.change(screen.getByLabelText('Path'), { target: { value: '/games/quiz' } });

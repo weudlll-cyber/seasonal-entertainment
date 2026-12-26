@@ -12,8 +12,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expect, it } from 'vitest';
-import App from '../app/App.jsx';
 import { GUEST, mockApi } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 import PricesPage from './PricesPage.jsx';
 
 const card = (token, price, change24h) => ({ token, price, at: 1, change24h, spark: [] });
@@ -110,11 +110,7 @@ it('the home price card stays the four seasons only', async () => {
     'GET /games': { body: { ok: true, games: [] } },
     'GET /prices': { body: SEASONS },
   });
-  render(
-    <MemoryRouter initialEntries={['/']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/');
   const list = await screen.findByRole('list', { name: 'Prices in US dollars' });
   expect(within(list).getAllByRole('listitem')).toHaveLength(4);
   expect(calls.map((c) => c.key)).not.toContain('GET /reference-prices');
