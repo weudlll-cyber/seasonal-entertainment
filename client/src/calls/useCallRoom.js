@@ -26,7 +26,7 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { DisconnectReason, Room, RoomEvent, Track } from 'livekit-client';
-import { ApiError, api } from '../api/http.js';
+import { ApiError, api, isPassingFailure } from '../api/http.js';
 import { announceLeft } from './leftCall.js';
 import {
   isChromium,
@@ -66,10 +66,6 @@ const SHARE_OPTIONS = {
   selfBrowserSurface: 'exclude',
   surfaceSwitching: 'include',
 };
-
-// A failure that says nothing about the call: no answer, too many requests, the server's own.
-const passing = (err) =>
-  err instanceof ApiError && (err.status === 0 || err.status === 429 || err.status >= 500);
 
 // What the view shows once its connection is gone. The call service keeps one connection per
 // person: the call page joining drops the shared view's, which then waits as for any member
@@ -167,7 +163,7 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
         return;
       }
       // Asking again while elsewhere: no answer, a busy or failing server changes nothing.
-      if (status === 'elsewhere' && passing(err)) return;
+      if (status === 'elsewhere' && isPassingFailure(err)) return;
       setError(err.message);
       setErrorCode(err instanceof ApiError ? err.code : null);
       setStatus('error');
