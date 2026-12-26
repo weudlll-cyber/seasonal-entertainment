@@ -11,9 +11,9 @@
 //              the call page starts the sound in the game.
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
-import { ADMIN_STATE } from './adminState.js';
-import { openCall } from './callPage.js';
+import { expect, test } from '@playwright/test';
+import { adminApi } from './adminState.js';
+import { openCall, startCall } from './callPage.js';
 import { frameView, messages, participant } from './embeddedCall.js';
 import { memberPage } from './members.js';
 import { needsFakeMedia } from './fakeMedia.js';
@@ -34,22 +34,13 @@ test('the shared view follows what is shared and leaves a member on the call pag
   baseURL,
 }) => {
   test.setTimeout(180_000);
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
-  const liveCall = async (title) => {
-    const { call } = await (await api.post('/api/calls', { data: { title } })).json();
-    expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);
-    return call;
-  };
+  const api = await adminApi(baseURL);
   const share = async (call, shared = true) =>
     expect((await api.put(`/api/calls/${call.id}/shared`, { data: { shared } })).status()).toBe(
       200
     );
-  const first = await liveCall('Shared first');
-  const second = await liveCall('Shared second');
+  const first = await startCall(api, 'Shared first');
+  const second = await startCall(api, 'Shared second');
 
   const { page: member } = await memberPage(browser, 'sharedmember');
   const game = await member.context().newPage();

@@ -11,8 +11,8 @@
 //              request is answered with a stub page.
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
-import { ADMIN_STATE } from './adminState.js';
+import { expect, test } from '@playwright/test';
+import { ADMIN_STATE, adminApi } from './adminState.js';
 
 const PLAY = { name: 'Links e2e play', path: '/games/links-e2e-play', status: 'available' };
 const SOON = { name: 'Links e2e soon', path: '/games/links-e2e-soon', status: 'coming_soon' };
@@ -21,11 +21,7 @@ test.use({ storageState: ADMIN_STATE });
 
 test('Play and Open load the game with a full page load', async ({ page, baseURL }) => {
   test.setTimeout(90_000);
-  const admin = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const admin = await adminApi(baseURL);
   const ids = [];
   for (const game of [PLAY, SOON]) {
     const created = await admin.post('/api/admin/games', {

@@ -28,7 +28,7 @@ test('every font it names answers at its stable address', async ({ request }) =>
   const urls = [...css.matchAll(/url\('(\/bot-admin-theme\/fonts\/[^']+\.woff2)'\)/g)].map(
     (m) => m[1]
   );
-  expect(urls).toHaveLength(5);
+  expect(urls).toHaveLength(css.match(/@font-face/g).length);
   for (const url of urls) {
     const font = await request.get(url);
     expect(font.status(), url).toBe(200);

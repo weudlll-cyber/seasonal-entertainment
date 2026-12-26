@@ -13,14 +13,12 @@
 
 import { expect, test } from '@playwright/test';
 import { openSection } from './accountSections.js';
-import { SERVER_PORT } from './ports.js';
+import { SERVER_URL } from './ports.js';
 import { recordRequests } from './requestLog.js';
 
 // These walk the desktop shell (header links, the menu always open): in the iPhone project they
 // get a desktop-wide window, the touch and WebKit engine stay.
 test.use({ viewport: { width: 1280, height: 720 } });
-
-const SERVER = `http://127.0.0.1:${SERVER_PORT}`;
 
 test('register, log out and log in again', async ({ page }) => {
   const name = `e2e${Date.now().toString(36)}`;
@@ -94,7 +92,7 @@ test('register, log out and log in again', async ({ page }) => {
   const live = `live ${Date.now()}`;
   const posted = await page.request.post('/api/chat/rooms/race/messages', {
     data: { body: live },
-    headers: { Origin: SERVER },
+    headers: { Origin: SERVER_URL },
   });
   expect(posted.status()).toBe(201);
   await expect(drawer.getByText(live)).toBeVisible();

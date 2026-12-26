@@ -72,21 +72,14 @@ const layoutShift = (page) =>
       })
   );
 
-// The page's own data answers a second late, as on a slow connection.
-async function slowData(page, paths) {
-  for (const path of paths)
-    await page.route(`**/api/${path}**`, async (route) => {
-      await new Promise((r) => setTimeout(r, 1000));
-      await route.continue();
-    });
-}
-
-// The page's own answer, a second late: what home shows then is the same on every run (the
-// server's fake bot data moves with the clock).
-const lateAnswer = (page, path, json) =>
+// The page's own data answers a second late, as on a slow connection. With `json` the answer is
+// that one (what home shows then is the same on every run: the server's fake bot data moves
+// with the clock); without, the server's own answer, a second late.
+const late = (page, path, json) =>
   page.route(`**/api/${path}**`, async (route) => {
     await new Promise((r) => setTimeout(r, 1000));
-    await route.fulfill({ json });
+    if (json === undefined) await route.continue();
+    else await route.fulfill({ json });
   });
 
 // Home on a phone, pinned to a date (and UTC) so a run is reproducible; the layout must hold for
@@ -131,13 +124,13 @@ test.describe('on a phone, late data hardly moves the page', () => {
     }) => {
       const now = Date.parse(date);
       await page.clock.setFixedTime(now);
-      await lateAnswer(page, 'games', { ok: true, games: [GAME] });
-      await lateAnswer(page, 'bot-events', {
+      await late(page, 'games', { ok: true, games: [GAME] });
+      await late(page, 'bot-events', {
         ok: true,
         connected: true,
         occurrences: occurrences(now),
       });
-      await slowData(page, ['prices']);
+      await late(page, 'prices');
       // No calls: a call another spec made (callFit.spec.js) would join "Up next" and push the
       // second event out of it.
       await page.route('**/api/calls', (route) => route.fulfill({ json: noCalls }));
@@ -164,13 +157,8 @@ test.describe('on a phone, late data hardly moves the page', () => {
     // The run has no price bot: a connected answer, a second late (as prices.spec.js does).
     const card = (token, price) => ({ token, price, at: 1, change24h: 0, spark: [] });
     const seasons = ['spring', 'summer', 'autumn', 'winter'].map((t) => card(t, 0.004));
-    await page.route('**/api/prices', async (route) => {
-      await new Promise((r) => setTimeout(r, 1000));
-      await route.fulfill({
-        json: { ok: true, connected: true, miningRates: {}, prices: seasons },
-      });
-    });
-    await slowData(page, ['reference-prices']);
+    await late(page, 'prices', { ok: true, connected: true, miningRates: {}, prices: seasons });
+    await late(page, 'reference-prices');
     await page.goto('/info/prices');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.waitForLoadState('networkidle');

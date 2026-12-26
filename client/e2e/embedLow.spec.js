@@ -16,8 +16,9 @@
 // ============================================================
 
 import { expect, request as newRequest, test } from '@playwright/test';
-import axe from 'axe-core';
-import { ADMIN_STATE } from './adminState.js';
+import { adminApi } from './adminState.js';
+import { wcagFindings } from './axe.js';
+import { startCall } from './callPage.js';
 import { frameView } from './embeddedCall.js';
 import { frameOf } from './frames.js';
 import { addMember, memberPage } from './members.js';
@@ -29,16 +30,9 @@ import { fakeMedia, needsFakeMedia } from './fakeMedia.js';
 test.use(fakeMedia());
 needsFakeMedia(test);
 
-const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-
-// axe-core's findings inside one frame, as "rule: element" lines.
-async function findings(frame) {
-  await frame.evaluate(axe.source);
-  return frame.evaluate(async (tags) => {
-    const result = await window.axe.run(document, { runOnly: { type: 'tag', values: tags } });
-    return result.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`));
-  }, WCAG);
-}
+// The docked strip of a game: 267 px wide, 90 px high (the call view: 94).
+const STRIP = { width: '267px', height: '90px', border: '0' };
+const openStrip = (page, src) => frameOf(page, src, STRIP);
 
 // The frame's page scrolls in neither direction.
 const noScroll = (frame) =>
@@ -126,11 +120,7 @@ test('the input’s focus ring shows whole in the low chat, at both fonts and wi
 }) => {
   const { page } = await memberPage(browser, 'stripmember');
   await page.goto('/games/test-game/');
-  const chat = await frameOf(page, '/embed/chat?room=general', {
-    width: '267px',
-    height: '90px',
-    border: '0',
-  });
+  const chat = await openStrip(page, '/embed/chat?room=general');
   const field = chat.getByRole('textbox', { name: 'Message' });
   // 267 px, and the chat's width in the strip of a 1278 px window.
   for (const width of ['267px', '931px']) {
@@ -153,11 +143,7 @@ test('a voice message in the low chat has a play button of 24 px or more, the la
   browser,
   baseURL,
 }) => {
-  const admin = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const admin = await adminApi(baseURL);
   await admin.post('/api/admin/chat/rooms', {
     data: {
       slug: 'voicestrip',
@@ -193,11 +179,7 @@ test('a voice message in the low chat has a play button of 24 px or more, the la
   ).toBeVisible();
 
   await page.goto('/games/test-game/');
-  const chat = await frameOf(page, '/embed/chat?room=voicestrip', {
-    width: '267px',
-    height: '90px',
-    border: '0',
-  });
+  const chat = await openStrip(page, '/embed/chat?room=voicestrip');
   const rows = chat.getByRole('list', { name: /^Messages in / }).getByRole('listitem');
   for (const size of ['16px', '32px']) {
     await rootFont(chat, size);
@@ -207,7 +189,7 @@ test('a voice message in the low chat has a play button of 24 px or more, the la
     await expect.poll(() => rows.filter({ visible: true }).count()).toBeGreaterThanOrEqual(1);
     for (const row of await rows.filter({ visible: true }).all()) await whole(row);
     expect(await noScroll(chat)).toBe(true);
-    expect(await findings(chat)).toEqual([]);
+    expect(await wcagFindings(chat)).toEqual([]);
   }
 });
 
@@ -218,11 +200,7 @@ test('"Open the chat page" opens the shown room from the keyboard, for members a
   const guest = await (await browser.newContext()).newPage();
   for (const page of [member, guest]) {
     await page.goto('/games/test-game/');
-    const chat = await frameOf(page, '/embed/chat?room=general', {
-      width: '267px',
-      height: '90px',
-      border: '0',
-    });
+    const chat = await openStrip(page, '/embed/chat?room=general');
     const link = chat.getByRole('link', { name: 'Open the chat page' });
     await whole(link, 24);
     await chat.getByRole('textbox', { name: 'Message' }).focus();
@@ -245,14 +223,8 @@ test('the low chat and call fit a 100 px docked strip at 16 and 32 px', async ({
   baseURL,
 }) => {
   test.setTimeout(240_000);
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
-  const call = (await (await api.post('/api/calls', { data: { title: 'Strip night' } })).json())
-    .call;
-  expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);
+  const api = await adminApi(baseURL);
+  const call = await startCall(api, 'Strip night');
 
   const { page } = await memberPage(browser, 'stripmember');
   for (const body of ['first one', 'second one']) {
@@ -263,13 +235,10 @@ test('the low chat and call fit a 100 px docked strip at 16 and 32 px', async ({
     expect(sent.status()).toBe(201);
   }
   await page.goto('/games/test-game/');
-  const chat = await frameOf(page, '/embed/chat?room=general', {
-    width: '267px',
-    height: '90px',
-    border: '0',
-  });
-  const view = (await frameView(page, `/embed/call/${call.id}`, { width: '267px', height: '94px' }))
-    .frame;
+  const chat = await openStrip(page, '/embed/chat?room=general');
+  const view = (
+    await frameView(page, `/embed/call/${call.id}`, { width: STRIP.width, height: '94px' })
+  ).frame;
 
   const field = chat.getByRole('textbox', { name: 'Message' });
   const picker = chat.getByRole('combobox', { name: 'Channel' });
@@ -299,7 +268,7 @@ test('the low chat and call fit a 100 px docked strip at 16 and 32 px', async ({
       else expect(line.x + line.width).toBeLessThanOrEqual(input.x);
     }
     expect(await noScroll(chat)).toBe(true);
-    expect(await findings(chat)).toEqual([]);
+    expect(await wcagFindings(chat)).toEqual([]);
 
     // Not listening yet.
     await whole(button('Listen'), 44);
@@ -307,7 +276,7 @@ test('the low chat and call fit a 100 px docked strip at 16 and 32 px', async ({
     await expect(button('Expand')).toHaveCount(0);
     await expect(button('Collapse')).toHaveCount(0);
     expect(await noScroll(view)).toBe(true);
-    expect(await findings(view)).toEqual([]);
+    expect(await wcagFindings(view)).toEqual([]);
 
     // Listening: three buttons in the row.
     await button('Listen').click();
@@ -316,7 +285,7 @@ test('the low chat and call fit a 100 px docked strip at 16 and 32 px', async ({
     await whole(callPage, 44);
     await whole(view.locator('.live-badge'));
     expect(await noScroll(view)).toBe(true);
-    expect(await findings(view)).toEqual([]);
+    expect(await wcagFindings(view)).toEqual([]);
     await button('Leave').click();
     await whole(view.getByText('You left the call.'));
   }

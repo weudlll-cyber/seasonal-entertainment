@@ -11,18 +11,14 @@
 
 import { expect, request as newRequest, test } from '@playwright/test';
 import Database from 'better-sqlite3';
-import { ADMIN_STATE } from './adminState.js';
+import { adminApi } from './adminState.js';
 import { E2E_DATABASE } from './members.js';
 
 test('a shared recording link: preview tags, the page, the Share button', async ({
   browser,
   baseURL,
 }) => {
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const api = await adminApi(baseURL);
   const title = `Share check ${Date.now()}`;
   const call = (await (await api.post('/api/calls', { data: { title } })).json()).call;
   await api.dispose();
