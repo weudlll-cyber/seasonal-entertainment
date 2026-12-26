@@ -2,47 +2,19 @@
 # File:        ci.yml
 # Path:        .github/workflows/ci.yml
 # Project:     Seasonal Entertainment
-# Description: CI: runs `npm run verify` (lint, format check, shared, server and client tests,
-#              build, browser tests) on pushes to master and on pull requests against master.
-#              It calls the same script as local work, so both always run the same checks.
-#              The browser tests start their own call server: the pinned LiveKit binary,
-#              downloaded and checked against its SHA-256 first (scripts/calls-binary.mjs).
-#              When a browser test fails, its traces and screenshots (test-results/) are
-#              uploaded as an artefact, kept 7 days.
-#              A second job builds the production image (deploy/site/Dockerfile; never pushed)
-#              and checks the compose files and Caddyfiles, so the deployment files cannot rot;
-#              it also decrypts an encrypted backup with the real age tool, runs the PC-side
-#              tests (deploy/pc/: PowerShell for Windows, POSIX sh for Linux and macOS), the
-#              installer's token, Discord, update-copy, backup-listing, hardening,
-#              embedded-games, web push key, 2FA recovery key and outage e-mail tests, the
-#              outage watchdog with a
-#              stand-in mail server, and the call load test's plan
-#              (deploy/test/bot-admin-token.test.sh, deploy/test/price-bot-admin.test.sh,
-#              deploy/test/discord.test.sh,
-#              deploy/test/update-copy.test.sh, deploy/test/maintain.test.sh, deploy/test/backup-listing.test.sh,
-#              deploy/test/server-hardening.test.sh, deploy/test/games.test.sh,
-#              deploy/test/push.test.sh, deploy/test/recovery-key.test.sh,
-#              deploy/test/outage.test.sh, deploy/test/watchdog.test.sh,
-#              deploy/test/loadtest.test.sh, deploy/test/calls-cert.test.sh) and shellcheck over
-#              the installer, its tests, the
-#              watchdog, the load test and the PC-side shell scripts (deploy/install.sh,
-#              deploy/install/, deploy/test/, deploy/site/watchdog/, deploy/calls/loadtest.sh,
-#              deploy/pc/), and that the scripts the
-#              docs say to run directly are executable in git, and that Renovate's configuration
-#              still finds the pins it updates (deploy/test/renovate.test.sh).
-#              A third job, "security", scans as the game repositories do (2026-11-10): gitleaks
-#              over the full history (accepted findings by fingerprint in .gitleaksignore), npm
-#              audit of the production dependencies (fails on high or critical) and osv-scanner
-#              on package-lock.json (fails from CVSS 7). CodeQL runs in codeql.yml.
-#              nightly.yml: the nightly report-only checks (docs/DEPLOYMENT.md, "Nightly checks").
-#              Docs-only changes (decided 2026-12-06): a first job, "changed paths", diffs the
-#              change against its base (a pull request's base branch, a push's previous commit,
-#              or the commit given by hand). When only Markdown files at the root, docs/**,
-#              reports/** and .github/**/*.md changed, only the "docs" job runs (Prettier on the changed files, gitleaks); the three jobs
-#              above are skipped, which still reports a result for a check a branch rule
-#              requires. Any other path runs every job, a .md under server/, client/, shared/
-#              or deploy/ included (the server reads server/src/info/seed/*.md at runtime).
-#              Without a base, or when the diff fails, every job runs.
+# Description: CI on pushes to master and on pull requests against master. Jobs: "changed paths"
+#              (diffs the change against its base and sets docs_only), "docs" (Prettier on the
+#              changed files and gitleaks; runs only when docs_only), "npm run verify" (the same
+#              script as local work: lint, format check, tests, build, browser tests), "deployment
+#              files" (production image build, compose and Caddy files, installer and PC-side tests,
+#              shellcheck, Renovate pins) and "security" (gitleaks, npm audit, osv-scanner).
+#              Docs-only means every changed path is a Markdown file at the root, anything under
+#              docs/ or reports/, or a .github/**/*.md; any other path, a .md under server/,
+#              client/, shared/ or deploy/ included (the server reads server/src/info/seed/*.md),
+#              runs every job except docs. Without a base, or when the diff fails, every job runs.
+#              Failed browser tests upload their traces and screenshots (kept 7 days). More:
+#              docs/DEPLOYMENT.md and docs/HOW-TO-CHECK.md; CodeQL runs in codeql.yml, the nightly
+#              checks in nightly.yml.
 # ============================================================
 
 name: CI

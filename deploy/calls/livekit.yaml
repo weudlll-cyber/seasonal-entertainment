@@ -9,9 +9,9 @@
 # ============================================================
 
 # Signalling (WebSocket and HTTP API). The reverse proxy terminates TLS for
-# wss://<calls domain> and forwards here. It listens on 127.0.0.1 only (--bind in
-# docker-compose.yml; every address in Caddy mode on the site's VPS), and the firewall keeps 7880
-# closed to the outside as well.
+# wss://<calls domain> and forwards here. With nginx it listens on 127.0.0.1 only (--bind in
+# docker-compose.yml); in Caddy mode on the site's VPS it listens on every address, so there the
+# firewall alone keeps 7880 closed to the outside.
 port: 7880
 
 rtc:

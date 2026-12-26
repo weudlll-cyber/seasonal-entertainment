@@ -10,7 +10,8 @@
 //              first-start content and retention job), the stale-call and reminder jobs, the
 //              reference prices job (with a CoinGecko key), the weekly recap and the daily
 //              Discord role read (while Discord is set up), the games' open sign-ups (in
-//              development also from a fake status host, games/statusFixture.js), seeds the
+//              development also from a fake status host, games/statusFixture.js), the polls'
+//              job (app.locals.polls.start()), seeds the
 //              Discord steps once (the project's discord/seed/, icons through the chat's icon
 //              pipeline), starts listening and attaches the chat WebSocket.
 // ============================================================

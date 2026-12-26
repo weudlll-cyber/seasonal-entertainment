@@ -78,7 +78,7 @@ it('lists, adds, refuses and removes sites', async () => {
   });
 
   const game = within(sites).getByText('https://game.example').closest('li');
-  vi.spyOn(window, 'confirm').mockReturnValue(true); // removing asks first (adminConfirm.test.jsx)
+  vi.spyOn(window, 'confirm').mockReturnValue(true); // removing asks first (declined: the next test)
   fireEvent.click(within(game).getByRole('button', { name: 'Remove' }));
   expect(await screen.findByText('https://game.example removed.')).toBeInTheDocument();
   expect(within(sites).queryByText('https://game.example')).toBeNull();

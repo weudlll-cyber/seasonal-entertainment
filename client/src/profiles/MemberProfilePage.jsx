@@ -6,8 +6,9 @@
 //              docs/DESIGN.md, "Member profile"; decided 2026-11-11), for signed-in members
 //              only (App.jsx wraps it in RequireUser: guests get the sign-in page). The picture
 //              with the member's player figure as a smaller bust beside it, or without a
-//              picture the figure in its place (decided 2026-12-08), the name, Admin or Organiser, the Discord steps with their names (StepList),
-//              "Member since" as a date in the viewer's own time zone, and About me as plain
+//              picture the figure in its place (decided 2026-12-08), the name, Admin or
+//              Organiser, the Discord steps with their names (StepList), "Member since" as a
+//              date in the viewer's own time zone, and About me as plain
 //              text: React writes it as text, so nothing in it ever becomes a link. "Send
 //              message" opens a direct message (directView.js: the chat drawer brings its Direct
 //              tab forward), not on one's own profile nor where they cannot receive one. Admins

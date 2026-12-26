@@ -15,7 +15,8 @@ import { StepIcon } from '../chat/index.js';
 import StepIconLink from './StepIconLink.jsx';
 
 // run(call): the page's runner (errors shown, list reloaded); runConfirmed(question, call): the
-// same after a confirm step, with busy true while it runs; move(step): -1 up, 1 down.
+// same after a confirm step, with busy true while it runs; move(step, by): -1 for the ↓ button
+// (down the ladder), 1 for the ↑ button.
 export default function StepRow({ step, first, last, run, runConfirmed, busy, move }) {
   function save(event) {
     event.preventDefault();

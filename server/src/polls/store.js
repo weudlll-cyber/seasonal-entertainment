@@ -128,9 +128,9 @@ const hasVoted = (db, pollId, userId) =>
 const voteCount = (db, pollId) =>
   db.prepare('SELECT COUNT(*) AS n FROM poll_ballots WHERE poll_id = ?').get(pollId).n;
 
-// A vote may be changed: results after the end, still open, and a ballot that names its account.
-// Results after the end, still open: anonymous or not (decided 2026-11-11; an anonymous one
-// finds the earlier ballot through poll_ballot_links while it is open).
+// A vote may be changed while the poll is open and its results come after the end: anonymous
+// or not (decided 2026-11-11; an anonymous one finds the earlier ballot through
+// poll_ballot_links while it is open).
 const mayChange = (poll, at = Date.now()) => poll.results === 'after_end' && isOpen(poll, at);
 
 // Anonymous with results after the end: its ballots are linked to their accounts while open.

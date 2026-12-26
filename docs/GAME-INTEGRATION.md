@@ -9,19 +9,14 @@ database and game logic.
 
 ## Status and scope
 
-The game-side facts below were verified against the default branches on **2026-11-07**:
-
-| Repository                             | Commit                                     |
-| -------------------------------------- | ------------------------------------------ |
-| `weudlll-cyber/seasonal-entertainment` | `a346182ed0a3f23ca7dbe12ca3c5caf920a9eac3` |
-| `weudlll-cyber/seasonal-bingo-royale`  | `0e9eab9f81080e68cb86668c050140bfc770897e` |
-| `weudlll-cyber/seasonal-mini-games`    | `5d7ddc6e88de3363b7c6808b02162e3b78ffb664` |
+The game-side facts below were read from the games' default branches; where a section states one
+("Current"), it carries the date it was last checked. Where none is given, the facts are those of
+the first check (2026-11-07).
 
 Labels used here:
 
-- **Current**: implemented at those commits.
-- **Built**: implemented on the website since then and merged into `master`: `night/2026-11-10`
-  (PR #55, merged 2026-11-10 as c9980a7; decided 2026-11-09).
+- **Current**: implemented in the game, as last checked (the date stands beside it).
+- **Built**: implemented on the website and merged into `master`.
 - **Requested**: asked of the games, their own work.
 - **Required**: a requirement for a game adopting this integration.
 - **Proposed**: an idea, neither available nor decided.
@@ -353,7 +348,7 @@ this site reads it server to server, never from a season passed in by the embedd
 
 ## 7. A member's results on their profile
 
-**Built on `night/2026-11-14`, not merged yet** (decided 2026-11-14). **Optional for a game**:
+**Built** (decided 2026-11-14). **Optional for a game**:
 until a game answers, its card simply does not show. The website asks; the game answers.
 
 On a member's profile (`/members/<name>`, signed-in members only) the website shows one card
@@ -437,7 +432,7 @@ Current (checked 2026-11-22): Bingo shows it since its PR #51 (merged 2026-11-19
 
 ## 9. Call view inside a game
 
-**Decided 2026-11-20. Built** on `night/2026-11-22` (piece 4): `/embed/call/<id>`
+**Decided 2026-11-20. Built**: `/embed/call/<id>`
 (`client/src/embed/EmbedCallPage.jsx`, `EmbedCallView.jsx`, the rules in `callView.js`).
 `/calls/<id>` itself still cannot be framed (`frame-ancestors 'none'`,
 `server/src/http/securityHeaders.js`).
@@ -776,7 +771,7 @@ Website code:
   browser cases in
   `client/e2e/embed*.spec.js`; installer checks in `deploy/test/games.test.sh`
 
-Game-side reference implementations at the verified commits:
+Game-side reference implementations, linked at the commits of the first check (2026-11-07):
 
 - [Bingo sign-in](https://github.com/weudlll-cyber/seasonal-bingo-royale/blob/0e9eab9f81080e68cb86668c050140bfc770897e/apps/server/src/http/routes/websiteSignIn.ts),
   [identity mapping](https://github.com/weudlll-cyber/seasonal-bingo-royale/blob/0e9eab9f81080e68cb86668c050140bfc770897e/apps/server/src/auth/websiteIdentity.ts),

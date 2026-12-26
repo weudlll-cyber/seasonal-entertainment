@@ -4,9 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: Guards link previews in the chat on a pretend internet: a member's first https
 //              link gets a card (Open Graph) with its image re-served from this site (none over 50
-//              megapixels); plain
-//              http links are refused; one fetch per URL (cache); the switch and the fetch
-//              limit; a moderator removes a card (audited); a reported message shows its card
+//              megapixels); plain http links are refused; one fetch per URL (cache); the switch
+//              and the fetch limit; a moderator removes a card (audited); a reported message shows its card
 //              to moderators only until reviewed; unused previews are cleaned up.
 // ============================================================
 

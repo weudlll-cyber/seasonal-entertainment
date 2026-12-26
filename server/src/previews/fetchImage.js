@@ -5,10 +5,9 @@
 // Description: Fetches one image from the internet through safeFetch (its network guard: https
 //              on port 443, public addresses only, redirects checked, one deadline, a size cap)
 //              and re-encodes it the way uploaded images are (uploads/process.js): the real type
-//              checked by the media validator (JPEG, PNG, WebP or GIF; the pixel
-//              limit when given), turned upright by its
-//              orientation tag, every metadata block dropped, scaled down to a width and stored
-//              as WebP. Used by link previews and by the event bot's images (bots/images.js).
+//              checked by the media validator (JPEG, PNG, WebP or GIF; the pixel limit when
+//              given), turned upright by its orientation tag, every metadata block dropped,
+//              scaled down to a width and stored as WebP. Used by link previews and by the event bot's images (bots/images.js).
 // ============================================================
 
 import sharp from 'sharp';

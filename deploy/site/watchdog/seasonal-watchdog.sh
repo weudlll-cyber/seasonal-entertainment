@@ -12,15 +12,16 @@
 #              every part that failed, and once all answer again one "back up" e-mail, nothing
 #              in between. It also sends the admin page's "Send a test e-mail" and writes back
 #              how that went (as the data folder's owner, never as root there). The recipient
-#              comes from a file the site writes
-#              (server/src/alerts/outageFiles.js), the mail account from the root-only file the
-#              installer writes; the password goes to curl on its standard input, never on a
-#              command line, and is never printed. Only bash and curl (its SMTP support).
-#              Settings, all from the environment (the timer's unit sets them): WATCH_SITE_URL,
-#              WATCH_CALLS_URL (empty: no call service), WATCH_GAMES (slug=address pairs,
-#              empty: no game), WATCH_RESOLVE (curl --resolve entries, so the public names are
-#              asked on this host), WATCH_ALERT_DIR (the site's data folder), WATCH_STATE_DIR,
-#              WATCH_SMTP_FILE, WATCH_SITE_NAME.
+#              comes from a file the site writes (server/src/alerts/outageFiles.js), the mail
+#              account from the root-only file the installer writes; the password goes to curl on
+#              its standard input, never on a command line, and is never printed. Only bash and
+#              curl (its SMTP support).
+#              Settings, all from the environment (the service unit's EnvironmentFile, which the
+#              installer writes, outage.sh): WATCH_SITE_URL, WATCH_CALLS_URL (empty: no call
+#              service), WATCH_GAMES (slug=address pairs, empty: no game), WATCH_RESOLVE (curl
+#              --resolve entries, so the public names are asked on this host), WATCH_ALERT_DIR
+#              (the site's data folder), WATCH_STATE_DIR, WATCH_SMTP_FILE, WATCH_SITE_NAME,
+#              WATCH_TIMEOUT (seconds per check, 10 unless set).
 # ============================================================
 
 set -u

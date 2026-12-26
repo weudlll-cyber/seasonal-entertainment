@@ -3,10 +3,11 @@
 // Path:        server/test/config.test.js
 // Project:     Seasonal Entertainment
 // Description: Guards that the listen address comes from the environment at start time, and
-//              how the BOT_ADMIN_EMBEDDED switch is read (1 on; 0 or unset off; else an error),
-//              the read limits per address (API_READS_PER_MINUTE, 1200 unless set;
-//              BOT_READS_PER_MINUTE, 120 unless set) and where the
-//              deletion journal lies (beside the database unless DELETION_JOURNAL is set).
+//              how the BOT_ADMIN_EMBEDDED and PRICE_BOT_ADMIN_EMBEDDED switches are read (1 on;
+//              0 or unset off; else an error; the price bot's apart from the event bot's), the
+//              read limits per address (API_READS_PER_MINUTE, 1200 unless set;
+//              BOT_READS_PER_MINUTE, 120 unless set) and where the deletion journal lies
+//              (beside the database unless DELETION_JOURNAL is set).
 // ============================================================
 
 import path from 'node:path';

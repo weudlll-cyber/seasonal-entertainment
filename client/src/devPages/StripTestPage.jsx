@@ -4,7 +4,7 @@
 // Project:     Seasonal Entertainment
 // Description: Test-only page (/games/strip-test/?room=<slug>&call=<id|shared>, routed only by
 //              the Vite dev server, never in production builds): a pretend game in a 1278 x 629
-//              window with the kit's 100 px docked strip (seasonal-kit v0.41.0): the chat in its
+//              window with the kit's 100 px docked strip: the chat in its
 //              card (the frame 90 px high), the call view beside it (267 x 94), both as a game
 //              frames them. Buttons give both frames a 16 or 32 px root font and narrow the chat
 //              to 267 px.

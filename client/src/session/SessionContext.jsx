@@ -5,9 +5,9 @@
 // Description: Who is signed in, the site settings the browser needs (they come with the
 //              session; useSiteSettings, with the shared defaults until then) and which optional
 //              features the server is set up for (features.botAdmin: the event bot's admin
-//              page; features.priceBotAdmin: the price bot's; features.discord: the Discord login; both off until the server says
-//              otherwise). Loads
-//              /api/auth/session on start; pages call setUser after login/registration,
+//              page; features.priceBotAdmin: the price bot's; features.discord: the Discord
+//              login; all off until the server says otherwise). Loads /api/auth/session on
+//              start; pages call setUser after login/registration,
 //              refresh() after changing the account (e.g. 2FA), and logout() to sign out
 //              (turning this device's web push off first, notify/pushPending.js).
 //              When the server answers "not_authenticated" while a member is signed in here

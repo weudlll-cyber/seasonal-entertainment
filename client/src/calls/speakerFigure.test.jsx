@@ -4,9 +4,10 @@
 // Project:     Seasonal Entertainment
 // Description: The player figure in place of a speaker's camera (SpeakerStandIn.jsx; decided
 //              2026-12-08): a member without camera or shared screen shows their figure as a
-//              decorative bust twice the letter's size (6rem), in a tile and shown large; a guest, or a member the server sent
-//              no figure (or an unreadable one) for, keeps the first letter; a camera or a
-//              shared screen shows as before, without the figure.
+//              decorative bust twice the letter's size (6rem), in a tile and shown large; a
+//              guest, or a member the server sent no figure (or an unreadable one) for, keeps
+//              the first letter; a camera or a shared screen shows as before, without the
+//              figure.
 // ============================================================
 
 import { render, screen, within } from '@testing-library/react';

@@ -8,8 +8,8 @@
 //              - POST /api/admin/outage-alert/test: asks the host's watchdog for a test e-mail
 //                to the saved address (audited alerts.test_mail); it goes out on the
 //                watchdog's next run, within 2 minutes.
-//              The recipient file follows the "Outage alert address" setting: written when the
-//              app starts (so a restored database is followed at once) and on every change
+//              The recipient file follows the "Outage alert address" setting: written when this
+//              router is built, as the app is (so a restored database is followed at once), and on every change
 //              (outageAddressChanged, called by the settings route).
 // ============================================================
 

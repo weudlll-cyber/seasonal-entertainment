@@ -2,8 +2,8 @@
 // File:        seed.js
 // Path:        server/src/games/seed.js
 // Project:     Seasonal Entertainment
-// Description: First-start games hub entry: "Seasonal Race", coming soon, for everyone. The
-//              race game itself lives in its own repository and is not connected yet.
+// Description: First-start games hub entry: the card of "Seasonal Race" for /games/race, coming
+//              soon and for everyone until an admin edits it (/admin/games).
 // ============================================================
 
 const SEED_GAMES = [

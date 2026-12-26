@@ -3,15 +3,15 @@
 // Path:        server/src/calls/recordings.js
 // Project:     Seasonal Entertainment
 // Description: Data access for call recordings (docs/CALLS.md, "Recording"): the running one of
-//              a call (at most one; "starting" until the egress reports it active, then
-//              "active"), adding, activating and stopping its row, the rows still starting, a
-//              failed start's time on the call, a call's recordings and
-//              every recording (the archive), with their length, chapters and preview image
-//              (recordingPreview.js), one recording, and deleting one (the file goes with it).
-//              Nothing
-//              is deleted automatically. The length is the file's own (mp4Duration.js), read
-//              once the file is complete and then kept; never computed from the start and stop
-//              times, which include the egress's start-up. Unknown: null (no length shown).
+//              a call (at most one; "starting", or "waiting" when it started with the
+//              call, until the egress reports it active, then "active"), adding, activating and
+//              stopping its row, the rows still starting, a failed start's time on the call, a
+//              call's recordings and every recording (the archive), with their length, chapters
+//              and preview image (recordingPreview.js), one recording, and deleting one's row
+//              (the route removes the file, recordingRoutes.js). Nothing is deleted
+//              automatically. The length is the file's own (mp4Duration.js), read once the file
+//              is complete and then kept; never computed from the start and stop times, which
+//              include the egress's start-up. Unknown: null (no length shown).
 // ============================================================
 
 import path from 'node:path';

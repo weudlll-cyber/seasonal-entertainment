@@ -5,14 +5,14 @@
 # Project:     Seasonal Entertainment
 # Description: Everything around an install (docs/DEPLOYMENT.md): the snapshot taken before a
 #              run changes anything (/var/backups/seasonal-install/<time>/: the nginx folder, the
-#              ufw rules, the installer's state and the commit; never the event bot's token)
-#              and --rollback to it (the bot's token include following the nginx files);
+#              ufw rules, the installer's state and the commit; never the bots' tokens)
+#              and --rollback to it (the bots' token includes following the nginx files);
 #              --status (also: a reboot pending, the 04:30 automatic reboot; auto-updates.sh);
-#              --uninstall, which removes only what the installer added (its nginx
-#              files, also under their names before 2026-11-01, the bot's token include, the
-#              containers, its ufw rules, timers, the certbot hook) and keeps data, secrets and
-#              certificates; --purge-data, which also
-#              deletes the site's data after a typed confirmation.
+#              --uninstall, which removes only what the installer added (its nginx files, also
+#              under their names before 2026-11-01, the bots' token includes, the containers,
+#              its ufw rules, timers, the certbot hook) and keeps data, secrets and
+#              certificates; --purge-data, which also deletes the site's data after a typed
+#              confirmation.
 # ============================================================
 
 take_snapshot() {
@@ -38,7 +38,7 @@ rollback() {
       rm -f "$path"
       tar -C /etc -xzf "$snap/nginx.tar.gz" "${path#/etc/}" 2>/dev/null || true
     done
-    # The event bot's token include (outside /etc/nginx, never in the snapshot) to match.
+    # The bots' token includes (outside /etc/nginx, never in the snapshot) to match.
     bot_admin_rollback "$snap"
     price_bot_admin_rollback "$snap"
     nginx -t >/dev/null 2>&1 || die "nginx -t fails with the snapshot's files; check /etc/nginx by hand"
