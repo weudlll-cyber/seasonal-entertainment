@@ -4,9 +4,16 @@
 // Project:     Seasonal Entertainment
 // Description: What the layout specs share (layout.spec.js, layoutMenus.spec.js): the pages the
 //              shell is checked on, the window sizes that are shorter than the usual desktop
-//              ones, and the two measures: the window does not scroll, the sidebar's panel does
+//              ones, the two regular phone windows (PHONES, also read by the account, composer
+//              and profile phone specs), and the two measures: the window does not scroll, the sidebar's panel does
 //              not scroll. Split out of layout.spec.js (decided 2026-12-09, the 400-line rule).
 // ============================================================
+
+// The two regular phone windows (width, height) the phone specs walk through.
+export const PHONES = [
+  [360, 740],
+  [390, 844],
+];
 
 // [name, path, has the chat button]: everywhere except /chat and the admin area.
 export const PAGES = [

@@ -8,19 +8,17 @@
 // ============================================================
 
 import { expect, request as newRequest, test } from '@playwright/test';
-import { newAccountData } from './accountKeys.js';
 import { ADMIN_STATE } from './adminState.js';
+import { addMember } from './members.js';
 
 test('live chat between a guest and a member, and moderation', async ({ browser, baseURL }) => {
   const member = `chat${Date.now().toString(36)}`;
-  const api = await newRequest.newContext({
-    baseURL,
-    extraHTTPHeaders: { Origin: baseURL },
-    storageState: { cookies: [], origins: [] },
-  });
-  await api.post('/api/auth/register', {
-    data: await newAccountData(member, 'correct-horse-1'),
-  });
+  // A member written into the run's database (members.js), signed in by the API: a login in
+  // the browser would use up one of the run's 60.
+  const authKey = await addMember(member);
+  const api = await newRequest.newContext({ baseURL, extraHTTPHeaders: { Origin: baseURL } });
+  const signedIn = await api.post('/api/auth/login', { data: { username: member, authKey } });
+  expect(signedIn.status()).toBe(200);
   const memberContext = await browser.newContext({ storageState: await api.storageState() });
   await api.dispose();
   const memberPage = await memberContext.newPage();

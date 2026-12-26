@@ -15,13 +15,10 @@
 
 import { expect, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
+import { PHONES } from './layoutShared.js';
 import { memberPage } from './members.js';
 
-const SIZES = [
-  [360, 740],
-  [390, 844],
-  [375, 548],
-];
+const SIZES = [...PHONES, [375, 548]];
 const SCHEMES = ['light', 'dark'];
 
 // The visible composer, measured: buttons that overlap or whose content is wider than their

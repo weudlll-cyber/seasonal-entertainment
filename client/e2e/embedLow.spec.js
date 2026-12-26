@@ -33,6 +33,8 @@ needsFakeMedia(test);
 // The docked strip of a game: 267 px wide, 90 px high (the call view: 94).
 const STRIP = { width: '267px', height: '90px', border: '0' };
 const openStrip = (page, src) => frameOf(page, src, STRIP);
+// The root font sizes every test walks through: the default and twice it.
+const ROOT_FONTS = ['16px', '32px'];
 
 // The frame's page scrolls in neither direction.
 const noScroll = (frame) =>
@@ -127,7 +129,7 @@ test('the input’s focus ring shows whole in the low chat, at both fonts and wi
     await page.locator('iframe[title="framed"]').evaluate((frame, w) => {
       frame.style.width = w;
     }, width);
-    for (const size of ['16px', '32px']) {
+    for (const size of ROOT_FONTS) {
       await rootFont(chat, size);
       await field.focus();
       await expect
@@ -181,7 +183,7 @@ test('a voice message in the low chat has a play button of 24 px or more, the la
   await page.goto('/games/test-game/');
   const chat = await openStrip(page, '/embed/chat?room=voicestrip');
   const rows = chat.getByRole('list', { name: /^Messages in / }).getByRole('listitem');
-  for (const size of ['16px', '32px']) {
+  for (const size of ROOT_FONTS) {
     await rootFont(chat, size);
     await whole(chat.getByRole('button', { name: 'Play voice message' }), 24);
     await whole(chat.getByRole('textbox', { name: 'Message' }), 44);
@@ -246,7 +248,7 @@ test('the low chat and call fit a 100 px docked strip at 16 and 32 px', async ({
   const button = (name) => view.getByRole('button', { name });
   const callPage = view.getByRole('link', { name: 'Open the call page' });
 
-  for (const size of ['16px', '32px']) {
+  for (const size of ROOT_FONTS) {
     await rootFont(chat, size);
     await rootFont(view, size);
 

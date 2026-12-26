@@ -36,7 +36,16 @@ test('every font it names answers at its stable address', async ({ request }) =>
   }
 });
 
-test('a page that links it gets the site look in light and in dark', async ({ page }) => {
+// The text colour a token set names in the served stylesheet, as a browser reports it: the set
+// opens with `selector {`, and its --color-text is a six-digit hex.
+function textColour(css, selector) {
+  const hex = css.match(new RegExp(`${selector} \\{[^}]*?--color-text: #([0-9a-f]{6});`))[1];
+  const [r, g, b] = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+test('a page that links it gets the site look in light and in dark', async ({ page, request }) => {
+  const css = await (await request.get('/bot-admin-theme.css')).text();
   await page.goto('/bot-admin-theme.css');
   await page.setContent(
     '<!doctype html><html class="se-embed" data-theme="light"><head>' +
@@ -49,9 +58,11 @@ test('a page that links it gets the site look in light and in dark', async ({ pa
       font: getComputedStyle(document.body).fontFamily,
       button: getComputedStyle(document.querySelector('button')).borderRadius,
     }));
-  await expect.poll(async () => (await look()).text).toBe('rgb(20, 23, 28)');
+  await expect.poll(async () => (await look()).text).toBe(textColour(css, ':root'));
   expect((await look()).font).toContain('Luxora Grotesk');
   expect((await look()).button).toBe('999px');
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-  await expect.poll(async () => (await look()).text).toBe('rgb(241, 244, 250)');
+  await expect
+    .poll(async () => (await look()).text)
+    .toBe(textColour(css, ":root\\[data-theme='dark'\\]"));
 });
