@@ -62,12 +62,12 @@ export function parseSummary(body) {
 }
 
 // One game's answer for one member: a card's data, null (no data), or throws.
-async function askGame(origin, slug, userId, token, fetchImpl) {
+async function askGame(origin, slug, userId, token, { fetchImpl, timeoutMs }) {
   const url = `${origin}${SUMMARY_PATH(slug)}?user=${encodeURIComponent(userId)}`;
   const res = await fetchImpl(url, {
     headers: { 'X-Games-Sync-Token': token, Accept: 'application/json' },
     redirect: 'manual',
-    signal: AbortSignal.timeout(LIMITS.timeoutMs),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (res.status === 404) return null; // the game knows no such player: "no data" too
   if (res.status !== 200) throw new Error(`status ${res.status}`);
@@ -76,10 +76,13 @@ async function askGame(origin, slug, userId, token, fetchImpl) {
   return parseSummary(JSON.parse(raw));
 }
 
-// games: config.games ({ embedded, syncToken, localOrigins }); fetchImpl and now for tests.
-// cardsFor(userId) resolves to the cards in the allowlist's order:
+// games: config.games ({ embedded, syncToken, localOrigins }); fetchImpl, now and timeoutMs for
+// tests. cardsFor(userId) resolves to the cards in the allowlist's order:
 // [{ slug, name, path, values, lastPlayedAt }]; it never rejects.
-export function createGameResults(games, { fetchImpl = fetch, now = Date.now } = {}) {
+export function createGameResults(
+  games,
+  { fetchImpl = fetch, now = Date.now, timeoutMs = LIMITS.timeoutMs } = {}
+) {
   const cache = new Map(); // `${slug}:${userId}` -> { until, card }
   const asked = games.syncToken
     ? games.embedded.filter((slug) => Object.hasOwn(games.localOrigins ?? {}, slug))
@@ -92,13 +95,10 @@ export function createGameResults(games, { fetchImpl = fetch, now = Date.now } =
     let card = null;
     let keepFor = CACHE_MS.answer;
     try {
-      const summary = await askGame(
-        games.localOrigins[slug],
-        slug,
-        userId,
-        games.syncToken,
-        fetchImpl
-      );
+      const summary = await askGame(games.localOrigins[slug], slug, userId, games.syncToken, {
+        fetchImpl,
+        timeoutMs,
+      });
       if (summary)
         card = { slug, name: EMBEDDED_GAMES[slug].name, path: `/games/${slug}`, ...summary };
     } catch {

@@ -6,7 +6,7 @@
 //              docs/OPEN-ROUNDS.md) against a pretend internet (helpers/previewNet.js): a valid
 //              answer gives the rounds, soonest first, unknown fields dropped; invalid rounds and
 //              a joinUrl off the status URL's origin are dropped, never the page; a higher
-//              version means none; an answer over 64 KB, one that takes longer than 5 s, a page
+//              version means none; an answer over 64 KB, one that takes longer than the timeout, a page
 //              that is not the contract and a redirect all fail, and the last good answer then
 //              counts until it is 3 minutes old; a failing game is logged once per change,
 //              never with the body. Through the API: GET /api/games carries each game's open
@@ -32,6 +32,8 @@ afterEach(async () => {
   internet = null;
 });
 
+// The poller's timeout in the "too slow" test (production: 5 s); that game answers well after it.
+const SLOW_MS = 500;
 const STATUS = 'https://bingo.test/api/open-rounds';
 const ROUND = {
   id: 'r1',
@@ -48,8 +50,9 @@ const json = (body) => (_req, res) => {
   res.end(typeof body === 'string' ? body : JSON.stringify(body));
 };
 
-// The pretend game answering `handler` at STATUS; a game row pointing there.
-async function setup(handler) {
+// The pretend game answering `handler` at STATUS; a game row pointing there; timeoutMs: how long
+// the poller waits for an answer (default: its own 5 s).
+async function setup(handler, timeoutMs) {
   internet = await previewInternet(
     { 'bingo.test/api/open-rounds': (req, res) => current(req, res) },
     { 'bingo.test': [PUBLIC_IP] }
@@ -67,6 +70,7 @@ async function setup(handler) {
     download: t.app.locals.chat.images.download,
     network: internet.network,
     log: (line) => logged.push(line),
+    timeoutMs,
   });
   return {
     rounds,
@@ -149,7 +153,10 @@ describe('the poller', () => {
   });
 
   it('too large, too slow, not the contract, a redirect: failures; the last good answer counts 3 minutes', async () => {
-    const { rounds, gameId, logged, answer } = await setup(json({ version: 1, rounds: [ROUND] }));
+    const { rounds, gameId, logged, answer } = await setup(
+      json({ version: 1, rounds: [ROUND] }),
+      SLOW_MS
+    );
     await rounds.pollAll();
     expect(rounds.roundsFor(gameId)).toHaveLength(1);
     const failures = {
@@ -158,7 +165,7 @@ describe('the poller', () => {
       'not JSON': json('<html>oops</html>'),
       redirect: redirect('https://bingo.test/elsewhere'),
       'too slow': (_req, res) =>
-        setTimeout(() => json({ version: 1, rounds: [] })(_req, res), 6000),
+        setTimeout(() => json({ version: 1, rounds: [] })(_req, res), SLOW_MS * 3),
     };
     for (const handler of Object.values(failures)) {
       answer(handler);
@@ -175,7 +182,7 @@ describe('the poller', () => {
     await rounds.pollAll();
     expect(logged.at(-1)).toMatch(/answers again$/);
     expect(rounds.roundsFor(gameId)).toEqual([]);
-  }, 30_000);
+  });
 });
 
 describe('through the API', () => {
