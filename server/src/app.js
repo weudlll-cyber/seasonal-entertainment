@@ -2,34 +2,30 @@
 // File:        app.js
 // Path:        server/src/app.js
 // Project:     Seasonal Entertainment
-// Description: Builds the Express app: security headers, CSRF origin check, sessions, the JSON API
-//              under /api (the chat area through mountChat; calls, docs/CALLS.md, with the call
-//              service built from config) and, when a built client exists, the static client
-//              (hashed assets/ cached for a year, the bot pages' theme stylesheet
-//              /bot-admin-theme.css always checked) with a fallback to index.html for client routes
-//              and a recording's share page with its preview tags (calls/recordingShare.js).
-//              No listen(), so tests drive it directly; app.locals.chat is the chat's handle,
-//              app.locals.calls.start() watches recordings still starting again
-//              (calls/recordingStart.js) and starts the stale-call and reminder jobs
-//              (calls/staleCalls.js, calls/reminders.js), app.locals.reference.start() the ETH, POL
-//              and BTC prices job (reference/sync.js), app.locals.recap.start() the weekly recap
-//              (recap/job.js), app.locals.polls.start() the polls job (polls/store.js). The
-//              embedded chat on approved foreign sites (embed/) adds its CSP,
-//              its token check and its routes; prices and bot events (bots/) are read-only public
-//              reads; /api/bot-admin/authorize lets staff through to the event bot's admin page
-//              (bots/adminAuthorizeRoutes.js, only with BOT_ADMIN_EMBEDDED=1) and
-//              /api/price-bot-admin/authorize admins through to the price bot's
-//              (PRICE_BOT_ADMIN_EMBEDDED=1);
-//              /api/games/<slug>/authorize and the account-changes feed serve the embedded
-//              games, Bingo, Mini Games, the race and Cases (games/embeddedRoutes.js, each only while
-//              in GAMES_EMBEDDED); /api/push is a member's web push switch, and a call going
-//              live sends "has started" (push/, only with VAPID keys); /api/members and
-//              /api/profile are the member profiles (profiles/). Discord login and
-//              roles (discord/) only while set up; app.locals.discord.start() runs the daily
-//              role read; app.locals.games.start() reads the games' open sign-ups every minute
-//              (games/openRounds.js); /api/public/season is the games' season feed
-//              (season/routes.js), /api/public/shared-call which call is shared with the games
-//              (calls/sharedRoutes.js).
+// Description: Builds the Express app (createApp); no listen(), so tests drive it directly.
+//              The routes live in the folders of their features and are mounted here; the
+//              order matters:
+//              1. securityHeaders (with the approved embed origins) runs first, for every path.
+//              2. The /api router parses JSON (direct messages first, with their larger limit),
+//                 limits GET reads per IP, checks CSRF/Origin, then runs the session, the
+//                 current user, the embed token (chat routes only) and the two-factor gate,
+//                 so every route below sees them. Each route sets its own access with allow().
+//              3. mountChat comes before everything that needs the chat handle (sessions,
+//                 notify, images); the Discord routes exist only while Discord is set up.
+//              4. /keys is mounted twice (keyRoutes, later keyHandoverRoutes, which needs the
+//                 chat's notify). The embedded games' /games routes come before the games
+//                 list; the /calls routers with fixed paths (events, recordings) come before
+//                 callRoutes, whose /:id would take them.
+//              5. Unknown /api paths answer a JSON 404, never the HTML page.
+//              6. Only when a built client exists: hashed assets/ cached for a year,
+//                 bot-admin-theme.css always checked, a recording's share page with its
+//                 preview tags (calls/recordingShare.js), then every other GET falls back to
+//                 index.html for the client's routes (both count against the reads per IP).
+//              7. errorHandler is last.
+//              app.locals holds what index.js and the tests reach: db, chat (the chat's handle)
+//              and start() for the background jobs (discord, games, calls, polls, recap,
+//              reference); a start() returns what stops the job, or null when it does not run
+//              (not set up, no key, no call service, or config.backgroundJobs off).
 // ============================================================
 
 import { existsSync } from 'node:fs';

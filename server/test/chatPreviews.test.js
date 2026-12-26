@@ -79,9 +79,7 @@ describe('previews', () => {
 
   it(
     'an image over 50 megapixels is left out of the card; one of 48 is kept',
-    {
-      timeout: 60_000,
-    },
+    { timeout: 60_000 },
     async () => {
       // A page per image; 8500 x 6000 is 51 megapixels, 8000 x 6000 is 48, both under 60 KB.
       const extra = {};

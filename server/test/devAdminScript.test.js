@@ -25,7 +25,7 @@ import { afterEach, expect, it } from 'vitest';
 
 const script = fileURLToPath(new URL('../../scripts/create-dev-admin.mjs', import.meta.url));
 let dir;
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(() => dir && rmSync(dir, { recursive: true, force: true }));
 
 // A throw-away database and media folder in a new temporary folder.
 function throwAwayEnv() {

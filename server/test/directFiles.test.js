@@ -15,7 +15,6 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import { decryptFile, encryptFile } from '@seasonal-entertainment/shared/crypto.js';
 import { OPEN_REPORTS_MAX } from '../src/chat/directReportRoutes.js';
@@ -94,7 +93,7 @@ describe('files in direct messages', () => {
     expect((await fetchFile(m.ben, pending)).status).toBe(404);
     const { fileId } = await sentFile(m);
     expect((await fetchFile(m.carol, fileId)).status).toBe(404);
-    expect((await request(t.app).get(`/api/chat/direct/files/${fileId}`)).status).toBe(401);
+    expect((await t.client().get(`/api/chat/direct/files/${fileId}`)).status).toBe(401);
     expect((await fetchFile(m.anna, fileId)).status).toBe(200);
   });
 
