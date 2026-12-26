@@ -6,7 +6,7 @@
 //              2026-11-02): a restore must not bring back an account deleted after its backup
 //              was taken. Each deletion is noted as one JSON line { id, username, at } in a file
 //              outside the backup archive (config.deletionJournal, beside the database by
-//              default), nothing else, and lines older than 30 days are dropped whenever the
+//              default), nothing else, and lines older than JOURNAL_DAYS are dropped whenever the
 //              file is written. After a restore, reapplyDeletions (deletionReplay.js) deletes
 //              again what the backup does not know.
 // ============================================================
@@ -16,7 +16,7 @@ import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 export const JOURNAL_DAYS = 30;
 
-// The entries of the last 30 days; a line that is not one (a cut write) is skipped.
+// The entries of the last JOURNAL_DAYS days; a line that is not one (a cut write) is skipped.
 export function readJournal(file, now = new Date()) {
   if (!file || !existsSync(file)) return [];
   const since = now.getTime() - JOURNAL_DAYS * DAY_MS;

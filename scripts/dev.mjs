@@ -11,10 +11,10 @@
 //              Set to an empty value in .env, a bot stays off (its "not connected" state).
 // ============================================================
 
-import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { ENV_FILE } from '../server/src/config.js';
 import { FIXTURE_FILES } from './build-bot-fixtures.mjs';
+import { startNpm } from './run.mjs';
 import { stopTree } from './stopTree.mjs';
 
 const isWindows = process.platform === 'win32';
@@ -28,10 +28,8 @@ for (const [key, file] of Object.entries(FIXTURE_FILES)) {
   }
 }
 
-// On Linux each side gets its own process group, so the whole group can be signalled. shell: true
-// so "npm" resolves on Windows too; the commands are this script's own fixed text.
-// nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true
-const start = (command) => spawn(command, { stdio: 'inherit', shell: true, detached: !isWindows });
+// On Linux each side gets its own process group, so the whole group can be signalled.
+const start = (command) => startNpm(command, { stdio: 'inherit', detached: !isWindows });
 
 const children = [start('npm run dev --workspace server'), start('npm run dev --workspace client')];
 

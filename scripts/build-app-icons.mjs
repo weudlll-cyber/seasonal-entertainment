@@ -13,10 +13,9 @@
 
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const client = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'client', 'public');
+const client = path.join(import.meta.dirname, '..', 'client', 'public');
 const emblem = path.join(client, 'brand', 'emblem.webp');
 const out = path.join(client, 'icons');
 mkdirSync(out, { recursive: true });

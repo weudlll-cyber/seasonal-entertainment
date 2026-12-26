@@ -9,7 +9,7 @@
 //              recordings.js; decided 2026-11-11), into <backupRoot>/<UTC time>/ with a manifest
 //              (database checksum, media file count). A backup counts only once complete: it
 //              is written under a ".partial" name and renamed at the end. Backups older than
-//              14 days are deleted (encrypted ones too, encrypted.js). scripts/backup.mjs runs
+//              KEEP_DAYS are deleted (encrypted ones too, encrypted.js). scripts/backup.mjs runs
 //              it; restore.js reads it back.
 // ============================================================
 

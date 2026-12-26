@@ -17,12 +17,11 @@ import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { stopTree } from '../stopTree.mjs';
 import { useKit } from './kitBuild.mjs';
 import { parseReviewArgs } from './reviewArgs.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const ROOT = path.resolve(import.meta.dirname, '../..');
 
 function fail(message) {
   console.error(`[review-pictures] ${message}`);

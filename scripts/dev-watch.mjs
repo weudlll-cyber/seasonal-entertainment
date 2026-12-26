@@ -17,7 +17,6 @@
 import { spawn } from 'node:child_process';
 import { readdirSync, statSync, watch } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const skipped = (file) => file.split(path.sep).includes('node_modules');
 
@@ -87,7 +86,7 @@ function runWatched({ entry, folders, cwd = process.cwd(), delayMs = 200 }) {
   };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   const [entry, ...folders] = process.argv.slice(2);
   const running = runWatched({ entry, folders });
   for (const signal of ['SIGINT', 'SIGTERM']) {
