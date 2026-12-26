@@ -13,6 +13,7 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
+import { botAuditRows, expectCleanAnswer, nginxAuthorize } from './helpers/botAdmin.js';
 import { auditActions } from './helpers/chat.js';
 import { makeStaff, makeTestApp, registerUser, setRole } from './helpers/testApp.js';
 
@@ -21,20 +22,9 @@ afterEach(() => t.close());
 
 const TOKEN = 'price-bot-token-the-site-must-never-repeat';
 
-const authorize = (agent, method = 'GET', uri = '/price-bot-admin/admin') =>
-  agent
-    .get('/api/price-bot-admin/authorize')
-    .set('X-Original-Method', method)
-    .set('X-Original-URI', uri)
-    .set('X-Bot-Admin-Token', TOKEN);
-
-const auditRows = () =>
-  t.db.prepare('SELECT actor_name, action, target_type, target_id, after FROM audit_log').all();
-
-function expectClean(res) {
-  expect(res.headers['cache-control']).toBe('no-store');
-  expect(JSON.stringify(res.headers) + res.text).not.toContain(TOKEN);
-}
+const authorize = nginxAuthorize('price-bot-admin', TOKEN, '/price-bot-admin/admin');
+const auditRows = () => botAuditRows(t);
+const expectClean = (res) => expectCleanAnswer(res, TOKEN);
 
 describe('who is let through', () => {
   it('an admin with 2FA: 204 and X-Acting-User', async () => {
@@ -125,6 +115,7 @@ describe('changes: the Origin rule and the audit log', () => {
         action: 'price_bot_admin.change',
         target_type: 'price_bot_admin',
         target_id: '/price-bot-admin/api/groups/7',
+        before: null,
         after: JSON.stringify({ method: 'POST' }),
       },
     ]);
