@@ -97,8 +97,10 @@ export function memberProfileRoutes(db, config, chat, gameResults) {
   });
 
   router.get('/:username/picture/:variant', allow('member'), shown, (req, res) => {
-    const file = req.profile[VARIANTS[req.params.variant]];
-    if (!Object.hasOwn(VARIANTS, req.params.variant) || !file) {
+    const file = Object.hasOwn(VARIANTS, req.params.variant)
+      ? req.profile[VARIANTS[req.params.variant]]
+      : null;
+    if (!file) {
       return sendError(res, 404, 'not_found', 'No such picture.');
     }
     res.set('Cache-Control', 'private, no-store');

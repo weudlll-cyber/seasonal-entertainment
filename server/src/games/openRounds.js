@@ -107,11 +107,10 @@ export function createOpenRounds(
       return known && now - known.at <= STALE_MS ? known.rounds : [];
     },
     start() {
-      pollAll().catch((err) => log(`[games] reading sign-ups failed: ${err.message}`));
-      timer = setInterval(
-        () => pollAll().catch((err) => log(`[games] reading sign-ups failed: ${err.message}`)),
-        POLL_MS
-      );
+      const poll = () =>
+        pollAll().catch((err) => log(`[games] reading sign-ups failed: ${err.message}`));
+      poll();
+      timer = setInterval(poll, POLL_MS);
       timer.unref();
     },
     stop() {
