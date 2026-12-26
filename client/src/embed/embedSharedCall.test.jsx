@@ -17,7 +17,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fakeTrack } from '../calls/testRoom.js';
 import { rooms } from '../test/fakeLiveKit.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { POLL_MS } from './EmbedCallPage.jsx';
 import { renderApp } from '../test/renderApp.jsx';
@@ -33,13 +33,12 @@ vi.mock('./callView.js', async (actual) => ({
 let host;
 // What the site answers now: the shared call's id (or null) and each call's status.
 let site;
+installFakeSocket();
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   rooms.length = 0;
   framing.game = 'bingo';
   site = { shared: null, status: { 7: 'live', 8: 'live' } };
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   const frame = document.createElement('iframe');
   document.body.append(frame);
   host = frame.contentWindow;

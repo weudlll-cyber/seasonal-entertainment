@@ -14,7 +14,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { deriveAccountKeys } from '@seasonal-entertainment/shared/crypto.js';
 import { showDirect } from '../chat/directView.js';
 import { browserKey, keyServer } from '../test/keyServer.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { resetDevice } from '../test/memoryDeviceKey.js';
 import { GUEST, PRELOGIN, PRELOGIN_SALT, mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
@@ -38,11 +38,10 @@ const zoeSays = {
   hiddenAt: null,
 };
 
+installFakeSocket();
 beforeEach(() => {
   localStorage.clear();
   resetDevice();
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   act(() => showDirect(null));
 });
 

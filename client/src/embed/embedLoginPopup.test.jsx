@@ -14,7 +14,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { deriveAccountKeys, newKeyPair, sealBytes } from '@seasonal-entertainment/shared/crypto.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, PRELOGIN, PRELOGIN_SALT, mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
@@ -24,9 +24,8 @@ const MIA = { id: 1, username: 'mia', role: 'member' };
 const CHECK = `GET /embed/check?origin=${encodeURIComponent(SITE)}`;
 let opener;
 
+installFakeSocket();
 beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   opener = { location: { origin: window.location.origin }, postMessage: vi.fn() };
   Object.defineProperty(window, 'opener', { value: opener, configurable: true });
   vi.spyOn(window, 'close').mockImplementation(() => {});

@@ -12,9 +12,9 @@
 // ============================================================
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SessionProvider } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { ChatPanel } from './index.js';
 
@@ -38,10 +38,7 @@ const msg = (id, author, authorId, isGuest = false) => ({
   hiddenAt: null,
 });
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 
 // The server's favourites, changed by PUT and DELETE like the real API.
 function api(session) {

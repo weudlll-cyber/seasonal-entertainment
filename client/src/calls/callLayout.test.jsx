@@ -11,7 +11,7 @@
 
 import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 import { COLLAPSED_KEY } from './CallChat.jsx';
@@ -50,10 +50,9 @@ const answers = {
 // The site's navigation (the call page has a header of its own).
 const sidebar = () => document.querySelector('header.sidebar');
 
+installFakeSocket();
 beforeEach(() => {
   localStorage.clear();
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
 });
 
 it('the sidebar is a rail on a call page: the button or focus expands it', async () => {

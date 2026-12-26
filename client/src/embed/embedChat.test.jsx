@@ -16,7 +16,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { CHECK_MS } from '../app/UpdateNotice.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { EMBED_SOURCE, HOST_SOURCE } from './embedProtocol.js';
 import { renderApp } from '../test/renderApp.jsx';
@@ -30,9 +30,8 @@ const MESSAGES = { body: { ok: true, messages: [] } };
 
 // A framing page of this origin: another real window, standing in as window.parent.
 let host;
+installFakeSocket();
 beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   const frame = document.createElement('iframe');
   document.body.append(frame);
   host = frame.contentWindow;

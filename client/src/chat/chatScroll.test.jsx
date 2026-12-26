@@ -10,17 +10,16 @@
 // ============================================================
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SessionProvider } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi } from '../test/mockApi.js';
 import { ChatPanel } from './index.js';
 
 // Every message list: 300 px visible, contentHeight px of content.
 let contentHeight = 1000;
+installFakeSocket();
 beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   contentHeight = 1000;
   Object.defineProperty(HTMLOListElement.prototype, 'scrollHeight', {
     configurable: true,

@@ -15,10 +15,10 @@
 
 import { fireEvent, screen, within } from '@testing-library/react';
 import { figureCode, figureSvg, randomFigure } from '@seasonal/kit';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatDate } from '../app/dates.js';
 import { onDirectRequest } from '../chat/index.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
@@ -42,10 +42,7 @@ const ZOE = {
   own: false,
 };
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 afterEach(() => vi.unstubAllGlobals());
 
 // mia (role) looking at a profile; answers: more API answers.

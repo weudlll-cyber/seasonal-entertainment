@@ -11,10 +11,10 @@
 // ============================================================
 
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { newKeyPair, safetyNumber } from '@seasonal-entertainment/shared/crypto.js';
 import { SessionProvider } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { DirectPanel } from './index.js';
 import { showDirect } from './directView.js';
@@ -25,9 +25,8 @@ const NOTICE = "zoe's security key changed — verify the safety number again";
 let mia;
 let zoe;
 
+installFakeSocket();
 beforeEach(async () => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   localStorage.clear();
   act(() => showDirect(null));
   [mia, zoe] = [await newKeyPair(), await newKeyPair()];

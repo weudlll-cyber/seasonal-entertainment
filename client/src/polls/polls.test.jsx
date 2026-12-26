@@ -13,15 +13,12 @@
 // ============================================================
 
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { describe, expect, it } from 'vitest';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 
 const base = {
   kind: 'choice',

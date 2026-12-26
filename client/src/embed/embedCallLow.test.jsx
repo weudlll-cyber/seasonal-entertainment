@@ -12,7 +12,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { rooms } from '../test/fakeLiveKit.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
@@ -30,11 +30,10 @@ const resize = (width, height) => {
   window.innerWidth = width;
   window.innerHeight = height;
 };
+installFakeSocket();
 beforeEach(() => {
   rooms.length = 0;
   game.phone = false;
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   resize(267, 94);
 });
 afterEach(() => resize(size.width, size.height));

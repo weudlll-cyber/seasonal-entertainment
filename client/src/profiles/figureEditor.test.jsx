@@ -20,16 +20,13 @@ import {
   figureSvg,
   randomFigure,
 } from '@seasonal/kit';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { LARGE_SAMPLES, NO_GLASSES } from './figureParts.js';
 import { renderApp } from '../test/renderApp.jsx';
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 afterEach(() => vi.unstubAllGlobals());
 
 const SAVED = randomFigure('a saved figure');

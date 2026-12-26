@@ -16,7 +16,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fakeTrack } from '../calls/testRoom.js';
 import { rooms } from '../test/fakeLiveKit.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { CALL_HOST_SOURCE, CALL_SOURCE } from './callView.js';
 import { renderApp } from '../test/renderApp.jsx';
@@ -31,11 +31,10 @@ vi.mock('./callView.js', async (actual) => ({
 }));
 
 let host;
+installFakeSocket();
 beforeEach(() => {
   rooms.length = 0;
   framing.game = 'bingo';
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   const frame = document.createElement('iframe');
   document.body.append(frame);
   host = frame.contentWindow;

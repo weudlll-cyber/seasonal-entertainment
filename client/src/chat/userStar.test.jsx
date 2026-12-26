@@ -11,7 +11,7 @@
 
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { resetDevice } from '../test/memoryDeviceKey.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { showDirect } from './directView.js';
@@ -20,9 +20,8 @@ import { renderApp } from '../test/renderApp.jsx';
 vi.mock('../keys/deviceKey.js', () => import('../test/memoryDeviceKey.js'));
 
 let server;
+installFakeSocket();
 beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   act(() => showDirect(null));
   server = { favourites: [] };
 });

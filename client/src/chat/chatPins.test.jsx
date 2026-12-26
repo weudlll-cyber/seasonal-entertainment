@@ -15,7 +15,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LOW_CHAT_QUERY } from '../embed/useLowFrame.js';
 import { SessionProvider } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, NO_KEY, mockApi } from '../test/mockApi.js';
 import { ChatPanel } from './index.js';
 import { renderApp } from '../test/renderApp.jsx';
@@ -80,10 +80,7 @@ const item = async (n) =>
   ).closest('li');
 const pinRequests = () => calls.filter((c) => c.key.endsWith('/pins'));
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 
 describe('the pin bar', () => {
   it('shows the newest pin first and pages through the pins both ways', async () => {

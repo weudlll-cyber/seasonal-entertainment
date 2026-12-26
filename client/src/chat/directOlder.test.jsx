@@ -10,11 +10,11 @@
 // ============================================================
 
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import { newKeyPair } from '@seasonal-entertainment/shared/crypto.js';
 import { SessionProvider } from '../session/SessionContext.jsx';
 import { storedDirect } from '../test/directFixtures.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { DirectPanel } from './index.js';
 import { showDirect } from './directView.js';
@@ -26,9 +26,8 @@ let mia;
 let zoe;
 let zoeOld;
 
+installFakeSocket();
 beforeEach(async () => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   act(() => showDirect(null));
   [mia, zoe, zoeOld] = [await newKeyPair(), await newKeyPair(), await newKeyPair()];
 });

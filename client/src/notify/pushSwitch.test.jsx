@@ -19,7 +19,7 @@
 
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { BLOCKED_HELP } from './NotificationSettings.jsx';
 import { SUBSCRIBE_MS } from './push.js';
@@ -55,10 +55,9 @@ function subscriptionFor(key) {
   };
 }
 
+installFakeSocket();
 beforeEach(() => {
   browserSub = null;
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   // A function, as the browser's is (systemNotify.js checks that).
   vi.stubGlobal(
     'Notification',

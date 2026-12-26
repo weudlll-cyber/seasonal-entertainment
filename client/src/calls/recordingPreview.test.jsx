@@ -12,7 +12,7 @@
 
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
@@ -40,9 +40,8 @@ const picker = () => screen.findByRole('region', { name: 'Preview image' });
 const frameVideo = () => screen.getByLabelText('The frame to use');
 
 let drawImage;
+installFakeSocket();
 beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   // jsdom draws nothing: a canvas whose context records the call and gives a JPEG back.
   drawImage = vi.fn();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage });

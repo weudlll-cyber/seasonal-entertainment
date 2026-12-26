@@ -14,7 +14,7 @@
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi } from '../test/mockApi.js';
 import { BLOCKED_HELP } from './NotificationSettings.jsx';
 import { renderApp } from '../test/renderApp.jsx';
@@ -34,12 +34,11 @@ class FakeNotification {
   close() {}
 }
 
+installFakeSocket();
 beforeEach(() => {
   shown = [];
   visibility = 'hidden';
   localStorage.clear();
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   vi.stubGlobal('Notification', FakeNotification);
   FakeNotification.permission = 'default';
   FakeNotification.requestPermission.mockClear();

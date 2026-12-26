@@ -14,7 +14,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { newKeyPair } from '@seasonal-entertainment/shared/crypto.js';
 import { SessionProvider } from '../session/SessionContext.jsx';
 import { storedDirect } from '../test/directFixtures.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { DirectPanel } from './index.js';
 import { showDirect } from './directView.js';
@@ -23,9 +23,8 @@ const TEXTS = ['first from zoe', 'mine in between', 'the rude one', 'later from 
 let mia;
 let calls;
 
+installFakeSocket();
 beforeEach(async () => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   mia = await newKeyPair();
   const zoe = await newKeyPair();
   const Z = { id: 8, pair: zoe, keyId: 9, publicKey: zoe.publicKey };

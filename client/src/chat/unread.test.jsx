@@ -12,7 +12,7 @@
 
 import { act, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { badgeText } from './unread.js';
 import { renderApp } from '../test/renderApp.jsx';
@@ -38,9 +38,8 @@ const msg = (id) => ({
 
 let counts;
 let calls;
+installFakeSocket();
 beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   counts = { general: 0, help: 4 };
 });
 

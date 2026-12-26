@@ -21,7 +21,7 @@ import {
 } from '@seasonal-entertainment/shared/crypto.js';
 import { SessionProvider } from '../session/SessionContext.jsx';
 import { storedDirect } from '../test/directFixtures.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn, withSettings } from '../test/mockApi.js';
 import { rasterType } from './directFile.js';
 import { DirectPanel } from './index.js';
@@ -39,9 +39,8 @@ const HTML = ascii('<!doctype html><script>alert(1)</script>');
 let mia;
 let zoe;
 
+installFakeSocket();
 beforeEach(async () => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   // jsdom has no object URLs: a recognisable stand-in.
   URL.createObjectURL = vi.fn(() => 'blob:decrypted');
   URL.revokeObjectURL = vi.fn();

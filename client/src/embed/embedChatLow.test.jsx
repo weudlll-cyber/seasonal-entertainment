@@ -13,7 +13,7 @@
 
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { installFakeRecorder } from '../test/fakeRecorder.js';
 import { GUEST, NO_KEY, mockApi, signedIn } from '../test/mockApi.js';
 import { LOW_CHAT_QUERY } from './useLowFrame.js';
@@ -66,6 +66,7 @@ const setLow = (value) =>
   });
 
 let host;
+installFakeSocket();
 beforeEach(() => {
   low = true;
   listeners = new Set();
@@ -76,8 +77,6 @@ beforeEach(() => {
     addEventListener: (type, changed) => listeners.add(changed),
     removeEventListener: (type, changed) => listeners.delete(changed),
   }));
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   const frame = document.createElement('iframe');
   document.body.append(frame);
   host = frame.contentWindow;

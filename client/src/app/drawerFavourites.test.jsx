@@ -9,8 +9,8 @@
 // ============================================================
 
 import { fireEvent, screen, within } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { beforeEach, expect, it } from 'vitest';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
@@ -34,10 +34,9 @@ function api(session) {
   });
 }
 
+installFakeSocket();
 beforeEach(() => {
   localStorage.clear();
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
 });
 
 async function openPicker() {

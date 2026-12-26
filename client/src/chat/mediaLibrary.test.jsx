@@ -20,7 +20,7 @@ import {
 import { beforeEach, expect, it, vi } from 'vitest';
 import { newKeyPair } from '@seasonal-entertainment/shared/crypto.js';
 import { storedDirect } from '../test/directFixtures.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 
 const MIA = { id: 1, username: 'mia', role: 'member' };
@@ -36,10 +36,9 @@ const ITEM = {
 };
 const PACKS = [{ id: 1, name: 'Seasons', kind: 'sticker', items: [ITEM] }];
 
+installFakeSocket();
 beforeEach(() => {
   vi.resetModules();
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
 });
 
 const libraryLoads = (calls) => calls.filter((c) => c.key === 'GET /chat/media').length;
