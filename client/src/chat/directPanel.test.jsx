@@ -10,18 +10,16 @@
 //              there is nothing to write into before the partner's key is known.
 // ============================================================
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { decryptDirect, newKeyPair } from '@seasonal-entertainment/shared/crypto.js';
-import { SessionProvider } from '../session/SessionContext.jsx';
 import { storedDirect } from '../test/directFixtures.js';
 import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
-import { DirectPanel } from './index.js';
+import { ZOE, directPage, openDirect, showPanel } from '../test/openDirect.jsx';
 import { showDirect } from './directView.js';
 
 const MIA = { id: 1, username: 'mia', role: 'member' };
-const ZOE = { id: 8, username: 'zoe' };
 let mia;
 let zoe;
 
@@ -39,12 +37,7 @@ const conversation = (partner, extra) => ({
   ...extra,
 });
 
-const show = () =>
-  render(
-    <SessionProvider>
-      <DirectPanel keyId={1} privateKey={mia.privateKey} />
-    </SessionProvider>
-  );
+const show = () => showPanel(mia.privateKey);
 
 describe('the conversation list', () => {
   it('favourites first, then the most recent; unread counts', async () => {
@@ -100,20 +93,14 @@ describe('a conversation', () => {
     ];
     const calls = mockApi({
       ...signedIn(MIA),
-      'GET /chat/direct/8': {
-        body: {
-          ok: true,
-          partner: { ...ZOE, online: true },
-          partnerKey: { keyId: 9, publicKey: zoe.publicKey },
-          keys: { 7: zoeOld.publicKey, 9: zoe.publicKey, 5: mia.publicKey },
-          messages,
-        },
-      },
+      'GET /chat/direct/8': directPage(ZOE, { keyId: 9, publicKey: zoe.publicKey }, messages, {
+        keys: { 7: zoeOld.publicKey, 9: zoe.publicKey, 5: mia.publicKey },
+        online: true,
+      }),
       'POST /chat/direct/8/read': { body: { ok: true } },
       ...extraAnswers,
     });
-    act(() => showDirect(ZOE));
-    show();
+    openDirect(ZOE, mia.privateKey);
     const list = await screen.findByRole('list', { name: 'Private messages with zoe' });
     await within(list).findByText('hello from zoe');
     return { calls, list };
@@ -181,8 +168,7 @@ it('offers no message field before the conversation (and its key) is loaded', as
     ...signedIn(MIA),
     'GET /chat/direct/8': { status: 500, body: { ok: false, message: 'Request failed.' } },
   });
-  act(() => showDirect(ZOE));
-  show();
+  openDirect(ZOE, mia.privateKey);
   expect(await screen.findByRole('alert')).toHaveTextContent('Request failed.');
   expect(screen.queryByLabelText('Message')).toBeNull();
 });
