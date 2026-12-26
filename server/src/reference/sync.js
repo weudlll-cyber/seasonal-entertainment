@@ -12,9 +12,8 @@
 // ============================================================
 
 import { COINS, marketChart } from './coingecko.js';
+import { HOUR_MS, DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
-const HOUR_MS = 60 * 60_000;
-const DAY_MS = 24 * HOUR_MS;
 const YEAR_MS = 365 * DAY_MS;
 const TICK_MS = 10 * 60_000;
 

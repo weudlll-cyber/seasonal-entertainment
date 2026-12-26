@@ -12,9 +12,9 @@
 // ============================================================
 
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 export const JOURNAL_DAYS = 30;
-const DAY_MS = 24 * 60 * 60_000;
 
 // The entries of the last 30 days; a line that is not one (a cut write) is skipped.
 export function readJournal(file, now = new Date()) {

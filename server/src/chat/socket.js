@@ -27,6 +27,7 @@ import { selfOrigin } from '../http/csrf.js';
 import { sessionUser } from '../http/session.js';
 import { getSetting } from '../settings/store.js';
 import { findRoomBySlug } from './store.js';
+import { MINUTE_MS } from '@seasonal-entertainment/shared/time.js';
 
 export const CHAT_SOCKET_PATH = '/ws/chat';
 const CHAT_PROTOCOL = 'se-chat';
@@ -61,7 +62,6 @@ const originAllowed = (req, config) => req.headers.origin === selfOrigin(req, co
 // room it shows (and again after a reconnect, on a new socket), so a socket that sends more than
 // MESSAGES_PER_MINUTE messages in a minute is not a page: it is closed (1008, policy).
 const MESSAGES_PER_MINUTE = 30;
-const MINUTE_MS = 60_000;
 const POLICY_VIOLATION = 1008;
 
 function serve(ws, { hub, db }) {

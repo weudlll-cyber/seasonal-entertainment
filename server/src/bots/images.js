@@ -15,9 +15,9 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 const BOT_IMAGE_FOLDER = 'bot-images';
-const DAY_MS = 24 * 60 * 60_000;
 
 export const botImageFile = (url) =>
   `${BOT_IMAGE_FOLDER}/${createHash('sha256').update(url).digest('hex').slice(0, 32)}.webp`;

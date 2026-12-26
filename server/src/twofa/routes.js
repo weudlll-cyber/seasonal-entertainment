@@ -21,7 +21,7 @@ import { bumpSessionEpoch, findUserById, publicUser } from '../accounts/userStor
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
-import { restampSession, startSession } from '../http/session.js';
+import { restampSession, saveSession, startSession } from '../http/session.js';
 import { validBody } from '../http/validate.js';
 import { twoFactorStatus } from './gate.js';
 import { openSecret, sealSecret } from './secretBox.js';
@@ -48,7 +48,7 @@ export const secondFactor = (body) => ({
 // epoch makes a password reset (or any other session end) in between void this step too.
 export function beginSecondFactor(req, user) {
   req.session.pendingLogin = { userId: user.id, at: Date.now(), sessionEpoch: user.sessionEpoch };
-  return new Promise((resolve, reject) => req.session.save((e) => (e ? reject(e) : resolve())));
+  return saveSession(req);
 }
 
 // chatSessions: the chat handle's sessions interface (chat/mount.js).

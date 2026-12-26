@@ -13,6 +13,7 @@
 // ============================================================
 
 import express from 'express';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
@@ -22,7 +23,7 @@ import { createBotImages } from './images.js';
 import { readMiningRates } from './miningRates.js';
 import { PRICE_RANGES, PRICE_TOKENS, latestPrices, priceHistory } from './prices.js';
 
-const MAX_WINDOW_MS = 8 * 24 * 60 * 60_000; // a week in any time zone, with room for DST
+const MAX_WINDOW_MS = 8 * DAY_MS; // a week in any time zone, with room for DST
 
 // chatImages: the chat area's image fetch and media address (chat/mount.js); imageNetwork:
 // how event images are fetched (bots/images.js), the real internet when undefined.

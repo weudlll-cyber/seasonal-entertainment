@@ -125,6 +125,8 @@ describe('files in direct messages', () => {
     const m = await members({ uploads });
     const fits = await encryptFile(new Uint8Array(1000));
     expect((await upload(m.anna, m.ben, fits.data)).status).toBe(201);
+    const over = await encryptFile(new Uint8Array(1001));
+    expect((await upload(m.anna, m.ben, over.data)).status).toBe(413);
     const big = await encryptFile(new Uint8Array(1200));
     expect((await upload(m.anna, m.ben, big.data)).status).toBe(413);
   });

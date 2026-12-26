@@ -8,6 +8,7 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 import { deleteExpiredChat, startChatRetention } from '../src/chat/retention.js';
 import { auditActions, bodies, chatApp, post } from './helpers/chat.js';
 import { makeStaff, registerUser, setRole } from './helpers/testApp.js';
@@ -104,7 +105,7 @@ describe('retention', () => {
     const { agent: member } = await registerUser(t, 'mia');
     const { message: old } = (await post(member, 'general', 'old')).body;
     await post(member, 'general', 'new');
-    const longAgo = new Date(Date.now() - 91 * 24 * 60 * 60 * 1000).toISOString();
+    const longAgo = new Date(Date.now() - 91 * DAY_MS).toISOString();
     t.db.prepare('UPDATE chat_messages SET created_at = ? WHERE id = ?').run(longAgo, old.id);
     expect(deleteExpiredChat(t.db, 90)).toBe(1);
     expect(await bodies(member, 'general')).toEqual(['new']);

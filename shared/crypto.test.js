@@ -20,7 +20,6 @@ import {
   deriveRecoveryKey,
   encryptDirect,
   encryptFile,
-  FILE_CHUNK,
   handoverCode,
   newKeyPair,
   newRecoveryCode,
@@ -33,7 +32,17 @@ import {
   sealBytes,
   sealForDevice,
 } from './crypto.js';
-import { DEVICE_SEALED_BYTES, base64Length, boundedBase64, exactBytes } from './cryptoFormat.js';
+import {
+  DEVICE_SEALED_BYTES,
+  FILE_CHUNK,
+  MIN_ENCRYPTED_BYTES,
+  STREAM_HEADER_BYTES,
+  STREAM_TAG_BYTES,
+  base64Length,
+  boundedBase64,
+  encryptedSize,
+  exactBytes,
+} from './cryptoFormat.js';
 
 const SALT = 'AAECAwQFBgcICQoLDA0ODw==';
 // Shared code has no Buffer (it runs in browsers too): libsodium's own base64.
@@ -130,6 +139,17 @@ describe('files in direct messages', () => {
     expect(await decryptFile(data, key)).toEqual(file);
   });
 
+  // The server checks uploads against these numbers (directFiles/routes.js).
+  it("the sizes the server relies on are libsodium's and what encryptFile makes", async () => {
+    await sodium.ready;
+    expect(STREAM_HEADER_BYTES).toBe(sodium.crypto_secretstream_xchacha20poly1305_HEADERBYTES);
+    expect(STREAM_TAG_BYTES).toBe(sodium.crypto_secretstream_xchacha20poly1305_ABYTES);
+    expect((await encryptFile(bytes(0))).data.length).toBe(MIN_ENCRYPTED_BYTES);
+    for (const n of [1, FILE_CHUNK - 1, FILE_CHUNK, FILE_CHUNK + 1, FILE_CHUNK * 3 + 5]) {
+      expect((await encryptFile(bytes(n))).data.length).toBe(encryptedSize(n));
+    }
+  });
+
   it('a fresh key per file; a wrong key, a changed byte or a cut-off end opens nothing', async () => {
     const file = bytes(FILE_CHUNK * 2 + 1);
     const one = await encryptFile(file);
@@ -142,7 +162,7 @@ describe('files in direct messages', () => {
     const cut = one.data.slice(0, one.data.length - 10);
     expect(await decryptFile(cut, one.key)).toBeNull();
     // Whole chunks dropped from the end: the stream no longer ends with its final chunk.
-    expect(await decryptFile(one.data.slice(0, 24 + FILE_CHUNK + 17), one.key)).toBeNull();
+    expect(await decryptFile(one.data.slice(0, encryptedSize(FILE_CHUNK)), one.key)).toBeNull();
   });
 });
 

@@ -31,9 +31,9 @@ import { KEEP_DAYS, makeBackup } from '../src/backup/backup.js';
 import { checkDatabase } from '../src/backup/files.js';
 import { restoreBackup, verifyBackup } from '../src/backup/restore.js';
 import { makeTestApp, registerUser } from './helpers/testApp.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = new Date('2026-10-19T03:00:00.000Z');
 
 let t;

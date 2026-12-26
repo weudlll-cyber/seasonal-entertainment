@@ -15,8 +15,7 @@ import { readBotDb } from '../bots/botDb.js';
 import { botOccurrences } from '../bots/events.js';
 import { PRICE_TOKENS, priceHistory } from '../bots/prices.js';
 import { listCalls } from '../calls/store.js';
-
-const DAY_MS = 24 * 60 * 60_000;
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 // A bot's file read, or `empty` when it is not set up or the read fails (logged).
 function fromBot(file, read, empty, log) {

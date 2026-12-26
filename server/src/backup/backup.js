@@ -26,9 +26,9 @@ import {
   sha256Of,
   writeJson,
 } from './files.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 export const KEEP_DAYS = 14;
-const DAY_MS = 24 * 60 * 60 * 1000;
 // A backup's folder name: its UTC time, sortable and safe in file names (no colons); an
 // encrypted backup (encrypted.js) is that name plus ".tar.age".
 const STAMP = /^(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z)(\.tar\.age)?$/;

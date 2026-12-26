@@ -22,8 +22,8 @@ import { restoreBackup } from '../src/backup/restore.js';
 import { openDatabase } from '../src/db/database.js';
 import { proof } from './helpers/accountKeys.js';
 import { makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
-const DAY_MS = 24 * 60 * 60_000;
 let t;
 let db; // the restored database
 afterEach(() => {

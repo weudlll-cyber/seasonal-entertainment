@@ -13,6 +13,8 @@
 //              cursor (the table's seq, which never goes back).
 // ============================================================
 
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
+
 const CHANGES_KEEP_DAYS = 365;
 export const CHANGES_PAGE = 500;
 
@@ -23,7 +25,7 @@ export function noteAccountChange(db, userId, kind, now = Date.now()) {
     kind,
     new Date(now).toISOString()
   );
-  const before = new Date(now - CHANGES_KEEP_DAYS * 24 * 60 * 60_000).toISOString();
+  const before = new Date(now - CHANGES_KEEP_DAYS * DAY_MS).toISOString();
   db.prepare('DELETE FROM account_changes WHERE changed_at < ?').run(before);
 }
 

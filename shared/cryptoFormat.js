@@ -4,8 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: Shape checks for the cryptographic values that travel between browser and
 //              server (salts, auth keys, public keys, sealed keys, direct-message nonces and
-//              ciphertexts). No libsodium here: the server validates shapes only and never
-//              needs the WebAssembly module at run time.
+//              ciphertexts) and the size of an encrypted file. No libsodium here: the server
+//              validates shapes only and never needs the WebAssembly module at run time.
 // ============================================================
 
 export const SALT_BYTES = 16; // crypto_pwhash_SALTBYTES
@@ -18,6 +18,20 @@ export const DEVICE_SEALED_BYTES = 80;
 // Upper bound for a direct message's ciphertext (base64 characters): room for the text plus a
 // link preview's inline image of at most 50 KB (SE-NIGHT-5).
 export const CIPHERTEXT_MAX = 120_000;
+
+// A file of a direct message (crypto_secretstream, crypto.js): the stream header, then chunks of
+// FILE_CHUNK plain bytes, each sealed with STREAM_TAG_BYTES of tag. crypto.test.js proves these
+// numbers against libsodium and against what encryptFile makes.
+export const FILE_CHUNK = 64 * 1024;
+export const STREAM_HEADER_BYTES = 24; // crypto_secretstream_xchacha20poly1305_HEADERBYTES
+export const STREAM_TAG_BYTES = 17; // crypto_secretstream_xchacha20poly1305_ABYTES
+// The smallest encrypted file: the header and one empty chunk.
+export const MIN_ENCRYPTED_BYTES = STREAM_HEADER_BYTES + STREAM_TAG_BYTES;
+// Size of a file of plainBytes once encrypted (an empty file still has one chunk).
+export const encryptedSize = (plainBytes) =>
+  STREAM_HEADER_BYTES +
+  plainBytes +
+  STREAM_TAG_BYTES * Math.max(1, Math.ceil(plainBytes / FILE_CHUNK));
 
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 
