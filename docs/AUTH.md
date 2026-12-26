@@ -71,15 +71,11 @@ registration, password change, unlock or recovery runs, its button reads **Check
   password), the first-run bootstrap and `npm run dev:admin` (both through `shared/crypto.js`).
   The server checks only the shapes (`shared/cryptoFormat.js`: salt 16 bytes, keys 32 bytes) and
   answers `400` to a body carrying a password instead.
-- **No legacy login any more** (removed in SE-NIGHT-2 part 7): accounts from before the key
-  split had a one-time `POST /api/auth/legacy-login` that checked the password against the old
-  hash and replaced it. No such account existed any more (the development database had none, and
-  the site was never live), so the route, the `legacy` flag in the pre-login answer and the
-  browser's branch for it are gone. An account in a database from before the split (no salt)
-  cannot log in; an admin's password reset gives it a salt. Older databases keep an unused
-  `legacy` column.
-- **Unchanged**: lockout and rate limits, the session epoch, 2FA, the audit log, the same
-  `401 invalid_credentials` for a wrong name or secret.
+- **No legacy login**: there is no second login route and the pre-login answer carries no
+  `legacy` flag. An account in a database from before the key split (no salt) cannot log in; an
+  admin's password reset gives it a salt. Older databases keep an unused `legacy` column.
+- Lockout and rate limits, the session epoch, 2FA and the audit log apply to this login, and a
+  wrong name or secret gets the same `401 invalid_credentials`.
 - **Wrapping key and recovery code**: the wrapping key seals the member's private key for direct
   messages; an **optional** recovery code (decided 2026-10-17: offered, can be skipped, can be
   made later) seals it a second time, for when the password is forgotten or reset — details in
@@ -125,11 +121,11 @@ registration, password change, unlock or recovery runs, its button reads **Check
   to derive a wrapping key from. Before its first private message it chooses a recovery code or a
   password to protect the key (docs/CHAT.md, "Accounts without a password").
 
-**Server-side checks lost** (they need the password): minimum length (10 characters) and maximum
-length (72 bytes) of a new password — on registration, own password change, admin reset and
-bootstrap. They are applied in the browser from the same `shared/accountRules.js` (registration,
-password change, admin reset). There was no "password differs from the username" rule before, so
-none was lost. **Kept on the server**: username rules, email shape, the age confirmation, the
+**Checks the server cannot make** (it never sees the password): minimum length (10 characters)
+and maximum length (72 bytes) of a new password — on registration, own password change, admin
+reset and bootstrap. They are applied in the browser from the same `shared/accountRules.js`
+(registration, password change, admin reset). There is no "password differs from the username"
+rule. **Made on the server**: username rules, email shape, the age confirmation, the
 shapes of salt and auth keys, the proof of the current password (password change, 2FA), every
 rate limit, the lockout, locked accounts, the session epoch.
 
@@ -204,7 +200,7 @@ between them; `client/src/discord/Discord.css`). Telegram login is not planned a
 `client/src/discord/`. The probe of 2026-11-02 found how Discord behaves; what follows relies on
 it.
 
-**Set up** with `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID` (the Seasonal Tokens server, 902220302199689266) and the client secret, given as `DISCORD_CLIENT_SECRET` or in the file named
+**Set up** with `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID` (the Seasonal Tokens server) and the client secret, given as `DISCORD_CLIENT_SECRET` or in the file named
 by `DISCORD_CLIENT_SECRET_FILE` (`server/src/discord/config.js`; the installer asks for them,
 docs/DEPLOYMENT.md, "Discord login"). All three or none. With none,
 the feature is off: no Discord button, and every `/api/auth/discord` path answers 404. The
@@ -346,7 +342,7 @@ steps (`server/test/helpers/steps.js`), not the shipped ones.
   - Every change writes one audit entry (`discord.step_create`, `discord.step_edit`,
     `discord.ladder_reorder`, `discord.step_delete`, `discord.step_icon`).
   - Tests: `server/test/discordAdmin.test.js`, `client/src/admin/adminDiscord.test.jsx`.
-- **Reading the roles**: `GET /users/@me/guilds/902220302199689266/member`, with the member's
+- **Reading the roles**: `GET /users/@me/guilds/<DISCORD_GUILD_ID>/member`, with the member's
   consent (scope `guilds.members.read`; no bot on that server). Only `roles` is kept: a JSON list
   of role ids in `discord_links.role_ids`. Steps are computed when they are shown, from those ids
   and the mapping now, so a mapping change shows at once without asking Discord again.
@@ -587,24 +583,20 @@ the public reads that have no limit of their own (session, info, games, calls, c
 messages, files, the embed check), and, since 2026-11-11, a recording's share page
 `/recordings/<id>` outside `/api` (docs/CALLS.md); a page load makes a handful, so only a flood meets it. Routes
 with their own limits (bots' reads, member search) keep them as well. `API_READS_PER_MINUTE`
-sets it (default 1200). The browser tests raise it (`playwright.config.js`): all their visitors
-come from 127.0.0.1, and a run that took under a minute met it (2026-10-23): the call page's one
-read was refused, it never asked again, and "Join call" never came. Since 2026-11-02 the call
-page asks again after a refusal that passes (429, a server error, no answer). The bots' reads
-(prices, reference prices, events; 120 a minute per address) are set by `BOT_READS_PER_MINUTE`,
-and the browser tests raise them too: a full run on CI met them on the prices page, whose
-history answer became "Too many attempts" (2026-11-12).
+sets it (default 1200). The browser tests raise it (`playwright.config.js`) because all their
+visitors come from 127.0.0.1. The call page asks again after a refusal that passes (429, a
+server error, no answer). The bots' reads (prices, reference prices, events; 120 a minute per
+address) are set by `BOT_READS_PER_MINUTE`, and the browser tests raise them too.
 
-The per-username login limit is kept as it is on purpose (decided 2026-10-23): anyone who knows a
-name can block its logins for 15 minutes with wrong passwords, and a correct password does not
-pass the block either. That is the price of stopping guesses spread over many addresses.
+Login is limited twice: per IP, and per username as typed (case-insensitive), whether that
+account exists or not, so the 429 reveals nothing. The per-username limit is kept as it is on
+purpose (decided 2026-10-23): anyone who knows a name can block its logins for 15 minutes with
+wrong passwords, and a correct password does not pass the block either. That is the price of
+stopping guesses spread over many addresses.
 
 The account deletion shares the password change's counter (one limiter, so guesses on either
-route count together). The password-change limit keys on the account, not the IP _(race
-game)_: people behind one address must not lock each other out. Login is limited twice: per IP, and per username as typed
-(case-insensitive), whether that account exists or not, so the 429 reveals nothing. The
-per-username limit means someone failing ten times can block that name's logins for up to 15
-minutes; that is the accepted price of stopping guessing from many addresses. Behind a reverse
+route count together). The password-change limit keys on the account, not the IP: people behind
+one address must not lock each other out. Behind a reverse
 proxy `TRUST_PROXY` makes the client IP the real one; in production the server refuses to start
 unless `TRUST_PROXY` and `PUBLIC_ORIGIN` are both set (`TRUST_PROXY=0` when nothing is in
 front).
@@ -672,7 +664,7 @@ Decided 2026-11-11: each member has a profile page at `/members/<name>`
   with their names (as in the chat, `StepList`); "Member since", the account's `created_at`
   as a date in the viewer's own time zone (`client/src/app/dates.js`); an optional "About me" and
   an optional picture; below About me, the member's results from the embedded games (one card
-  per game that answers, built on `night/2026-11-14`: docs/GAME-INTEGRATION.md, section 7),
+  per game that answers, decided 2026-11-14: docs/GAME-INTEGRATION.md, section 7),
   unless they switched "Show my game results" off. No links field. About me is plain text: the page
   writes it as text, so nothing in it ever becomes a link.
 - **About me**: at most 300 characters, counted as shown (an emoji is one), line breaks
@@ -878,13 +870,6 @@ sidebar's **Manage price bot** (admins, while set up) opens `/manage-price-bot`;
 that the page is set up from `features.priceBotAdmin`. Tests:
 `server/test/priceBotAdminAuthorize.test.js`, `client/src/pages/managePriceBotPage.test.jsx`.
 Setup and the bot's side: docs/BOTS.md, "The price bot's admin page".
-
-**Chat file uploads** are a member route (`POST /api/chat/uploads`); guests cannot upload or
-attach. **Every request for an uploaded file applies the chat's read rule** (`GET
-/api/chat/files/...`, `server/src/uploads/routes.js`): the viewer must be able to read the room
-of the file's message; a hidden message's file goes to moderators only; a file not yet sent goes
-to its uploader only; otherwise the answer is the same 404 as for an unknown file. "Remove file"
-is an organiser/admin route (with 2FA). Details: ARCHITECTURE.md, "Chat".
 
 ## Embedded games (/games/<slug>)
 

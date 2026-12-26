@@ -1,20 +1,29 @@
 # Backlog
 
-An entry moves from part one to part two only when its branch is merged into `master`.
+An entry leaves part one when its branch is merged into `master`; closed entries are not kept
+(see "Closed work").
 
 ## PART ONE — open
 
-Checked against the code by the project audit of 2026-10-23 (SE-AUDIT-1); grouped by what each
-entry waits for.
+Grouped by what each entry waits for.
 
 ### For the next order
 
 Found by the audit of 2026-12-23 and not fixed in it (each is a change of behaviour or a decision):
 
-- **`better-sqlite3-session-store` 0.1.0 is GPL-3.0-only** (licence check): compatible with AGPL-3.0-or-later (GPLv3 section 13), noted only.
-- **`renovate.json` and Semgrep's `renovate-missing-minimum-release-age`**: a false positive; the three-day age is set for every package by the `*` rule (decided 2026-12-16).
 - **Watch the `composerNarrow` flake** (`client/e2e/composerNarrow.spec.js:115`, once on 2026-12-23): fix at its cause if it recurs in the nightly (decided 2026-12-23).
 - **The nightly cross-browser suite (`browser.yml`, Firefox and WebKit) is red on some nights, one spec each time**: red on 2026-12-21 (not read), 2026-12-22 (Firefox, `profiles.spec.js`, on `02c1ab0`) and 2026-12-24 (WebKit, `callDelete.spec.js:34`, `page.goto('/calls')` interrupted by the page's own move to `/calls/2`, on `81eba27`); green on 2026-12-19, -20 and -23. The Chromium run in CI passes the same commits, so these look like waits that are too short in a slower browser, not faults of the site. Proposal: look at each spec's wait on a repeat (`--repeat-each 5` in the browser) and fix the wait at its cause; no retries. **Not now (decided 2026-12-24):** these waits, with the slow waits of `callDelete.spec.js` in CI, are fixed at their cause by the test-tool step (capture and compare, step 2 of the plan in `docs/DECISIONS.md`), not as single patches.
+- **Three whole-app client tests can pass 45 s under load** — seen 2026-12-12, once in ten runs of
+  the whole client suite (the slowest run, 805 s): `unlock.test.jsx` ("create one, replace it,
+  remove it"), `accountSections.test.jsx` ("opens and closes, several at once") and
+  `sessionEnded.test.jsx` ("drops the member"). In the other nine runs they took 12 to 38 s. Each
+  renders the whole app on the account page; not yet measured step by step.
+- **`devProxy.spec.js` failed once in a full verify** (2026-11-03): the guest's message never
+  showed in General through the Vite dev proxy (20 s), and the spec passed alone. Not reproduced
+  in several rounds of runs (alone, next to the full server suite, with Vite's dependency cache
+  cleared, and with Vite's log shown); the per-address guest limits and a dependency reload of
+  the open page were tested and ruled out. The code stays as it is; the attempts are in the git
+  history of this file.
 
 ### Needs the owner's decision
 
@@ -50,7 +59,7 @@ Found by the audit of 2026-12-23 and not fixed in it (each is a change of behavi
   part.
 
 - **The call view in the games' slots** — the site's `/embed/call/<id>` is built
-  (`night/2026-11-22`; docs/GAME-INTEGRATION.md, section 9). Waiting for Bingo, Mini Games,
+  (docs/GAME-INTEGRATION.md, section 9). Waiting for Bingo, Mini Games,
   the race and Cases to frame it in their slot and give the host the call-id field, each in its
   own repository.
 
@@ -61,6 +70,10 @@ Found by the audit of 2026-12-23 and not fixed in it (each is a change of behavi
   waiting for Mini Games, the race and Cases to build the slot and "Back to the call", and for
   each game to switch it on, each in its own repository. The slot shows only while the shared
   call is live (decided 2026-11-27).
+
+- **The pin bar in a game's opened chat window** — the site's side is built (docs/CHAT.md,
+  "Pinned messages"): the bar shows once the game's host sends the chat frame `view: 'open'`; a
+  game that does not send it shows no bar. Waiting for the games to send it.
 
 ### Proposals not decided
 
@@ -76,14 +89,11 @@ Found by the audit of 2026-12-23 and not fixed in it (each is a change of behavi
 - **Nightly mutation testing** — planned (decided 2026-12-06; CLAUDE.md, own rule 2): a
   nightly workflow mutates the code and reports surviving mutants, so the tests outside the
   security areas are shown able to fail without a sabotage run per change. Not built yet.
-- **Three whole-app client tests can pass 45 s under load** — seen 2026-12-12, once in ten runs of
-  the whole client suite (the slowest run, 805 s): `unlock.test.jsx` ("create one, replace it,
-  remove it"), `accountSections.test.jsx` ("opens and closes, several at once") and
-  `sessionEnded.test.jsx` ("drops the member"). In the other nine runs they took 12 to 38 s. Each
-  renders the whole app on the account page; not yet measured step by step.
 
 ### Known limits
 
+- **`better-sqlite3-session-store` 0.1.0 is GPL-3.0-only** (licence check of 2026-12-23): compatible with AGPL-3.0-or-later (GPLv3 section 13), noted only.
+- **`renovate.json` and Semgrep's `renovate-missing-minimum-release-age`**: a false positive; the three-day age is set for every package by the `*` rule (decided 2026-12-16).
 - **Guests at 1024x600 scroll the icon menu** by about 75 px to reach the last two icons (Log in
   and Register take the room); accepted 2026-12-11.
 - **No export of one's own data** — the privacy page offers a copy of one's data on request
@@ -92,10 +102,6 @@ Found by the audit of 2026-12-23 and not fixed in it (each is a change of behavi
 - **A changed figure reaches a game at the next sign-in** — the account-changes feed has no kind
   for the figure: the games act on the kinds they know only, and no rule says they skip an
   unknown one (docs/AUTH.md, "Embedded games"; noted 2026-12-07).
-
-- **The pin bar in a game's opened chat window** — built (docs/CHAT.md, "Pinned messages"): the
-  bar shows once the game's host sends the chat frame `view: 'open'`; a game that does not send it
-  shows no bar. Listed here until the games send it.
 - **Game results need each game's address** — the site asks each embedded game for a member's
   results at the origin named in `GAMES_LOCAL_ORIGINS` (docs/GAME-INTEGRATION.md, section 7);
   the installer does not set it, and in production the site's container cannot reach
@@ -124,24 +130,6 @@ Found by the audit of 2026-12-23 and not fixed in it (each is a change of behavi
   and that one statement still loses it (the member then logs in with Discord again): the token
   exists only in that answer, and the old one is dead by then, so no ordering closes the gap
   (docs/AUTH.md, "Discord: steps and the daily read").
-- **`devProxy.spec.js` failed once in a full verify** (2026-11-03): the guest's message never
-  showed in General through the Vite dev proxy (20 s), and the spec passed alone. Not reproduced
-  by SE-AUDIT-2 (2026-11-04): 5 runs alone, 5 next to the full server suite, and one with Vite's
-  dependency cache cleared (a dependency reload of the open page was the suspect; none was
-  logged). A guest's message enters the list from the POST answer (`useChatRoom.js`), so no
-  list race was found either. Not reproduced on `night/2026-11-10` either (piece 10,
-  2026-11-09): 10 runs, each with its own fresh servers (so the 5 registrations an hour never
-  bind), 5 alone (26–32 s) and 5 started next to the full server suite (the first took 2.0 min
-  and the second 52 s while the suite ran; the suite ended during the second, so the last three
-  ran at 29–31 s on a quiet machine). All passed; the code stays as it is. Not found on
-  `night/2026-11-22` (piece 5, one hour) either. Two causes were tested and ruled out: the per-address guest limits
-  (`chatNewGuest`, 20 new guest names an hour; `chatGuestPost`, 20 messages a minute), which
-  the e2e server does not raise: a full run (203 passed) made only 6 guest names and 3 guest
-  messages, its database kept for the count; and a dev-server dependency reload of the open
-  page, which Vite logs to stdout, which Playwright drops by default (so "none was logged"
-  above could not have seen one): with Vite's log shown and an empty dependency cache, the
-  dev-proxy specs alone and all five together gave no "optimized dependencies" reload. The
-  spec passed in that full run too.
 - **A backup `.tar` given to the restore on Windows** — seen in the trial restore of 2026-11-14:
   `openBackup` (`server/src/backup/archive.js`) hands `tar` the unpacking folder as an absolute
   path, and Git Bash's GNU tar 1.35 read `\14…` in that path (a scratchpad folder) as an escape,
@@ -155,6 +143,7 @@ The whole repository was read once (1198 files, 127804 lines, ledger and 317 fin
 
 - **Fixed by `fix/audit-1225-small`:** 21-1, 21-2, 21-11 (chat socket and retention job), 03-1, 14-1, 29-3 (local-path rule), 29-4 (`roleAtLeast`), 22-13 (`BCRYPT_COST` floor), 08-5 (direct file id), 20-12 (restore names), 20-6 (`mp4Duration`), 16-3 (`calls-cert.sh`), 19-9 and 19-14 (scripts).
 - **Fixed by `night/web-docs` (comments and headers in source, test and config files):** 01-4, 02-4, 03-6, 04-5, 05-6 (the callControls and callPage headers are true; the recording-mark rule stays in `callPage.css` until 05-4), 06-7, 08-3, 09-6 (the presence test stays in `privacySettings.test.jsx`), 12-6, 14-10, 15-12, 16-5, 20-11 (the `app.js` header is left), 21-16 (the `calls/routes.js` and `calls/schema.js` headers, `guestIdentity.js` and the `chat/routes.js` comment; the headers of `chat/schema.js` and `retention.js` and the unused `reviewedAt` column are left), 22-1, 23-4, 24-11, 25-4, 26-8 (headers only), 28-6, 29-7. Left: 01-6 and 23-9 (the owner's word), 02-5 (until the kit rebuild is adopted).
+- **Fixed by `night/web-docs` (the docs themselves):** 16-8, 17-1, 17-2 (with 22-1), 17-3, 17-4, 17-5, 17-6, 17-8 (history cut only where git or `DECISIONS.md` keeps the fact), 17-9, 18-1, 18-2, 18-3, 18-4, 18-6 (the drifted pins and the sidebar and window measurements; the dated history of the home layout stays until the kit's rebuild), 18-7. Left for the owner's word: 18-5 (splitting `DEPLOYMENT.md` moves every link into it; only its duplicated CI paragraph was folded) and 19-1 (removing the two dark mockup files).
 - **Looked at and not done by that branch:** 24-1 (web push through the kit's `guardedFetch`: it sends a request body only when it is a string, and web-push's encrypted body is a Buffer, so every delivery hung until its timeout in `push.test.js`; for the kit: accept a binary body) and 21-3 (`ensureGuest`: a guest whose name was released would get a new name, which they would see).
 - **Security, first group:** 21-3.
 - **Security: other findings (low or record-only unless noted):** 01-1, 01-2, 01-5, 01-7, 08-4, 08-10, 09-2, 09-7, 10-11, 11-7, 11-8, 14-11, 15-5, 15-6, 15-10, 15-13, 15-14, 15-15, 16-6, 16-9, 17-10, 17-11, 19-10, 20-7, 20-10, 20-13, 21-4, 21-12, 22-12, 22-14, 23-8, 24-1, 24-2, 24-3, 24-6, 24-9, 25-8, 26-6, 26-7, 27-7, 28-5.
@@ -172,6 +161,3 @@ The whole repository was read once (1198 files, 127804 lines, ledger and 317 fin
 ## Closed work
 
 Closed entries are not kept here (decided 2026-12-22). They are in the git history of this file: `git log -p -- docs/BACKLOG.md`.
-
-- 2026-12-24: a stolen session no longer comes back after an unlock; locking bumps the session epoch
-  (`fix/lock-ends-sessions`, `docs/AUTH.md`).

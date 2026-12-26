@@ -13,7 +13,7 @@
 | Part    | Technology                                           |
 | ------- | ---------------------------------------------------- |
 | Client  | React 19 + Vite, react-router (declarative routes)   |
-| Server  | Node 24 LTS + Express 5                              |
+| Server  | Node 22.22+ or 24 (`engines`) + Express 5            |
 | Storage | SQLite (better-sqlite3), one file, path from config  |
 | Tests   | Vitest (server and client), Playwright (browser)     |
 | Quality | ESLint (flat config), Prettier                       |
@@ -31,16 +31,16 @@ wording (`disclaimer.js`), the season clock from the token contracts (`seasonClo
 calls in the event lists (`callEntries.js`, used by "Up next" and the weekly recap), how a
 price change reads (`priceChange.js`) and a recording's times and chapters (`chapterRules.js`).
 
-The root `package.json` overrides `minimatch` to version 11 (2026-11-10): ESLint 10's
+The root `package.json` overrides `minimatch` (decided 2026-11-10): ESLint 10's
 `@eslint/config-array` still asks for `minimatch` 10, whose versions all carry a moderate
 advisory (GHSA-g3hv-75wg-m249); npm's own fix would have downgraded ESLint to 9. Development
-only: `npm audit --omit=dev` was clean before and after. Remove the override once
-`@eslint/config-array` asks for `minimatch` 11 itself. The override is 11.0.8 since 2026-12-01,
-the first version without GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75.
-Two more overrides hold `svgo` 4.1.0 (a development tool, `npm run marks:build`) on fixed ranges: `css-select`'s
-`domutils` to 4.1.2 (2026-12-22) and `css-what` to 8.1.0 (2026-12-23; GHSA-2xp8-p559-r942,
-GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff); `marks:build` writes the same files. Remove them when `svgo`
-asks for those ranges itself.
+only: `npm audit --omit=dev` was clean before and after. The pinned version is the first one
+without the later advisories (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75).
+Remove the override once `@eslint/config-array` asks for `minimatch` 11 itself. Two more
+overrides hold `svgo` (a development tool, `npm run marks:build`) on fixed ranges: `css-select`'s
+`domutils` and `css-what` (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff);
+`marks:build` writes the same files. Remove them when `svgo` asks for those ranges itself. The
+versions are in `package.json`.
 
 The CI job "security" excepts no osv-scanner finding. The picomatch advisory
 GHSA-fc5q-39xc-vjpf, excepted from 2026-11-17, was withdrawn upstream on 2026-11-18, and its
@@ -74,59 +74,60 @@ The race game uses 5173 and 4173; this project stays clear of them.
 Read from the environment when the process starts, never baked into a build (except the
 commit, which the client build carries for the update notice):
 
-| Variable                            | Default                                       | Used by                                                                              |
-| ----------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `HOST`                              | `127.0.0.1`                                   | server listen address                                                                |
-| `PORT`                              | `3800`                                        | server listen port                                                                   |
-| `CLIENT_DIST`                       | `client/dist`                                 | folder of the built client the server serves (`assets/` cached a year)               |
-| `COMMIT_SHA`                        | output of `git rev-parse`                     | commit of `/api/health` and of the client build (`npm run build`)                    |
-| `SE_DEV_BUILD_COMMIT`               | (unset)                                       | `npm run dev`: a pretended client build commit (DEPLOYMENT.md)                       |
-| `CLIENT_PORT`                       | `5380`                                        | Vite dev server port                                                                 |
-| `API_ORIGIN`                        | `http://127.0.0.1:3800`                       | where the Vite dev server forwards `/api` and `/ws`                                  |
-| `NODE_ENV`                          | (unset)                                       | `production`: Secure cookies, no dev defaults (DEPLOYMENT.md)                        |
-| `DATABASE_PATH`                     | `data/seasonal.db`                            | SQLite file                                                                          |
-| `SESSION_SECRET`                    | random per start (dev)                        | signs session cookies; required in production                                        |
-| `SECRET_ENCRYPTION_KEY`             | public development key (dev)                  | encrypts 2FA secrets at rest; required in production (AUTH.md)                       |
-| `RECOVERY_CODE_KEY`                 | public development key (dev)                  | keys the 2FA recovery codes' hashes (HMAC-SHA-256); required in production (AUTH.md) |
-| `BOOTSTRAP_TOKEN`                   | (unset)                                       | one-time first-admin creation (AUTH.md)                                              |
-| `PUBLIC_ORIGIN`                     | from the Host header (required in production) | own origin for CSRF/WebSocket origin checks                                          |
-| `TRUST_PROXY`                       | `0` (must be set explicitly in production)    | number of reverse proxies in front                                                   |
-| `COOKIE_SECURE`                     | `true` in production                          | Secure session cookie                                                                |
-| `CSRF_STRICT`                       | `true`                                        | refuse state changes without Origin/Referer                                          |
-| `BCRYPT_COST`                       | `12`                                          | password hashing cost (4–15; production refuses under 10)                            |
-| `REQUIRE_STAFF_2FA`                 | `true`                                        | organisers/admins must use 2FA; `false` only outside production                      |
-| `CHAT_RETENTION_DAYS`               | `90`                                          | default of the "Keep messages" setting (docs/SETTINGS.md)                            |
-| `CHAT_MAX_CONNECTIONS_PER_MEMBER`   | `5`                                           | default of "Open connections per member" (docs/SETTINGS.md)                          |
-| `CHAT_MAX_GUEST_CONNECTIONS_PER_IP` | `20`                                          | default of "Open connections per guest address" (docs/SETTINGS.md)                   |
-| `API_READS_PER_MINUTE`              | `1200`                                        | `GET` under `/api`, `/recordings/<id>` per address and minute (AUTH.md)              |
-| `BOT_READS_PER_MINUTE`              | `120`                                         | price and bot-event reads per address and minute (AUTH.md)                           |
-| `MEDIA_DIR`                         | `data/media`                                  | chat stickers, GIFs and preview images, served at `/media`                           |
-| `DELETION_JOURNAL`                  | `account-deletions.jsonl` beside the database | deleted accounts for a restore, 30 days (DEPLOYMENT.md, "Restoring")                 |
-| `LINK_PREVIEWS`                     | `true`                                        | default of both link-preview settings (docs/SETTINGS.md)                             |
-| `CALLS_URL`                         | (unset: Calls off)                            | call service origin, `wss://...` (docs/CALLS.md)                                     |
-| `CALLS_API_KEY`                     | (unset)                                       | call service API key; set with the other two or none                                 |
-| `CALLS_API_SECRET`                  | (unset)                                       | call service API secret; production: no dev pair, 32+ chars                          |
-| `CALLS_RECORDINGS_DIR`              | (unset: recording off)                        | the folder call recordings land in (docs/CALLS.md, "Recording")                      |
-| `CALLS_EGRESS_OUTPUT_DIR`           | the same as `CALLS_RECORDINGS_DIR`            | that folder as the egress service sees it                                            |
-| `BACKUP_DIR`                        | (unset)                                       | where `scripts/backup.mjs` writes backups (DEPLOYMENT.md)                            |
-| `BACKUP_ENCRYPTION`                 | `on`                                          | encrypt backups with age (`off`: plain folders)                                      |
-| `BACKUP_RECIPIENT`                  | (unset; required while encryption is on)      | the owner's age public key (`age1…`) the backups are for                             |
-| `PRICE_BOT_DB`                      | (unset: prices off)                           | the price bot's `snapshots.db`, read-only (docs/BOTS.md)                             |
-| `EVENT_BOT_DB`                      | (unset: bot events off)                       | the event bot's database, read-only (docs/BOTS.md)                                   |
-| `PRICE_BOT_MINING_RATES`            | (unset: no fair price, no mining times)       | the price bot's `mining_rates.json`, read-only (docs/BOTS.md)                        |
-| `COINGECKO_API_KEY`                 | (unset: ETH, POL, BTC not connected)          | CoinGecko Demo key: the server fetches ETH/POL/BTC history (docs/BOTS.md)            |
-| `BOT_ADMIN_EMBEDDED`                | (unset: off; `1` on)                          | embeds the event bot's admin page at `/bot-admin/` (docs/BOTS.md)                    |
-| `PRICE_BOT_ADMIN_EMBEDDED`          | (unset: off; `1` on)                          | embeds the price bot's admin page at `/price-bot-admin/`, admins only (docs/BOTS.md) |
-| `GAMES_EMBEDDED`                    | (unset: none)                                 | the embedded games, slugs `bingo`, `mini-games`, `race`, `cases` (docs/AUTH.md)      |
-| `GAMES_BINGO_EMBEDDED`              | (unset: off; `1` on)                          | also puts `bingo` in that list (installs from before it)                             |
-| `GAMES_SYNC_TOKEN`                  | (unset: the feed refuses everyone)            | the embedded games' token for their account-changes feed                             |
-| `VAPID_PUBLIC_KEY`                  | (unset: no web push)                          | with `VAPID_PRIVATE_KEY`: the web push key pair (docs/CALLS.md)                      |
-| `VAPID_PRIVATE_KEY`                 | (unset: no web push)                          | made once by the installer, never printed (docs/DEPLOYMENT.md)                       |
-| `DISCORD_CLIENT_ID`                 | (unset: Discord login off)                    | the Discord application's client id (docs/AUTH.md, "Discord")                        |
-| `DISCORD_GUILD_ID`                  | (unset: Discord login off)                    | the Seasonal Tokens Discord server whose roles are read                              |
-| `DISCORD_CLIENT_SECRET`             | (unset: Discord login off)                    | the application's client secret (or the file below)                                  |
-| `DISCORD_CLIENT_SECRET_FILE`        | (unset)                                       | a file holding the client secret (the installer's way)                               |
-| `DISCORD_REDIRECT_URI`              | `PUBLIC_ORIGIN/api/auth/discord/callback`     | the callback registered at Discord, exactly                                          |
+| Variable                            | Default                                       | Used by                                                                                   |
+| ----------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `HOST`                              | `127.0.0.1`                                   | server listen address                                                                     |
+| `PORT`                              | `3800`                                        | server listen port                                                                        |
+| `CLIENT_DIST`                       | `client/dist`                                 | folder of the built client the server serves (`assets/` cached a year)                    |
+| `COMMIT_SHA`                        | output of `git rev-parse`                     | commit of `/api/health` and of the client build (`npm run build`)                         |
+| `SE_DEV_BUILD_COMMIT`               | (unset)                                       | `npm run dev`: a pretended client build commit (DEPLOYMENT.md)                            |
+| `CLIENT_PORT`                       | `5380`                                        | Vite dev server port                                                                      |
+| `API_ORIGIN`                        | `http://127.0.0.1:3800`                       | where the Vite dev server forwards `/api` and `/ws`                                       |
+| `NODE_ENV`                          | (unset)                                       | `production`: Secure cookies, no dev defaults (DEPLOYMENT.md)                             |
+| `DATABASE_PATH`                     | `data/seasonal.db`                            | SQLite file                                                                               |
+| `SESSION_SECRET`                    | random per start (dev)                        | signs session cookies; required in production                                             |
+| `SECRET_ENCRYPTION_KEY`             | public development key (dev)                  | encrypts 2FA secrets at rest; required in production (AUTH.md)                            |
+| `RECOVERY_CODE_KEY`                 | public development key (dev)                  | keys the 2FA recovery codes' hashes (HMAC-SHA-256); required in production (AUTH.md)      |
+| `BOOTSTRAP_TOKEN`                   | (unset)                                       | one-time first-admin creation (AUTH.md)                                                   |
+| `PUBLIC_ORIGIN`                     | from the Host header (required in production) | own origin for CSRF/WebSocket origin checks                                               |
+| `TRUST_PROXY`                       | `0` (must be set explicitly in production)    | number of reverse proxies in front                                                        |
+| `COOKIE_SECURE`                     | `true` in production                          | Secure session cookie                                                                     |
+| `CSRF_STRICT`                       | `true`                                        | refuse state changes without Origin/Referer                                               |
+| `BCRYPT_COST`                       | `12`                                          | password hashing cost (4–15; production refuses under 10)                                 |
+| `REQUIRE_STAFF_2FA`                 | `true`                                        | organisers/admins must use 2FA; `false` only outside production                           |
+| `CHAT_RETENTION_DAYS`               | `90`                                          | default of the "Keep messages" setting (docs/SETTINGS.md)                                 |
+| `CHAT_MAX_CONNECTIONS_PER_MEMBER`   | `5`                                           | default of "Open connections per member" (docs/SETTINGS.md)                               |
+| `CHAT_MAX_GUEST_CONNECTIONS_PER_IP` | `20`                                          | default of "Open connections per guest address" (docs/SETTINGS.md)                        |
+| `API_READS_PER_MINUTE`              | `1200`                                        | `GET` under `/api`, `/recordings/<id>` per address and minute (AUTH.md)                   |
+| `BOT_READS_PER_MINUTE`              | `120`                                         | price and bot-event reads per address and minute (AUTH.md)                                |
+| `MEDIA_DIR`                         | `data/media`                                  | chat stickers, GIFs and preview images, served at `/media`                                |
+| `DELETION_JOURNAL`                  | `account-deletions.jsonl` beside the database | deleted accounts for a restore, 30 days (DEPLOYMENT.md, "Restoring")                      |
+| `LINK_PREVIEWS`                     | `true`                                        | default of both link-preview settings (docs/SETTINGS.md)                                  |
+| `CALLS_URL`                         | (unset: Calls off)                            | call service origin, `wss://...` (docs/CALLS.md)                                          |
+| `CALLS_API_KEY`                     | (unset)                                       | call service API key; set with the other two or none                                      |
+| `CALLS_API_SECRET`                  | (unset)                                       | call service API secret; production: no dev pair, 32+ chars                               |
+| `CALLS_RECORDINGS_DIR`              | (unset: recording off)                        | the folder call recordings land in (docs/CALLS.md, "Recording")                           |
+| `CALLS_EGRESS_OUTPUT_DIR`           | the same as `CALLS_RECORDINGS_DIR`            | that folder as the egress service sees it                                                 |
+| `BACKUP_DIR`                        | (unset)                                       | where `scripts/backup.mjs` writes backups (DEPLOYMENT.md)                                 |
+| `BACKUP_ENCRYPTION`                 | `on`                                          | encrypt backups with age (`off`: plain folders)                                           |
+| `BACKUP_RECIPIENT`                  | (unset; required while encryption is on)      | the owner's age public key (`age1…`) the backups are for                                  |
+| `PRICE_BOT_DB`                      | (unset: prices off)                           | the price bot's `snapshots.db`, read-only (docs/BOTS.md)                                  |
+| `EVENT_BOT_DB`                      | (unset: bot events off)                       | the event bot's database, read-only (docs/BOTS.md)                                        |
+| `PRICE_BOT_MINING_RATES`            | (unset: no fair price, no mining times)       | the price bot's `mining_rates.json`, read-only (docs/BOTS.md)                             |
+| `COINGECKO_API_KEY`                 | (unset: ETH, POL, BTC not connected)          | CoinGecko Demo key: the server fetches ETH/POL/BTC history (docs/BOTS.md)                 |
+| `BOT_ADMIN_EMBEDDED`                | (unset: off; `1` on)                          | embeds the event bot's admin page at `/bot-admin/` (docs/BOTS.md)                         |
+| `PRICE_BOT_ADMIN_EMBEDDED`          | (unset: off; `1` on)                          | embeds the price bot's admin page at `/price-bot-admin/`, admins only (docs/BOTS.md)      |
+| `GAMES_EMBEDDED`                    | (unset: none)                                 | the embedded games, slugs `bingo`, `mini-games`, `race`, `cases` (docs/AUTH.md)           |
+| `GAMES_BINGO_EMBEDDED`              | (unset: off; `1` on)                          | also puts `bingo` in that list (installs from before it)                                  |
+| `GAMES_SYNC_TOKEN`                  | (unset: the feed refuses everyone)            | the embedded games' token for their account-changes feed                                  |
+| `GAMES_LOCAL_ORIGINS`               | (unset: no member results)                    | where the server asks a game for a member's results, `slug=origin,...` (GAME-INTEGRATION) |
+| `VAPID_PUBLIC_KEY`                  | (unset: no web push)                          | with `VAPID_PRIVATE_KEY`: the web push key pair (docs/CALLS.md)                           |
+| `VAPID_PRIVATE_KEY`                 | (unset: no web push)                          | made once by the installer, never printed (docs/DEPLOYMENT.md)                            |
+| `DISCORD_CLIENT_ID`                 | (unset: Discord login off)                    | the Discord application's client id (docs/AUTH.md, "Discord")                             |
+| `DISCORD_GUILD_ID`                  | (unset: Discord login off)                    | the Seasonal Tokens Discord server whose roles are read                                   |
+| `DISCORD_CLIENT_SECRET`             | (unset: Discord login off)                    | the application's client secret (or the file below)                                       |
+| `DISCORD_CLIENT_SECRET_FILE`        | (unset)                                       | a file holding the client secret (the installer's way)                                    |
+| `DISCORD_REDIRECT_URI`              | `PUBLIC_ORIGIN/api/auth/discord/callback`     | the callback registered at Discord, exactly                                               |
 
 Four of these are only the start of a site setting since 2026-10-23 (`CHAT_RETENTION_DAYS`,
 `CHAT_MAX_CONNECTIONS_PER_MEMBER`, `CHAT_MAX_GUEST_CONNECTIONS_PER_IP`, `LINK_PREVIEWS`): an
@@ -228,11 +229,11 @@ Game cards are rows in `games`: name, short description, image, status (`availab
 games get a Play link. Images are chosen from a fixed list of the site's own assets
 (`shared/gameRules.js`), so no outside image is ever loaded. Admins edit cards at
 `/admin/games`; every change is audited. First start adds "Seasonal Race" (coming soon,
-`/games/race`, everyone) until an admin edits the card. Four games can run inside the site as embedded games, each its own project: Seasonal Bingo
-Royale at `/games/bingo`, Seasonal Mini Games at `/games/mini-games`, Seasonal Race at
-`/games/race` (the site's part since 2026-11-11) and Seasonal Cases at `/games/cases` (the site's
-part since 2026-11-21), signed in through this site's login and fed
-its account changes (`server/src/games/embedded.js`, `embeddedRoutes.js`;
+`/games/race`, everyone) until an admin edits the card. Four games can run inside the site as
+embedded games, each its own project: Seasonal Bingo Royale at `/games/bingo`, Seasonal Mini
+Games at `/games/mini-games`, Seasonal Race at `/games/race` (the site's part since 2026-11-11)
+and Seasonal Cases at `/games/cases` (the site's part since 2026-11-21), signed in through this
+site's login and fed their account changes (`server/src/games/embedded.js`, `embeddedRoutes.js`;
 docs/AUTH.md, "Embedded games"), each with its chat room (docs/EMBED.md). The games read
 the token in season and the halving days from the site's season feed, `/api/public/season`
 (decided 2026-11-21; docs/GAME-INTEGRATION.md, "Season feed").
@@ -630,8 +631,8 @@ server/
 shared/                    rules used by server and client (accountRules.js, localWeek.js,
                            gameRules.js, chatRules.js, disclaimer.js, seasonClock.js,
                            callEntries.js, priceChange.js, chapterRules.js, callPeople.js,
-                           discordLadders.js, callRoom.js, siteSettings.js, localPath.js),
-                           crypto.js and cryptoFormat.js
+                           discordLadders.js, callRoom.js, siteSettings.js, localPath.js,
+                           profileRules.js, pollRules.js), crypto.js and cryptoFormat.js
 scripts/
   dev.mjs                  npm run dev
   dev-watch.mjs            the API's restart-on-change in npm run dev (written files only)
@@ -725,12 +726,6 @@ a square viewBox, one shared size and one translate + scale group.
 is round within 2 %; each optical centre is within 1 px of the circle centre; each motif stays
 at least 1 px inside the circle. A new mark gets its original in `source/`, its
 optical centre in `opticalCentres.js`, and a run of `npm run marks:build`.
-
-## Planned areas
-
-Still to come (docs/BACKLOG.md part one): logging in with Discord or Telegram, group
-roles from those groups, and the race game connected to the games hub. Each gets its own
-branch and backlog entry.
 
 ## Adding a new area or game
 

@@ -4,7 +4,8 @@ Path:        docs/concepts/shared-call.md
 Project:     Seasonal Entertainment
 Description: Measurement and design note: one call shared with every game (decided 2026-11-24).
              What was measured, what each number answers, the proposed split between the
-             website, the games' kit and a game, the open risks and the effort. No product code.
+             website, the games' kit and a game, the open risks and the effort. No product code;
+             built since (docs/GAME-INTEGRATION.md, section 9).
 -->
 
 # A call shared with the games
@@ -34,15 +35,17 @@ proposal below, these hold):
 - There is only ever **one** shared call. Sharing a second one asks to replace the first.
 - **Every organiser and every admin** may share or unshare, not only the call's creator.
 - When the member leaves the call page, the sound starts in the game by itself (as 2026-11-24).
-- The list of games with open sign-ups on the call page (section 5) is a proposal only, not
-  decided and not built.
+- The list of games with open sign-ups on the call page (section 5) was a proposal then; it was
+  decided and built on 2026-12-03 ([CALLS.md](../CALLS.md), "Games with sign-up open").
 
 Decided 2026-11-27: the note reads "You're in this call in another tab or on another device.
 The call plays there.", since picture and sound both play there.
 
-Status at the time of the measurements: not built. This note measures what the decisions rest on
-and proposes the design; the website's part followed it (merged 2026-11-27), and the contract
-as built is in [GAME-INTEGRATION.md](../GAME-INTEGRATION.md), section 9.
+Status: built (the website's part merged 2026-11-27). This note keeps what the decisions rest on
+(the measurements) and the design as it was proposed; the contract as built is in
+[GAME-INTEGRATION.md](../GAME-INTEGRATION.md), section 9. Where the proposal differs from the
+decisions above, the decisions hold: section 2's viewer identity, section 4's creator-only
+sharing and "the one that went live first", and the design's viewer rows are superseded.
 
 ## Summary
 
@@ -195,6 +198,9 @@ plays, otherwise the view shows **Listen** instead of unmuting by itself.
 
 ## 4. Where the share flag fits, and how games learn of the call
 
+**Superseded 2026-11-25** for who may share (every organiser and admin) and for how many calls
+are shared (one only; a second asks to replace the first).
+
 **The flag.** One column on `calls`, `shared_with_games` (0 or 1, default 0):
 
 - Set in the create form (`CALL_FIELDS`, `POST /api/calls`) and changed on a call that is
@@ -231,7 +237,8 @@ carries minimal fields only: `id` and `title`. The view gets everything else fro
 
 ## 5. On the call page: the games with open rounds
 
-Today the call page shows no game. What exists:
+**Built 2026-12-03** ([CALLS.md](../CALLS.md), "Games with sign-up open"). At the time of the
+measurements the call page showed no game; what existed then:
 
 - The site's left navigation shows on the call page as a rail with a **Games** link
   (`callLayout.test.jsx`): a listener can leave for `/games` and see the cards.
@@ -246,6 +253,9 @@ layout. Opening a game from it is a link to the round's own page, and with 1 abo
 keeps listening through the view.
 
 ## Proposed design: who builds what
+
+**Superseded where it names a viewer identity** (decision 2026-11-25: none); the rest was built
+as proposed.
 
 ### The website
 

@@ -471,7 +471,7 @@ game's installer writes its own route file and never edits this site's files.
   routes then answer 404. `GAMES_BINGO_EMBEDDED`, written by installs from before the list, is
   removed (the site still reads it as "bingo is in the list"). Each game's installer reads the
   token from that file and sends it as `X-Games-Sync-Token` to the account-changes feed.
-- **A member's results on their profile** (optional, built on `night/2026-11-14`): the site asks
+- **A member's results on their profile** (optional, decided 2026-11-14): the site asks
   each game at `GAMES_LOCAL_ORIGINS` in `site.env` (e.g. `bingo=http://host.docker.internal:4310`)
   with the same token (docs/GAME-INTEGRATION.md, section 7). The installer neither asks for it
   nor gives the site container a way to the host yet; without it no game is asked and no card
@@ -557,12 +557,9 @@ watches answers again:
   `https://<calls domain>/`, and **every embedded game answered yes** (`BINGO`, `MINI_GAMES`,
   `RACE`, `CASES` in the installer's state; decided 2026-11-25) at its health address, all
   through this server's own web server (`curl --resolve` to 127.0.0.1; DNS is not asked; any
-  answer under 400 counts, a timeout is 10 seconds). Bingo is asked at
-  `/games/bingo/api/public/open-rounds` (its public listing, served by the game itself), Mini
-  Games at `/games/mini-games/readyz` (public, 200 while its database answers, 503 otherwise;
-  decided 2026-12-04); a game without a documented address, at its start page `/games/<slug>/`
-  (`game_health_path` in
-  `deploy/install/lib/games.sh`; the contract: docs/GAME-INTEGRATION.md). The installer lists
+  answer under 400 counts, a timeout is 10 seconds). Each game's health address is
+  `game_health_path` in `deploy/install/lib/games.sh`; the list per game is in
+  docs/GAME-INTEGRATION.md, "A game's health address". The installer lists
   the games in `/etc/seasonal/watchdog.env` (`WATCH_GAMES`), so a game turned to no is no longer
   asked after the next installer run or `--update`, and nothing of it stays in the state. After
   **2 failed checks in a row** (2 to 4 minutes: a restart or one slow answer sends nothing) it
@@ -1263,14 +1260,20 @@ the end (`KEEP=1` keeps it). Not testable there: UDP media from outside.
 - `jammy`: a 22.04 server, the site alone, ufw with the app profile `Nginx Full`; a too short or
   unconfirmed admin password is explained and asked again.
 
-The quick scripts `deploy/test/*.test.sh` (bot admin token, price bot admin, Discord settings,
-update copy, backup listing, recovery key) run in CI's "deployment files" job;
-`sudo bash deploy/test/server-hardening.test.sh` needs root.
+CI's "deployment files" job (`.github/workflows/ci.yml`, on every pull request) builds the image
+(no push) and starts it in production mode against `/api/health`, validates both compose projects
+and all Caddyfiles (also with the installer's sites folder), runs the PC side's tests
+(PowerShell for Windows, POSIX sh for Linux and macOS), runs the quick scripts
+`deploy/test/*.test.sh` (bot admin token, price bot admin, Discord settings, update copy, backup
+listing, recovery key) and runs shellcheck over the installer, its tests and the PC side's shell
+script. `sudo bash deploy/test/server-hardening.test.sh` needs root.
 
 ## Nightly checks
 
-Scheduled on `master`, by hand too (`gh workflow run <file>`), never on a push or pull request,
-never touching the server. The kit-template workflows name the kit version `master` uses in their
+The five workflows below are scheduled on `master`, by hand too (`gh workflow run <file>`), never
+on a push or pull request, never touching the server. (`codeql.yml` also runs weekly, Mondays 04:41
+UTC, but on pushes and pull requests as well; docs/HOW-TO-CHECK.md, "CI and the nightly runs",
+lists all six.) The kit-template workflows name the kit version `master` uses in their
 "Source" line (Renovate's group "seasonal-kit" moves them with the package).
 
 | Workflow      | UTC   | What                                                                                                |
@@ -1511,11 +1514,3 @@ systemctl start seasonal-backup.service && ls /var/backups/seasonal
 | `scripts/backup.mjs`, `scripts/restore.mjs`, `scripts/bootstrap-admin.mjs` | operations, inside the site container                                                                                                                                                                                                                                                                                          |
 | `deploy/pc/`                                                               | the PC side of the backups: Windows `Get-SeasonalBackups.ps1` (the daily task), `SeasonalBackups.psm1`, `SeasonalBackups.Tests.ps1`; Linux and macOS `get-seasonal-backups.sh` (cron or launchd), `get-seasonal-backups.test.sh`                                                                                               |
 | `.dockerignore`                                                            | keeps data, secrets and build output out of the image                                                                                                                                                                                                                                                                          |
-
-CI (`.github/workflows/ci.yml`, job "deployment files") builds the image (no push) and starts it
-in production mode against `/api/health`. It validates both compose projects and all Caddyfiles
-(also with the installer's sites folder), runs the PC side's tests (PowerShell for Windows, POSIX
-sh for Linux and macOS) and the installer's token and Discord tests
-(`deploy/test/bot-admin-token.test.sh`, `deploy/test/discord.test.sh`),
-and runs shellcheck over the installer, its tests and the PC side's
-shell script, on every pull request.

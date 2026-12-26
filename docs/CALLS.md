@@ -22,7 +22,8 @@ browser ──https──> site (Node, /api/calls/*) ──RoomService API──
   (`server/src/calls/service.js`, the one door to it). Browsers cannot change their own
   permissions, names, attributes or metadata.
 - **The call service** (LiveKit, self-hosted, `deploy/calls/`) carries the media: it receives
-  what speakers publish and forwards it to everyone else (an SFU); nothing is recorded.
+  what speakers publish and forwards it to everyone else (an SFU); nothing is recorded unless
+  recording is set up ("Recording").
 - **The browser** (`client/src/calls/`, livekit-client) connects with the token, shows what the
   call service sends and what the site set (attributes, metadata), and asks the site for
   everything else.
@@ -35,7 +36,8 @@ browser ──https──> site (Node, /api/calls/*) ──RoomService API──
 
 ## Configuration
 
-The site reads three environment keys (`server/src/calls/config.js`, listed in `.env.example`):
+The site reads five environment keys, the last two optional (`server/src/calls/config.js`,
+listed in `.env.example`):
 
 | Variable                  | Example                   | Meaning                                                              |
 | ------------------------- | ------------------------- | -------------------------------------------------------------------- |
@@ -326,13 +328,9 @@ layout; only an organiser's explicit "all speakers" keeps the grid. A failed spo
 `spotlight_unavailable`, "The spotlight could not be changed right now.") and leaves the call
 working.
 
-What happened in the eye test of 2026-10-18: the development database's `calls` table had been
-made before the spotlight columns existed (`CREATE TABLE IF NOT EXISTS` keeps an older table),
-so every spotlight request failed (`SqliteError: no such column: spotlight_identity`); the
-presenter saw "Something went wrong on the server." and the listener, whose page then showed a
-share only in the spotlight, kept seeing the camera. `migrateCalls()` now adds the columns to
-an older table on start; `server/test/callSpotlightResilience.test.js` and
-`client/e2e/callShare.spec.js` guard both sides.
+`CREATE TABLE IF NOT EXISTS` keeps an older table, so `migrateCalls()` adds the spotlight
+columns to a `calls` table made before they existed; `server/test/callSpotlightResilience.test.js`
+and `client/e2e/callShare.spec.js` guard both sides.
 
 ## The call page
 
@@ -383,8 +381,8 @@ chat (read-only after the end).
 ### Games with sign-up open
 
 A live call shared with the games (`sharedWithGames`) shows a box "Games with sign-up open" under
-the listeners (decided 2026-12-03). It is placed at `client/src/pages/CallPage.jsx:255` and built
-in `client/src/calls/OpenGamesBox.jsx:26`: one row per game with an open round, in the games
+the listeners (decided 2026-12-03). It is placed in `client/src/pages/CallPage.jsx` and built
+in `client/src/calls/OpenGamesBox.jsx`: one row per game with an open round, in the games
 page's order — the game's name, the round's line and **Join** (`OpenRoundLine` and `JoinLink` of
 `client/src/games/OpenRoundHint.jsx`, as on the games page), the data from `GET /api/games`
 (docs/OPEN-ROUNDS.md).
@@ -394,7 +392,7 @@ page's order — the game's name, the round's line and **Join** (`OpenRoundLine`
 - **Join opens the game in the same tab** (no `target`): the shared call keeps playing in the
   game's call slot (Bingo has it, with "Back to the call": `apps/web/src/shell/DockedChat.tsx:13`
   and `sharedCall.test.tsx:87` of seasonal-bingo-royale).
-- **Fresh**: loaded when the call becomes eligible, again every 60 s (`useOpenGames.js:17`) while
+- **Fresh**: loaded when the call becomes eligible, again every 60 s (`useOpenGames.js`) while
   it stays so, and at once when the share switch on this page changes; the timer stops when the
   call is not eligible or the page is left. A failed load keeps the last list.
 - **Room** (`client/src/calls/callOpenGames.css`): on every window 1000px wide or more, however
@@ -522,14 +520,11 @@ path of this site: the service worker (`client/src/app/sw.js`) checks it with th
   running; a page closed or reloaded meanwhile leaves a mark in the browser's storage, and the
   next page load of the site finishes it (`useResumePush`, `client/src/app/Layout.jsx`). The
   background part has 90 s (`SUBSCRIBE_MS`, `client/src/notify/push.js`).
-- **Why Chrome can take a minute** (measured 2026-11-13 on the owner's PC with
-  `chrome://gcm-internals`): Chrome's push client connects to its service (`mtalk.google.com`)
-  at once, but a profile's first registration requests go out before its device check-in has
-  finished, are answered "DEVICE_REGISTRATION_ERROR" or "UNKNOWN_ERROR", and Chrome waits its
-  own retry delay (23–42 s) before the next one succeeds: 23–62 s in all. Once Chrome's push
-  client is ready, a registration takes about 2 s (1.6 s measured). This happens in Chrome,
-  roughly once per browser profile; the network was fine (ports 5228 and 443 answer in about
-  35 ms, no proxy, no firewall rule against Chrome).
+- **Why Chrome can take a minute** (seen in `chrome://gcm-internals`): a profile's first
+  registration requests go out before Chrome's device check-in has finished, are answered
+  "DEVICE_REGISTRATION_ERROR" or "UNKNOWN_ERROR", and Chrome waits its own retry delay (23–42 s)
+  before the next one succeeds: 23–62 s in all. Once Chrome's push client is ready, a
+  registration takes about 2 s. This happens roughly once per browser profile.
 - **Never a silent failure** (decided 2026-11-12, after the switch stayed off without a word in
   Chrome on the PC): only a final failure turns the switch back off, with a line under it saying
   why and what to do (`client/src/notify/pushFailure.js`): notifications blocked for the site
@@ -796,14 +791,14 @@ raising or lowering.
 
 ### Ports and firewall
 
-| Port        | Protocol | Open to  | What                                                                                  |
-| ----------- | -------- | -------- | ------------------------------------------------------------------------------------- |
-| 443         | TCP      | everyone | the reverse proxy: `wss://<calls domain>` → `127.0.0.1:7880`                          |
-| 7880        | TCP      | nobody   | signalling and API; only the reverse proxy reaches it (nginx mode: on 127.0.0.1 only) |
-| 7881        | TCP      | everyone | media over TCP (ICE), for clients whose UDP is blocked                                |
-| 50000–50499 | UDP      | everyone | media (500 ports: 250 participants × 2 peer connections)                              |
-| 3478        | UDP      | everyone | TURN over UDP                                                                         |
-| 5349        | TCP      | everyone | TURN over TLS                                                                         |
+| Port        | Protocol | Open to  | What                                                                                                                                                             |
+| ----------- | -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 443         | TCP      | everyone | the reverse proxy: `wss://<calls domain>` → `127.0.0.1:7880`                                                                                                     |
+| 7880        | TCP      | nobody   | signalling and API; only the reverse proxy reaches it (nginx mode: on 127.0.0.1 only; Caddy mode: bound on every address, closed by the firewall alone, BACKLOG) |
+| 7881        | TCP      | everyone | media over TCP (ICE), for clients whose UDP is blocked                                                                                                           |
+| 50000–50499 | UDP      | everyone | media (500 ports: 250 participants × 2 peer connections)                                                                                                         |
+| 3478        | UDP      | everyone | TURN over UDP                                                                                                                                                    |
+| 5349        | TCP      | everyone | TURN over TLS                                                                                                                                                    |
 
 Example with ufw: `ufw allow 7881/tcp`, `ufw allow 50000:50499/udp`, `ufw allow 3478/udp`,
 `ufw allow 5349/tcp` (443 is open for the site already). The range is narrow on purpose
@@ -852,18 +847,11 @@ run by the owner, never by CI): `sudo ./deploy/calls/loadtest.sh` in the checkou
 - `--dry-run` prints the plan without starting anything; `deploy/test/loadtest.test.sh` checks
   it (CI too). The script is executable in git (`deploy/test/executable.test.sh`).
 
-**Measured live on 2026-11-10** (the VPS, master c9980a7; 3 video + 2 audio publishers; the
-generator on the same host, capped at 2 CPUs and 2 GB):
-
-| Subscribers | LiveKit CPU avg / peak | Host load max | Free memory min | Tracks  | Packet loss | Errors |
-| ----------- | ---------------------- | ------------- | --------------- | ------- | ----------- | ------ |
-| 25          | 85 % / 156 %           | 3.48          | 10378 MB        | 125/125 | 0.001 %     | 0      |
-| 50          | 111 % / 177 %          | 3.74          | 10117 MB        | 250/250 | 0.112 %     | 0      |
-| 100         | 163 % / 208 %          | 4.22          | 9541 MB         | 500/500 | 0.47 %      | 0      |
-
-Every track arrived in every step and no subscriber failed; the load stayed under the stop
-limit of 5 at 100 subscribers. Not measured: the internet uplink (the test runs over loopback
-only), so the server's outgoing bandwidth is the open question for large calls.
+The first live run (2026-11-10, on the VPS) delivered every track at 25, 50 and 100 subscribers
+with no failed subscriber; LiveKit used about 1.6 CPUs on average at 100 and the load stayed under
+the stop limit of 5. Not measured: the internet uplink (the test runs over loopback only), so the
+server's outgoing bandwidth is the open question for large calls. The full table is in the
+file's git history.
 
 ### Moving the call service to its own VPS
 
