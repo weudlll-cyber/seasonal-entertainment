@@ -6,6 +6,8 @@
 //              recordAudit), and the newest-first listing for the Audit page.
 // ============================================================
 
+import { AUDIT_PAGE } from '@seasonal-entertainment/shared/adminLimits.js';
+
 const json = (value) => (value === undefined ? null : JSON.stringify(value));
 const parse = (text) => (text === null ? null : JSON.parse(text));
 
@@ -37,7 +39,7 @@ export function recordAudit(db, actor, { action, targetType, targetId, before, a
  * @param {any} db
  * @param {{ limit?: number, beforeId?: number }} [options]
  */
-export function listAudit(db, { limit = 50, beforeId } = {}) {
+export function listAudit(db, { limit = AUDIT_PAGE, beforeId } = {}) {
   const rows = db
     .prepare(
       `SELECT id, at, actor_name AS actor, action, target_type AS targetType,

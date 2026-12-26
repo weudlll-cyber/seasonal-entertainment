@@ -8,6 +8,7 @@
 //              text, credit and active state, delete them. Every change writes one audit entry.
 // ============================================================
 
+import { MEDIA_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
 import express from 'express';
 import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
@@ -38,7 +39,7 @@ const optionalText = (label, max) => (v) =>
     : `${label} must be at most ${max} characters.`;
 
 const ITEM_TEXT = {
-  name: required('Name', 60),
+  name: required('Name', MEDIA_NAME_MAX),
   alt: required('Alt text', 200),
   credit: optionalText('Credit', 100),
 };
@@ -56,7 +57,7 @@ export function adminMediaRoutes(db, config) {
 
   router.post('/packs', allow('admin'), (req, res) => {
     const input = validBody(req, res, {
-      name: required('Name', 60),
+      name: required('Name', MEDIA_NAME_MAX),
       kind: (v) => (['sticker', 'gif'].includes(v) ? null : 'Kind must be sticker or gif.'),
     });
     if (!input) return;
@@ -66,7 +67,10 @@ export function adminMediaRoutes(db, config) {
   });
 
   router.put('/packs/:id', allow('admin'), loadPack, (req, res) => {
-    const input = validBody(req, res, { name: required('Name', 60), active: isBoolean('Active') });
+    const input = validBody(req, res, {
+      name: required('Name', MEDIA_NAME_MAX),
+      active: isBoolean('Active'),
+    });
     if (!input) return;
     const pack = updatePack(db, req.pack.id, input);
     const { name, active } = req.pack;

@@ -7,6 +7,7 @@
   "type": "module",
   "exports": {
     "./accountRules.js": "./accountRules.js",
+    "./adminLimits.js": "./adminLimits.js",
     "./localWeek.js": "./localWeek.js",
     "./gameRules.js": "./gameRules.js",
     "./chatRules.js": "./chatRules.js",
