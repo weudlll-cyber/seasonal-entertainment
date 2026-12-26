@@ -54,10 +54,15 @@ const importsOf = (file) =>
     (m) => m[1]
   );
 
+// Tests and their helpers (src/test/) may reach into the module: they set it up for a test.
+const testSupport = path.join(srcDir, 'test') + path.sep;
 const sourceFiles = (dir) =>
   readdirSync(dir, { recursive: true })
     .map((name) => path.join(dir, name))
-    .filter((file) => /\.(js|jsx)$/.test(file) && !/\.test\.(js|jsx)$/.test(file));
+    .filter(
+      (file) =>
+        /\.(js|jsx)$/.test(file) && !/\.test\.(js|jsx)$/.test(file) && !file.startsWith(testSupport)
+    );
 
 describe('chat module boundary', () => {
   it('imports only the documented inputs from outside its folder', () => {
