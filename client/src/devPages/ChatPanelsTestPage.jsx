@@ -8,6 +8,7 @@
 // ============================================================
 
 import { ChatPanel } from '../chat/index.js';
+import './ChatPanelsTestPage.css';
 
 export default function ChatPanelsTestPage() {
   return (

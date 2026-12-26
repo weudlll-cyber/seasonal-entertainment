@@ -1,0 +1,13 @@
+/* ============================================================
+   File:        ChatPanelsTestPage.css
+   Path:        client/src/devPages/ChatPanelsTestPage.css
+   Project:     Seasonal Entertainment
+   Description: The test page's panels side by side when there is room (loaded with the page,
+                so only by the dev server).
+   ============================================================ */
+
+.dev-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--space-3);
+}
