@@ -14,7 +14,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GUEST, PRELOGIN, mockApi, withFeatures } from '../test/mockApi.js';
-import { renderApp } from '../test/renderApp.jsx';
+import { renderApp, where } from '../test/renderApp.jsx';
 
 const anna = { id: 1, username: 'anna', email: 'anna@example.org', role: 'member' };
 
@@ -34,7 +34,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 async function logIn(next) {
   mockApi({ ...GUEST, ...PRELOGIN, 'POST /auth/login': { body: { ok: true, user: anna } } });
-  renderApp(`/login?next=${encodeURIComponent(next)}`);
+  renderApp(`/login?next=${encodeURIComponent(next)}`, { where: true });
   fireEvent.change(await screen.findByLabelText('Username'), { target: { value: 'anna' } });
   type('Password', 'correct-horse-1');
   fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
@@ -49,7 +49,7 @@ it("the brief's address decodes to the game's sign-in route", () => {
 
 it('after the login a path of the app stays inside the app', async () => {
   await logIn('/chat');
-  await screen.findByText('/chat', {}, { timeout: 20_000 });
+  await expect.poll(where, { timeout: 20_000 }).toBe('/chat');
   expect([assign, replace].map((fn) => fn.mock.calls.length)).toEqual([0, 0]);
 });
 
