@@ -53,7 +53,8 @@ export function botAdminThemePlugin() {
           res.setHeader('Cache-Control', 'no-cache');
           return res.end(botAdminThemeCss());
         }
-        const font = url.startsWith(FONT_URL) ? url.slice(FONT_URL.length) : '';
+        if (!url.startsWith(FONT_URL)) return next();
+        const font = url.slice(FONT_URL.length);
         if (!fontFiles().includes(font)) return next();
         res.setHeader('Content-Type', 'font/woff2');
         res.end(readFileSync(path.join(fontDir, font)));

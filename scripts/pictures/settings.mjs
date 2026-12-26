@@ -18,7 +18,10 @@ export const OUTPUT = process.env.SE_PICTURES_OUT ?? path.join(ROOT, 'reports', 
 export const DATA = path.join(ROOT, 'reports', 'pictures-data');
 // The pages' port; the API and the call server follow it (the picture run's own: 3801 and 7885).
 const PAGES = Number(process.env.SE_PICTURES_PORT ?? 5381);
-export const [API, CALLS] = PAGES === 5381 ? [3801, 7885] : [PAGES + 1, PAGES + 2];
+// Pages, API and call server of a run on pages port `pages` (reviewArgs.mjs checks the same ones).
+export const portsFor = (pages) =>
+  pages === 5381 ? [5381, 3801, 7885] : [pages, pages + 1, pages + 2];
+export const [, API, CALLS] = portsFor(PAGES);
 export const ORIGIN = `http://localhost:${PAGES}`;
 export const BOT_DIR = path.join(DEMO, 'bots');
 

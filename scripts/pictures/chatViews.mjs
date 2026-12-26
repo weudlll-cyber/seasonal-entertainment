@@ -9,10 +9,10 @@
 // ============================================================
 
 import { request } from '@playwright/test';
+import './env.mjs';
+import { MEMBER_PASSWORD } from '../../client/e2e/members.js';
+import { authKeyFor } from '../../client/e2e/accountKeys.js';
 import { MEMBERS, ORIGIN, VIEWER } from './settings.mjs';
-
-const { MEMBER_PASSWORD } = await import('../../client/e2e/members.js');
-const { authKeyFor } = await import('../../client/e2e/accountKeys.js');
 
 const PARTNER = MEMBERS[1];
 const DM_LINES = [
