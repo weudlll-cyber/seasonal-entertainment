@@ -5,8 +5,9 @@
 # Description: The answers deploy/install.sh asks for, as a file for an unattended run:
 #              `sudo ./deploy/install.sh --answers my-answers.txt`. Copy it outside the
 #              repository and fill it in. KEY=VALUE, one per line; an empty value means "none".
-#              No secret belongs here: the installer makes them on the server, and the first
-#              admin's password is always asked on the terminal.
+#              No secret belongs here, except the optional COINGECKO_API_KEY (not listed below;
+#              see deploy/install.sh): the installer makes the others on the server, and the
+#              first admin's password is always asked on the terminal.
 # ============================================================
 
 # The site's domain (its DNS A record must point at this server)

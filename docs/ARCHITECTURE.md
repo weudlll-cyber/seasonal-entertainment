@@ -228,8 +228,7 @@ Game cards are rows in `games`: name, short description, image, status (`availab
 games get a Play link. Images are chosen from a fixed list of the site's own assets
 (`shared/gameRules.js`), so no outside image is ever loaded. Admins edit cards at
 `/admin/games`; every change is audited. First start adds "Seasonal Race" (coming soon,
-`/games/race`, everyone); the race game itself stays in its own repository and is not connected
-yet. Four games can run inside the site as embedded games, each its own project: Seasonal Bingo
+`/games/race`, everyone) until an admin edits the card. Four games can run inside the site as embedded games, each its own project: Seasonal Bingo
 Royale at `/games/bingo`, Seasonal Mini Games at `/games/mini-games`, Seasonal Race at
 `/games/race` (the site's part since 2026-11-11) and Seasonal Cases at `/games/cases` (the site's
 part since 2026-11-21), signed in through this site's login and fed

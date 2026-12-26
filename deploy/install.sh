@@ -10,16 +10,17 @@
 #              Caddy on an empty server or works beside an nginx already there, installs Docker
 #              if missing, makes every secret on the server, builds and starts the site (and the
 #              call service with recording, if chosen), creates the first admin and sets up the
-#              encrypted backups, and turns on automatic security updates with a reboot at 04:30 when
-#              they need one (lib/auto-updates.sh). Re-running keeps secrets, data and answers. --update (a backup, or
-#              a local copy without backups, then the newest commit of origin's default branch), --commit <ref>, --coingecko
-#              (ask the CoinGecko key again), --discord (ask about the Discord login again),
-#              --bot-admin (ask about the event bot's admin page again; nginx mode),
-#              --price-bot-admin (the same for the price bot's admin page, admins only), --bingo,
-#              --mini-games, --race and --cases (ask again whether that game is embedded), --status,
-#              --uninstall [--purge-data], --rollback <snapshot>,
-#              --maintain and --check-all (the monthly maintenance round, lib/maintain.sh),
-#              --admin, --backups. The parts live in deploy/install/lib/.
+#              encrypted backups, and turns on automatic security updates with a reboot at 04:30
+#              when they need one (lib/auto-updates.sh). Re-running keeps secrets, data and
+#              answers. Options: --update (a backup, or a local copy without backups, then the
+#              newest commit of origin's default branch), --commit <ref>, --coingecko (ask the
+#              CoinGecko key again), --discord (ask about the Discord login again), --bot-admin
+#              (ask about the event bot's admin page again; nginx mode), --price-bot-admin (the
+#              same for the price bot's admin page, admins only), --bingo, --mini-games, --race
+#              and --cases (ask again whether that game is embedded), --outage-mail (ask again
+#              for the outage e-mails' mail account), --status, --uninstall [--purge-data],
+#              --rollback <snapshot>, --maintain and --check-all (the monthly maintenance round,
+#              lib/maintain.sh), --admin, --backups. The parts live in deploy/install/lib/.
 # ============================================================
 
 set -Eeuo pipefail
