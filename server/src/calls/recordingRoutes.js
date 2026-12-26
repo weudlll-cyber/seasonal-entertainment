@@ -24,63 +24,22 @@
 import { mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import express from 'express';
-import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { getSetting } from '../settings/store.js';
-import { callSteps } from './middleware.js';
+import { recordingSteps } from './middleware.js';
 import {
   activeRecording,
   deleteRecordingRow,
-  dropStartingRecording,
   findListedRecording,
-  findRecording,
   listAllRecordings,
   listRecordings,
-  markRecordingStopped,
 } from './recordings.js';
 import { previewFiles } from './recordingPreview.js';
 import { publishRoomState } from './roomState.js';
-// The team check itself, not routes.js's alias of it: routes.js mounts this file, so importing it
-// back was an import cycle.
-import { isTeam as canManage } from './team.js';
-import { startCallRecording } from './recordingStart.js';
+import { isTeam } from './team.js';
+import { startCallRecording, stopCallRecording } from './recordingStart.js';
 import { serviceDidNotAnswer } from './service.js';
-
-// Stops the call's running recording, if any: the egress, then its row, then the room says so.
-// Used by the stop route and by endCall.js (where the room is closed right after). One not yet
-// active (starting, or waiting for the first speaker) has no file: its row goes, without a
-// failure notice (recordingStart.js then ends).
-export async function stopCallRecording(db, service, call) {
-  const running = activeRecording(db, call.id);
-  if (!running) return false;
-  await service.stopRecording(running.egressId);
-  if (!running.activeAt) {
-    dropStartingRecording(db, running, { notice: false });
-    return true;
-  }
-  return markRecordingStopped(db, running.id);
-}
-
-// The checks the recording routes share (here and chapterRoutes.js): recording set up
-// (enabled), an organiser's action on a call (manage), one finished recording of the call
-// (loadRecording, :rid) and the audit entry (after: what changed, the call's title by default).
-export function recordingSteps(db, config, service) {
-  const steps = callSteps(db, config, service);
-  const recording = config.calls?.recording ?? null;
-  const enabled = (_req, res, next) =>
-    recording ? next() : sendError(res, 404, 'recording_off', 'Recording is not set up.');
-  const audit = (req, action, call, after = { title: call.title }) =>
-    recordAudit(db, req.user, { action, targetType: 'call', targetId: call.id, after });
-  const manage = [allow('organiser'), steps.configured, enabled, steps.loadCall, steps.perUser];
-  const loadRecording = (req, res, next) => {
-    const found = findRecording(db, req.call.id, Number.parseInt(req.params.rid, 10));
-    if (!found?.stoppedAt) return sendError(res, 404, 'not_found', 'No such recording.');
-    req.recording = found;
-    next();
-  };
-  return { steps, recording, enabled, audit, manage, loadRecording };
-}
 
 export function callRecordingRoutes(db, config, service, chat) {
   const router = express.Router();
@@ -95,8 +54,8 @@ export function callRecordingRoutes(db, config, service, chat) {
   // The archive (/calls/recordings): every finished recording, with its call; the same
   // audience as the calls (everyone). canManage: the chapters can be edited.
   router.get('/recordings', allow('public'), steps.configured, (req, res) => {
-    const list = recording ? listAllRecordings(db, recording.dir, { team: canManage(req) }) : [];
-    res.json({ ok: true, canManage: canManage(req), recordings: list });
+    const list = recording ? listAllRecordings(db, recording.dir, { team: isTeam(req) }) : [];
+    res.json({ ok: true, canManage: isTeam(req), recordings: list });
   });
 
   // One finished recording with its call (the share page, /recordings/:id; recordingShare.js).
@@ -105,10 +64,10 @@ export function callRecordingRoutes(db, config, service, chat) {
     const found =
       recording &&
       findListedRecording(db, Number.parseInt(req.params.rid, 10) || 0, recording.dir, {
-        team: canManage(req),
+        team: isTeam(req),
       });
     if (!found) return sendError(res, 404, 'not_found', 'No such recording.');
-    res.json({ ok: true, canManage: canManage(req), recording: found });
+    res.json({ ok: true, canManage: isTeam(req), recording: found });
   });
 
   router.post('/:id/recording/start', ...manage, steps.live, async (req, res) => {

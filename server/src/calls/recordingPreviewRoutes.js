@@ -22,7 +22,7 @@ import { rawBody } from '../http/bodies.js';
 import { sendError } from '../http/errors.js';
 import { deleteFiles } from '../profiles/routes.js';
 import { findPreview, removeRecordingPreview, setRecordingPreview } from './recordingPreview.js';
-import { recordingSteps } from './recordingRoutes.js';
+import { recordingSteps } from './middleware.js';
 import { isTeam } from './team.js';
 
 const VARIANTS = { full: 'previewFile', thumb: 'previewThumb' };
