@@ -10,7 +10,7 @@
 //              right-click the role and "Copy Role ID"). Steps never grant rights on the site.
 // ============================================================
 
-import { STEP_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
+import { ICON_MAX_BYTES, STEP_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
 import { LADDER_NAMES } from '@seasonal-entertainment/shared/discordLadders.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
@@ -55,8 +55,8 @@ export default function AdminDiscordPage() {
       <p>
         Members who link Discord show their highest step of each ladder next to their name. Give
         every step the Discord role id that grants it: in Discord, turn on Developer Mode, then
-        right-click the role and choose “Copy Role ID”. Icons: PNG, WebP or SVG, at most 256 KB;
-        they are shown at 16 px. Steps never give rights on this site.
+        right-click the role and choose “Copy Role ID”. Icons: PNG, WebP or SVG, at most{' '}
+        {ICON_MAX_BYTES / 1024} KB; they are shown at 16 px. Steps never give rights on this site.
       </p>
       <FormMessage error={error} />
       {data.ladders.map((ladder) => {

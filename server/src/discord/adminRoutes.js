@@ -16,7 +16,7 @@
 //              every open chat connection at once (chat handle's sessions.stepRulesChanged).
 // ============================================================
 
-import { STEP_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
+import { DISCORD_ID_PATTERN, STEP_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
 import express from 'express';
 import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
@@ -39,7 +39,7 @@ import {
 } from './stepStore.js';
 import { rawBody } from '../http/bodies.js';
 
-const SNOWFLAKE = /^\d{17,20}$/;
+const SNOWFLAKE = new RegExp(`^${DISCORD_ID_PATTERN}$`);
 const ladderField = (v) =>
   LADDERS.includes(v) ? null : `Ladder must be one of: ${LADDERS.join(', ')}.`;
 // A Discord role id, or null for none yet.

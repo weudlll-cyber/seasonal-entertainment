@@ -15,6 +15,7 @@
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { GIF_LIMITS, STICKER_LIMITS } from '@seasonal-entertainment/shared/adminLimits.js';
 import { readCallsConfig } from './calls/config.js';
 import { readDiscordConfig } from './discord/config.js';
 import { readEmbeddedGames, readLocalOrigins } from './games/embedded.js';
@@ -105,8 +106,8 @@ export function readConfig(env = process.env) {
     imageMaxPixels: 50_000_000,
     // Library upload limits per pack kind (decided 2026-10-17).
     media: {
-      sticker: { maxBytes: 512 * 1024, maxSide: 1024 },
-      gif: { maxBytes: 3 * 1024 * 1024, maxSide: 640 },
+      sticker: { ...STICKER_LIMITS },
+      gif: { ...GIF_LIMITS },
     },
     // The site's own origin (https://...), used by the CSRF and WebSocket origin checks.
     // Without it, the request's own Host header is taken: right locally, wrong behind a proxy.

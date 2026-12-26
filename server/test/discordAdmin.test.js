@@ -18,10 +18,11 @@
 
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { ICON_MAX_BYTES } from '@seasonal-entertainment/shared/adminLimits.js';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fetchIconLink } from '../src/discord/iconLink.js';
-import { ICON_MAX_BYTES, ICON_TOO_LARGE } from '../src/media/icons.js';
+import { ICON_TOO_LARGE } from '../src/media/icons.js';
 import { DISCORD_TEST, fakeDiscord } from './helpers/fakeDiscord.js';
 import { PUBLIC_IP, previewInternet, redirect } from './helpers/previewNet.js';
 import { seedTestSteps } from './helpers/steps.js';

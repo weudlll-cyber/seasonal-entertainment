@@ -12,7 +12,8 @@
 //              changes, and the member may try again.
 // ============================================================
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLatest } from '../app/useLatest.js';
 import { ApiError, api } from '../api/http.js';
 import { FormMessage } from '../components/FormField.jsx';
 import { useKeys } from './KeyContext.jsx';
@@ -26,11 +27,8 @@ export default function DeviceUnlock({ onCancel }) {
   // { id, code, deviceKeys } while waiting; the outcome's text when it ended.
   const [waiting, setWaiting] = useState(null);
   const [error, setError] = useState(null);
-  // The latest way to keep the key, without restarting the waiting when the context changes.
-  const adopt = useRef(keys.fromOtherDevice);
-  useEffect(() => {
-    adopt.current = keys.fromOtherDevice;
-  });
+  // The latest context, without restarting the waiting when it changes.
+  const keysNow = useLatest(keys);
 
   async function start() {
     setError(null);
@@ -65,7 +63,7 @@ export default function DeviceUnlock({ onCancel }) {
         if (!privateKey || (await publicKeyOf(privateKey)) !== key.key?.publicKey) {
           return setError('The key from your other device did not fit. Please try again.');
         }
-        await adopt.current({ keyId: key.key.keyId, privateKey });
+        await keysNow.current.fromOtherDevice({ keyId: key.key.keyId, privateKey });
       } catch (err) {
         if (!active) return;
         setWaiting(null);
@@ -81,7 +79,7 @@ export default function DeviceUnlock({ onCancel }) {
       active = false;
       clearTimeout(timer);
     };
-  }, [waiting]);
+  }, [waiting, keysNow]);
 
   if (waiting) {
     return (

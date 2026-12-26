@@ -9,10 +9,11 @@
 //              returns (docs/CHAT.md, "Server: mountChat()").
 // ============================================================
 
+import { ICON_MAX_BYTES } from '@seasonal-entertainment/shared/adminLimits.js';
 import express from 'express';
 import { adminMediaRoutes } from '../media/adminRoutes.js';
 import { MEDIA_URL_PREFIX, deleteMediaFile, mediaUrl } from '../media/files.js';
-import { ICON_MAX_BYTES, ICON_TOO_LARGE, storeIcon } from '../media/icons.js';
+import { ICON_TOO_LARGE, storeIcon } from '../media/icons.js';
 import { ImageRejected } from '../media/imageCheck.js';
 import { mediaRoutes } from '../media/routes.js';
 import { seedChatMedia } from '../media/seed.js';

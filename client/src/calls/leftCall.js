@@ -10,7 +10,8 @@
 //              announcement.
 // ============================================================
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
+import { useLatest } from '../app/useLatest.js';
 
 const CHANNEL = 'seasonal-call-left';
 // The call server needs a moment to drop a connection (0.1 to 0.2 s, measured 2026-11-24): a
@@ -26,10 +27,7 @@ export function announceLeft(callId) {
 // While `waiting`: calls ask() every `every` ms, and when this browser says the member left call
 // `callId`. One question at a time.
 export function useAskAgain(callId, waiting, ask, every) {
-  const latest = useRef(ask);
-  useEffect(() => {
-    latest.current = ask;
-  });
+  const latest = useLatest(ask);
   useEffect(() => {
     if (!waiting) return undefined;
     let asking = false;

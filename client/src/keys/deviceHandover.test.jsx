@@ -81,13 +81,13 @@ async function newDevice(answer) {
     },
     'GET /keys/handover/h1': async () => answer(sentPublicKey, privateKey),
   });
-  renderKeys();
+  const { unmount } = renderKeys();
   fireEvent.click(await screen.findByRole('button', { name: 'Confirm on another device' }));
   // The test moves the clock of the 2 s polls itself (answerPolls) instead of waiting it out.
   vi.useFakeTimers({ shouldAdvanceTime: true });
   fireEvent.click(screen.getByRole('button', { name: 'Ask my other device' }));
   const code = await screen.findByText(/^\d{3} \d{3}$/);
-  return { key, privateKey, calls, code, sentPublicKey: () => sentPublicKey };
+  return { key, privateKey, calls, code, unmount, sentPublicKey: () => sentPublicKey };
 }
 
 // Time for the new device's next two polls (no case here needs more).
@@ -123,6 +123,16 @@ describe('the new device', () => {
     },
     15_000
   );
+
+  it('leaving the screen stops the asking: no request goes out afterwards', async () => {
+    const device = await newDevice(async () => ({ body: { ok: true, status: 'pending' } }));
+    const asked = () => device.calls.filter((call) => call.key === 'GET /keys/handover/h1').length;
+    await act(() => vi.advanceTimersByTimeAsync(POLL_MS + 100));
+    expect(asked()).toBe(1);
+    device.unmount();
+    await act(() => vi.advanceTimersByTimeAsync(3 * POLL_MS));
+    expect(asked()).toBe(1);
+  }, 15_000);
 
   it("a key that is not the account's is refused", async () => {
     const stranger = await newKeyPair();
