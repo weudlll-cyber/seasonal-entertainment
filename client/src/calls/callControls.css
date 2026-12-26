@@ -61,8 +61,9 @@
   color: var(--color-on-season);
 }
 
-/* End the call for everyone: red. */
-.call-control--danger {
+/* End the call for everyone: red (the bar's button and the question's confirm button). */
+.call-control--danger,
+.call-controls__danger {
   border-color: var(--color-live);
   background: var(--color-live);
   color: var(--color-on-live);
@@ -126,12 +127,6 @@
 .call-controls__ask p {
   flex-basis: 100%;
   margin: 0;
-}
-
-.call-controls__danger {
-  border-color: var(--color-live);
-  background: var(--color-live);
-  color: var(--color-on-live);
 }
 
 /* A notice with its action (CallStage.jsx). */

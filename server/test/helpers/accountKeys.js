@@ -19,8 +19,7 @@ const derived = new Map();
 
 // { salt, authKey, wrapKey } for this password (and salt).
 export async function keysFor(password, salt = TEST_SALT) {
-  const key = `${password}
-${salt}`;
+  const key = `${password}\n${salt}`;
   if (!derived.has(key)) derived.set(key, deriveAccountKeys(password, salt));
   return { salt, ...(await derived.get(key)) };
 }
@@ -50,8 +49,6 @@ export async function proof(password) {
   return { authKey };
 }
 
-// A new password as an admin's browser sends it for a reset: a new salt (not the one the
-// account was registered with) and the auth key derived with it.
 // What the account page does before "Link Discord" (POST /api/auth/discord/link): proves the
 // password, so the session may start one link (docs/AUTH.md, "Discord").
 export async function proveForLink(agent, password = 'correct-horse-1') {
@@ -67,6 +64,8 @@ export async function passwordChange(current, next, newSalt = 'bmV3LXNhbHQtLTE2Y
   return { currentAuthKey, newSalt, newAuthKey };
 }
 
+// A new password as an admin's browser sends it for a reset: a new salt (not the one the
+// account was registered with) and the auth key derived with it.
 export async function newPasswordBody(password) {
   const { salt, authKey } = await keysFor(password, RESET_SALT);
   return { salt, authKey };

@@ -67,11 +67,14 @@
   margin-top: calc(var(--hit-target) + var(--space-1));
 }
 
+/* The recordings under the call's state, before joining or after the call (their own styles:
+   calls/recordings.css): the column scrolls when they are longer than it. */
 .call-page__join {
   display: grid;
   align-content: start;
   justify-items: start;
   gap: var(--space-1);
+  overflow-y: auto;
 }
 
 .call-page__chat {
@@ -212,10 +215,4 @@
   gap: var(--space-1);
   align-items: center;
   margin: 0;
-}
-
-/* The recordings under the call's state, before joining or after the call (their own styles:
-   calls/recordings.css): the column scrolls when they are longer than it. */
-.call-page__join {
-  overflow-y: auto;
 }
