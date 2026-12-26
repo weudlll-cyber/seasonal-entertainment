@@ -5,25 +5,17 @@
    Description: A voice message in the low form of the compact chat (ChatLow.css). Its play
                 button is 44 px wide and at least 24 px high (the dense-list minimum, decided
                 2026-12-02), or as high as the row where the row is higher (a large root font).
-                The row stays as high as its text, so it still fits the 90 px strip with the
-                field: a button higher than its line stands centred and reaches
-                a few px over the row above and below, where only the space between two lines
-                of text is (nothing else to hit lies there). The list's clipping is therefore
-                relaxed where it holds a voice message.
+                The row is as high as the button, so the list, which scrolls where the
+                messages are more than it holds (the kit's way, K261), cuts nothing of it.
    ============================================================ */
-
-/* The list would cut the button; a row that does not fit is hidden, not clipped. */
-.se-chat.se-chat--low .chat-low-messages:has(.chat-voice) {
-  overflow: visible;
-}
 
 .se-chat.se-chat--low .chat-voice {
   flex: none;
-  height: 1.125rem;
+  height: max(1.125rem, 24px);
 }
 
 .se-chat.se-chat--low .chat-voice__button {
   width: 44px;
-  height: max(100%, 24px);
+  height: 100%;
   border-radius: 12px;
 }

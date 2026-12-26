@@ -38,8 +38,7 @@ const homeState = (page) =>
   page.evaluate(() => {
     const main = document.querySelector('main');
     const boxes = [...document.querySelectorAll('.home__grid > *')];
-    // What a visitor sees: not the faint logo part, nor an entry the kit's useWholeItems hid
-    // because it does not fit whole (display: none: it has no box).
+    // What a visitor sees: not the faint logo part, nor anything without a box (display: none).
     const seen = (box) =>
       [...box.querySelectorAll('*')].filter(
         (el) =>
@@ -70,6 +69,9 @@ const homeState = (page) =>
             for (let up = el.parentElement; up && up !== box.parentElement; up = up.parentElement) {
               // A title clamped after its lines hides the rest on purpose (ellipsis).
               if (getComputedStyle(up).webkitLineClamp !== 'none') return false;
+              // A list that scrolls inside the box (the kit's way, K261) cuts nothing: what lies past its edge
+              // is reached by scrolling it. Only what a part clips without scrolling is cut.
+              if (up !== box && ['auto', 'scroll'].includes(getComputedStyle(up).overflowY)) return false;
               const clips = getComputedStyle(up).overflowY !== 'visible' || up === box;
               const edge = up.getBoundingClientRect();
               if (clips && (bottom > edge.bottom + 1 || top < edge.top - 1)) return true;

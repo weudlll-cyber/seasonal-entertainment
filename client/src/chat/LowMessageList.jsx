@@ -13,13 +13,14 @@
 //              the read marker, as MessageList does.
 // ============================================================
 
-import { Fragment, useEffect, useLayoutEffect, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
 import Breakable from '../components/Breakable.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import AuthorFigure from './AuthorFigure.jsx';
 import { STAFF_BADGES } from './staffBadges.js';
 import VoicePlayer from './VoicePlayer.jsx';
 import { useFileLinks } from './useFileLinks.js';
+import { useScrollPin } from './useScrollPin.js';
 import './ChatLow.css';
 import './ChatLowVoice.css';
 
@@ -89,19 +90,18 @@ export default function LowMessageList({ roomName, messages, onSeen }) {
   useEffect(() => {
     if (newestId) onSeen(newestId);
   }, [newestId, onSeen]);
-  const shown = messages.slice(-SHOWN);
-  // Where the strip is lower than the messages, the list scrolls: it rests at the newest.
+  const shown = useMemo(() => messages.slice(-SHOWN), [messages]);
+  // Where the strip is lower than the messages, the list scrolls: it rests at the newest, also
+  // when a message grows or shrinks (a larger font, a wider strip), as the full list does.
   const list = useRef(null);
-  useLayoutEffect(() => {
-    const box = list.current;
-    if (box) box.scrollTop = box.scrollHeight;
-  }, [newestId]);
+  const { onScroll } = useScrollPin(list, roomName, shown);
   return (
     <ol
       ref={list}
       className="chat-low-messages"
       aria-label={`Messages in ${roomName}`}
       tabIndex={0}
+      onScroll={onScroll}
     >
       {shown.map((m) => (
         <LowMessage
