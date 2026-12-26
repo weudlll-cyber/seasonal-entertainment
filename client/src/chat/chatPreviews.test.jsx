@@ -9,6 +9,7 @@
 
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { GENERAL, messagesAnswer, roomMessage, roomsAnswer } from '../test/chatFixtures.js';
 import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
@@ -22,30 +23,14 @@ const PREVIEW = {
   siteName: 'seasonaltokens.org',
   image: { url: '/media/previews/abc.webp', width: 480, height: 252 },
 };
-const message = (id, preview) => ({
-  id,
-  room: 'general',
-  author: 'mia',
-  isGuest: false,
-  kind: 'text',
-  body: 'look https://seasonaltokens.org/',
-  media: null,
-  preview,
-  createdAt: '2026-10-17T18:00:00.000Z',
-  hiddenAt: null,
-});
+const message = (id, preview) =>
+  roomMessage(id, { body: 'look https://seasonaltokens.org/', preview });
 
 async function chat(session, messages, moderator = false) {
   const calls = mockApi({
     ...session,
-    'GET /chat/rooms': {
-      body: {
-        ok: true,
-        rooms: [{ slug: 'general', name: 'General', canWrite: true }],
-        me: { guestName: null, moderator },
-      },
-    },
-    'GET /chat/rooms/general/messages': { body: { ok: true, messages } },
+    'GET /chat/rooms': roomsAnswer([GENERAL], { moderator }),
+    'GET /chat/rooms/general/messages': messagesAnswer(messages),
     'POST /chat/messages/1/preview/remove': { body: { ok: true } },
   });
   await renderApp('/chat');

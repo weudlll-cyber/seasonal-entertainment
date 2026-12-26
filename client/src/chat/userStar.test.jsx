@@ -11,6 +11,7 @@
 
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { messagesAnswer, roomMessage, roomsAnswer } from '../test/chatFixtures.js';
 import { installFakeSocket } from '../test/fakeSocket.js';
 import { resetDevice } from '../test/memoryDeviceKey.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
@@ -43,35 +44,16 @@ async function chatPage() {
         key: { keyId: 1, publicKey: 'AA==', sealedPrivateKey: 'AA==', recovery: null },
       },
     },
-    'GET /chat/rooms': {
-      body: {
-        ok: true,
-        rooms: [{ slug: 'general', name: 'General', canWrite: true }],
-        me: { guestName: null, moderator: false },
-      },
-    },
-    'GET /chat/rooms/general/messages': {
-      body: {
-        ok: true,
-        messages: [
-          {
-            id: 1,
-            room: 'general',
-            author: 'ann',
-            authorId: 2,
-            isGuest: false,
-            kind: 'text',
-            body: 'hello',
-            media: null,
-            file: null,
-            preview: null,
-            mentions: [],
-            createdAt: '2026-10-18T09:00:00.000Z',
-            hiddenAt: null,
-          },
-        ],
-      },
-    },
+    'GET /chat/rooms': roomsAnswer(),
+    'GET /chat/rooms/general/messages': messagesAnswer([
+      roomMessage(1, {
+        author: 'ann',
+        authorId: 2,
+        body: 'hello',
+        mentions: [],
+        createdAt: '2026-10-18T09:00:00.000Z',
+      }),
+    ]),
     'GET /chat/favourites': () => ({ body: { ok: true, rooms: [], users: server.favourites } }),
     'PUT /chat/favourites/users/2': fav(true),
     'DELETE /chat/favourites/users/2': fav(false),

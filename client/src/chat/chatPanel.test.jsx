@@ -13,41 +13,26 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { SessionProvider } from '../session/SessionContext.jsx';
 import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
+import {
+  ANNOUNCEMENTS,
+  GENERAL,
+  messagesAnswer,
+  roomMessage,
+  roomsAnswer,
+} from '../test/chatFixtures.js';
 import { GUEST, mockApi } from '../test/mockApi.js';
 import { ChatPanel } from './index.js';
 
 installFakeSocket();
 
-const msg = (id, room, body) => ({
-  id,
-  room,
-  author: 'mia',
-  isGuest: false,
-  kind: 'text',
-  body,
-  media: null,
-  preview: null,
-  createdAt: '2026-10-17T18:00:00.000Z',
-  hiddenAt: null,
-});
+const msg = (id, room, body) => roomMessage(id, { room, body });
 
 function api(extra = {}) {
   return mockApi({
     ...GUEST,
-    'GET /chat/rooms': {
-      body: {
-        ok: true,
-        rooms: [
-          { slug: 'general', name: 'General', canWrite: true },
-          { slug: 'announcements', name: 'Announcements', canWrite: false },
-        ],
-        me: { guestName: null, moderator: false },
-      },
-    },
-    'GET /chat/rooms/general/messages': { body: { ok: true, messages: [msg(1, 'general', 'hi')] } },
-    'GET /chat/rooms/announcements/messages': {
-      body: { ok: true, messages: [msg(2, 'announcements', 'news')] },
-    },
+    'GET /chat/rooms': roomsAnswer([GENERAL, ANNOUNCEMENTS]),
+    'GET /chat/rooms/general/messages': messagesAnswer([msg(1, 'general', 'hi')]),
+    'GET /chat/rooms/announcements/messages': messagesAnswer([msg(2, 'announcements', 'news')]),
     ...extra,
   });
 }

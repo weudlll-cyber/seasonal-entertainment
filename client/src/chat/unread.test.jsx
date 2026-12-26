@@ -12,29 +12,15 @@
 
 import { act, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { GENERAL, HELP, messagesAnswer, roomMessage, roomsAnswer } from '../test/chatFixtures.js';
 import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { badgeText } from './unread.js';
 import { renderApp } from '../test/renderApp.jsx';
 
-const ROOMS = [
-  { slug: 'general', name: 'General', canWrite: true },
-  { slug: 'help', name: 'Help', canWrite: true },
-];
-const msg = (id) => ({
-  id,
-  room: 'general',
-  author: 'zoe',
-  authorId: 8,
-  isGuest: false,
-  kind: 'text',
-  body: `message ${id}`,
-  media: null,
-  file: null,
-  preview: null,
-  createdAt: '2026-10-18T09:00:00.000Z',
-  hiddenAt: null,
-});
+const ROOMS = [GENERAL, HELP];
+const msg = (id) =>
+  roomMessage(id, { author: 'zoe', authorId: 8, createdAt: '2026-10-18T09:00:00.000Z' });
 
 let counts;
 let calls;
@@ -46,10 +32,8 @@ beforeEach(() => {
 function chatPage(session) {
   calls = mockApi({
     ...session,
-    'GET /chat/rooms': {
-      body: { ok: true, rooms: ROOMS, me: { guestName: null, moderator: false } },
-    },
-    'GET /chat/rooms/general/messages': { body: { ok: true, messages: [msg(20), msg(21)] } },
+    'GET /chat/rooms': roomsAnswer(ROOMS),
+    'GET /chat/rooms/general/messages': messagesAnswer([msg(20), msg(21)]),
     'GET /chat/favourites': { body: { ok: true, rooms: [], users: [] } },
     'GET /chat/unread': () => ({
       body: {

@@ -14,41 +14,23 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeSocket } from '../test/fakeSocket.js';
+import { ROOMS, messagesAnswer, roomMessage, roomsAnswer } from '../test/chatFixtures.js';
 import { GUEST, mockApi } from '../test/mockApi.js';
 import { roomToShow } from '../chat/index.js';
 import { renderApp } from '../test/renderApp.jsx';
 
-const ROOMS = [
-  { slug: 'general', name: 'General', canWrite: true },
-  { slug: 'announcements', name: 'Announcements', canWrite: false },
-  { slug: 'help', name: 'Help', canWrite: true },
-];
-const msg = (id, room) => ({
-  id,
-  room,
-  author: 'mia',
-  isGuest: false,
-  kind: 'text',
-  body: `hello from ${room}`,
-  media: null,
-  file: null,
-  preview: null,
-  createdAt: '2026-10-17T18:00:00.000Z',
-  hiddenAt: null,
-});
+const msg = (id, room) => roomMessage(id, { room, body: `hello from ${room}` });
 
 beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal('WebSocket', FakeSocket);
   mockApi({
     ...GUEST,
-    'GET /chat/rooms': {
-      body: { ok: true, rooms: ROOMS, me: { guestName: null, moderator: false } },
-    },
+    'GET /chat/rooms': roomsAnswer(ROOMS),
     ...Object.fromEntries(
       ROOMS.map((r, i) => [
         `GET /chat/rooms/${r.slug}/messages`,
-        { body: { ok: true, messages: [msg(i + 1, r.slug)] } },
+        messagesAnswer([msg(i + 1, r.slug)]),
       ])
     ),
     'GET /games': { body: { ok: true, games: [] } },

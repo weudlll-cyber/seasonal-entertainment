@@ -11,23 +11,16 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it } from 'vitest';
 import { installFakeSocket } from '../test/fakeSocket.js';
+import { ROOMS, messagesAnswer, roomsAnswer } from '../test/chatFixtures.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
-
-const ROOMS = [
-  { slug: 'general', name: 'General', canWrite: true },
-  { slug: 'announcements', name: 'Announcements', canWrite: false },
-  { slug: 'help', name: 'Help', canWrite: true },
-];
 
 function api(session) {
   mockApi({
     ...session,
-    'GET /chat/rooms': {
-      body: { ok: true, rooms: ROOMS, me: { guestName: null, moderator: false } },
-    },
+    'GET /chat/rooms': roomsAnswer(ROOMS),
     ...Object.fromEntries(
-      ROOMS.map((r) => [`GET /chat/rooms/${r.slug}/messages`, { body: { ok: true, messages: [] } }])
+      ROOMS.map((r) => [`GET /chat/rooms/${r.slug}/messages`, messagesAnswer()])
     ),
     'GET /chat/favourites': { body: { ok: true, rooms: ['help'], users: [] } },
     'GET /games': { body: { ok: true, games: [] } },

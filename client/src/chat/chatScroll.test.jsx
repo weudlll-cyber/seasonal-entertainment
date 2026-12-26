@@ -12,6 +12,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SessionProvider } from '../session/SessionContext.jsx';
+import {
+  ANNOUNCEMENTS,
+  GENERAL,
+  messagesAnswer,
+  roomMessage,
+  roomsAnswer,
+} from '../test/chatFixtures.js';
 import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi } from '../test/mockApi.js';
 import { ChatPanel } from './index.js';
@@ -35,37 +42,14 @@ afterEach(() => {
   delete HTMLOListElement.prototype.clientHeight;
 });
 
-const msg = (id, room = 'general') => ({
-  id,
-  room,
-  author: 'mia',
-  isGuest: false,
-  kind: 'text',
-  body: `message ${id} in ${room}`,
-  media: null,
-  file: null,
-  preview: null,
-  createdAt: '2026-10-17T18:00:00.000Z',
-  hiddenAt: null,
-});
+const msg = (id, room = 'general') => roomMessage(id, { room, body: `message ${id} in ${room}` });
 
 function show(ui) {
   mockApi({
     ...GUEST,
-    'GET /chat/rooms': {
-      body: {
-        ok: true,
-        rooms: [
-          { slug: 'general', name: 'General', canWrite: true },
-          { slug: 'announcements', name: 'Announcements', canWrite: false },
-        ],
-        me: { guestName: null, moderator: false },
-      },
-    },
-    'GET /chat/rooms/general/messages': { body: { ok: true, messages: [msg(1), msg(2), msg(3)] } },
-    'GET /chat/rooms/announcements/messages': {
-      body: { ok: true, messages: [msg(7, 'announcements')] },
-    },
+    'GET /chat/rooms': roomsAnswer([GENERAL, ANNOUNCEMENTS]),
+    'GET /chat/rooms/general/messages': messagesAnswer([msg(1), msg(2), msg(3)]),
+    'GET /chat/rooms/announcements/messages': messagesAnswer([msg(7, 'announcements')]),
   });
   render(<SessionProvider>{ui}</SessionProvider>);
 }

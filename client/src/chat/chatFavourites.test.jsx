@@ -14,29 +14,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { SessionProvider } from '../session/SessionContext.jsx';
+import { ROOMS, messagesAnswer, roomMessage, roomsAnswer } from '../test/chatFixtures.js';
 import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { ChatPanel } from './index.js';
 
-const ROOMS = [
-  { slug: 'general', name: 'General', canWrite: true },
-  { slug: 'announcements', name: 'Announcements', canWrite: false },
-  { slug: 'help', name: 'Help', canWrite: true },
-];
-const msg = (id, author, authorId, isGuest = false) => ({
-  id,
-  room: 'general',
-  author,
-  authorId,
-  isGuest,
-  kind: 'text',
-  body: `from ${author}`,
-  media: null,
-  file: null,
-  preview: null,
-  createdAt: '2026-10-17T18:00:00.000Z',
-  hiddenAt: null,
-});
+const msg = (id, author, authorId, isGuest = false) =>
+  roomMessage(id, { author, authorId, isGuest, body: `from ${author}` });
 
 installFakeSocket();
 
@@ -50,15 +34,12 @@ function api(session) {
   };
   const calls = mockApi({
     ...session,
-    'GET /chat/rooms': {
-      body: { ok: true, rooms: ROOMS, me: { guestName: null, moderator: false } },
-    },
-    'GET /chat/rooms/general/messages': {
-      body: {
-        ok: true,
-        messages: [msg(1, 'zoe', 8), msg(2, 'Guest-ab12cd', null, true), msg(3, 'mia', 1)],
-      },
-    },
+    'GET /chat/rooms': roomsAnswer(ROOMS),
+    'GET /chat/rooms/general/messages': messagesAnswer([
+      msg(1, 'zoe', 8),
+      msg(2, 'Guest-ab12cd', null, true),
+      msg(3, 'mia', 1),
+    ]),
     'GET /chat/favourites': () => ({ body: { ok: true, ...saved } }),
     'PUT /chat/favourites/rooms/help': () => change('rooms', 'help', true),
     'DELETE /chat/favourites/rooms/help': () => change('rooms', 'help', false),
