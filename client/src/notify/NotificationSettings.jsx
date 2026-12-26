@@ -24,8 +24,15 @@ export const BLOCKED_HELP =
   'Your browser blocks notifications from this site. To allow them, open the site settings ' +
   '(the icon left of the address), set Notifications to Allow, and reload the page.';
 
+const SWITCHES = [
+  ['notifyMentions', 'When someone mentions me'],
+  ['notifyDirect', 'New direct messages'],
+  ['notifyRecap', 'Weekly recap'],
+];
+
 export default function NotificationSettings({ onPushStatus }) {
   const { user, refresh } = useSession();
+  const supported = notificationsSupported();
   const [allowed, setAllowed] = useState(permission);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -54,48 +61,28 @@ export default function NotificationSettings({ onPushStatus }) {
         this site is open in a tab you are not looking at. Not when the browser or every tab of the
         site is closed.
       </p>
-      {!notificationsSupported() && <p>This browser cannot show notifications.</p>}
-      {notificationsSupported() && allowed === 'denied' && <p role="status">{BLOCKED_HELP}</p>}
-      {notificationsSupported() && allowed === 'granted' && (
-        <p>Notifications are allowed in this browser.</p>
-      )}
-      {notificationsSupported() && allowed === 'default' && (
+      {!supported && <p>This browser cannot show notifications.</p>}
+      {supported && allowed === 'denied' && <p role="status">{BLOCKED_HELP}</p>}
+      {supported && allowed === 'granted' && <p>Notifications are allowed in this browser.</p>}
+      {supported && allowed === 'default' && (
         <p>
           <button className="button" type="button" disabled={busy} onClick={turnOn}>
             Turn on notifications
           </button>
         </p>
       )}
-      <label className="form-check">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={Boolean(user.notifyMentions)}
-          disabled={busy}
-          onChange={change('notifyMentions')}
-        />
-        <span>When someone mentions me</span>
-      </label>
-      <label className="form-check">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={Boolean(user.notifyDirect)}
-          disabled={busy}
-          onChange={change('notifyDirect')}
-        />
-        <span>New direct messages</span>
-      </label>
-      <label className="form-check">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={Boolean(user.notifyRecap)}
-          disabled={busy}
-          onChange={change('notifyRecap')}
-        />
-        <span>Weekly recap</span>
-      </label>
+      {SWITCHES.map(([name, label]) => (
+        <label className="form-check" key={name}>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={Boolean(user[name])}
+            disabled={busy}
+            onChange={change(name)}
+          />
+          <span>{label}</span>
+        </label>
+      ))}
       <PushSwitch run={run} busy={busy} onPermission={setAllowed} onStatus={onPushStatus} />
       <p className="form-field__hint">
         A direct message&apos;s notification says only who wrote, never the message.

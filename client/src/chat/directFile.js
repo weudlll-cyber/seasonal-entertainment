@@ -13,7 +13,7 @@
 
 import { upload } from '../api/http.js';
 
-const crypto = () => import('@seasonal-entertainment/shared/crypto.js');
+import { loadCrypto } from '../api/loadCrypto.js';
 
 const starts = (bytes, signature, at = 0) => signature.every((b, i) => bytes[at + i] === b);
 const ascii = (text) => [...text].map((c) => c.charCodeAt(0));
@@ -32,7 +32,7 @@ export function rasterType(bytes) {
 // seconds: given for a voice message (a recording), the length the server checks against its
 // setting (the file itself stays unreadable to it).
 export async function uploadDirectFile(partnerId, file, seconds = null) {
-  const { encryptFile } = await crypto();
+  const { encryptFile } = await loadCrypto();
   const bytes = new Uint8Array(await file.arrayBuffer());
   const { key, data } = await encryptFile(bytes);
   const answer = await upload(
@@ -60,7 +60,7 @@ export async function uploadDirectFile(partnerId, file, seconds = null) {
 // "5/../../x", never goes into the address.
 export async function openDirectFile(file) {
   if (!Number.isInteger(file.id) || file.id < 1) return null;
-  const { decryptFile } = await crypto();
+  const { decryptFile } = await loadCrypto();
   const res = await fetch(`/api/chat/direct/files/${file.id}`, { credentials: 'same-origin' });
   if (!res.ok) return null;
   return decryptFile(new Uint8Array(await res.arrayBuffer()), file.key);
