@@ -12,24 +12,14 @@
 #              A second job builds the production image (deploy/site/Dockerfile; never pushed)
 #              and checks the compose files and Caddyfiles, so the deployment files cannot rot;
 #              it also decrypts an encrypted backup with the real age tool, runs the PC-side
-#              tests (deploy/pc/: PowerShell for Windows, POSIX sh for Linux and macOS), the
-#              installer's token, Discord, update-copy, backup-listing, hardening,
-#              embedded-games, web push key, 2FA recovery key and outage e-mail tests, the
-#              outage watchdog with a
-#              stand-in mail server, and the call load test's plan
-#              (deploy/test/bot-admin-token.test.sh, deploy/test/price-bot-admin.test.sh,
-#              deploy/test/discord.test.sh,
-#              deploy/test/update-copy.test.sh, deploy/test/maintain.test.sh, deploy/test/backup-listing.test.sh,
-#              deploy/test/server-hardening.test.sh, deploy/test/games.test.sh,
-#              deploy/test/push.test.sh, deploy/test/recovery-key.test.sh,
-#              deploy/test/outage.test.sh, deploy/test/watchdog.test.sh,
-#              deploy/test/loadtest.test.sh, deploy/test/calls-cert.test.sh) and shellcheck over
-#              the installer, its tests, the
-#              watchdog, the load test and the PC-side shell scripts (deploy/install.sh,
-#              deploy/install/, deploy/test/, deploy/site/watchdog/, deploy/calls/loadtest.sh,
-#              deploy/pc/), and that the scripts the
-#              docs say to run directly are executable in git, and that Renovate's configuration
-#              still finds the pins it updates (deploy/test/renovate.test.sh).
+#              tests (deploy/pc/: PowerShell for Windows, POSIX sh for Linux and macOS), every
+#              deploy/test/*.test.sh (the installer, the outage watchdog, the call load test's
+#              plan, that the scripts the docs say to run directly are executable in git, that
+#              Renovate's configuration still finds the pins it updates; the hardening test
+#              as root) and shellcheck over the installer, its tests, the watchdog, the load
+#              test and the PC-side shell scripts (deploy/install.sh, deploy/install/,
+#              deploy/test/, deploy/site/watchdog/, deploy/calls/loadtest.sh, deploy/pc/).
+#              A new test is picked up by dropping its file into deploy/test/.
 #              A third job, "security", scans as the game repositories do (2026-11-10): gitleaks
 #              over the full history (accepted findings by fingerprint in .gitleaksignore), npm
 #              audit of the production dependencies (fails on high or critical) and osv-scanner
@@ -255,50 +245,14 @@ jobs:
       - name: The PC side of the backups (Linux and macOS, POSIX sh)
         run: sh deploy/pc/get-seasonal-backups.test.sh
 
-      - name: The installer reads the event bot's token as systemd does, and nginx can carry it
-        run: bash deploy/test/bot-admin-token.test.sh
-
-      - name: The installer sets up the price bot's admin page (its env file, the token, nginx), never showing the token
-        run: bash deploy/test/price-bot-admin.test.sh
-
-      - name: The installer takes the Discord login's settings, never showing the secret
-        run: bash deploy/test/discord.test.sh
-
-      - name: Without backups, --update keeps a root-only local copy (the newest three)
-        run: bash deploy/test/update-copy.test.sh
-
-      - name: --maintain and --check-all (apt, reboot and Docker stubbed; nothing is upgraded)
-        run: bash deploy/test/maintain.test.sh
-
-      - name: The installer's newest backup is an archive, never the recordings folder
-        run: bash deploy/test/backup-listing.test.sh
-
-      - name: The installer prepares the embedded games (questions, routes, feeds denied, token)
-        run: bash deploy/test/games.test.sh
-
-      - name: The installer makes the web push keys once and keeps them (never shown)
-        run: bash deploy/test/push.test.sh
-
-      - name: The installer makes the 2FA recovery key once and keeps it (never shown)
-        run: bash deploy/test/recovery-key.test.sh
-
-      - name: The installer's outage e-mails (questions, the root-only account, kept, the timer)
-        run: bash deploy/test/outage.test.sh
-
-      - name: The outage watchdog (down after 2 failures, one mail, back up, test e-mail)
-        run: bash deploy/test/watchdog.test.sh
-
-      - name: The call load test's plan (steps, limits, keys never shown)
-        run: bash deploy/test/loadtest.test.sh
-
-      - name: The calls certificate hand-over (a calls domain that is no host name is refused)
-        run: bash deploy/test/calls-cert.test.sh
-
-      - name: The scripts started directly are executable in git
-        run: bash deploy/test/executable.test.sh
-
-      - name: Renovate still finds the pins it updates (images, LiveKit binary)
-        run: bash deploy/test/renovate.test.sh
+      - name: The installer, the watchdog, the load test and the repository's own checks (deploy/test/*.test.sh)
+        run: |
+          for test in deploy/test/*.test.sh; do
+            # The hardening test runs as root in its own step below.
+            [ "$test" = deploy/test/server-hardening.test.sh ] && continue
+            echo "== $test"
+            bash "$test"
+          done
 
       # As root, so the backup folder's rules are also tried for real.
       - name: The installer's hardening (bot page headers, logs, LiveKit, checkout, backup folder)
@@ -344,16 +298,9 @@ jobs:
         run: >-
           docker run --rm -v "$PWD:/mnt" -w /mnt "$SE_IMAGE_REGISTRY/koalaman/shellcheck:v0.12.0" -x
           deploy/install.sh deploy/install/lib/*.sh deploy/install/certbot-hook.sh
-          deploy/site/calls-cert.sh deploy/test/run.sh deploy/test/checks.sh
-          deploy/test/checks-bot-admin.sh deploy/test/bot-admin-token.test.sh deploy/test/price-bot-admin.test.sh
-          deploy/test/discord.test.sh deploy/test/update-copy.test.sh deploy/test/maintain.test.sh
-          deploy/test/backup-listing.test.sh deploy/test/server-hardening.test.sh deploy/test/games.test.sh
-          deploy/test/push.test.sh deploy/test/recovery-key.test.sh deploy/test/outage.test.sh
-          deploy/test/watchdog.test.sh deploy/site/watchdog/seasonal-watchdog.sh
-          deploy/calls/loadtest.sh deploy/test/loadtest.test.sh deploy/test/executable.test.sh
-          deploy/test/calls-cert.test.sh deploy/test/renovate.test.sh
-          deploy/test/prepare-nginx.sh deploy/test/prepare-ufw.sh
-          deploy/pc/get-seasonal-backups.sh deploy/pc/get-seasonal-backups.test.sh
+          deploy/site/calls-cert.sh deploy/test/*.sh deploy/site/watchdog/seasonal-watchdog.sh
+          deploy/calls/loadtest.sh deploy/pc/get-seasonal-backups.sh
+          deploy/pc/get-seasonal-backups.test.sh
 
   security:
     name: security
