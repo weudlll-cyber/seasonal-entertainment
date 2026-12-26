@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, request as newRequest, test } from '@playwright/test';
 import Database from 'better-sqlite3';
-import { ADMIN_STATE } from './adminState.js';
+import { ADMIN_STATE, adminApi } from './adminState.js';
 import { E2E_DATABASE } from './members.js';
 
 const VIDEO = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'frames.mp4');
@@ -24,11 +24,7 @@ const RECORDINGS = path.join(process.env.SE_E2E_DIR, 'recordings');
 
 // A finished three-second recording of a new call, its file in the run's recordings folder.
 async function storedRecording(baseURL, width) {
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const api = await adminApi(baseURL);
   const title = `Preview check ${width} ${Date.now()}`;
   const call = (await (await api.post('/api/calls', { data: { title } })).json()).call;
   await api.dispose();

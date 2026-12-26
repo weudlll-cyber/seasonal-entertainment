@@ -8,11 +8,10 @@
 //              reason, the others still sent), editing an item and moving a pack.
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const PACKS = [
   {
@@ -46,11 +45,7 @@ function adminPage(more = {}) {
     'PUT /admin/chat/media/items/11': { body: { ok: true } },
     'POST /admin/chat/media/packs/reorder': { body: { ok: true } },
   });
-  render(
-    <MemoryRouter initialEntries={['/admin/chat-media']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/admin/chat-media');
   return calls;
 }
 

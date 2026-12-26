@@ -18,10 +18,12 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { readBotDb } from '../src/bots/botDb.js';
 import { botOccurrences } from '../src/bots/events.js';
 import { buildEventFixture } from '../src/bots/fixtures.js';
+import {
+  FIXTURE_MONDAY as MONDAY,
+  FIXTURE_NOW as NOW,
+  WEEK_MS as WEEK,
+} from './helpers/botFixtures.js';
 
-const NOW = Date.parse('2026-10-21T12:34:00Z'); // a Wednesday
-const MONDAY = Date.parse('2026-10-19T00:00:00Z');
-const WEEK = 7 * 24 * 60 * 60_000;
 const BATTLES = 'Seasonal Tokens Friday Battles';
 const QUIZ = '[Sample] Bot Quiz Night';
 let dir;

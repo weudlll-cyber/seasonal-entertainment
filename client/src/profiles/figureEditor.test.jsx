@@ -12,7 +12,7 @@
 //              and the card shows the new figure at once.
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import {
   FIGURE_EXPRESSIONS,
   FIGURE_GLASSES,
@@ -20,12 +20,11 @@ import {
   figureSvg,
   randomFigure,
 } from '@seasonal/kit';
-import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { FakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { LARGE_SAMPLES, NO_GLASSES } from './figureParts.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 beforeEach(() => {
   FakeSocket.reset();
@@ -37,14 +36,6 @@ const SAVED = randomFigure('a saved figure');
 const SUNGLASSES = FIGURE_GLASSES.find((g) => g.name === 'Sunglasses').id;
 const drawn = (spec, view) => `data:image/svg+xml,${encodeURIComponent(figureSvg(spec, { view }))}`;
 
-function renderAt(path) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
-}
-
 const cardBust = async () =>
   (await screen.findByRole('link', { name: /your account/ })).querySelector('img');
 const preview = () => screen.getByRole('img', { name: 'Your player figure, preview' });
@@ -52,7 +43,7 @@ const preview = () => screen.getByRole('img', { name: 'Your player figure, previ
 describe('the account card', () => {
   it('never chosen: the bust of the account id, decorative', async () => {
     mockApi(signedIn({ id: 7, username: 'mia', role: 'member' }));
-    renderAt('/');
+    renderApp('/');
     const bust = await cardBust();
     expect(bust).toHaveAttribute('src', drawn(randomFigure('7'), 'bust'));
     expect(bust).toHaveAttribute('aria-hidden', 'true');
@@ -60,7 +51,7 @@ describe('the account card', () => {
 
   it('the saved figure', async () => {
     mockApi(signedIn({ id: 7, username: 'mia', role: 'member', figure: figureCode(SAVED) }));
-    renderAt('/');
+    renderApp('/');
     expect(await cardBust()).toHaveAttribute('src', drawn(SAVED, 'bust'));
   });
 });
@@ -71,7 +62,7 @@ describe('the figure editor', () => {
       ...signedIn({ id: 7, username: 'mia', role: 'member', figure: figureCode(SAVED) }),
       ...answers,
     });
-    renderAt('/account#profile');
+    renderApp('/account#profile');
     return calls;
   };
 
@@ -124,7 +115,7 @@ describe('the figure editor', () => {
   it('Expression samples without glasses; preview and figure keep the sunglasses', async () => {
     const shaded = { ...SAVED, glasses: SUNGLASSES };
     mockApi(signedIn({ id: 7, username: 'mia', role: 'member', figure: figureCode(shaded) }));
-    renderAt('/account#profile');
+    renderApp('/account#profile');
     await screen.findByRole('img', { name: 'Your player figure, preview' });
     const samples = within(screen.getByRole('group', { name: 'Expression' }))
       .getAllByRole('radio')

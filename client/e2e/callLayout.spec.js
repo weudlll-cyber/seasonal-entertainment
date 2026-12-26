@@ -12,9 +12,9 @@
 //              listener panel is collapsed.
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
-import { ADMIN_STATE } from './adminState.js';
-import { openCall } from './callPage.js';
+import { expect, test } from '@playwright/test';
+import { ADMIN_STATE, adminApi } from './adminState.js';
+import { openCall, startCall } from './callPage.js';
 import { memberPage } from './members.js';
 import { fakeMedia, needsFakeScreen } from './fakeMedia.js';
 
@@ -54,13 +54,8 @@ test('the stage gets the room; rail, chat tab, full screen, raised hands', async
   baseURL,
 }) => {
   test.setTimeout(240_000);
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
-  const call = (await (await api.post('/api/calls', { data: { title: 'Layout' } })).json()).call;
-  expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);
+  const api = await adminApi(baseURL);
+  const call = await startCall(api, 'Layout');
 
   const host = await (await browser.newContext({ storageState: ADMIN_STATE })).newPage();
   await openCall(host, call.id);

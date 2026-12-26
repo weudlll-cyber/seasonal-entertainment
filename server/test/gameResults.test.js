@@ -15,10 +15,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { readLocalOrigins } from '../src/games/embedded.js';
 import { CACHE_MS, createGameResults, parseSummary } from '../src/games/memberSummary.js';
+import { TOKEN, gamesApp } from './helpers/embeddedGames.js';
 import { startFakeGame } from './helpers/fakeGame.js';
-import { makeTestApp, registerUser } from './helpers/testApp.js';
+import { registerUser } from './helpers/testApp.js';
 
-const TOKEN = 'a-sync-token-of-at-least-32-characters';
 const CARD = {
   values: [
     { label: 'Played', value: 12 },
@@ -45,9 +45,7 @@ async function fakeGame(slug, answers) {
 
 // The app with the games switched on and asked at the fake games' origins.
 function app(localOrigins, extra = {}) {
-  t = makeTestApp({
-    games: { embedded: ['bingo', 'mini-games'], syncToken: TOKEN, localOrigins, ...extra },
-  });
+  t = gamesApp({ embedded: ['bingo', 'mini-games'], localOrigins, ...extra });
 }
 
 describe('the contract', () => {
@@ -161,13 +159,17 @@ describe('the profile route', () => {
     const bingo = await fakeGame('bingo', {});
     app({ bingo: bingo.origin });
     const { agent, user: mia } = await registerUser(t, 'mia');
-    bingo.answers[mia.id] = { status: 200, body: CARD, delayMs: 4000 };
-    let started = Date.now();
+    bingo.answers[mia.id] = { status: 200, body: CARD, delayMs: 1000 };
+    // The profile itself does not ask the games, so it cannot wait for one.
     expect((await agent.get('/api/members/mia')).status).toBe(200);
-    expect(Date.now() - started).toBeLessThan(1000);
-    started = Date.now();
-    expect((await agent.get('/api/members/mia/games')).body.games).toEqual([]);
-    expect(Date.now() - started).toBeLessThan(3000);
+    expect(bingo.requests).toEqual([]);
+    // A game that answers after the timeout leaves no card (its answer would have been one).
+    const results = createGameResults(
+      { embedded: ['bingo'], syncToken: TOKEN, localOrigins: { bingo: bingo.origin } },
+      { timeoutMs: 100 }
+    );
+    expect(await results.cardsFor(mia.id)).toEqual([]);
+    expect(bingo.requests).toHaveLength(1);
   });
 
   it('without a local origin or without the token, no game is asked', async () => {

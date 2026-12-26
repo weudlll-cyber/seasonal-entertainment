@@ -10,30 +10,33 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
+import {
+  closeSockets,
+  cookieOf,
+  listeningChat,
+  liveSocket,
+  stopServer,
+} from './helpers/chatSocket.js';
 import { sendDirect } from './helpers/direct.js';
 import { memberWithKey } from './helpers/keys.js';
 import { makeStaff } from './helpers/testApp.js';
 
 let t;
 let server;
-let sockets = [];
 afterEach(async () => {
-  sockets.forEach((s) => s.ws.terminate());
-  sockets = [];
+  await closeSockets();
   await stopServer(server);
   t?.close();
 });
 
 async function members() {
-  ({ t, server } = await listeningChat());
-  const url = `ws://127.0.0.1:${server.address().port}/ws/chat`;
+  let url;
+  ({ t, server, url } = await listeningChat());
   const mia = await memberWithKey(t, 'mia');
   const bob = await memberWithKey(t, 'bob');
   const tom = await memberWithKey(t, 'tom');
   const live = async (who) => {
-    const socket = connect(url, { cookie: cookieOf(who.agent) });
-    sockets.push(socket);
+    const socket = liveSocket(url, { cookie: cookieOf(who.agent) });
     await socket.opened;
     return socket;
   };

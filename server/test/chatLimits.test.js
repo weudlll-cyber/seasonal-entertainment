@@ -11,15 +11,19 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { clientIp, TOO_MANY_CONNECTIONS } from '../src/chat/socket.js';
-import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
+import {
+  closeSockets,
+  cookieOf,
+  listeningChat,
+  liveSocket,
+  stopServer,
+} from './helpers/chatSocket.js';
 import { registerUser } from './helpers/testApp.js';
 
 let t;
 let server;
-let sockets = [];
 afterEach(async () => {
-  sockets.forEach((s) => s.ws.terminate());
-  sockets = [];
+  await closeSockets();
   await stopServer(server);
   t?.close();
 });
@@ -28,8 +32,7 @@ afterEach(async () => {
 async function openMany(url, count, options) {
   const opened = [];
   for (let i = 0; i < count; i += 1) {
-    const socket = connect(url, options);
-    sockets.push(socket);
+    const socket = liveSocket(url, options);
     await socket.opened;
     opened.push(socket);
   }
@@ -38,34 +41,28 @@ async function openMany(url, count, options) {
 
 describe('chat connection limits', () => {
   it("a member's 6th connection is closed with its own code; the 5 stay open", async () => {
-    ({ t, server } = await listeningChat());
-    const url = `ws://127.0.0.1:${server.address().port}/ws/chat`;
+    let url;
+    ({ t, server, url } = await listeningChat());
     const { agent } = await registerUser(t, 'mia');
     const cookie = cookieOf(agent);
     const five = await openMany(url, 5, { cookie });
-    const sixth = connect(url, { cookie });
-    sockets.push(sixth);
+    const sixth = liveSocket(url, { cookie });
     expect(await sixth.closed).toBe(TOO_MANY_CONNECTIONS);
     expect(five.every((s) => s.ws.readyState === WebSocket.OPEN)).toBe(true);
     // Another account is not affected.
     const { agent: other } = await registerUser(t, 'tom');
-    const ok = connect(url, { cookie: cookieOf(other) });
-    sockets.push(ok);
-    await ok.opened;
+    await liveSocket(url, { cookie: cookieOf(other) }).opened;
   });
 
   it("a guest's 21st connection from one address is closed; a member's still opens", async () => {
-    ({ t, server } = await listeningChat());
-    const url = `ws://127.0.0.1:${server.address().port}/ws/chat`;
+    let url;
+    ({ t, server, url } = await listeningChat());
     const twenty = await openMany(url, 20);
-    const extra = connect(url);
-    sockets.push(extra);
+    const extra = liveSocket(url);
     expect(await extra.closed).toBe(TOO_MANY_CONNECTIONS);
     expect(twenty.every((s) => s.ws.readyState === WebSocket.OPEN)).toBe(true);
     const { agent } = await registerUser(t, 'mia');
-    const member = connect(url, { cookie: cookieOf(agent) });
-    sockets.push(member);
-    await member.opened;
+    await liveSocket(url, { cookie: cookieOf(agent) }).opened;
   });
 
   it('counts the address our own proxies forwarded, not a client-made one', () => {

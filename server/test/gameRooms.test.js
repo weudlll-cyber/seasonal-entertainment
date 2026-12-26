@@ -14,13 +14,11 @@
 //              this site's own pages, such as /games/<slug>/, for every game.
 // ============================================================
 
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
+import { rmSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { GAMES, TOKEN, gamesApp } from './helpers/embeddedGames.js';
+import { GAMES, gamesApp } from './helpers/embeddedGames.js';
 import { bodies, post } from './helpers/chat.js';
-import { ORIGIN, makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
+import { ORIGIN, builtClient, makeStaff, registerUser } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());
@@ -125,9 +123,8 @@ describe('the chat embed inside a game', () => {
 
   it.each(GAMES)("/embed/chat?room=%s may be framed by this site's /games/ pages", async (slug) => {
     // The built client's page, which /embed/chat serves.
-    const clientDist = mkdtempSync(path.join(tmpdir(), 'se-dist-'));
-    writeFileSync(path.join(clientDist, 'index.html'), '<!doctype html><title>shell</title>');
-    t = makeTestApp({ clientDist, games: { embedded: GAMES, syncToken: TOKEN } });
+    const clientDist = builtClient();
+    t = gamesApp({}, undefined, { clientDist });
     // As a browser loads it inside the game's page: a frame, asked from /games/<slug>/ on this
     // same site, so 'self' lets it in (the game's page is the site's origin, nginx's route).
     const res = await t

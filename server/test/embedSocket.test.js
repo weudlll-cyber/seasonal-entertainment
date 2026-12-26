@@ -18,6 +18,7 @@ import { registerUser } from './helpers/testApp.js';
 
 let t;
 let server;
+let url;
 afterEach(async () => {
   await stopServer(server);
   t.close();
@@ -26,7 +27,7 @@ afterEach(async () => {
 const embedProtocols = (token) => ['se-chat', `se-embed.${token}`];
 
 async function setUp() {
-  ({ t, server, url: t.url } = await listeningChat());
+  ({ t, server, url } = await listeningChat());
   await approveSite(t);
   const mia = await registerUser(t, 'mia');
   const { token } = (await requestToken(mia.agent, SITE)).body;
@@ -35,7 +36,7 @@ async function setUp() {
 
 it('subscribes with the token and gets room pushes; an unknown token is refused', async () => {
   const { token } = await setUp();
-  const socket = connect(t.url, { protocols: embedProtocols(token) });
+  const socket = connect(url, { protocols: embedProtocols(token) });
   await socket.opened;
   expect(socket.ws.protocol).toBe('se-chat');
   expect(await socket.subscribe('race')).toEqual({
@@ -48,14 +49,14 @@ it('subscribes with the token and gets room pushes; an unknown token is refused'
   expect(pushed.message.body).toBe('members only, live');
   socket.ws.close();
 
-  const unknown = connect(t.url, { protocols: embedProtocols('not-a-token') });
+  const unknown = connect(url, { protocols: embedProtocols('not-a-token') });
   await expect(unknown.opened).rejects.toThrow('HTTP 401');
 });
 
 it('an embed logout closes the token socket, not the member cookie socket', async () => {
   const { mia, token } = await setUp();
-  const embedded = connect(t.url, { protocols: embedProtocols(token) });
-  const own = connect(t.url, { cookie: cookieOf(mia.agent) });
+  const embedded = connect(url, { protocols: embedProtocols(token) });
+  const own = connect(url, { cookie: cookieOf(mia.agent) });
   await Promise.all([embedded.opened, own.opened]);
   expect((await tokenAgent(t, token).post('/api/embed/logout')).status).toBe(200);
   expect(await embedded.closed).toBe(4001);
@@ -65,7 +66,7 @@ it('an embed logout closes the token socket, not the member cookie socket', asyn
 
 it("the site's removal closes its token sockets at once", async () => {
   const { token } = await setUp();
-  const embedded = connect(t.url, { protocols: embedProtocols(token) });
+  const embedded = connect(url, { protocols: embedProtocols(token) });
   await embedded.opened;
   await removeSite(t);
   expect(await embedded.closed).toBe(4001);

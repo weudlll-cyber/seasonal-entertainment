@@ -44,10 +44,18 @@ function statusUrlOf({ path, statusUrl }, { siteOrigin, embedded }) {
 // one way the server reaches the internet; { ok, status, body } or { ok: false, reason });
 // network: its network (undefined: the real internet; tests and development hand in their own);
 // log: one line per change; siteOrigin: PUBLIC_ORIGIN; embedded: the switched-on slugs
-// (GAMES_EMBEDDED), for the derived URLs (statusUrlOf).
+// (GAMES_EMBEDDED), for the derived URLs (statusUrlOf); timeoutMs: how long a game may take to
+// answer (a test shortens it).
 export function createOpenRounds(
   db,
-  { download, network, log = console.warn, siteOrigin = null, embedded = [] }
+  {
+    download,
+    network,
+    log = console.warn,
+    siteOrigin = null,
+    embedded = [],
+    timeoutMs = FETCH.timeoutMs,
+  }
 ) {
   const urlOf = (game) => statusUrlOf(game, { siteOrigin, embedded });
   // game id -> { rounds, at: when they were read, failing: the reason, or null }
@@ -58,7 +66,7 @@ export function createOpenRounds(
     // Whatever goes wrong (refused, not the contract, a name that does not resolve) is this
     // game's failure alone: the other games are still read.
     let failing = null;
-    const res = await download(statusUrl, FETCH, network);
+    const res = await download(statusUrl, { ...FETCH, timeoutMs }, network);
     if (!res.ok) failing = res.reason;
     else if (res.status !== 200) failing = `status ${res.status}`;
     else {

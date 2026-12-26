@@ -11,27 +11,12 @@
 //              next along. A path of the app's own, such as /chat, stays inside the app.
 // ============================================================
 
-import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router';
+import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { GUEST, PRELOGIN, mockApi, withFeatures } from '../test/mockApi.js';
+import { renderApp, where } from '../test/renderApp.jsx';
 
 const anna = { id: 1, username: 'anna', email: 'anna@example.org', role: 'member' };
-
-// Where the router is now: path and query, as a browser's address bar would show them.
-function Where() {
-  const { pathname, search } = useLocation();
-  return <output aria-label="Location">{`${pathname}${search}`}</output>;
-}
-
-const renderAt = (path) =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-      <Where />
-    </MemoryRouter>
-  );
 
 const type = (label, value) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -49,7 +34,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 async function logIn(next) {
   mockApi({ ...GUEST, ...PRELOGIN, 'POST /auth/login': { body: { ok: true, user: anna } } });
-  renderAt(`/login?next=${encodeURIComponent(next)}`);
+  renderApp(`/login?next=${encodeURIComponent(next)}`, { where: true });
   fireEvent.change(await screen.findByLabelText('Username'), { target: { value: 'anna' } });
   type('Password', 'correct-horse-1');
   fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
@@ -64,7 +49,7 @@ it("the brief's address decodes to the game's sign-in route", () => {
 
 it('after the login a path of the app stays inside the app', async () => {
   await logIn('/chat');
-  await screen.findByText('/chat', {}, { timeout: 20_000 });
+  await expect.poll(where, { timeout: 20_000 }).toBe('/chat');
   expect([assign, replace].map((fn) => fn.mock.calls.length)).toEqual([0, 0]);
 });
 
@@ -82,7 +67,7 @@ describe.each(['bingo', 'mini-games', 'race', 'cases'])('the way back to /games/
 
   it('after the registration too', async () => {
     mockApi({ ...GUEST, 'POST /auth/register': { status: 201, body: { ok: true, user: anna } } });
-    renderAt(`/register?next=${encodeURIComponent(NEXT)}`);
+    renderApp(`/register?next=${encodeURIComponent(NEXT)}`);
     type('Username', 'anna');
     type('Email', 'anna@example.org');
     type('Password', 'correct-horse-1');
@@ -98,7 +83,7 @@ describe.each(['bingo', 'mini-games', 'race', 'cases'])('the way back to /games/
       'GET /auth/discord/signup': { body: { ok: true, discordName: 'anna', suggested: 'anna' } },
       'POST /auth/discord/register': { status: 201, body: { ok: true, userId: 1 } },
     });
-    renderAt(`/register/discord?next=${encodeURIComponent(NEXT)}`);
+    renderApp(`/register/discord?next=${encodeURIComponent(NEXT)}`);
     await screen.findByLabelText('Username');
     fireEvent.click(screen.getByLabelText(/at least 14 years old/));
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
@@ -107,7 +92,7 @@ describe.each(['bingo', 'mini-games', 'race', 'cases'])('the way back to /games/
 
   it('"Register" and "Log in with Discord" carry the same next along', async () => {
     mockApi(withFeatures(GUEST, { discord: true }));
-    renderAt(`/login?next=${encodeURIComponent(NEXT)}`);
+    renderApp(`/login?next=${encodeURIComponent(NEXT)}`);
     const register = await screen.findByRole('link', { name: 'Register' });
     expect(register).toHaveAttribute('href', `/register?next=${encodeURIComponent(NEXT)}`);
     const discord = screen.getByRole('link', { name: /Discord/ });

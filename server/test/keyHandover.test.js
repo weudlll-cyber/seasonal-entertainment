@@ -17,37 +17,36 @@ import {
   sealForDevice,
 } from '@seasonal-entertainment/shared/crypto.js';
 import { HANDOVER_VALID_MS } from '../src/keys/handover.js';
-import { logIn } from './helpers/accountKeys.js';
+import { PASSWORD, logIn } from './helpers/accountKeys.js';
 import { auditActions } from './helpers/chat.js';
-import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
-import { PASSWORD, memberWithKey } from './helpers/keys.js';
+import {
+  closeSockets,
+  cookieOf,
+  listeningChat,
+  liveSocket,
+  stopServer,
+} from './helpers/chatSocket.js';
+import { memberWithKey } from './helpers/keys.js';
 
 let t;
 let server;
-let sockets = [];
 afterEach(async () => {
   vi.useRealTimers();
-  sockets.forEach((s) => s.ws.terminate());
-  sockets = [];
+  await closeSockets();
   await stopServer(server);
   t?.close();
 });
 
 // anna's unlocked device (with a live connection), her new device (another session), and bob.
 async function devices() {
-  ({ t, server } = await listeningChat());
-  const url = `ws://127.0.0.1:${server.address().port}/ws/chat`;
+  let url;
+  ({ t, server, url } = await listeningChat());
   const anna = await memberWithKey(t, 'anna');
   const bob = await memberWithKey(t, 'bob');
   const newDevice = t.client();
   await logIn(newDevice, 'anna', PASSWORD);
-  const live = (who) => {
-    const socket = connect(url, { cookie: cookieOf(who.agent ?? who) });
-    sockets.push(socket);
-    return socket;
-  };
-  const annaSocket = live(anna);
-  const bobSocket = live(bob);
+  const annaSocket = liveSocket(url, { cookie: cookieOf(anna.agent) });
+  const bobSocket = liveSocket(url, { cookie: cookieOf(bob.agent) });
   await Promise.all([annaSocket.opened, bobSocket.opened]);
   return { anna, bob, newDevice, annaSocket, bobSocket };
 }

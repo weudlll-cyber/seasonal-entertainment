@@ -9,16 +9,15 @@
 //              clears once it was read, in this tab and, through the server's "read" event, any.
 // ============================================================
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { deriveAccountKeys } from '@seasonal-entertainment/shared/crypto.js';
-import App from './App.jsx';
 import { showDirect } from '../chat/directView.js';
 import { browserKey, keyServer } from '../test/keyServer.js';
 import { FakeSocket } from '../test/fakeSocket.js';
 import { resetDevice } from '../test/memoryDeviceKey.js';
 import { GUEST, PRELOGIN, PRELOGIN_SALT, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 vi.mock('../keys/deviceKey.js', () => import('../test/memoryDeviceKey.js'));
 
@@ -108,11 +107,7 @@ async function drawerFor(session, { unlocked = false, unread = 0 } = {}) {
     },
     'GET /games': { body: { ok: true, games: [] } },
   });
-  render(
-    <MemoryRouter initialEntries={['/games']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/games');
   fireEvent.click(screen.getByRole('button', { name: /^Chat(:|$)/ }));
   return { drawer: screen.getByRole('dialog', { name: 'Chat' }), calls };
 }

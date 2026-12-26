@@ -115,13 +115,7 @@ describe('files in direct messages', () => {
 
   it('the room upload size applies (plus the encryption overhead)', async () => {
     // The room upload rules with a small per-file size (the others as configured).
-    const uploads = {
-      maxBytes: 1000,
-      dailyBytes: 1e6,
-      thumbWidth: 480,
-      pendingMinutes: 60,
-      nameMax: 100,
-    };
+    const uploads = { maxBytes: 1000, dailyBytes: 1e6 };
     const m = await members({ uploads });
     const fits = await encryptFile(new Uint8Array(1000));
     expect((await upload(m.anna, m.ben, fits.data)).status).toBe(201);

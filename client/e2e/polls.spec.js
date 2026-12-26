@@ -13,8 +13,8 @@
 //              in words with no sideways scrolling and 44px targets.
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
-import { ADMIN_STATE } from './adminState.js';
+import { expect, test } from '@playwright/test';
+import { ADMIN_STATE, adminApi } from './adminState.js';
 import { memberPage } from './members.js';
 
 // These walk the desktop shell (header links, the menu always open): in the iPhone project they
@@ -72,11 +72,7 @@ test('the home box and the sidebar dot; a team poll only for organisers and admi
   browser,
   baseURL,
 }) => {
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const api = await adminApi(baseURL);
   const poll = (question, extra = {}) =>
     api
       .post('/api/polls', {
@@ -146,11 +142,7 @@ test('a poll in a chat room: started beside the composer, voted in the timeline'
     'href',
     '/chat?room=general'
   );
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const api = await adminApi(baseURL);
   const { polls } = await (await api.get('/api/polls')).json();
   await api.post(`/api/polls/${polls.find((p) => p.question === question).id}/end`);
   await api.dispose();
@@ -167,11 +159,7 @@ for (const [width, height] of [
     browser,
     baseURL,
   }) => {
-    const api = await newRequest.newContext({
-      baseURL,
-      storageState: ADMIN_STATE,
-      extraHTTPHeaders: { Origin: baseURL },
-    });
+    const api = await adminApi(baseURL);
     const create = async (data) => (await (await api.post('/api/polls', { data })).json()).poll;
     const stamp = `${width} ${Date.now()}`;
     const choice = await create({

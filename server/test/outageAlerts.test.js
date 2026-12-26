@@ -12,12 +12,15 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setSetting } from '../src/settings/store.js';
 import { makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
 
 let t;
-afterEach(() => t?.close());
+afterEach(() => {
+  vi.useRealTimers();
+  t?.close();
+});
 
 const dataFile = (name) => path.join(path.dirname(t.config.databasePath), name);
 const address = () => readFileSync(dataFile('outage-alert-address'), 'utf8');
@@ -110,8 +113,9 @@ describe('"Send a test e-mail"', () => {
       at: '2026-11-14T20:01:00Z',
       reason: 'the server said no',
     });
-    // A newer request: the older answer no longer counts.
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    // A newer request: the older answer no longer counts (a second later, as the clock says).
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.parse(first) + 1000);
     await ada.post('/api/admin/outage-alert/test');
     expect((await ada.get('/api/admin/outage-alert')).body.test.result).toBeNull();
   });

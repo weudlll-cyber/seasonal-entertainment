@@ -18,7 +18,8 @@ import { FormMessage } from '../components/FormField.jsx';
 import { useKeys } from './KeyContext.jsx';
 
 const crypto = () => import('@seasonal-entertainment/shared/crypto.js');
-const POLL_MS = 2000;
+// How often the new device asks for the answer; the handover test waits in these steps.
+export const POLL_MS = 2000;
 
 // onCancel(): back to the other ways of unlocking.
 export default function DeviceUnlock({ onCancel }) {

@@ -16,41 +16,58 @@
 //              a bounded number in flight; the per-account limit; and the keys' configuration.
 // ============================================================
 
-import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import webpush from 'web-push';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { openDatabase } from '../src/db/database.js';
 import { PUSH_SERVICE_HOSTS as realHosts, readPushConfig } from '../src/push/config.js';
 import { callApp, liveCall, organiser } from './helpers/calls.js';
+import { withOldDatabase } from './helpers/oldDatabase.js';
 import { makeStaff, registerUser } from './helpers/testApp.js';
 
 let t;
 let service;
-let received;
 const STATUS = { '/gone': 410, '/missing': 404, '/broken': 500 };
 
-// The fake push service: notes every request, answers 201 or the path's status.
-beforeEach(async () => {
-  received = [];
-  service = createServer((req, res) => {
+// A fake push service on 127.0.0.1: notes every request in received, answers 201 or the path's
+// status after delayMs (never, when silent), and counts the requests open together (open, most)
+// and answered (done). close() ends it, open connections included.
+async function fakePushService({ delayMs = 0, silent = false } = {}) {
+  const fake = { received: [], open: 0, most: 0, done: 0 };
+  const server = createServer((req, res) => {
     const chunks = [];
+    fake.open += 1;
+    fake.most = Math.max(fake.most, fake.open);
     req.on('data', (chunk) => chunks.push(chunk));
     req.on('end', () => {
-      received.push({ path: req.url, headers: req.headers, body: Buffer.concat(chunks) });
-      res.writeHead(STATUS[req.url] ?? 201).end();
+      fake.received.push({ path: req.url, headers: req.headers, body: Buffer.concat(chunks) });
+      if (silent) return;
+      const answer = () => {
+        fake.open -= 1;
+        fake.done += 1;
+        res.writeHead(STATUS[req.url] ?? 201).end();
+      };
+      if (delayMs) setTimeout(answer, delayMs);
+      else answer();
     });
   });
-  await new Promise((resolve) => service.listen(0, '127.0.0.1', resolve));
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  fake.url = `http://127.0.0.1:${server.address().port}`;
+  fake.close = () => {
+    server.closeAllConnections();
+    return new Promise((resolve) => server.close(resolve));
+  };
+  return fake;
+}
+
+beforeEach(async () => {
+  service = await fakePushService();
 });
 afterEach(async () => {
   t?.close();
-  await new Promise((resolve) => service.close(resolve));
+  await service.close();
 });
 
-const base = () => `http://127.0.0.1:${service.address().port}`;
+const base = () => service.url;
 const keys = webpush.generateVAPIDKeys();
 const pushConfig = () => ({
   ...readPushConfig({ VAPID_PUBLIC_KEY: keys.publicKey, VAPID_PRIVATE_KEY: keys.privateKey }),
@@ -69,7 +86,7 @@ const subscribe = (agent, path) => agent.post('/api/push/subscriptions').send(su
 const status = async (agent, path) =>
   (await agent.post('/api/push/status').send({ endpoint: `${base()}${path}` })).body.subscribed;
 const rows = () => t.db.prepare('SELECT endpoint FROM push_subscriptions ORDER BY id').all();
-const settle = (count) => expect.poll(() => received.length, { timeout: 5000 }).toBe(count);
+const settle = (count) => expect.poll(() => service.received.length, { timeout: 5000 }).toBe(count);
 
 describe('the push switch', () => {
   it('members only: a guest is refused', async () => {
@@ -201,17 +218,16 @@ describe('sending when a call starts', () => {
     await subscribe(mia, '/mia-phone');
     await subscribe(mia, '/mia-pc');
     await subscribe(tom, '/tom');
-    const call = await liveCall(await organiser(t), 'Friday call');
+    await liveCall(await organiser(t), 'Friday call');
     await settle(3);
-    expect(received.map((r) => r.path).sort()).toEqual(['/mia-pc', '/mia-phone', '/tom']);
-    for (const request of received) {
+    expect(service.received.map((r) => r.path).sort()).toEqual(['/mia-pc', '/mia-phone', '/tom']);
+    for (const request of service.received) {
       expect(request.headers.authorization).toMatch(/^vapid t=.+, k=/);
       expect(request.headers['content-encoding']).toBe('aes128gcm');
       expect(Number(request.headers.ttl)).toBe(900);
       // Encrypted: the title is nowhere in what travels.
       expect(request.body.toString('latin1')).not.toContain('Friday call');
     }
-    expect(call.id).toBeTruthy();
   });
 
   it('a team-only call is announced to organisers and admins alone', async () => {
@@ -223,27 +239,27 @@ describe('sending when a call starts', () => {
     const call = (await olga.post('/api/calls').send({ title: 'Staff', teamOnly: true })).body.call;
     await olga.post(`/api/calls/${call.id}/start`);
     await settle(1);
-    // The member's device would be a second delivery: give it the time to arrive, then count.
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    expect(received.map((r) => r.path)).toEqual(['/olga']);
+    // A later call for everyone reaches both devices; when those two have arrived, the member's
+    // device has had that one message and nothing from the team-only call.
+    await liveCall(olga, 'For everyone');
+    await settle(3);
+    expect(service.received.map((r) => r.path).sort()).toEqual(['/mia', '/olga', '/olga']);
   });
 
   it('a starting call does not wait for the push service', async () => {
-    const slow = createServer(() => {}); // never answers
-    await new Promise((resolve) => slow.listen(0, '127.0.0.1', resolve));
+    const slow = await fakePushService({ silent: true });
     ({ t } = callApp(pushApp()));
     const { agent } = await registerUser(t, 'mia');
     await agent
       .post('/api/push/subscriptions')
-      .send({ ...subscription('/x'), endpoint: `http://127.0.0.1:${slow.address().port}/x` });
+      .send({ ...subscription('/x'), endpoint: `${slow.url}/x` });
     const olga = await organiser(t);
     const call = (await olga.post('/api/calls').send({ title: 'Quick' })).body.call;
     const started = Date.now();
     const answer = await olga.post(`/api/calls/${call.id}/start`);
     expect(answer.status).toBe(200);
     expect(Date.now() - started).toBeLessThan(2000);
-    slow.closeAllConnections();
-    await new Promise((resolve) => slow.close(resolve));
+    await slow.close();
   });
 
   it('drops a subscription the service answers 404 or 410 for, keeps the others', async () => {
@@ -274,35 +290,24 @@ describe('sending when a call starts', () => {
     expect(rows().map((r) => r.endpoint)).toEqual([`${base()}/ann`]);
     await liveCall(await organiser(t), 'Call');
     await settle(1);
-    expect(received[0].path).toBe('/ann');
+    expect(service.received[0].path).toBe('/ann');
   });
 
   it('sends in a bounded number at once, every device still reached', async () => {
     // A push service that holds each request a moment and counts how many are open together.
-    const open = { now: 0, most: 0, done: 0 };
-    const busy = createServer((req, res) => {
-      open.now += 1;
-      open.most = Math.max(open.most, open.now);
-      req.resume();
-      setTimeout(() => {
-        open.now -= 1;
-        open.done += 1;
-        res.writeHead(201).end();
-      }, 40);
-    });
-    await new Promise((resolve) => busy.listen(0, '127.0.0.1', resolve));
+    const busy = await fakePushService({ delayMs: 40 });
     ({ t } = callApp({ push: { ...pushConfig(), sendInFlight: 3 } }));
     for (const name of ['mia', 'tom']) {
       const { agent } = await registerUser(t, name);
       for (let i = 0; i < 6; i += 1) {
-        const endpoint = `http://127.0.0.1:${busy.address().port}/${name}-${i}`;
+        const endpoint = `${busy.url}/${name}-${i}`;
         await agent.post('/api/push/subscriptions').send({ ...subscription('/x'), endpoint });
       }
     }
     await liveCall(await organiser(t), 'Call');
-    await expect.poll(() => open.done, { timeout: 5000 }).toBe(12);
-    expect(open.most).toBe(3);
-    await new Promise((resolve) => busy.close(resolve));
+    await expect.poll(() => busy.done, { timeout: 5000 }).toBe(12);
+    expect(busy.most).toBe(3);
+    await busy.close();
   });
 
   it('a subscription made for other keys is dropped, never sent to', async () => {
@@ -317,31 +322,28 @@ describe('sending when a call starts', () => {
       .run();
     await liveCall(await organiser(t), 'Call');
     await settle(1);
-    expect(received[0].path).toBe('/new');
+    expect(service.received[0].path).toBe('/new');
     expect(rows().map((r) => r.endpoint)).toEqual([`${base()}/new`]);
   });
 });
 
 it('a table from before the cap gets used_at, each row as used when it was turned on', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'se-push-'));
-  const file = path.join(dir, 'old.db');
-  try {
-    let db = openDatabase(file);
-    db.exec(`DROP TABLE push_subscriptions;
-      CREATE TABLE push_subscriptions (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL,
-        endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL,
-        vapid_key TEXT NOT NULL, created_at TEXT NOT NULL);
-      INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth, vapid_key, created_at)
-        VALUES (1, 'https://push.example/a', 'p', 'a', 'k', '2026-11-12T08:00:00.000Z');`);
-    db.close();
-    db = openDatabase(file);
-    expect(db.prepare('SELECT used_at FROM push_subscriptions').get().used_at).toBe(
-      '2026-11-12T08:00:00.000Z'
-    );
-    db.close();
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  withOldDatabase(
+    (db) => {
+      db.exec(`DROP TABLE push_subscriptions;
+        CREATE TABLE push_subscriptions (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL,
+          endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL,
+          vapid_key TEXT NOT NULL, created_at TEXT NOT NULL);
+        INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth, vapid_key, created_at)
+          VALUES (1, 'https://push.example/a', 'p', 'a', 'k', '2026-11-12T08:00:00.000Z');`);
+    },
+    (db) => {
+      expect(db.prepare('SELECT used_at FROM push_subscriptions').get().used_at).toBe(
+        '2026-11-12T08:00:00.000Z'
+      );
+    },
+    { current: true }
+  );
 });
 
 describe('the push keys', () => {

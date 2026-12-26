@@ -15,6 +15,7 @@ import { seasonFeed } from '../src/season/routes.js';
 import { makeTestApp } from './helpers/testApp.js';
 
 const DAY = 24 * 60 * 60;
+const TWO_YEARS = 730 * DAY;
 const at = (iso) => Date.parse(iso) / 1000;
 // Summer's halving of 2026-03-05T22:32:17Z handed the lead to Autumn.
 const summer2026 = halvingsUntil(at('2026-04-01T00:00:00Z')).at(-1).at;
@@ -89,8 +90,10 @@ describe('the feed at a given moment', () => {
     const days = (time) => seasonFeed(time).halvingDays.map((h) => h.day);
     expect(days(summer2026 + 30 * DAY)[0]).toBe('2026-03-05');
     expect(days(summer2026 + 30 * DAY + 1)[0]).toBe('2026-12-04');
-    // Summer's next halving, 2029-03-04, is exactly two years (730 days) after 2027-03-05.
-    expect(days(summer2026 + 3 * 365 * DAY - 730 * DAY)).toContain('2029-03-04');
-    expect(days(summer2026 + 3 * 365 * DAY - 730 * DAY - 1)).not.toContain('2029-03-04');
+    // The feed reaches TWO_YEARS ahead; the halving of 2029-03-04 is three 365-day turns after
+    // Summer's of 2026, so it enters the feed exactly TWO_YEARS before its own moment.
+    const edge = summer2026 + 3 * 365 * DAY;
+    expect(days(edge - TWO_YEARS)).toContain('2029-03-04');
+    expect(days(edge - TWO_YEARS - 1)).not.toContain('2029-03-04');
   });
 });

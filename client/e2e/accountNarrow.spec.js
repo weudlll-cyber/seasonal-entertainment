@@ -64,7 +64,7 @@ test('the account page fits a phone, closed and open, light and dark', async ({ 
         ).toBeVisible();
         expect(await measure(page), `${at}, all ${state}`).toEqual({
           sideways: 0,
-          count: 6,
+          count: SECTIONS.length,
           short: [],
           outside: [],
           spilling: [],

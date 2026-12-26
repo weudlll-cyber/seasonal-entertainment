@@ -12,7 +12,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { ORGANISER_BANNER_KEYS } from '../src/settings/bannerRoutes.js';
 import { getSetting } from '../src/settings/store.js';
-import { auditActions } from './helpers/chat.js';
+import { auditActions, auditRows } from './helpers/chat.js';
 import { makeStaff, makeTestApp, registerUser, setRole } from './helpers/testApp.js';
 
 let t;
@@ -20,10 +20,11 @@ afterEach(() => t.close());
 
 const BANNER_KEYS = ['banner.enabled', 'banner.text', 'banner.link', 'banner.style'];
 const audit = () =>
-  t.db
-    .prepare('SELECT action, target_type, target_id, before, after FROM audit_log ORDER BY id')
-    .all()
-    .map((row) => ({ ...row, before: JSON.parse(row.before), after: JSON.parse(row.after) }));
+  auditRows(t, 'action, target_type, target_id, before, after').map((row) => ({
+    ...row,
+    before: JSON.parse(row.before),
+    after: JSON.parse(row.after),
+  }));
 
 it('an organiser reads the banner settings, and only those', async () => {
   t = makeTestApp();

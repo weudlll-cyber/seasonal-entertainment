@@ -25,7 +25,7 @@ import {
   organiser,
   recordingApp,
 } from './helpers/calls.js';
-import { auditActions } from './helpers/chat.js';
+import { auditActions, auditRows } from './helpers/chat.js';
 import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
 import { makeStaff, registerUser } from './helpers/testApp.js';
 import { gpsJpeg, sendFile, upload, uploadedFiles } from './helpers/uploads.js';
@@ -134,11 +134,7 @@ describe('deleting a call', () => {
     expect((await t.client().get(`/api/calls/${call.id}`)).status).toBe(404);
     expect((await t.client().get('/api/calls')).body.calls.recent).toEqual([]);
     // The audit entry: who, when, the call's id and title.
-    const entry = t.db
-      .prepare(
-        "SELECT actor_name, target_id, before, at FROM audit_log WHERE action = 'call.delete'"
-      )
-      .get();
+    const [entry] = auditRows(t, 'actor_name, target_id, before, at', "action = 'call.delete'");
     expect(entry).toMatchObject({ actor_name: 'ada', target_id: String(call.id) });
     expect(JSON.parse(entry.before)).toEqual({ title: 'Test call' });
     expect(entry.at).toBeTruthy();

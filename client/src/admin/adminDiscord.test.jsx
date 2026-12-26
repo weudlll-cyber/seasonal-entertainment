@@ -11,11 +11,10 @@
 //              that open a room (one per ladder, their ids sent).
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { mockApi, signedIn, withFeatures } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const step = (id, ladder, name, position, extra = {}) => ({
   id,
@@ -62,11 +61,7 @@ function adminPage(features = { discord: true }) {
             },
           },
   });
-  render(
-    <MemoryRouter initialEntries={['/admin/discord']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/admin/discord');
   return calls;
 }
 
@@ -186,11 +181,7 @@ describe('the room editor with Discord steps', () => {
       'GET /chat/sanctions': { body: { ok: true, sanctions: [] } },
       'PUT /admin/chat/rooms/5': { body: { ok: true } },
     });
-    render(
-      <MemoryRouter initialEntries={['/admin/chat']}>
-        <App />
-      </MemoryRouter>
-    );
+    renderApp('/admin/chat');
     const holder = await screen.findByRole('combobox', { name: 'Holder step that opens Whales' });
     expect(holder).toHaveValue('3');
     fireEvent.change(holder, { target: { value: '2' } });

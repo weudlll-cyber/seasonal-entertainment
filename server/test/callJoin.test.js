@@ -15,6 +15,7 @@ import { figureCode, randomFigure } from '@seasonal/kit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setSetting } from '../src/settings/store.js';
 import { callApp, join, liveCall, newCall, organiser } from './helpers/calls.js';
+import { sanction } from './helpers/chat.js';
 import { registerUser } from './helpers/testApp.js';
 
 let t;
@@ -30,14 +31,6 @@ const LISTENER_GRANT = {
   canPublishSources: [],
 };
 const SPEAKER_SOURCES = ['microphone', 'camera', 'screen_share', 'screen_share_audio'];
-
-const ban = (t, kind, { userId = null, guestId = null }) =>
-  t.db
-    .prepare(
-      `INSERT INTO chat_sanctions (kind, user_id, guest_id, target, created_by, created_at)
-       VALUES (?, ?, ?, 'x', 'mod', 'now')`
-    )
-    .run(kind, userId, guestId);
 
 describe('join tokens', () => {
   it('a member listens: receive only, named, hand down, ten minutes', async () => {
@@ -140,18 +133,18 @@ describe('refusals', () => {
     ({ t, service } = callApp());
     const call = await liveCall(await organiser(t));
     const mia = await registerUser(t, 'mia');
-    ban(t, 'ban', { userId: mia.user.id });
+    sanction(t, { kind: 'ban', userId: mia.user.id });
     expect((await mia.agent.post(`/api/calls/${call.id}/join`)).body.error).toBe('banned');
     const guest = t.client();
     const joined = await join(guest, service, call);
     const guestId = t.db
       .prepare('SELECT guest_id FROM call_participants WHERE identity = ?')
       .get(joined.identity).guest_id;
-    ban(t, 'ban', { guestId });
+    sanction(t, { kind: 'ban', guestId });
     expect((await guest.post(`/api/calls/${call.id}/join`)).status).toBe(403);
     // A chat mute does not keep anyone from listening.
     const ann = await registerUser(t, 'ann');
-    ban(t, 'mute', { userId: ann.user.id });
+    sanction(t, { kind: 'mute', userId: ann.user.id });
     expect((await join(ann.agent, service, call)).kind).toBe('member');
   });
 

@@ -13,7 +13,7 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { auditActions } from './helpers/chat.js';
+import { auditActions, auditRows } from './helpers/chat.js';
 import { makeStaff, makeTestApp, registerUser, setRole } from './helpers/testApp.js';
 
 let t;
@@ -29,10 +29,7 @@ const authorize = (agent, method = 'GET', uri = '/bot-admin/') =>
     .set('X-Original-URI', uri)
     .set('X-Bot-Admin-Token', TOKEN);
 
-const auditRows = () =>
-  t.db
-    .prepare('SELECT actor_name, action, target_type, target_id, before, after FROM audit_log')
-    .all();
+const AUDIT = 'actor_name, action, target_type, target_id, before, after';
 
 // Every answer: never cached, and nothing of the request in it (no header, no value).
 function expectClean(res) {
@@ -116,7 +113,7 @@ describe('who is let through', () => {
     const res = await agent.get('/api/bot-admin/authorize').set('X-Original-URI', '/bot-admin/');
     expect(res.status).toBe(403);
     expectClean(res);
-    expect(auditRows()).toEqual([]);
+    expect(auditRows(t, AUDIT)).toEqual([]);
   });
 });
 
@@ -130,7 +127,7 @@ describe('changes: the Origin rule and the audit log', () => {
     expect(res.status).toBe(204);
     expect(res.headers['x-acting-user']).toBe('olga');
     expectClean(res);
-    const rows = auditRows();
+    const rows = auditRows(t, AUDIT);
     expect(rows).toEqual([
       {
         actor_name: 'olga',
@@ -157,7 +154,7 @@ describe('changes: the Origin rule and the audit log', () => {
     for (const method of ['PUT', 'patch', 'DELETE']) {
       expect((await authorize(agent, method, '/bot-admin/api/events/1')).status).toBe(204);
     }
-    expect(auditRows().map((row) => JSON.parse(row.after).method)).toEqual([
+    expect(auditRows(t, AUDIT).map((row) => JSON.parse(row.after).method)).toEqual([
       'PUT',
       'PATCH',
       'DELETE',
@@ -175,7 +172,7 @@ describe('changes: the Origin rule and the audit log', () => {
     expect(res.body.error).toBe('cross_origin');
     expect(res.headers['x-acting-user']).toBeUndefined();
     expectClean(res);
-    expect(auditRows()).toEqual([]);
+    expect(auditRows(t, AUDIT)).toEqual([]);
   });
 
   it('a change without Origin or Referer: 403 origin_required (CSRF_STRICT)', async () => {
@@ -184,7 +181,7 @@ describe('changes: the Origin rule and the audit log', () => {
     const res = await authorize(agent, 'DELETE', '/bot-admin/api/events/3').unset('Origin');
     expect(res.status).toBe(403);
     expect(res.body.error).toBe('origin_required');
-    expect(auditRows()).toEqual([]);
+    expect(auditRows(t, AUDIT)).toEqual([]);
   });
 
   it('a cross-origin read is let through: nothing changes, nothing is written', async () => {
@@ -192,7 +189,7 @@ describe('changes: the Origin rule and the audit log', () => {
     const { agent } = await makeStaff(t, 'olga', 'organiser');
     const res = await authorize(agent, 'GET').set('Origin', 'https://evil.example');
     expect(res.status).toBe(204);
-    expect(auditRows()).toEqual([]);
+    expect(auditRows(t, AUDIT)).toEqual([]);
   });
 });
 

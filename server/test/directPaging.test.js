@@ -11,7 +11,8 @@
 
 import { afterEach, expect, it } from 'vitest';
 import { addDirect } from '../src/chat/directStore.js';
-import { memberWithKey, PASSWORD } from './helpers/keys.js';
+import { PASSWORD } from './helpers/accountKeys.js';
+import { memberWithKey } from './helpers/keys.js';
 import { makeTestApp, registerUser } from './helpers/testApp.js';
 
 let t;

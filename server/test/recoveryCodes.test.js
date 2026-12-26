@@ -11,17 +11,14 @@
 // ============================================================
 
 import { createHash, createHmac } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
-import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readConfig } from '../src/config.js';
-import { openDatabase } from '../src/db/database.js';
 import { DEV_RECOVERY_CODE_KEY, readSecretKey } from '../src/secretKey.js';
 import { sealSecret } from '../src/twofa/secretBox.js';
 import { acceptSecondFactor, enableTwoFactor, savePendingSecret } from '../src/twofa/store.js';
+import { withOldDatabase } from './helpers/oldDatabase.js';
 import {
+  PRODUCTION_ENV,
   STAFF_TOTP_SECRET,
   TEST_RECOVERY_CODE_KEY,
   TEST_SECRET_KEY,
@@ -92,34 +89,24 @@ describe('recovery codes issued before 2026-11-22 (plain SHA-256)', () => {
   });
 
   it('an older database gets the scheme column, its codes marked legacy', () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'se-recovery-'));
-    const file = path.join(dir, 'old.db');
-    const old = new Database(file);
-    old.exec(`CREATE TABLE recovery_codes (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL,
-        code_hash TEXT NOT NULL, used_at TEXT);
-      INSERT INTO recovery_codes (user_id, code_hash) VALUES (1, 'aa'), (1, 'bb');`);
-    old.close();
-    const db = openDatabase(file);
-    try {
-      expect(db.prepare('SELECT scheme FROM recovery_codes').all()).toEqual([
-        { scheme: 'legacy' },
-        { scheme: 'legacy' },
-      ]);
-    } finally {
-      db.close();
-      rmSync(dir, { recursive: true, force: true });
-    }
+    withOldDatabase(
+      (old) => {
+        old.exec(`CREATE TABLE recovery_codes (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL,
+            code_hash TEXT NOT NULL, used_at TEXT);
+          INSERT INTO recovery_codes (user_id, code_hash) VALUES (1, 'aa'), (1, 'bb');`);
+      },
+      (db) => {
+        expect(db.prepare('SELECT scheme FROM recovery_codes').all()).toEqual([
+          { scheme: 'legacy' },
+          { scheme: 'legacy' },
+        ]);
+      }
+    );
   });
 });
 
 describe('RECOVERY_CODE_KEY', () => {
-  const prod = {
-    NODE_ENV: 'production',
-    SESSION_SECRET: 's'.repeat(32),
-    TRUST_PROXY: '1',
-    PUBLIC_ORIGIN: 'https://se.example',
-    SECRET_ENCRYPTION_KEY: TEST_SECRET_KEY,
-  };
+  const prod = { ...PRODUCTION_ENV, RECOVERY_CODE_KEY: undefined };
 
   it('production refuses to start without it or with the development key, naming no secret', () => {
     let message = '';

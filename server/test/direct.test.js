@@ -13,9 +13,10 @@
 
 import { randomBytes } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { browserKeyPair } from './helpers/accountKeys.js';
+import { PASSWORD, browserKeyPair } from './helpers/accountKeys.js';
+import { sanction } from './helpers/chat.js';
 import { readDirect, sendDirect } from './helpers/direct.js';
-import { PASSWORD, memberWithKey } from './helpers/keys.js';
+import { memberWithKey } from './helpers/keys.js';
 import { makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
 
 let t;
@@ -124,12 +125,13 @@ describe('sending rules', () => {
     const anna = await memberWithKey(t, 'anna');
     const ben = await memberWithKey(t, 'ben');
     const until = kind === 'mute' ? new Date(Date.now() + 60_000).toISOString() : null;
-    t.db
-      .prepare(
-        `INSERT INTO chat_sanctions (kind, user_id, target, until, created_by, created_at)
-         VALUES (?, ?, 'anna', ?, 'mo', ?)`
-      )
-      .run(kind, anna.user.id, until, new Date().toISOString());
+    sanction(t, {
+      kind,
+      userId: anna.user.id,
+      until,
+      target: 'anna',
+      createdAt: new Date().toISOString(),
+    });
     const res = await sendDirect(anna, ben.user, { text: 'hi' });
     expect(res.status).toBe(403);
     expect(res.body.error).toBe(kind === 'mute' ? 'muted' : 'banned');

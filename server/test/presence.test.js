@@ -9,15 +9,11 @@
 //              others' open sockets hear "presence" at once.
 // ============================================================
 
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
-import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it } from 'vitest';
-import { openDatabase } from '../src/db/database.js';
 import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
 import { sendDirect } from './helpers/direct.js';
 import { memberWithKey } from './helpers/keys.js';
+import { withOldDatabase } from './helpers/oldDatabase.js';
 
 let t;
 let server;
@@ -95,22 +91,22 @@ describe("Show when I'm online", () => {
 });
 
 it('existing accounts are on after the migration', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'se-presence-'));
-  const file = path.join(dir, 'old.db');
-  const old = new Database(file);
-  old.exec(`CREATE TABLE users (
-    id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-    email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'member', can_start_games INTEGER NOT NULL DEFAULT 0,
-    locked INTEGER NOT NULL DEFAULT 0, session_epoch INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL DEFAULT 'now')`);
-  old
-    .prepare("INSERT INTO users (username, email, password_hash) VALUES ('old', 'o@x.org', 'h')")
-    .run();
-  old.close();
-  const db = openDatabase(file);
-  const row = db.prepare('SELECT show_online AS s FROM users').get();
-  db.close();
-  rmSync(dir, { recursive: true, force: true });
-  expect(row.s).toBe(1);
+  withOldDatabase(
+    (old) => {
+      old.exec(`CREATE TABLE users (
+        id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'member', can_start_games INTEGER NOT NULL DEFAULT 0,
+        locked INTEGER NOT NULL DEFAULT 0, session_epoch INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT 'now')`);
+      old
+        .prepare(
+          "INSERT INTO users (username, email, password_hash) VALUES ('old', 'o@x.org', 'h')"
+        )
+        .run();
+    },
+    (db) => {
+      expect(db.prepare('SELECT show_online AS s FROM users').get().s).toBe(1);
+    }
+  );
 });

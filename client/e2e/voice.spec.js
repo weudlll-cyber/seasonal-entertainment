@@ -16,30 +16,15 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import axe from 'axe-core';
+import { wcagFindings } from './axe.js';
 import { memberPage } from './members.js';
-import { fakeMedia, needsFakeMedia } from './fakeMedia.js';
+import { WEBM_MAGIC, fakeMedia, needsFakeMedia } from './fakeMedia.js';
 
 test.use(fakeMedia());
 // Headless Firefox on a runner without a sound device never advances an audio element's time,
 // so the two tests that play a recording cannot pass there (recording and encrypting do).
 const NO_SOUND = 'Firefox without a sound device does not advance media time';
 needsFakeMedia(test);
-
-const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-async function findings(page, include) {
-  await page.evaluate(axe.source);
-  return page.evaluate(
-    async ({ tags, selector }) => {
-      const result = await window.axe.run(
-        { include: [[selector]] },
-        { runOnly: { type: 'tag', values: tags } }
-      );
-      return result.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`));
-    },
-    { tags: WCAG, selector: include }
-  );
-}
 
 // Records about two seconds with the page's composer and stops it. The recording is then in the
 // "to send" panel.
@@ -67,11 +52,11 @@ test('a member records in a room and another plays it, live', async ({ browser, 
   await listener.page.goto('/chat');
 
   const recording = await recordTwoSeconds(sender.page);
-  expect(await findings(sender.page, '.chat-voice-draft')).toEqual([]);
+  expect(await wcagFindings(sender.page, '.chat-voice-draft')).toEqual([]);
   await recording.getByRole('button', { name: 'Stop' }).click();
   const toSend = sender.page.getByRole('group', { name: 'Voice message to send' });
   await expect(toSend.getByRole('button', { name: 'Play voice message' })).toBeVisible();
-  expect(await findings(sender.page, '.chat-voice-draft')).toEqual([]);
+  expect(await wcagFindings(sender.page, '.chat-voice-draft')).toEqual([]);
   const text = `listen ${Date.now()}`;
   await sender.page.getByLabel('Message', { exact: true }).fill(text);
   await toSend.getByRole('button', { name: 'Send voice message' }).click();
@@ -86,11 +71,11 @@ test('a member records in a room and another plays it, live', async ({ browser, 
   const fetched = await listener.page.request.get(src);
   expect(fetched.status()).toBe(200);
   expect(fetched.headers()['content-type']).toMatch(/^audio\/webm/);
-  expect((await fetched.body()).subarray(0, 4)).toEqual(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+  expect((await fetched.body()).subarray(0, 4)).toEqual(WEBM_MAGIC);
   // The recorder's own length (a WebM file carries none): a few seconds, as long as the test took.
   await expect(player.getByText(/^0:00 \/ 0:0\d$/)).toBeVisible();
   await expectPlaying(player);
-  expect(await findings(listener.page, '.chat-message')).toEqual([]);
+  expect(await wcagFindings(listener.page, '.chat-message')).toEqual([]);
 });
 
 test('a direct message carries the recording encrypted, and it plays at the other end', async ({
@@ -131,8 +116,7 @@ test('a direct message carries the recording encrypted, and it plays at the othe
   const folder = path.join(process.env.SE_E2E_DIR, 'media', 'direct');
   const stored = readdirSync(folder).map((name) => readFileSync(path.join(folder, name)));
   expect(stored.length).toBeGreaterThan(0);
-  for (const bytes of stored)
-    expect(bytes.subarray(0, 4)).not.toEqual(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+  for (const bytes of stored) expect(bytes.subarray(0, 4)).not.toEqual(WEBM_MAGIC);
 
   await listener.page.getByRole('button', { name: /^voicespeaker/ }).click();
   const heard = listener.page

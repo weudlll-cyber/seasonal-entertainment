@@ -8,11 +8,10 @@
 //              showing the global value, on or off).
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const ADA = { id: 1, username: 'ada', role: 'admin', twoFactorEnabled: true };
 const INHERIT = {
@@ -56,11 +55,7 @@ it('lists, adds, refuses and removes sites', async () => {
       return listed(list);
     },
   });
-  render(
-    <MemoryRouter initialEntries={['/admin/settings']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/admin/settings');
   fireEvent.click(await screen.findByRole('link', { name: 'Embedding' }));
   const sites = await screen.findByRole('list', { name: 'Sites allowed to embed the chat' });
   expect(within(sites).getByText('https://game.example')).toBeInTheDocument();
@@ -90,11 +85,7 @@ it('removing a site asks first; declined, nothing is sent', async () => {
     ...signedIn(ADA),
     'GET /admin/embed-origins': listed(['https://game.example']),
   });
-  render(
-    <MemoryRouter initialEntries={['/admin/embedding']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/admin/embedding');
   fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
   expect(confirm).toHaveBeenCalledWith(
     'Remove https://game.example? It can no longer show the chat.'
@@ -110,11 +101,7 @@ it("sets a site's own rule for guests: inherit (showing the global value), on or
       'https://game.example': { guestsWrite: 'on' },
     }),
   });
-  render(
-    <MemoryRouter initialEntries={['/admin/embedding']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/admin/embedding');
   const group = await screen.findByRole('group', { name: 'Rules for https://game.example' });
   const write = within(group).getByLabelText('Guests can write');
   expect(write).toHaveValue('inherit');

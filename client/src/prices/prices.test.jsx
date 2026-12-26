@@ -15,11 +15,11 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import App from '../app/App.jsx';
 import { GUEST, mockApi } from '../test/mockApi.js';
 import PricesPage from './PricesPage.jsx';
 import { formatChange, formatUsd } from './priceFormat.js';
 import { formatWhen } from '../app/dates.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 // The site's one date format (app/dates.js), with plain spaces as the matchers compare text.
 const at = (iso, zone) => formatWhen(iso, zone).replace(/\s/g, ' ');
@@ -47,17 +47,11 @@ const HOME = {
   ...GUEST,
   'GET /games': { body: { ok: true, games: [] } },
 };
-const renderAt = (path) =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
 
 describe('home tiles', () => {
   it("shows each season's price and 24-hour change, each opening its coin's chart", async () => {
     mockApi({ ...HOME, 'GET /prices': { body: PRICES } });
-    renderAt('/');
+    renderApp('/');
     const list = await screen.findByRole('list', { name: 'Prices in US dollars' });
     await within(list).findByText('$0.002712');
     const tiles = within(list).getAllByRole('link');
@@ -85,7 +79,7 @@ describe('home tiles', () => {
 
   it('without the price bot: the tiles without prices or links, and a plain note', async () => {
     mockApi({ ...HOME, 'GET /prices': { body: { ok: true, connected: false, prices: [] } } });
-    renderAt('/');
+    renderApp('/');
     expect(
       await screen.findByText(/Prices: the data source is not connected\./)
     ).toBeInTheDocument();
@@ -125,7 +119,7 @@ describe('/info/prices', () => {
 
   it('is the route under Seasonal Tokens, and asks for the picked coins and range', async () => {
     const calls = mockApi(ANSWERS);
-    renderAt('/info/prices');
+    renderApp('/info/prices');
     expect(await screen.findByRole('img', { name: /^Spring price from/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '30 days' }));
     await waitFor(() => expect(calls.map((c) => c.key)).toContain('GET /prices/spring?range=30d'));
@@ -141,7 +135,7 @@ describe('/info/prices', () => {
 
   it('says "Information only — not financial advice." above the fair price and converter', async () => {
     mockApi(ANSWERS);
-    renderAt('/info/prices');
+    renderApp('/info/prices');
     const notice = (await screen.findByText(/Information only — not financial advice\./)).closest(
       'p'
     );
@@ -198,7 +192,7 @@ describe('/info/prices', () => {
 
   it('without the price bot, says so plainly', async () => {
     mockApi({ ...GUEST, 'GET /prices': { body: { ok: true, connected: false, prices: [] } } });
-    renderAt('/info/prices');
+    renderApp('/info/prices');
     expect(
       await screen.findByText(
         'The price data source is not connected, so there are no prices to show.'

@@ -13,12 +13,11 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { issueToken } from '../src/embed/tokens.js';
-import { newPasswordBody, proof } from './helpers/accountKeys.js';
-import { post } from './helpers/chat.js';
+import { PASSWORD, newPasswordBody, proof } from './helpers/accountKeys.js';
+import { chatApp, post } from './helpers/chat.js';
 import { readDirect, sendDirect } from './helpers/direct.js';
 import { SITE, approveSite, removeSite, requestToken, tokenAgent } from './helpers/embed.js';
-import { memberWithKey, PASSWORD } from './helpers/keys.js';
-import { chatApp } from './helpers/chat.js';
+import { memberWithKey } from './helpers/keys.js';
 import { makeStaff, registerUser } from './helpers/testApp.js';
 
 let t;
@@ -33,6 +32,15 @@ async function embedded(name = 'mia') {
   return { member, token: res.body.token, embed: tokenAgent(t, res.body.token) };
 }
 const works = async (agent) => (await agent.get('/api/chat/rooms')).status === 200;
+
+// A new token for a member whose earlier one may have ended.
+async function requestFresh(member) {
+  const res = await requestToken(member.agent);
+  expect(res.status).toBe(200);
+  const embed = tokenAgent(t, res.body.token);
+  expect(await works(embed)).toBe(true);
+  return { embed };
+}
 
 describe('issuing', () => {
   it('only for an approved site, only to a signed-in member, valid 12 hours', async () => {
@@ -168,15 +176,6 @@ describe('it stops working', () => {
     expect(t.db.prepare('SELECT COUNT(*) AS n FROM embed_tokens').get().n).toBe(0);
   });
 });
-
-// A new token for a member whose earlier one may have ended.
-async function requestFresh(member) {
-  const res = await requestToken(member.agent);
-  expect(res.status).toBe(200);
-  const embed = tokenAgent(t, res.body.token);
-  expect(await works(embed)).toBe(true);
-  return { embed };
-}
 
 describe('cookies as before', () => {
   it('a cookie session uses every route it did, and the embed routes need a token', async () => {

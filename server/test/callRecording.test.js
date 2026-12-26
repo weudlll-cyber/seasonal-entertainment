@@ -17,7 +17,14 @@ import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { auditActions } from './helpers/chat.js';
-import { join, liveCall, mp4Lasting, organiser, recordingApp } from './helpers/calls.js';
+import {
+  join,
+  lastMetadata,
+  liveCall,
+  mp4Lasting,
+  organiser,
+  recordingApp,
+} from './helpers/calls.js';
 import { registerUser } from './helpers/testApp.js';
 
 let t;
@@ -36,7 +43,6 @@ function app(options) {
   return started.service;
 }
 
-const metadata = (service) => service.log.filter(([kind]) => kind === 'metadata').at(-1)?.[1];
 const recordingsOf = async (agent, call) =>
   (await agent.get(`/api/calls/${call.id}/recordings`)).body.recordings;
 
@@ -48,14 +54,14 @@ describe('call recording', () => {
     const { agent: mia } = await registerUser(t, 'mia');
     expect((await mia.post(`/api/calls/${call.id}/recording/start`)).status).toBe(403);
     expect((await olga.post(`/api/calls/${call.id}/recording/start`)).status).toBe(200);
-    expect(metadata(service)).toMatchObject({ recording: true });
+    expect(lastMetadata(service)).toMatchObject({ recording: true });
     expect((await t.client().get(`/api/calls/${call.id}`)).body.call.recording).toBe(true);
     const listed = (await t.client().get('/api/calls')).body.calls.live[0];
     expect(listed.recording).toBe(true);
     expect((await olga.post(`/api/calls/${call.id}/recording/start`)).status).toBe(409);
     expect((await mia.post(`/api/calls/${call.id}/recording/stop`)).status).toBe(403);
     expect((await olga.post(`/api/calls/${call.id}/recording/stop`)).status).toBe(200);
-    expect(metadata(service)).toMatchObject({ recording: false });
+    expect(lastMetadata(service)).toMatchObject({ recording: false });
     expect(await recordingsOf(t.client(), call)).toHaveLength(1);
     expect(auditActions(t)).toEqual(
       expect.arrayContaining(['call.recording_start', 'call.recording_stop'])

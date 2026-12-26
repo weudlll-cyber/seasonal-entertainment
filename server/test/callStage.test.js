@@ -16,7 +16,7 @@ import { TrackSource } from 'livekit-server-sdk';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setSetting } from '../src/settings/store.js';
 import { callApp, join, liveCall, organiser } from './helpers/calls.js';
-import { auditActions } from './helpers/chat.js';
+import { auditActions, sanction } from './helpers/chat.js';
 import { registerUser } from './helpers/testApp.js';
 
 let t;
@@ -85,12 +85,7 @@ describe('inviting to the stage', () => {
 
     const ann = await registerUser(t, 'ann');
     const annIn = await join(ann.agent, service, call);
-    t.db
-      .prepare(
-        `INSERT INTO chat_sanctions (kind, user_id, target, until, created_by, created_at)
-         VALUES ('mute', ?, 'ann', '2999-01-01', 'mod', 'now')`
-      )
-      .run(ann.user.id);
+    sanction(t, { kind: 'mute', userId: ann.user.id, until: '2999-01-01', target: 'ann' });
     expect((await invite(olga, call, annIn.identity)).body.error).toBe('sanctioned');
 
     service.connected.delete(identity);

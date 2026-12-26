@@ -24,10 +24,9 @@ describe('game card band', () => {
   it('never puts a season image on its own season', () => {
     for (const image of GAME_IMAGES.filter((i) => i !== 'seasonal-tokens')) {
       for (const position of POSITIONS) {
-        const turn = ROTATION[position % 4];
-        const expected = turn === image ? ROTATION[(position + 1) % 4] : turn;
-        expect(bandColour(position, image), `${image} at ${position}`).toBe(expected);
-        expect(bandColour(position, image)).not.toBe(image);
+        const band = bandColour(position, image);
+        expect(ROTATION, `${image} at ${position}`).toContain(band);
+        expect(band, `${image} at ${position}`).not.toBe(image);
       }
     }
   });

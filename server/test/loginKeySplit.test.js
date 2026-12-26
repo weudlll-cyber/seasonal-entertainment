@@ -9,20 +9,15 @@
 //              split cannot log in with its password; older databases get the salt column.
 // ============================================================
 
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import bcrypt from 'bcrypt';
-import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it } from 'vitest';
-import { openDatabase } from '../src/db/database.js';
-import { keysFor, logIn } from './helpers/accountKeys.js';
+import { PASSWORD, keysFor, logIn } from './helpers/accountKeys.js';
+import { withOldDatabase } from './helpers/oldDatabase.js';
 import { makeTestApp, registerUser } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());
 
-const PASSWORD = 'correct-horse-1';
 const prelogin = (username) => t.client().post('/api/auth/prelogin').send({ username });
 const shape = (body) => ({
   keys: Object.keys(body).sort(),
@@ -108,24 +103,23 @@ describe('the legacy login is gone', () => {
   });
 
   it('an older database gets the salt column, and no legacy flag', () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'se-old-db-'));
-    const file = path.join(dir, 'old.db');
-    const old = new Database(file);
-    old.exec(`CREATE TABLE users (
-      id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-      email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
-      role TEXT NOT NULL DEFAULT 'member', can_start_games INTEGER NOT NULL DEFAULT 0,
-      locked INTEGER NOT NULL DEFAULT 0, session_epoch INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT 'now')`);
-    old.close();
-    const db = openDatabase(file);
-    const columns = db
-      .prepare('PRAGMA table_info(users)')
-      .all()
-      .map((c) => c.name);
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
-    expect(columns).toContain('kdf_salt');
-    expect(columns).not.toContain('legacy');
+    withOldDatabase(
+      (old) => {
+        old.exec(`CREATE TABLE users (
+          id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+          email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
+          role TEXT NOT NULL DEFAULT 'member', can_start_games INTEGER NOT NULL DEFAULT 0,
+          locked INTEGER NOT NULL DEFAULT 0, session_epoch INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL DEFAULT 'now')`);
+      },
+      (db) => {
+        const columns = db
+          .prepare('PRAGMA table_info(users)')
+          .all()
+          .map((c) => c.name);
+        expect(columns).toContain('kdf_salt');
+        expect(columns).not.toContain('legacy');
+      }
+    );
   });
 });

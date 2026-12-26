@@ -19,15 +19,14 @@ import { refreshDue, refreshLink, startDailyRefresh } from '../src/discord/refre
 import { openToken } from '../src/discord/tokenBox.js';
 import { stepsOfUser } from '../src/discord/steps.js';
 import { deleteLink } from '../src/discord/store.js';
+import { DISCORD_ID, signUpWithDiscord } from './helpers/discordFlow.js';
 import { DISCORD_TEST, fakeDiscord } from './helpers/fakeDiscord.js';
-import { seedTestSteps } from './helpers/steps.js';
+import { GOLDEN, mapStep, seedTestSteps } from './helpers/steps.js';
 import { makeTestApp } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());
 
-const DISCORD_ID = '906644507628535809';
-const GOLDEN = '1110000000000000004';
 const LEVEL_2 = '1120000000000000002';
 
 // An app with the pretend Discord, one account made with Discord, and the handle refresh.js
@@ -37,23 +36,17 @@ async function setup(roles = [GOLDEN]) {
   discord.addUser(DISCORD_ID, 'weudlll', roles);
   t = makeTestApp({ discord: DISCORD_TEST }, { discordFetch: discord.fetch });
   const agent = t.client();
-  const start = await agent.get('/api/auth/discord/start');
-  await agent.get(discord.approve(start.headers.location, DISCORD_ID));
-  const res = await agent
-    .post('/api/auth/discord/register')
-    .send({ username: 'weudlll', ageConfirmed: true });
+  const userId = await signUpWithDiscord(agent, discord);
   const changed = [];
   const handle = {
     api: discordApi(DISCORD_TEST, discord.fetch),
     key: t.config.secretKey,
     onChange: (id) => changed.push(id),
   };
-  return { discord, agent, userId: res.body.userId, handle, changed };
+  return { discord, agent, userId, handle, changed };
 }
 
 const link = () => t.db.prepare('SELECT * FROM discord_links').get();
-const mapStep = (name, roleId) =>
-  t.db.prepare('UPDATE discord_steps SET role_id = ? WHERE name = ?').run(roleId, name);
 const seed = () => seedTestSteps(t.db);
 const due = () => t.db.prepare("UPDATE discord_links SET next_refresh_at = '2000-01-01'").run();
 
@@ -138,7 +131,7 @@ describe('the daily read', () => {
   it('marks the link "needs login" on invalid_grant and hides the steps until a login', async () => {
     const { discord, agent, userId, handle } = await setup();
     await seed();
-    mapStep('Golden', GOLDEN);
+    mapStep(t.db, 'Golden', GOLDEN);
     expect(stepsOfUser(t.db, userId).map((s) => s.name)).toEqual(['Golden']);
     // The member removed the app in Discord: every token of the grant is dead.
     for (const token of discord.liveRefreshTokens())
@@ -157,7 +150,7 @@ describe('the daily read', () => {
   it('shows no steps for someone not on the server (404 code 10004)', async () => {
     const { discord, userId, handle } = await setup();
     await seed();
-    mapStep('Golden', GOLDEN);
+    mapStep(t.db, 'Golden', GOLDEN);
     discord.leaveServer(DISCORD_ID);
     expect(await refreshLink(t.db, handle, userId)).toBe('done');
     expect(link()).toMatchObject({ status: 'not_member', role_ids: '[]' });
@@ -215,15 +208,15 @@ describe('the mapping', () => {
     await seed();
     const reads = discord.calls.member;
     expect(stepsOfUser(t.db, userId)).toEqual([]);
-    mapStep('Golden', GOLDEN);
-    mapStep('Level 2', LEVEL_2);
+    mapStep(t.db, 'Golden', GOLDEN);
+    mapStep(t.db, 'Level 2', LEVEL_2);
     expect(stepsOfUser(t.db, userId).map((s) => [s.ladder, s.name])).toEqual([
       ['holder', 'Golden'],
       ['investor', 'Level 2'],
     ]);
     // Only the highest step of a ladder shows.
-    mapStep('Level 2', null);
-    mapStep('Silver', LEVEL_2);
+    mapStep(t.db, 'Level 2', null);
+    mapStep(t.db, 'Silver', LEVEL_2);
     expect(stepsOfUser(t.db, userId).map((s) => s.name)).toEqual(['Golden']);
     expect(discord.calls.member).toBe(reads);
   });

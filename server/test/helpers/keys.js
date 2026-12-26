@@ -14,10 +14,8 @@ import {
   sealBytes,
 } from '@seasonal-entertainment/shared/crypto.js';
 import { expect } from 'vitest';
-import { browserKeyPair, keysFor } from './accountKeys.js';
+import { browserKeyPair, keysFor, PASSWORD } from './accountKeys.js';
 import { registerUser } from './testApp.js';
-
-export const PASSWORD = 'correct-horse-1';
 
 export const currentKeyOf = async (agent) => (await agent.get('/api/keys/me')).body.key;
 

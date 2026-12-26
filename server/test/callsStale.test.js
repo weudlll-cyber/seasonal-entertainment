@@ -13,7 +13,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { endStaleCalls, STALE_AFTER_MS } from '../src/calls/staleCalls.js';
 import { findCall } from '../src/calls/store.js';
 import { callApp, liveCall, organiser } from './helpers/calls.js';
-import { post } from './helpers/chat.js';
+import { auditRows, post } from './helpers/chat.js';
 
 let t;
 let service;
@@ -27,11 +27,7 @@ afterEach(() => {
 const MINUTE = 60_000;
 const T0 = Date.parse('2026-10-19T20:00:00.000Z');
 const check = (at) => endStaleCalls(t.db, service, t.app.locals.chat, T0 + at);
-const lastAudit = () =>
-  t.db
-    .prepare('SELECT actor_name AS actor, action, target_id AS target FROM audit_log')
-    .all()
-    .at(-1);
+const lastAudit = () => auditRows(t, 'actor_name AS actor, action, target_id AS target').at(-1);
 
 // A live call whose room the call service no longer has.
 async function callWithoutRoom() {

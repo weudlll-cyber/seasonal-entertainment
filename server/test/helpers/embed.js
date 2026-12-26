@@ -3,7 +3,8 @@
 // Path:        server/test/helpers/embed.js
 // Project:     Seasonal Entertainment
 // Description: Test helpers for the chat embedded on approved foreign sites (embed/): an
-//              admin approving a site through the real route, the login popup's token request
+//              admin approving a site through the real route and setting its rules, the public
+//              check of a site and its default answer, the login popup's token request
 //              (with the member's cookie agent), and an agent that sends a token the way the
 //              embed does (X-Embed-Token, no cookie).
 // ============================================================
@@ -23,6 +24,23 @@ export async function approveSite(t, origin = SITE) {
 
 export const removeSite = (t, origin = SITE) =>
   t.embedAdmin.delete('/api/admin/embed-origins').send({ origin });
+
+// Sets one of an approved site's rules ('guestsRead', 'guestsWrite', 'uploads', 'images' to 'on',
+// 'off' or 'inherit') as the admin who approved it (approveSite).
+export const setSiteRule = (t, rule, value, origin = SITE) =>
+  t.embedAdmin.put('/api/admin/embed-origins/rules').send({ origin, rule, value });
+
+// What the public check says of a site, and what it says of an approved one that has no rule set.
+export const checkSite = async (t, origin = SITE) =>
+  (await t.client().get(`/api/embed/check?origin=${encodeURIComponent(origin)}`)).body;
+export const APPROVED_DEFAULTS = {
+  ok: true,
+  allowed: true,
+  guestsRead: true,
+  guestsWrite: false,
+  uploads: false,
+  images: false,
+};
 
 // What the popup asks for with the member's cookie session: { status, body }.
 export const requestToken = (agent, origin = SITE) =>

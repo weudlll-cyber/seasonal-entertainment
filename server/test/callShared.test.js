@@ -13,7 +13,7 @@ import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CALLS_SCHEMA, migrateCalls } from '../src/calls/schema.js';
 import { callApp, liveCall, newCall, organiser } from './helpers/calls.js';
-import { auditActions } from './helpers/chat.js';
+import { auditActions, auditRows, chatApp } from './helpers/chat.js';
 import { makeStaff, registerUser } from './helpers/testApp.js';
 
 let t;
@@ -23,13 +23,9 @@ const share = (agent, call, body = { shared: true }) =>
   agent.put(`/api/calls/${call.id}/shared`).send(body);
 const read = () => t.client().get('/api/public/shared-call');
 const shareAudits = () =>
-  t.db
-    .prepare(
-      `SELECT action, target_id AS id, after FROM audit_log
-       WHERE action IN ('call.share', 'call.unshare') ORDER BY id`
-    )
-    .all()
-    .map((row) => ({ action: row.action, id: Number(row.id), ...JSON.parse(row.after) }));
+  auditRows(t, 'action, target_id AS id, after', "action IN ('call.share', 'call.unshare')").map(
+    (row) => ({ action: row.action, id: Number(row.id), ...JSON.parse(row.after) })
+  );
 
 describe('who may share a call', () => {
   it('guests and members are refused, organisers and admins are not', async () => {
@@ -154,9 +150,6 @@ describe('the end of a shared call, and the public read', () => {
   });
 
   it('shares nothing while calls are not set up', async () => {
-    ({ t } = callApp());
-    t.close();
-    const { chatApp } = await import('./helpers/chat.js');
     t = chatApp();
     expect((await read()).body).toEqual({ v: 1, call: null });
   });
