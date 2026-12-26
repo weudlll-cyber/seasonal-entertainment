@@ -12,7 +12,7 @@
 
 import { firstHttpsLink } from '@seasonal-entertainment/shared/chatRules.js';
 import { findMessage } from '../chat/messages.js';
-import { makeWindowLimit } from '../chat/senderLimit.js';
+import { makeWindowLimit } from '../http/rateLimit.js';
 import { deleteMediaFile } from '../media/files.js';
 import { getSetting } from '../settings/store.js';
 import { fetchPreview } from './fetchPreview.js';

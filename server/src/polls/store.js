@@ -19,7 +19,7 @@
 //              names it (roomSlug, roomName) and is seen only by those who may read the room.
 // ============================================================
 
-import { passesStepRule } from '../discord/steps.js';
+import { ladderOrderSql, passesStepRule } from '../discord/steps.js';
 
 const now = () => new Date().toISOString();
 
@@ -45,7 +45,7 @@ function withOptions(db, row) {
     .prepare(
       `SELECT s.id, s.ladder, s.position, s.name FROM poll_step_rules r
        JOIN discord_steps s ON s.id = r.step_id WHERE r.poll_id = ?
-       ORDER BY CASE s.ladder WHEN 'holder' THEN 1 WHEN 'farmer' THEN 2 ELSE 3 END, s.position`
+       ORDER BY ${ladderOrderSql('s.ladder')}, s.position`
     )
     .all(row.id);
   return {

@@ -127,7 +127,7 @@ export function createApp({
   // Behind a reverse proxy, req.ip and req.protocol come from its X-Forwarded-* headers.
   app.set('trust proxy', config.trustProxy);
   // The foreign sites approved for the embedded chat: its CSP, tokens and sockets (embed/).
-  const embedOrigins = createEmbedOrigins(db);
+  const embedOrigins = createEmbedOrigins(db, config);
   app.use(securityHeaders(config, embedOrigins));
 
   const api = express.Router();
