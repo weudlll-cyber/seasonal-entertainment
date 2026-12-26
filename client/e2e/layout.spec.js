@@ -71,7 +71,8 @@ const homeState = (page) =>
               if (getComputedStyle(up).webkitLineClamp !== 'none') return false;
               // A list that scrolls inside the box (the kit's way, K261) cuts nothing: what lies past its edge
               // is reached by scrolling it. Only what a part clips without scrolling is cut.
-              if (up !== box && ['auto', 'scroll'].includes(getComputedStyle(up).overflowY)) return false;
+              if (up !== box && ['auto', 'scroll'].includes(getComputedStyle(up).overflowY))
+                return false;
               const clips = getComputedStyle(up).overflowY !== 'visible' || up === box;
               const edge = up.getBoundingClientRect();
               if (clips && (bottom > edge.bottom + 1 || top < edge.top - 1)) return true;
