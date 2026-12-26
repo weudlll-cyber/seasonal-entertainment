@@ -8,10 +8,11 @@
 //              at its top right, as "All events" in Up next: one class, one line), "Up next" (the
 //              event bot's occurrences and the site's calls, merged by LandingPage.jsx; a call
 //              with the calls quarter, linking to its page; only the entries that fit whole,
-//              the kit's useWholeItems), the four season price tiles (price bot, docs/BOTS.md) and the
-//              link to the fair prices and charts (with the notice "Information only — not
-//              financial advice."); the faint logo part (Wash) the boxes share. Community and Next call have files of their own (CommunityCard.jsx,
-//              NextCallCard.jsx). Each box but the tiles carries a faint part of the logo.
+//              the kit's useWholeItems), the four season price tiles (price bot, docs/BOTS.md) and
+//              the link to the fair prices and charts (with the notice "Information only — not
+//              financial advice."). Community and Next call have files of their own
+//              (CommunityCard.jsx, NextCallCard.jsx). Each box but the tiles carries a faint part
+//              of the logo (Wash), which the boxes share.
 // ============================================================
 
 import { useWholeItems } from '@seasonal/kit/react';

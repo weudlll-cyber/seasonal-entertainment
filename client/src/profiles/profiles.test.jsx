@@ -6,11 +6,12 @@
 //              /members/<name> gets the sign-in page; a member sees the name, the role, "Member
 //              since" as a date in their own time zone and About me as plain text (a web address
 //              in it never becomes a link); the player figure as a decorative bust, smaller
-//              beside a picture or in its place without one; "Send message" opens the direct conversation, not on
-//              one's own profile nor where they cannot receive one; an unknown name says so; an
-//              admin clears About me and the picture (asked first); the account page's Profile
-//              section refuses 301 characters before asking the server, saves About me and
-//              uploads a picture. ("View profile" in a chat name's menu: chatFavourites.test.jsx.)
+//              beside a picture or in its place without one; "Send message" opens the direct
+//              conversation, not on one's own profile nor where they cannot receive one; an
+//              unknown name says so; an admin clears About me and the picture (asked first); the
+//              account page's Profile section refuses 301 characters before asking the server,
+//              saves About me and uploads a picture. ("View profile" in a chat name's menu:
+//              chatFavourites.test.jsx.)
 // ============================================================
 
 import { fireEvent, render, screen, within } from '@testing-library/react';

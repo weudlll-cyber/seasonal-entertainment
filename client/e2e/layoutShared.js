@@ -28,9 +28,6 @@ export const windowFits = (page) =>
       (element) => element.scrollHeight <= window.innerHeight
     )
   );
-// The home page as it is: whether its column scrolls, any box whose own content (not its faint
-// logo part, which overflows on purpose) reaches past its edge, and anything a visitor sees in a
-// box that lies under the floating chat button.
 
 // The sidebar's panel scrolls when its links do not fit its height.
 export const sidebarScrolls = (page) =>

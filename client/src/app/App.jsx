@@ -34,11 +34,11 @@ import LazyBoundary from './LazyBoundary.jsx';
 import { lazyPage } from './staleChunks.js';
 
 // Loaded when first opened, each as its own chunk, so the first page of a visit does not wait
-// for them (docs/DESIGN.md, "Speed"): the call page with the call service's client, the
-// prices page with its chart, info pages with the Markdown renderer, the admin area, the
-// organisers' Site banner page, Manage events (the event bot's admin page), the embedded
-// chat and the last step of a Discord sign-up. Layout and AdminLayout hold the boundaries (LazyBoundary) around their outlets. lazyPage reloads the page once when a part's file is gone after an update
-// (staleChunks.js).
+// for them (docs/DESIGN.md, "Speed"): the heavier pages (the call page with the call service's
+// client, the prices page with its chart, info pages with the Markdown renderer), the admin
+// area, the bots' admin pages, the embedded views and the last step of a Discord sign-up.
+// Layout and AdminLayout hold the boundaries (LazyBoundary) around their outlets. lazyPage
+// reloads the page once when a part's file is gone after an update (staleChunks.js).
 const AdminAuditPage = lazyPage(() => import('../admin/AdminAuditPage.jsx'));
 const AdminChatMediaPage = lazyPage(() => import('../admin/AdminChatMediaPage.jsx'));
 const AdminChatPage = lazyPage(() => import('../admin/AdminChatPage.jsx'));

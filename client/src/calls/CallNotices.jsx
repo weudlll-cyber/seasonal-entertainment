@@ -4,12 +4,12 @@
 // Project:     Seasonal Entertainment
 // Description: The notices of "Remind me on this site" (docs/CALLS.md, "Reminders"): "<title>
 //              starts in N minutes" (counted to its planned start; the lead time is a site
-//              setting) and "<title> is live now", each with "Listen" and
-//              "Dismiss", on every open page of the member. The server pushes each kind once
-//              per member and call over the chat's live connection (usePersonalEvents; members
-//              only, so guests never get one). Dismissing it in one tab dismisses it in all of
-//              them (browser storage, whose change the other tabs hear); none shows on that
-//              call's own page. Shown at the top of the main column, like the shell's banners.
+//              setting) and "<title> is live now", each with "Listen" and "Dismiss", on every open
+//              page of the member. The server pushes each kind once per member and call over the
+//              chat's live connection (usePersonalEvents; members only, so guests never get one).
+//              Dismissing it in one tab dismisses it in all of them (browser storage, whose change
+//              the other tabs hear); none shows on that call's own page. Where it sits is the
+//              caller's choice (Layout.jsx).
 // ============================================================
 
 import { useCallback, useEffect, useRef, useState } from 'react';

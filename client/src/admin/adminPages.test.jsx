@@ -60,7 +60,7 @@ describe('access to /admin', () => {
 });
 
 describe('users page', () => {
-  // A change of role, lock or rights asks first (adminConfirm.test.jsx): these tests say yes.
+  // A change of role, lock or rights asks first (the confirm tests below): these tests say yes.
   beforeEach(() => vi.spyOn(window, 'confirm').mockReturnValue(true));
   const answers = (overrides = {}) => ({
     ...signedIn(admin),
