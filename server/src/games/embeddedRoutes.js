@@ -105,8 +105,12 @@ export function embeddedGameRoutes(db, config, urlOf) {
   });
 
   // Public as far as the site's sessions go: the sync token is the game's whole proof.
-  // Runs after gameOn, so the slug is one of the switched-on ones: it always has a limiter.
-  const feedLimit = (req, res, next) => feedLimits.get(req.params.game)(req, res, next);
+  // Runs after gameOn, so the slug is one of the switched-on ones and has a limiter; the type
+  // check stays because CodeQL flags a call on a lookup by a request value without it.
+  const feedLimit = (req, res, next) => {
+    const limit = feedLimits.get(req.params.game);
+    return typeof limit === 'function' ? limit(req, res, next) : next();
+  };
   router.get('/:game/account-changes', allow('public'), gameOn, feedLimit, (req, res) => {
     if (!tokenMatches(req.get('x-games-sync-token'), config.games.syncToken)) {
       return sendError(res, 401, 'token_invalid', 'A valid X-Games-Sync-Token is required.');
