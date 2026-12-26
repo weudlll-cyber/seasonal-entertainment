@@ -12,8 +12,14 @@
 import { afterEach, expect, it } from 'vitest';
 import { ORGANISER_BANNER_KEYS } from '../src/settings/bannerRoutes.js';
 import { getSetting } from '../src/settings/store.js';
-import { auditActions, auditRows } from './helpers/chat.js';
-import { makeStaff, makeTestApp, registerUser, setRole } from './helpers/testApp.js';
+import {
+  makeStaff,
+  makeTestApp,
+  registerUser,
+  setRole,
+  auditActions,
+  auditRows,
+} from './helpers/testApp.js';
 
 let t;
 afterEach(() => t.close());

@@ -20,9 +20,8 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { STALE_MS, createOpenRounds } from '../src/games/openRounds.js';
-import { auditActions } from './helpers/chat.js';
 import { PUBLIC_IP, previewInternet, redirect } from './helpers/previewNet.js';
-import { makeStaff, makeTestApp } from './helpers/testApp.js';
+import { makeStaff, makeTestApp, auditActions } from './helpers/testApp.js';
 
 let t;
 let internet;

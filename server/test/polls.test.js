@@ -20,7 +20,6 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { callApp, liveCall, newCall } from './helpers/calls.js';
-import { auditActions } from './helpers/chat.js';
 import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
 import {
   CHOICE,
@@ -36,7 +35,7 @@ import {
 import { withOldDatabase } from './helpers/oldDatabase.js';
 import { GOLDEN, linkDiscord, mapStep, seedTestSteps, stepId } from './helpers/steps.js';
 import { setSetting } from '../src/settings/store.js';
-import { makeStaff, registerUser } from './helpers/testApp.js';
+import { makeStaff, registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
 let server;

@@ -25,9 +25,8 @@ import {
   organiser,
   recordingApp,
 } from './helpers/calls.js';
-import { auditActions, auditRows } from './helpers/chat.js';
 import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
-import { makeStaff, registerUser } from './helpers/testApp.js';
+import { makeStaff, registerUser, auditActions, auditRows } from './helpers/testApp.js';
 import { gpsJpeg, sendFile, upload, uploadedFiles } from './helpers/uploads.js';
 
 let t;

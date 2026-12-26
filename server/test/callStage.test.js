@@ -16,8 +16,8 @@ import { TrackSource } from 'livekit-server-sdk';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setSetting } from '../src/settings/store.js';
 import { callApp, join, liveCall, organiser } from './helpers/calls.js';
-import { auditActions, sanction } from './helpers/chat.js';
-import { registerUser } from './helpers/testApp.js';
+import { sanction } from './helpers/chat.js';
+import { registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
 let service;

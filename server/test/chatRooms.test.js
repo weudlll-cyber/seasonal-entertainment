@@ -9,9 +9,9 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { listRooms } from '../src/chat/store.js';
-import { auditActions, chatApp, post } from './helpers/chat.js';
+import { chatApp, post } from './helpers/chat.js';
 import { withOldDatabase } from './helpers/oldDatabase.js';
-import { makeStaff, registerUser } from './helpers/testApp.js';
+import { makeStaff, registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());

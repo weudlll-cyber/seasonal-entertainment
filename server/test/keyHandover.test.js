@@ -18,7 +18,6 @@ import {
 } from '@seasonal-entertainment/shared/crypto.js';
 import { HANDOVER_VALID_MS } from '../src/keys/handover.js';
 import { PASSWORD, logIn } from './helpers/accountKeys.js';
-import { auditActions } from './helpers/chat.js';
 import {
   closeSockets,
   cookieOf,
@@ -27,6 +26,7 @@ import {
   stopServer,
 } from './helpers/chatSocket.js';
 import { memberWithKey } from './helpers/keys.js';
+import { auditActions } from './helpers/testApp.js';
 
 let t;
 let server;

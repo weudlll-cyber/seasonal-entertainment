@@ -13,8 +13,8 @@ import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CALLS_SCHEMA, migrateCalls } from '../src/calls/schema.js';
 import { callApp, liveCall, newCall, organiser } from './helpers/calls.js';
-import { auditActions, auditRows, chatApp } from './helpers/chat.js';
-import { makeStaff, registerUser } from './helpers/testApp.js';
+import { chatApp } from './helpers/chat.js';
+import { makeStaff, registerUser, auditActions, auditRows } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());

@@ -13,8 +13,13 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { auditActions, auditRows } from './helpers/chat.js';
-import { makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
+import {
+  makeStaff,
+  makeTestApp,
+  registerUser,
+  auditActions,
+  auditRows,
+} from './helpers/testApp.js';
 
 let t;
 afterEach(() => t.close());

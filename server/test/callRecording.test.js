@@ -16,7 +16,6 @@
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { auditActions } from './helpers/chat.js';
 import {
   join,
   lastMetadata,
@@ -25,7 +24,7 @@ import {
   organiser,
   recordingApp,
 } from './helpers/calls.js';
-import { registerUser } from './helpers/testApp.js';
+import { registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
 let dir;

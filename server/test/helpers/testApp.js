@@ -6,6 +6,7 @@
 //              fast bcrypt, no background timers and rate limits high enough not to interfere
 //              unless a test lowers them, and no real internet for link previews. client()
 //              returns a cookie-keeping agent that sends the site's Origin, as a browser would.
+//              auditActions / auditRows: the audit log written so far.
 //              builtClient: a temporary built-client folder of one index.html; PRODUCTION_ENV: a
 //              valid production environment for readConfig.
 // ============================================================
@@ -122,6 +123,18 @@ export async function registerUser(t, name = 'anna', password = PASSWORD) {
   if (res.status !== 201) throw new Error(`register ${name} failed: ${res.status} ${res.text}`);
   return { agent, user: res.body.user, password };
 }
+
+// The audit log's actions so far, oldest first.
+export const auditActions = (t) =>
+  t.db
+    .prepare('SELECT action FROM audit_log ORDER BY id')
+    .all()
+    .map((r) => r.action);
+
+// The audit log's rows, oldest first: columns is the SELECT list, where an optional condition
+// (test text, never input).
+export const auditRows = (t, columns, where = '1') =>
+  t.db.prepare(`SELECT ${columns} FROM audit_log WHERE ${where} ORDER BY id`).all();
 
 // Gives an existing account a role directly in the database.
 export function setRole(t, userId, role) {

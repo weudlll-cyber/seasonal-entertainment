@@ -20,10 +20,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { decryptFile, encryptFile } from '@seasonal-entertainment/shared/crypto.js';
 import { OPEN_REPORTS_MAX } from '../src/chat/directReportRoutes.js';
 import { runChatRetention } from '../src/chat/retention.js';
-import { auditActions } from './helpers/chat.js';
 import { readDirect, sendDirect } from './helpers/direct.js';
 import { memberWithKey } from './helpers/keys.js';
-import { makeStaff, makeTestApp } from './helpers/testApp.js';
+import { makeStaff, makeTestApp, auditActions } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());

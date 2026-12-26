@@ -13,7 +13,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { endStaleCalls, STALE_AFTER_MS } from '../src/calls/staleCalls.js';
 import { findCall } from '../src/calls/store.js';
 import { callApp, liveCall, organiser } from './helpers/calls.js';
-import { auditRows, post } from './helpers/chat.js';
+import { post } from './helpers/chat.js';
+import { auditRows } from './helpers/testApp.js';
 
 let t;
 let service;

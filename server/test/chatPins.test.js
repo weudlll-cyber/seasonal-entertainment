@@ -14,8 +14,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { deleteChatData } from '../src/chat/accountData.js';
 import { deleteExpiredChat } from '../src/chat/retention.js';
 import { deleteRoomData } from '../src/chat/roomDeletion.js';
-import { auditActions, bodies, chatApp, post } from './helpers/chat.js';
-import { makeStaff, registerUser, setRole } from './helpers/testApp.js';
+import { bodies, chatApp, post } from './helpers/chat.js';
+import { makeStaff, registerUser, setRole, auditActions } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());

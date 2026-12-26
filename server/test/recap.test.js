@@ -30,9 +30,9 @@ import { SYSTEM_SENDER } from '../src/chat/messages.js';
 import { postRecap, weeklyRecapRound } from '../src/recap/job.js';
 import { fakeCallService } from './helpers/calls.js';
 import { setSetting } from '../src/settings/store.js';
-import { auditActions, chatApp } from './helpers/chat.js';
+import { chatApp } from './helpers/chat.js';
 import { seedTestSteps } from './helpers/steps.js';
-import { makeStaff, registerUser } from './helpers/testApp.js';
+import { makeStaff, registerUser, auditActions } from './helpers/testApp.js';
 
 const DAY = 24 * 60 * 60_000;
 // Monday 26 October 2026, 09:00 in Vienna (CET, after the clock change) is 08:00 UTC.
