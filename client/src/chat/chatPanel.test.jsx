@@ -6,7 +6,7 @@
 //              only the account context around it (no app layout, no router), and several
 //              panels on one page share one live connection, each showing only its room. The
 //              sender's own message pushed live before its send is answered shows once, and the
-//              composer keeps the text until the answer (SE-NIGHT-3 piece 4).
+//              composer keeps the text until the answer.
 // ============================================================
 
 import { fireEvent, render, screen, within } from '@testing-library/react';

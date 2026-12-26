@@ -2,16 +2,16 @@
    File:        StepBadge.css
    Path:        client/src/chat/StepBadge.css
    Project:     Seasonal Entertainment
-   Description: Discord steps (variant C, reports/discord-design/variant-c-*.png): the icons in
-                one outlined frame with thin separators, inside a button that is a full touch
-                target, its tooltip (hover, keyboard focus, or a tap, which sets --open), the neutral placeholder icons (the ladder's shape:
-                Holder round, Farmer square, Investor a diamond; neutral surface and border,
-                never a token colour) and the list of full names. Site tokens only, as the
+   Description: Discord steps (variant C): the icons in one outlined frame with thin
+                separators, inside a button that is a full touch target, its tooltip (hover,
+                keyboard focus, or a tap, which sets --open), the neutral placeholder icons
+                (the ladder's shape: Holder round, Farmer square, Investor a diamond; neutral
+                surface and border, never a token colour) and the list of full names. Site tokens only, as the
                 chat module does.
    ============================================================ */
 
 /* The button: an invisible full touch target (44 x 44 px) around the small frame; the negative
-   margins keep the line as high as before. */
+   margins keep the line as high as the frame alone. */
 .step-badge {
   position: relative;
   display: inline-flex;

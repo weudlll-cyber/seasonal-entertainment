@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { useFavourites } from './favourites.js';
-import { usePersonalEvents } from './usePersonalEvents.js';
+import { useDirectEvents } from './useDirectEvents.js';
 
 // Favourites first, then everyone else; within each, the most recent conversation first.
 function sortConversations(list) {
@@ -21,16 +21,6 @@ function sortConversations(list) {
     ...list.filter((c) => c.favourite).sort(recent),
     ...list.filter((c) => !c.favourite).sort(recent),
   ];
-}
-
-// Re-runs `load` whenever a direct message arrives for this member, or someone's online
-// visibility changed ("presence": the online marks may be different now).
-export function useDirectEvents(load) {
-  const onEvent = useCallback(
-    (event) => (event.type === 'direct' || event.type === 'presence') && load(),
-    [load]
-  );
-  usePersonalEvents(onEvent);
 }
 
 // Loaded again when a message arrives and when the favourite members change (a star here or

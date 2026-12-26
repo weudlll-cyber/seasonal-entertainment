@@ -7,7 +7,7 @@
 //              button, Tab closes. An item may ask first (confirm: destructive actions): the
 //              menu then shows the question with the action and Cancel. Used by a member's name
 //              (NameMenu), a message's "…" (MessageMenu) and, through index.js, by hosts (the
-//              call stage's speaker menu). Taken out of NameMenu (SE-CALLS-3).
+//              call stage's speaker menu).
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';

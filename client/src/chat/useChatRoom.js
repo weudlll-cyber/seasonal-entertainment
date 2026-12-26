@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/http.js';
 import { connectAs, joinRoom } from './connection.js';
+import { mergeMessages } from './messageList.js';
 import { roomPath } from './roomPath.js';
 import { useChatRooms } from './useChatRooms.js';
 import { useMessageJump } from './useMessageJump.js';
@@ -59,14 +60,6 @@ function applyEvent(list, event, moderator) {
     default:
       return list;
   }
-}
-
-// Fetched messages merged into the list: one entry per id (the fetched copy wins), by id.
-// A plain replace would drop a message pushed while the fetch was on its way.
-export function mergeMessages(list, fetched) {
-  const byId = new Map(list.map((m) => [m.id, m]));
-  fetched.forEach((m) => byId.set(m.id, m));
-  return [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
 // roomInput: the panel's `room` input. The reader's tab choice holds while the input stays the

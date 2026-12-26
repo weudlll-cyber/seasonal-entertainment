@@ -7,9 +7,10 @@
 //              "Other answer" text) or free text only; when the results show; anonymous or
 //              not; who may vote (all members, Discord steps grouped by ladder, or organisers
 //              and admins only); a fixed end or "end by hand" (in a live call instead 1, 2 or
-//              5 minutes or by hand, callId; in a chat room: room). With free text on, a warning says those
-//              answers are evaluated by hand. Checked like the server (shared/pollRules.js
-//              validatePoll) before it is sent; onCreated() after the server stored it.
+//              5 minutes or by hand, callId; in a chat room: room). With free text on, a
+//              warning says those answers are evaluated by hand. Checked like the server
+//              (shared/pollRules.js validatePoll) before it is sent; onCreated() after the
+//              server stored it.
 // ============================================================
 
 import { useState } from 'react';

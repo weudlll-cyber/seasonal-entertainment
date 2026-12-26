@@ -3,9 +3,9 @@
 // Path:        client/src/polls/Countdown.jsx
 // Project:     Seasonal Entertainment
 // Description: The time left of a poll started in a call (PollCard.jsx; docs/POLLS.md, "Polls in
-//              a call"): "1:23 left", counted down from its end time on the server's clock (the kit's useCountdown), "Ending…"
-//              at 0 until the list reloads and shows it ended. A timer to screen readers, not
-//              read out every second.
+//              a call"): "1:23 left", counted down from its end time on the server's clock (the
+//              kit's useCountdown), "Ending…" at 0 until the list reloads and shows it ended.
+//              A timer to screen readers, not read out every second.
 // ============================================================
 
 import { useCountdown } from '@seasonal/kit/react';

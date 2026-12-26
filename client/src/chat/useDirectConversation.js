@@ -14,8 +14,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, api } from '../api/http.js';
 import { shareReportFiles } from './directFile.js';
-import { mergeMessages } from './useChatRoom.js';
-import { useDirectEvents } from './useDirect.js';
+import { mergeMessages } from './messageList.js';
+import { useDirectEvents } from './useDirectEvents.js';
 
 const crypto = () => import('@seasonal-entertainment/shared/crypto.js');
 

@@ -4,9 +4,9 @@
 // Project:     Seasonal Entertainment
 // Description: The composer's microphone button (docs/CHAT.md, "Voice messages"): starts a
 //              recording for its scope (a room or a conversation), 44 px, showing "Voice message"
-//              and named "Record a voice message" (its tooltip too). It waits while a recording or an unsent one is there (the panel above
-//              the field shows that one), and while the message already carries an attachment
-//              (a message has one). A microphone the browser refused says why, beside the button.
+//              and named "Record a voice message" (its tooltip too). It waits while a recording
+//              or an unsent one is there (the panel above the field shows that one), and while
+//              the message already carries an attachment (a message has one). A microphone the browser refused says why, beside the button.
 //              Not shown where this browser cannot record (no recorder, no secure page).
 // ============================================================
 

@@ -2,7 +2,9 @@
    File:        base.css
    Path:        client/src/styles/base.css
    Project:     Seasonal Entertainment
-   Description: Document-wide base styles built on the design tokens.
+   Description: Document-wide base styles built on the design tokens, and the few small rules
+                shared by several pages (the /chat page's layout, not-advice, markdown, two-lines,
+                scroll-hint, unread-dots).
    ============================================================ */
 
 *,
@@ -172,17 +174,21 @@ a {
   margin-top: var(--space-4);
 }
 
-/* The /chat page fills the main column; the chat panel takes the height below its title. */
-.chat-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-}
-
-/* The chat menu (NotificationsMenu) sits at the header's right end, taking no height. */
+/* The /chat page fills the main column; the chat panel takes the height below its title. It is
+   at least the main column's height and grows with the chat card's content: the composer's
+   button rows and the message list's least height (8rem, ChatPanelVariants.css). A window too
+   short for that scrolls the main column instead of the composer hanging out of the card
+   (2026-11-11). Relative, so the chat menu (NotificationsMenu) sits at the header's right end,
+   taking no height. */
 .chat-page {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  height: auto;
+  min-height: 100%;
+  padding: var(--space-3);
 }
 
 .chat-page__bar {
@@ -218,16 +224,6 @@ a {
   padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-}
-
-/* The page is at least the main column's height and grows with the chat card's content: the
-   composer's button rows and the message list's least height (8rem, ChatPanelVariants.css). A
-   window too short for that scrolls the main column instead of the composer hanging out of the
-   card (2026-11-11). */
-.chat-page {
-  flex-shrink: 0;
-  height: auto;
-  min-height: 100%;
 }
 
 /* A name or a title: at most two lines, then an ellipsis. The whole text stays the element's

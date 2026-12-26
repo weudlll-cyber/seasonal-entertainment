@@ -50,11 +50,12 @@ export default function DeviceUnlock({ onCancel }) {
   useEffect(() => {
     if (!waiting) return undefined;
     let active = true;
+    let timer;
     const ask = async () => {
       try {
         const answer = await api(`/keys/handover/${waiting.id}`);
         if (!active) return;
-        if (answer.status === 'pending') return void setTimeout(ask, POLL_MS);
+        if (answer.status === 'pending') return void (timer = setTimeout(ask, POLL_MS));
         setWaiting(null);
         if (answer.status === 'rejected') return setError('Rejected on your other device.');
         const { openFromDevice, publicKeyOf } = await crypto();
@@ -75,10 +76,10 @@ export default function DeviceUnlock({ onCancel }) {
         );
       }
     };
-    const first = setTimeout(ask, POLL_MS);
+    timer = setTimeout(ask, POLL_MS);
     return () => {
       active = false;
-      clearTimeout(first);
+      clearTimeout(timer);
     };
   }, [waiting]);
 

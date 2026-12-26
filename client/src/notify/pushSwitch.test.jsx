@@ -240,7 +240,7 @@ it('leaving the page and coming back keeps a turn-on that is still finishing', a
 it('a turn-on that a closed page left unfinished is finished on the next page load', async () => {
   // What a page closed while finishing leaves behind (the browser already subscribed).
   browserSub = subscriptionFor(KEY);
-  localStorage.setItem(PENDING_KEY, JSON.stringify({ userId: 1, at: Date.now() }));
+  localStorage.setItem(PENDING_KEY, JSON.stringify({ userId: 1 }));
   const calls = mockApi({
     ...signedIn({ username: 'mia', role: 'member' }),
     'GET /games': { body: { ok: true, games: [] } },

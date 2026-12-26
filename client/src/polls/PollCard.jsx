@@ -7,13 +7,12 @@
 //              may vote (PollVote), the rule of when its results show ("Results after you
 //              vote" / "after the poll ends"; organisers and admins: live), "You voted" with
 //              the way to change it where the poll allows, the results when the server shows
-//              them (PollResults),
-//              otherwise why not ("Results after the end", "Sign in to vote", "Voting from
-//              <steps>" for a member without the step); a team poll says so; a call's poll
-//              counts down (Countdown) and, on the Polls page, links its call. Organisers and
-//              admins end it early, extend it, and switch anonymous before the first vote;
-//              admins delete it after a question. Every change reloads the lists
-//              (pollsChanged).
+//              them (PollResults), otherwise why not ("Results after the end", "Sign in to
+//              vote", "Voting from <steps>" for a member without the step); a team poll says
+//              so; a call's poll counts down (Countdown) and, on the Polls page, links its
+//              call. Organisers and admins end it early, extend it, and switch anonymous
+//              before the first vote; admins delete it after a question. Every change reloads
+//              the lists (pollsChanged).
 // ============================================================
 
 import { useState } from 'react';
