@@ -5,7 +5,8 @@
 // Description: Fills the demo site (demo.mjs) with made-up data through the site's own routes:
 //              members with the longest allowed names, a long chat with a pinned message, polls
 //              with long questions and answers, a full events list, a live and a planned call,
-//              an open game round. Reuses the browser tests' admin and member helpers.
+//              an open game round, the Imprint and Privacy pages published (a real install seeds
+//              them as drafts). Reuses the browser tests' admin and member helpers.
 // ============================================================
 
 import path from 'node:path';
@@ -137,6 +138,15 @@ async function siteAnswers() {
   throw new Error(`no demo site on ${ORIGIN}: start scripts/pictures/demo.mjs first`);
 }
 
+// A real install seeds Imprint and Privacy as drafts (the owner fills in the details first); the
+// fixture publishes them, so the pictures show the pages with their filled placeholders.
+async function publishLegalPages(admin) {
+  const { pages } = await send(admin, 'get', '/api/admin/info');
+  for (const page of pages.filter((p) => ['imprint', 'privacy'].includes(p.slug))) {
+    await send(admin, 'post', `/api/admin/info/${page.id}/status`, { status: 'published' });
+  }
+}
+
 export async function seed() {
   await siteAnswers();
   await globalSetup({ projects: [{ use: { baseURL: ORIGIN } }] });
@@ -147,6 +157,7 @@ export async function seed() {
   await send(people[MEMBERS.indexOf(VIEWER)], 'put', '/api/profile/about', {
     about: long('I play on Fridays and I am usually the last to leave the call,', 300),
   });
+  await publishLegalPages(admin);
   await seedChat(people, admin);
   await seedPolls(people, admin);
   seedEvents();
