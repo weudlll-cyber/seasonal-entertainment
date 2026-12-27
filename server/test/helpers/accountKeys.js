@@ -21,8 +21,7 @@ const derived = new Map();
 
 // { salt, authKey, wrapKey } for this password (and salt).
 export async function keysFor(password, salt = TEST_SALT) {
-  const key = `${password}
-${salt}`;
+  const key = `${password}\n${salt}`;
   if (!derived.has(key)) derived.set(key, deriveAccountKeys(password, salt));
   return { salt, ...(await derived.get(key)) };
 }
