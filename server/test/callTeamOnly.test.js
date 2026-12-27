@@ -78,15 +78,17 @@ const titles = (lists) => Object.values(lists).flatMap((list) => list.map((c) =>
 
 // Every route with a call's id (the recordings and chapters under it too). The call's id and a
 // recording's id go in; nothing here is allowed to change anything for a non-team asker.
+// The third value: who gets as far as the call's lookup ('all' askers, or members only); the
+// answer there must be a 404. The other rows are refused by role before the lookup.
 const BY_ID = [
-  ['get', (c) => `/api/calls/${c}`],
-  ['get', (c) => `/api/calls/${c}/recordings`],
-  ['get', (c, r) => `/api/calls/${c}/recordings/${r}/video`],
-  ['get', (c) => `/api/calls/${c}/calendar.ics`],
-  ['post', (c) => `/api/calls/${c}/join`],
-  ['post', (c) => `/api/calls/${c}/hand`],
-  ['put', (c) => `/api/calls/${c}/reminder`],
-  ['delete', (c) => `/api/calls/${c}/reminder`],
+  ['get', (c) => `/api/calls/${c}`, 'all'],
+  ['get', (c) => `/api/calls/${c}/recordings`, 'all'],
+  ['get', (c, r) => `/api/calls/${c}/recordings/${r}/video`, 'all'],
+  ['get', (c) => `/api/calls/${c}/calendar.ics`, 'all'],
+  ['post', (c) => `/api/calls/${c}/join`, 'member'],
+  ['post', (c) => `/api/calls/${c}/hand`, 'member'],
+  ['put', (c) => `/api/calls/${c}/reminder`, 'member'],
+  ['delete', (c) => `/api/calls/${c}/reminder`, 'member'],
   ['post', (c) => `/api/calls/${c}/start`],
   ['post', (c) => `/api/calls/${c}/end`],
   ['post', (c) => `/api/calls/${c}/open`],
@@ -113,9 +115,16 @@ describe('every route with the call id', () => {
       ['member', mia],
       ['guest', guest],
     ]) {
-      for (const [method, url] of BY_ID) {
+      for (const [method, url, reach] of BY_ID) {
         const hidden = await answer(agent, method, url(team.id, rid));
         const missing = await answer(agent, method, url(MISSING, rid));
+        // A route this asker may use looks the call up, so the shared answer is a 404; the
+        // others refuse by role first, and equal answers there prove nothing.
+        if (reach === 'all' || (reach === 'member' && who === 'member')) {
+          expect({ method, url: url(team.id, rid), status: hidden.status }).toMatchObject({
+            status: 404,
+          });
+        }
         expect({ who, method, url: url(team.id, rid), ...hidden }).toEqual({
           who,
           method,

@@ -71,9 +71,24 @@ async function askGame(origin, slug, userId, token, fetchImpl) {
   });
   if (res.status === 404) return null; // the game knows no such player: "no data" too
   if (res.status !== 200) throw new Error(`status ${res.status}`);
-  const raw = await res.text();
-  if (Buffer.byteLength(raw) > LIMITS.bytes) throw new Error('answer too large');
-  return parseSummary(JSON.parse(raw));
+  return parseSummary(JSON.parse(await readCapped(res)));
+}
+
+// The answer's text, read only up to LIMITS.bytes: a declared or actual excess stops the
+// transfer (nothing larger is ever held in memory) and throws.
+async function readCapped(res) {
+  if (Number(res.headers.get('content-length')) > LIMITS.bytes) {
+    await res.body?.cancel();
+    throw new Error('answer too large');
+  }
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of res.body ?? []) {
+    size += chunk.length;
+    if (size > LIMITS.bytes) throw new Error('answer too large'); // leaving the loop cancels the stream
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
 }
 
 // games: config.games ({ embedded, syncToken, localOrigins }); fetchImpl and now for tests.
