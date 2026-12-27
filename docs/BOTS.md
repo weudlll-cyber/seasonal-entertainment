@@ -277,7 +277,7 @@ docs/DEPLOYMENT.md).
 Admins manage the price bot's groups and mining rates on its own admin page, embedded in the site
 the same way as the event bot's, and for **admins only** (decided 2026-12-06; organisers may not).
 The site is switched on for it with `PRICE_BOT_ADMIN_EMBEDDED=1` (off by default; the installer sets
-it, docs/DEPLOYMENT.md, "The price bot's admin page"). Both pages share one implementation on each
+it, docs/BOT-ADMIN-SETUP.md, "The price bot's admin page"). Both pages share one implementation on each
 side: the client's `BotAdminFrame.jsx`, the server's authorize-route factory
 (`server/src/bots/adminAuthorizeRoutes.js`) and the installer's `bot-embed.sh`; only names, the
 role and the bot's contract differ.

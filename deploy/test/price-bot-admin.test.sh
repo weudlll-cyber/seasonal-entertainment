@@ -4,8 +4,8 @@
 # Path:        deploy/test/price-bot-admin.test.sh
 # Project:     Seasonal Entertainment
 # Description: Tests of the installer's part for the price bot's admin page (deploy/install/lib/
-#              price-bot-admin.sh and bot-embed.sh; docs/DEPLOYMENT.md, "The price bot's admin
-#              page"): the question (asked once, an empty answer is "none", --price-bot-admin asks
+#              price-bot-admin.sh and bot-embed.sh; docs/BOT-ADMIN-SETUP.md, "The price bot's
+#              admin page"): the question (asked once, an empty answer is "none", --price-bot-admin asks
 #              again, an answers file asks nothing); the bot's env file writer (a missing token:
 #              the four settings appended after asking, the file's mode and every other line kept,
 #              a key that is already there never overwritten, a differing one named and nothing

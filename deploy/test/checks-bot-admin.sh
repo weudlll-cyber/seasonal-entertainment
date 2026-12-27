@@ -4,7 +4,7 @@
 # Path:        deploy/test/checks-bot-admin.sh
 # Project:     Seasonal Entertainment
 # Description: The installer tests' checks for the event bot's admin page inside the site
-#              (docs/DEPLOYMENT.md, "The event bot's admin page"), sourced by checks.sh for every
+#              (docs/BOT-ADMIN-SETUP.md, "The event bot's admin page"), sourced by checks.sh for every
 #              check named bot-admin-*, whose pass, fail, pebble_root and kv it uses. They talk
 #              to https://example.org as a browser would (logged in through the site's own API
 #              with a cookie jar: the test admin, with 2FA set up on the first login, and a

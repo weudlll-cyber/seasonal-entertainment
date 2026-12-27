@@ -7,7 +7,7 @@
 //              target. Existing data is never overwritten silently: without `force` a target
 //              that exists is refused; with it, the old files are moved aside (renamed with
 //              ".before-restore-<time>"), never deleted. The site must be stopped while it
-//              runs (docs/DEPLOYMENT.md, "Restoring"). Then the call recordings from their own
+//              runs (docs/BACKUPS.md, "Restoring"). Then the call recordings from their own
 //              backups (restoreRecordings; each one missing is named; a recording name that is
 //              not a plain file name is refused). scripts/restore.mjs
 //              runs it.

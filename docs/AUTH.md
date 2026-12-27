@@ -795,7 +795,7 @@ chat retention).
   (`server/src/accounts/deletionJournal.js`; `DELETION_JOURNAL`, by default
   `account-deletions.jsonl` beside the database). It lies outside the backups, keeps 30 days
   (older lines go whenever it is written) and lets a restore delete the account again
-  (docs/DEPLOYMENT.md, "Restoring"). A failed note is logged loudly; the account is gone either
+  (docs/BACKUPS.md, "Restoring"). A failed note is logged loudly; the account is gone either
   way.
 - Tests: `server/test/accountDelete.test.js` (the rules), `server/test/deletionJournal.test.js`
   (the journal, and a restore deleting again), `server/test/accountDeleteData.test.js`

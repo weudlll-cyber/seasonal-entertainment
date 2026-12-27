@@ -13,7 +13,7 @@
 #              workspace); image (the production image built from deploy/site/Dockerfile and
 #              scanned by trivy for HIGH and CRITICAL, then started on a throwaway data folder, the
 #              container's own, and scanned by the ZAP baseline against the site's own URLs only).
-#              docs/DEPLOYMENT.md, "Nightly checks".
+#              docs/DEPLOYMENT-REFERENCE.md, "Nightly checks".
 # ============================================================
 
 name: Nightly

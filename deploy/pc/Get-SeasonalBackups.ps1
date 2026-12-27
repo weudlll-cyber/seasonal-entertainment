@@ -3,7 +3,7 @@
 # Path:        deploy/pc/Get-SeasonalBackups.ps1
 # Project:     Seasonal Entertainment
 # Description: Fetches the site's new encrypted backups from the VPS to this PC
-#              (SeasonalBackups.psm1; docs/DEPLOYMENT.md, "Backups to your PC"). Meant for a
+#              (SeasonalBackups.psm1; docs/BACKUPS.md, "Backups to your PC"). Meant for a
 #              daily Windows scheduled task; can be run by hand too. Exit code 0: all fetched;
 #              1: something failed (see the log). Example:
 #              .\Get-SeasonalBackups.ps1 -Server example.org -KeyFile $HOME\.ssh\seasonal-backup

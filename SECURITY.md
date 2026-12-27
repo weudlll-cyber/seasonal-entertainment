@@ -28,7 +28,7 @@ CoinGecko, LiveKit), and findings that need a rooted device or a stolen, unlocke
 
 ## Known and accepted
 
-Checked nightly (`nightly.yml`, trivy on the production image; docs/DEPLOYMENT.md, "Nightly checks").
+Checked nightly (`nightly.yml`, trivy on the production image; docs/DEPLOYMENT-REFERENCE.md, "Nightly checks").
 
 - **Image findings with no fix upstream.** Debian packages of the image for which Debian has no
   fixed package yet are accepted until it has one; the nightly trivy report lists them. Every

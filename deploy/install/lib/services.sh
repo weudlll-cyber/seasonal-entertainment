@@ -21,7 +21,7 @@ compose_site() { (cd "$INSTALL_DIR/$SITE_DIR_REL" && docker compose "$@"); }
 compose_calls() { (cd "$INSTALL_DIR/$CALLS_DIR_REL" && docker compose "$@"); }
 
 # The backup folder: written by the site image's "node" user (uid 1000), read by root and, when
-# it exists, by the read-only user that copies the backups to a PC (its group; docs/DEPLOYMENT.md,
+# it exists, by the read-only user that copies the backups to a PC (its group; docs/BACKUPS.md,
 # "Backups to your PC"); nobody else may even list it. install -d also sets mode and owner of a
 # folder that exists already, so a re-run fixes one made 755 before 2026-11-04.
 BACKUP_READER=seasonal-backup
@@ -176,7 +176,7 @@ backup_now() {
   [[ -n "$NEWEST_BACKUP" ]] || die "no encrypted .tar.age backup in $BACKUP_HOST_DIR"
 }
 
-# The nightly backup, encrypted to the owner's age public key (docs/DEPLOYMENT.md, "Backups"),
+# The nightly backup, encrypted to the owner's age public key (docs/BACKUPS.md, "Backups"),
 # and one backup now, checked, so a run ends with a backup that is known to work.
 install_backups() {
   local earlier

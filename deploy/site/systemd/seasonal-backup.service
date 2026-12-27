@@ -5,7 +5,7 @@
 # Description: One backup of the running site (scripts/backup.mjs inside the site container:
 #              SQLite online backup plus media into /var/backups/seasonal, 14 days kept).
 #              Started nightly by seasonal-backup.timer; install both into /etc/systemd/system
-#              (docs/DEPLOYMENT.md, "Backups"). The path assumes the repository in
+#              (docs/BACKUPS.md, "Backups"). The path assumes the repository in
 #              /opt/seasonal-entertainment.
 # ============================================================
 

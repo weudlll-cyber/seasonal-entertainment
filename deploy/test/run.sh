@@ -3,7 +3,7 @@
 # File:        run.sh
 # Path:        deploy/test/run.sh
 # Project:     Seasonal Entertainment
-# Description: The installer's end-to-end tests (docs/DEPLOYMENT.md, "Testing the installer"),
+# Description: The installer's end-to-end tests (docs/DEPLOYMENT-REFERENCE.md, "Testing the installer"),
 #              on any PC with Docker: `bash deploy/test/run.sh [caddy] [nginx] [jammy]` (all
 #              three by default). Each scenario starts a systemd Ubuntu container as the server
 #              (server.Dockerfile), with Pebble standing in for Let's Encrypt and a small DNS

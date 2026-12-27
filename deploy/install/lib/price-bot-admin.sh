@@ -3,8 +3,8 @@
 # File:        price-bot-admin.sh
 # Path:        deploy/install/lib/price-bot-admin.sh
 # Project:     Seasonal Entertainment
-# Description: The price bot's admin page inside the site (docs/DEPLOYMENT.md, "The price bot's
-#              admin page"; nginx mode only; admins only, decided 2026-12-06): the question for
+# Description: The price bot's admin page inside the site (docs/BOT-ADMIN-SETUP.md, "The price
+#              bot's admin page"; nginx mode only; admins only, decided 2026-12-06): the question for
 #              the bot's local address (an empty answer is remembered as "none"), its admin token
 #              read from one key of the bot's env file (/etc/stpricebot.env), never printed or
 #              stored in the state, written only into the root-only nginx include
@@ -130,8 +130,8 @@ $differing
 ask_price_bot_admin() {
   PRICE_BOT_ADMIN_TOKEN="" PRICE_BOT_ENV_WRITE=no PRICE_BOT_ADMIN_SKIP=no
   if [[ "$MODE" != nginx ]]; then
-    [[ "${ASK_PRICE_BOT_ADMIN:-no}" == no ]] || die "--price-bot-admin: the price bot's admin page can be embedded in nginx mode only (docs/DEPLOYMENT.md)"
-    say "the price bot's admin page: nginx mode only, not set up here (docs/DEPLOYMENT.md, \"The price bot's admin page\")"
+    [[ "${ASK_PRICE_BOT_ADMIN:-no}" == no ]] || die "--price-bot-admin: the price bot's admin page can be embedded in nginx mode only (docs/BOT-ADMIN-SETUP.md)"
+    say "the price bot's admin page: nginx mode only, not set up here (docs/BOT-ADMIN-SETUP.md)"
     PRICE_BOT_ADMIN_URL="" PRICE_BOT_ADMIN_TOKEN_FILE="" PRICE_BOT_ADMIN_TOKEN_KEY=""
     return 0
   fi

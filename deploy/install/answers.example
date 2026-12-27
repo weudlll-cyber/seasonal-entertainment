@@ -27,14 +27,14 @@ ADMIN_EMAIL=admin@example.org
 PRICE_BOT_DB=
 PRICE_BOT_MINING_RATES=
 EVENT_BOT_DB=
-# nginx mode only: the event bot's admin page shown inside the site (docs/DEPLOYMENT.md, "The
-# event bot's admin page"): its address on this server (http://127.0.0.1:<port>), or none; the
+# nginx mode only: the event bot's admin page shown inside the site (docs/BOT-ADMIN-SETUP.md,
+# "The event bot's admin page"): its address on this server (http://127.0.0.1:<port>), or none; the
 # bot's env file that holds its admin token and the token's key there (the token itself never
 # goes into this file; without a file it is typed on the terminal)
 BOT_ADMIN_URL=
 BOT_ADMIN_TOKEN_FILE=
 BOT_ADMIN_TOKEN_KEY=STANNOUNCEBOT_WEB_ADMIN_TOKEN
-# nginx mode only: the price bot's admin page shown inside the site for admins (docs/DEPLOYMENT.md,
+# nginx mode only: the price bot's admin page shown inside the site for admins (docs/BOT-ADMIN-SETUP.md,
 # "The price bot's admin page"): its address on this server (http://127.0.0.1:8091 is the
 # bot's usual one), or none; the bot's env file and the token's key there. When the file has no
 # token the installer sets the bot up for the page after asking (on a terminal only).

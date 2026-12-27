@@ -3,7 +3,7 @@
 # File:        bot-admin-token.test.sh
 # Path:        deploy/test/bot-admin-token.test.sh
 # Project:     Seasonal Entertainment
-# Description: Tests of how the installer takes the event bot's admin token (docs/DEPLOYMENT.md,
+# Description: Tests of how the installer takes the event bot's admin token (docs/BOT-ADMIN-SETUP.md,
 #              "The event bot's admin page"): read_kv_key (deploy/install/lib/common.sh) must
 #              read a bot's env file as systemd's EnvironmentFile= does, since the bot compares
 #              against that value (quotes, escapes, a CRLF file, spaces around =, an ignored

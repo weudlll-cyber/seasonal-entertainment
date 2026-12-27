@@ -3,8 +3,8 @@
 # File:        bot-admin.sh
 # Path:        deploy/install/lib/bot-admin.sh
 # Project:     Seasonal Entertainment
-# Description: The event bot's admin page inside the site (docs/DEPLOYMENT.md, "The event
-#              bot's admin page"; nginx mode only): the question for the bot's local address
+# Description: The event bot's admin page inside the site (docs/BOT-ADMIN-SETUP.md, "The
+#              event bot's admin page"; nginx mode only): the question for the bot's local address
 #              (an empty answer is remembered as "none"), its admin token read from one key of
 #              the bot's own env file or typed hidden, never printed or stored in the state,
 #              written only into the root-only nginx include /etc/seasonal/bot-admin-token.conf;
@@ -81,8 +81,8 @@ bot_admin_question() {
 ask_bot_admin() {
   BOT_ADMIN_TOKEN=""
   if [[ "$MODE" != nginx ]]; then
-    [[ "${ASK_BOT_ADMIN:-no}" == no ]] || die "--bot-admin: the event bot's admin page can be embedded in nginx mode only (docs/DEPLOYMENT.md)"
-    say "the event bot's admin page: nginx mode only, not set up here (docs/DEPLOYMENT.md, \"The event bot's admin page\")"
+    [[ "${ASK_BOT_ADMIN:-no}" == no ]] || die "--bot-admin: the event bot's admin page can be embedded in nginx mode only (docs/BOT-ADMIN-SETUP.md)"
+    say "the event bot's admin page: nginx mode only, not set up here (docs/BOT-ADMIN-SETUP.md)"
     BOT_ADMIN_URL="" BOT_ADMIN_TOKEN_FILE="" BOT_ADMIN_TOKEN_KEY=""
     return 0
   fi

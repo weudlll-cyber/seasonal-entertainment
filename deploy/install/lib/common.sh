@@ -20,7 +20,7 @@ STATE_FILE="$STATE_DIR/install.conf"
 # shellcheck disable=SC2034 # read by manage.sh
 SNAPSHOT_ROOT=/var/backups/seasonal-install
 
-# The newest encrypted backup's name in folder $1, or nothing (docs/DEPLOYMENT.md, "Backups").
+# The newest encrypted backup's name in folder $1, or nothing (docs/BACKUPS.md, "Backups").
 # Only <UTC time>.tar.age files count, never the recordings/ folder beside them: it is written
 # right after the archive, so by time it is often the newest entry. The names sort by time.
 newest_backup() {

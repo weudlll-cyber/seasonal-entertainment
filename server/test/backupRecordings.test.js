@@ -3,7 +3,7 @@
 // Path:        server/test/backupRecordings.test.js
 // Project:     Seasonal Entertainment
 // Description: The call recordings backed up once each (backup/recordings.js, backup/backup.js,
-//              backup/restore.js; docs/DEPLOYMENT.md, "Backups"; decided 2026-11-11): the
+//              backup/restore.js; docs/BACKUPS.md, "Backups"; decided 2026-11-11): the
 //              nightly archive leaves media/recordings out; each finished recording is
 //              encrypted once to the owner's key (or copied, unencrypted backups), one still
 //              recording waits, an unchanged one is not touched again, one written to after its

@@ -581,7 +581,7 @@ path of this site: the service worker (`client/src/app/sw.js`) checks it with th
 Call recording, video and audio (decided 2026-10-22). It is **off unless set up**:
 `CALLS_RECORDINGS_DIR` names the folder the recordings land in (in production
 `/data/media/recordings`, so backups include them), and LiveKit's egress service writes there
-(docs/DEPLOYMENT.md, "Call recording"). Without it the button is hidden and the routes answer
+(docs/DEPLOYMENT-REFERENCE.md, "Call recording"). Without it the button is hidden and the routes answer
 `404 recording_off`.
 
 - **How**: LiveKit Egress, room composite to an MP4 file (`server/src/calls/service.js`,

@@ -2,7 +2,7 @@
 // File:        deletionReplay.js
 // Path:        server/src/accounts/deletionReplay.js
 // Project:     Seasonal Entertainment
-// Description: After a restore (docs/DEPLOYMENT.md, "Restoring"; decided 2026-11-02), the
+// Description: After a restore (docs/BACKUPS.md, "Restoring"; decided 2026-11-02), the
 //              deletions the backup does not know are made again: reapplyDeletions deletes every
 //              account deleted after the backup was taken that the restored database still has
 //              under the same id and name, exactly as the site deletes one (deletion.js), and

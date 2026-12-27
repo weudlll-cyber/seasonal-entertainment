@@ -2,7 +2,7 @@
 // File:        deletionJournal.js
 // Path:        server/src/accounts/deletionJournal.js
 // Project:     Seasonal Entertainment
-// Description: The journal of deleted accounts (docs/DEPLOYMENT.md, "Restoring"; decided
+// Description: The journal of deleted accounts (docs/BACKUPS.md, "Restoring"; decided
 //              2026-11-02): a restore must not bring back an account deleted after its backup
 //              was taken. Each deletion is noted as one JSON line { id, username, at } in a file
 //              outside the backup archive (config.deletionJournal, beside the database by
