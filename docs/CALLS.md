@@ -394,7 +394,7 @@ page's order — the game's name, the round's line and **Join** (`OpenRoundLine`
 - **Join opens the game in the same tab** (no `target`): the shared call keeps playing in the
   game's call slot (Bingo has it, with "Back to the call": `apps/web/src/shell/DockedChat.tsx:13`
   and `sharedCall.test.tsx:87` of seasonal-bingo-royale).
-- **Fresh**: loaded when the call becomes eligible, again every 60 s (`useOpenGames.js:17`) while
+- **Fresh**: loaded when the call becomes eligible, again every 60 s (`GAMES_REFRESH_MS`, `api/pollGames.js`) while
   it stays so, and at once when the share switch on this page changes; the timer stops when the
   call is not eligible or the page is left. A failed load keeps the last list.
 - **Room** (`client/src/calls/callOpenGames.css`): on every window 1000px wide or more, however
@@ -796,14 +796,14 @@ raising or lowering.
 
 ### Ports and firewall
 
-| Port        | Protocol | Open to  | What                                                                                  |
-| ----------- | -------- | -------- | ------------------------------------------------------------------------------------- |
-| 443         | TCP      | everyone | the reverse proxy: `wss://<calls domain>` → `127.0.0.1:7880`                          |
-| 7880        | TCP      | nobody   | signalling and API; only the reverse proxy reaches it (nginx mode: on 127.0.0.1 only) |
-| 7881        | TCP      | everyone | media over TCP (ICE), for clients whose UDP is blocked                                |
-| 50000–50499 | UDP      | everyone | media (500 ports: 250 participants × 2 peer connections)                              |
-| 3478        | UDP      | everyone | TURN over UDP                                                                         |
-| 5349        | TCP      | everyone | TURN over TLS                                                                         |
+| Port        | Protocol | Open to  | What                                                                                                                                                             |
+| ----------- | -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 443         | TCP      | everyone | the reverse proxy: `wss://<calls domain>` → `127.0.0.1:7880`                                                                                                     |
+| 7880        | TCP      | nobody   | signalling and API; only the reverse proxy reaches it (nginx mode: on 127.0.0.1 only; Caddy mode: bound on every address, closed by the firewall alone, BACKLOG) |
+| 7881        | TCP      | everyone | media over TCP (ICE), for clients whose UDP is blocked                                                                                                           |
+| 50000–50499 | UDP      | everyone | media (500 ports: 250 participants × 2 peer connections)                                                                                                         |
+| 3478        | UDP      | everyone | TURN over UDP                                                                                                                                                    |
+| 5349        | TCP      | everyone | TURN over TLS                                                                                                                                                    |
 
 Example with ufw: `ufw allow 7881/tcp`, `ufw allow 50000:50499/udp`, `ufw allow 3478/udp`,
 `ufw allow 5349/tcp` (443 is open for the site already). The range is narrow on purpose

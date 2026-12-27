@@ -21,10 +21,10 @@ import { ImageRejected } from './imageCheck.js';
 // limit (a setting) added, and the public media address of a stored file.
 // storeIcon: an admin's icon upload (the Discord steps, discord/adminRoutes.js) drawn into
 // a 64 x 64 WebP in step-icons/: { ok, file } or { ok: false, message }; remove: a stored
-// icon's file goes; iconLimit: its byte limit and the upload's answer beyond it. download:
-// the same guarded fetch, raw, for code that checks the bytes itself (the steps' icon from a
-// link, discord/iconLink.js): { ok, status, body } or { ok: false, reason } (safeFetch's
-// reason; anything else on the way is "unreachable").
+// icon's file goes (removeAll: a list of them); iconLimit: its byte limit and the upload's
+// answer beyond it. download: the same guarded fetch, raw, for code that checks the bytes
+// itself (the steps' icon from a link, discord/iconLink.js): { ok, status, body } or
+// { ok: false, reason } (safeFetch's reason; anything else on the way is "unreachable").
 export function createImages(db, config) {
   return {
     fetch: (url, limits, options, network) =>
@@ -49,6 +49,8 @@ export function createImages(db, config) {
       }
     },
     remove: (file) => deleteMediaFile(config, file),
+    // The files a change took away, deleted once it is written.
+    removeAll: (files) => files.forEach((file) => deleteMediaFile(config, file)),
     iconLimit: { bytes: ICON_MAX_BYTES, message: ICON_TOO_LARGE },
     // A member's profile picture (profiles/routes.js) by the chat images' rules (image types,
     // the size and megapixel settings) and stored like them: { ok, stored } (processUpload's

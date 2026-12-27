@@ -26,6 +26,7 @@ import path from 'node:path';
 import express from 'express';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
+import { queryId } from '../http/validate.js';
 import { getSetting } from '../settings/store.js';
 import { recordingSteps } from './middleware.js';
 import {
@@ -63,7 +64,7 @@ export function callRecordingRoutes(db, config, service, chat) {
   router.get('/recordings/:rid', allow('public'), steps.configured, (req, res) => {
     const found =
       recording &&
-      findListedRecording(db, Number.parseInt(req.params.rid, 10) || 0, recording.dir, {
+      findListedRecording(db, queryId(req.params.rid) ?? 0, recording.dir, {
         team: isTeam(req),
       });
     if (!found) return sendError(res, 404, 'not_found', 'No such recording.');
@@ -138,7 +139,7 @@ export function callRecordingRoutes(db, config, service, chat) {
     deleteRecordingRow(db, req.recording.id);
     // Its chosen preview image goes with it (the row named its files), through the chat
     // area's own removal: the media files are the chat's (chatBoundary.test.js).
-    for (const file of previewFiles(req.recording)) chat.images.remove(file);
+    chat.images.removeAll(previewFiles(req.recording));
     audit(req, 'call.recording_delete', req.call);
     res.json({ ok: true });
   });

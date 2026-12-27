@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { DISCORD_ID_PATTERN } from '@seasonal-entertainment/shared/adminLimits.js';
 
 export const CALLBACK_PATH = '/api/auth/discord/callback';
-const SNOWFLAKE = new RegExp(`^${DISCORD_ID_PATTERN}$`);
+export const SNOWFLAKE = new RegExp(`^${DISCORD_ID_PATTERN}$`);
 
 function readSecret(env) {
   if (env.DISCORD_CLIENT_SECRET) return env.DISCORD_CLIENT_SECRET.trim();

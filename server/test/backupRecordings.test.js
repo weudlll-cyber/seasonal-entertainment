@@ -29,9 +29,9 @@ import { makeBackup } from '../src/backup/backup.js';
 import { backupRecordings } from '../src/backup/recordings.js';
 import { restoreRecordings } from '../src/backup/restore.js';
 import { openDatabase } from '../src/db/database.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 const NOW = new Date('2026-11-11T03:30:00.000Z');
-const DAY_MS = 24 * 60 * 60 * 1000;
 let dir;
 let databasePath;
 let mediaDir;

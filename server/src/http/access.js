@@ -40,6 +40,10 @@ export function allow(level) {
   return guard;
 }
 
+// The level a route's guard was made for ('public' ... 'admin'), or undefined for any other
+// handler; the route-table tests read it (test/helpers/routeTable.js).
+export const accessLevelOf = (handler) => handler?.[ACCESS];
+
 // Walks the app's router tree; returns "METHOD path" for every route whose first handler is
 // not an allow(...) guard.
 export function findUndeclaredRoutes(app) {
@@ -47,8 +51,7 @@ export function findUndeclaredRoutes(app) {
   const walk = (stack) => {
     for (const layer of stack) {
       if (layer.route) {
-        const first = layer.route.stack[0]?.handle;
-        if (!first?.[ACCESS]) {
+        if (!accessLevelOf(layer.route.stack[0]?.handle)) {
           const methods = Object.keys(layer.route.methods).join(',').toUpperCase();
           missing.push(`${methods} ${layer.route.path}`);
         }

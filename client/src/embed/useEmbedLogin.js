@@ -44,12 +44,16 @@ export function useEmbedLogin(host) {
       if (event.source !== popup.current || event.origin !== window.location.origin) return;
       const data = event.data;
       if (data?.source !== LOGIN_SOURCE || data.type !== 'login' || data.origin !== host) return;
+      // The popup is this site's own page: the shape check is robustness, not a defence. A
+      // hand-over without an account, a token or a readable expiry is not adopted.
+      const ends = Date.parse(data.expiresAt);
+      if (!data.user?.id || typeof data.token !== 'string' || Number.isNaN(ends)) return;
       setEmbedToken(data.token);
       keysNow.current.adopt(data.user.id, data.key);
       setUser(data.user);
       setError(null);
       clearTimeout(expiry.current);
-      expiry.current = setTimeout(dropEmbedToken, Date.parse(data.expiresAt) - Date.now());
+      expiry.current = setTimeout(dropEmbedToken, Math.max(0, ends - Date.now()));
     };
     window.addEventListener('message', listener);
     return () => window.removeEventListener('message', listener);

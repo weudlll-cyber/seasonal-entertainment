@@ -69,11 +69,15 @@ export function recordingSteps(db, config, service) {
   const audit = (req, action, call, after = { title: call.title }) =>
     recordAudit(db, req.user, { action, targetType: 'call', targetId: call.id, after });
   const manage = [allow('organiser'), steps.configured, enabled, steps.loadCall, steps.perUser];
-  const loadRecording = (req, res, next) => {
-    const found = findRecording(db, req.call.id, Number.parseInt(req.params.rid, 10));
-    if (!found?.stoppedAt) return sendError(res, 404, 'not_found', 'No such recording.');
-    req.recording = found;
-    next();
-  };
+  const loadRecording = (req, res, next) =>
+    loadById(
+      (id) => {
+        const found = findRecording(db, req.call.id, id);
+        return found?.stoppedAt ? found : null;
+      },
+      'recording',
+      'recording',
+      'rid'
+    )(req, res, next);
   return { steps, recording, enabled, audit, manage, loadRecording };
 }

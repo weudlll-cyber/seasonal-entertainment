@@ -17,6 +17,8 @@ import { mediaUrl } from '../media/files.js';
 import { attachUpload } from '../uploads/store.js';
 import { fileView } from '../uploads/view.js';
 import { isoNow } from '../db/isoNow.js';
+import { withAuthorSteps } from './authorSteps.js';
+import { withMentions } from './mentions.js';
 
 // authorId: the author's account id (null for guests), for the name menu (favourites).
 // authorRole: 'admin' or 'organiser' when the author's account has that role now (the staff
@@ -166,6 +168,14 @@ export function findMessage(db, id) {
       .get(id),
     false
   );
+}
+
+// Messages as readers get them: the internal ids (room, author account, guest session) stay on
+// the server, and each message gets its author's steps and its mentions. The one way a message
+// leaves for a reader, so no copy can forget to strip.
+export function readerMessages(db, messages) {
+  const stripped = messages.map(({ roomId, authorUserId, authorGuest, ...rest }) => rest);
+  return withAuthorSteps(db, withMentions(db, stripped));
 }
 
 // The room's newest `limit` messages, oldest first. afterId: only messages newer than that id,

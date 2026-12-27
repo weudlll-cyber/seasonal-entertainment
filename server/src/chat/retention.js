@@ -25,11 +25,11 @@ import { deleteMediaFile } from '../media/files.js';
 import { deleteUnusedPreviews } from '../previews/store.js';
 import { getSetting } from '../settings/store.js';
 import { deleteOrphanUploads } from '../uploads/store.js';
+import { DAY_MS, HOUR_MS } from '@seasonal-entertainment/shared/time.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const ROUND_MS = 6 * 60 * 60 * 1000; // one retention round every 6 hours
+const ROUND_MS = 6 * HOUR_MS; // one retention round every 6 hours
 const GUEST_NAME_DAYS = 30;
-const REVIEWED_COPY_DAYS = 90;
+export const REVIEWED_COPY_DAYS = 90;
 
 // Returns how many messages (room and direct) were deleted.
 export function deleteExpiredChat(db, retentionDays, now = Date.now()) {
@@ -59,7 +59,7 @@ export function deleteExpiredChat(db, retentionDays, now = Date.now()) {
 
 // Link previews no message uses and older than the cache: rows and image files go.
 export function deleteUnusedPreviewFiles(db, config, now = Date.now()) {
-  const before = new Date(now - config.linkPreviews.cacheHours * 60 * 60 * 1000).toISOString();
+  const before = new Date(now - config.linkPreviews.cacheHours * HOUR_MS).toISOString();
   const files = deleteUnusedPreviews(db, before);
   for (const file of files) deleteMediaFile(config, file);
   return files.length;

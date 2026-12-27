@@ -16,16 +16,17 @@ import { Link } from 'react-router';
 import { formatWhen } from '../app/dates.js';
 import { QUARTERS } from '../brand/brand.js';
 import CallActions from '../calls/CallActions.jsx';
+import { nextCallOf } from '../calls/useCalls.js';
 import { Wash } from './homeCards.jsx';
 
 // calls: the /api/calls answer ({ configured, calls, reminders }), or null while loading or
 // failed. Nothing at all while calls are not set up or none is live or planned. timeZone: the
 // viewer's (LandingPage).
 export default function NextCallCard({ calls, timeZone }) {
-  if (!calls?.configured) return null;
-  const live = calls.calls.live[0];
-  const next = calls.calls.upcoming[0];
-  if (!live && !next) return null;
+  const call = nextCallOf(calls);
+  if (!call) return null;
+  const live = call.status === 'live' ? call : null;
+  const next = live ? null : call;
   return (
     <section className="card home__card home__next-call" aria-label="Next call">
       <Wash src={QUARTERS.calls} />

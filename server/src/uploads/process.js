@@ -15,6 +15,7 @@
 
 import path from 'node:path';
 import sharp from 'sharp';
+import { MIB } from '@seasonal-entertainment/shared/sizes.js';
 import { saveMediaFile } from '../media/files.js';
 import {
   AUDIO_TYPES,
@@ -88,7 +89,7 @@ export function processVoice(buffer, config, { maxBytes }) {
     throw new ImageRejected('This is not a voice recording.');
   }
   if (buffer.length > maxBytes) {
-    throw new ImageRejected(`The file is larger than ${Math.round(maxBytes / 1024 / 1024)} MB.`);
+    throw new ImageRejected(`The file is larger than ${Math.round(maxBytes / MIB)} MB.`);
   }
   const { mime, ext } = AUDIO_TYPES[type];
   return {
@@ -116,7 +117,7 @@ export async function processUpload(
   const type = sniffFileType(buffer);
   if (!type || !types.includes(type)) throw new ImageRejected(ALLOWED[types.join()]);
   if (buffer.length > maxBytes) {
-    throw new ImageRejected(`The file is larger than ${Math.round(maxBytes / 1024 / 1024)} MB.`);
+    throw new ImageRejected(`The file is larger than ${Math.round(maxBytes / MIB)} MB.`);
   }
   const name = displayName(originalName, nameMax);
   const { mime, ext } = FILE_TYPES[type];

@@ -47,6 +47,10 @@ export function bootstrapRoutes(db, config, log = console.warn) {
         authKey: authKeyField('Password'),
       });
       if (!input) return;
+      // Answer "done" before the costly hash; the check in the transaction below stays as the
+      // guard against two simultaneous requests.
+      const done = () => sendError(res, 409, 'bootstrap_done', 'An admin already exists.');
+      if (countAdmins(db) > 0) return done();
       const passwordHash = await hashPassword(input.authKey, config.bcryptCost);
       const { username, email, salt: kdfSalt } = input;
       // Check and insert in one transaction: two simultaneous requests cannot both win.
@@ -54,9 +58,7 @@ export function bootstrapRoutes(db, config, log = console.warn) {
         if (countAdmins(db) > 0) return null;
         return createUser(db, { username, email, passwordHash, kdfSalt, role: 'admin' });
       })();
-      if (!admin) {
-        return sendError(res, 409, 'bootstrap_done', 'An admin already exists.');
-      }
+      if (!admin) return done();
       await startSession(req, admin);
       res.status(201).json({ ok: true, user: publicUser(admin) });
     }

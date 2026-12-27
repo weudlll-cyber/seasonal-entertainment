@@ -15,6 +15,8 @@
 //              server, which fetches the image itself (images.js).
 // ============================================================
 
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
+
 const EFFECTIVE = `
   SELECT o.id, o.event_id AS eventId, e.name, e.description, e.category,
     e.image_url AS imageUrl,
@@ -31,7 +33,6 @@ const EFFECTIVE = `
     AND substr(COALESCE(ov.new_start_ts_utc, o.start_ts_utc), 1, 10) BETWEEN ? AND ?
   ORDER BY start, o.id`;
 
-const DAY_MS = 24 * 60 * 60_000;
 const day = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 // The bot writes ISO-8601 UTC, with "Z" or "+00:00"; a time without an offset counts as UTC.

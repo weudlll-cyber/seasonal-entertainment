@@ -99,8 +99,5 @@ export function removePicture(db, userId) {
   })();
 }
 
-// The files a change took away, deleted once it is written (through the chat handle's images).
-export const deleteFiles = (chat, files) => files.forEach((file) => chat.images.remove(file));
-
 // For the account's deletion (chat/accountData.js): the picture's files.
 export const profileFilesOf = pictureFiles;

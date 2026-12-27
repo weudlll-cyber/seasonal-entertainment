@@ -18,7 +18,7 @@ import { FormMessage } from '../components/FormField.jsx';
 import { useKeys } from './KeyContext.jsx';
 import './Keys.css';
 
-const crypto = () => import('@seasonal-entertainment/shared/crypto.js');
+import { loadCrypto } from '../api/loadCrypto.js';
 
 export default function DeviceRequestPrompt() {
   const keys = useKeys();
@@ -30,7 +30,7 @@ export default function DeviceRequestPrompt() {
   const onEvent = useCallback(
     async (event) => {
       if (event.type !== 'keyRequest' || !unlocked) return;
-      const { handoverCode } = await crypto();
+      const { handoverCode } = await loadCrypto();
       setError(null);
       setRequest({ ...event, code: await handoverCode(event.publicKey) });
     },
@@ -51,7 +51,7 @@ export default function DeviceRequestPrompt() {
   async function answer(confirm) {
     try {
       if (confirm) {
-        const { sealForDevice } = await crypto();
+        const { sealForDevice } = await loadCrypto();
         const sealed = await sealForDevice(keys.privateKey, request.publicKey);
         await api(`/keys/handover/${request.id}/confirm`, { method: 'POST', body: { sealed } });
       } else {

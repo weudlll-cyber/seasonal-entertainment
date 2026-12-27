@@ -40,6 +40,11 @@ export const NO_ANSWER = 'The server did not answer. Please try again in a momen
 // 502 from the dev proxy).
 const PROXY_FAILURES = new Set([502, 503, 504]);
 
+// A failure that says nothing about what was asked: no answer at all (or a proxy's page), too many
+// requests, the server's own error. Unlike "no such call" or "not allowed".
+export const isPassingFailure = (err) =>
+  err instanceof ApiError && (err.code === 'no_answer' || err.status === 429 || err.status >= 500);
+
 const sessionEndedListeners = new Set();
 
 // Returns the function that stops listening.

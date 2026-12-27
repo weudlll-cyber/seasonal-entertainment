@@ -36,7 +36,6 @@ import { makeLimiter } from '../http/rateLimit.js';
 import { currentKeyId } from '../keys/store.js';
 import { cleanFigure, shownFigure, storedFigure } from './figure.js';
 import {
-  deleteFiles,
   findProfile,
   removePicture,
   setAbout,
@@ -153,12 +152,12 @@ export function ownProfileRoutes(db, config, chat) {
     if (!picture?.ok) {
       return sendError(res, 400, 'invalid_file', picture?.message ?? 'No picture was sent.');
     }
-    deleteFiles(chat, setPicture(db, req.user.id, picture.stored));
+    chat.images.removeAll(setPicture(db, req.user.id, picture.stored));
     res.status(201).json({ ok: true });
   });
 
   router.delete('/picture', allow('member'), perUser, (req, res) => {
-    deleteFiles(chat, removePicture(db, req.user.id));
+    chat.images.removeAll(removePicture(db, req.user.id));
     res.json({ ok: true });
   });
 

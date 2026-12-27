@@ -9,16 +9,12 @@
 //              other specs write in General at the same time.
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
-import { ADMIN_STATE } from './adminState.js';
+import { expect, test } from '@playwright/test';
+import { adminApi } from './adminState.js';
 import { memberPage } from './members.js';
 
 test('counts live in two tabs; reading in one clears both', async ({ browser, baseURL }) => {
-  const admin = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const admin = await adminApi(baseURL);
   const created = await admin.post('/api/admin/chat/rooms', {
     data: { slug: 'counters', name: 'Counters', readAccess: 'members', writeAccess: 'members' },
   });

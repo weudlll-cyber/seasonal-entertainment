@@ -11,8 +11,8 @@
 //              the call page starts the sound in the game.
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
-import { ADMIN_STATE } from './adminState.js';
+import { expect, test } from '@playwright/test';
+import { adminApi } from './adminState.js';
 import { openCall } from './callPage.js';
 import { frameView, messages, participant } from './embeddedCall.js';
 import { memberPage } from './members.js';
@@ -34,11 +34,7 @@ test('the shared view follows what is shared and leaves a member on the call pag
   baseURL,
 }) => {
   test.setTimeout(180_000);
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const api = await adminApi(baseURL);
   const liveCall = async (title) => {
     const { call } = await (await api.post('/api/calls', { data: { title } })).json();
     expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);

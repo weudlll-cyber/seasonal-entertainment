@@ -30,9 +30,7 @@ import { afterRoomDeleted, deleteRoomData } from './roomDeletion.js';
 import { directReportRoutes } from './directReportRoutes.js';
 import { directRoutes } from './directRoutes.js';
 import { favouriteRoutes } from './favouriteRoutes.js';
-import { withAuthorSteps } from './authorSteps.js';
-import { withMentions } from './mentions.js';
-import { addMessage, addSystemMessage } from './messages.js';
+import { addMessage, addSystemMessage, readerMessages } from './messages.js';
 import { memberRoutes } from './memberRoutes.js';
 import { ChatHub } from './hub.js';
 import { adminChatRoomRoutes, chatModerationRoutes } from './moderationRoutes.js';
@@ -173,9 +171,7 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
       post(slugs, body) {
         const room = slugs.map((slug) => findRoomBySlug(db, slug)).find(Boolean);
         if (!room) return null;
-        // Internal ids stay on the server, as in routes.js.
-        const { roomId, authorUserId, authorGuest, ...rest } = addSystemMessage(db, room, body);
-        const [message] = withAuthorSteps(db, withMentions(db, [rest]));
+        const [message] = readerMessages(db, [addSystemMessage(db, room, body)]);
         hub.broadcast(room.id, { type: 'message', message });
         hub.notifyReaders(room, { type: 'activity', room: room.slug });
         return { ...message, room: room.slug };
@@ -218,8 +214,7 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
       },
       post(room, user, pollId) {
         const created = addMessage(db, room, { user, guest: null }, { kind: 'text', pollId });
-        const { roomId, authorUserId, authorGuest, ...rest } = created;
-        const [message] = withAuthorSteps(db, withMentions(db, [rest]));
+        const [message] = readerMessages(db, [created]);
         hub.broadcast(room.id, { type: 'message', message });
         hub.notifyReaders(room, { type: 'activity', room: room.slug });
       },

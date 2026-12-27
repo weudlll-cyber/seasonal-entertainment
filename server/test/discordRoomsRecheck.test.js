@@ -89,8 +89,14 @@ async function expectLost(people) {
   });
   expect(await people.bert.socket.next('access')).toBeTruthy();
   expect((await post(people.dora.agent, 'whales', 'after')).status).toBe(201);
-  await new Promise((resolve) => setTimeout(resolve, 200));
-  expect(people.bert.socket.events.some((e) => e.type === 'message')).toBe(false);
+  // The witness: a later message in the open room, which reaches him and so proves the order
+  // of his pushes.
+  const { socket } = people.bert;
+  socket.ws.send(JSON.stringify({ type: 'subscribe', room: 'general' }));
+  await socket.until((e) => e.type === 'subscribed' && e.room === 'general');
+  const witness = (await post(people.dora.agent, 'general', 'witness')).body.message;
+  await socket.until((e) => e.message?.id === witness.id);
+  expect(socket.events.filter((e) => e.type === 'message')).toHaveLength(1);
 }
 
 // Cleo gained Whales: her page hears "access", and the reloaded list has it.

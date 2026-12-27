@@ -8,9 +8,8 @@
 //              value) held one, that value is the default and the setting rules at runtime.
 // ============================================================
 
+import { MIB } from '@seasonal-entertainment/shared/sizes.js';
 import { PUBLIC_SETTING_DEFAULTS } from '@seasonal-entertainment/shared/siteSettings.js';
-
-const MIB = 1024 * 1024;
 
 export const CHAT_SETTINGS = {
   'chat.uploads': {
