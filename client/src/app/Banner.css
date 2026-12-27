@@ -1,0 +1,32 @@
+/* ============================================================
+   File:        Banner.css
+   Path:        client/src/app/Banner.css
+   Project:     Seasonal Entertainment
+   Description: The banner (Banner.jsx): words and their link or buttons in one wrapping row;
+                info on the winter tint with a winter-blue edge, warning on the warning surface
+                with a red edge.
+   ============================================================ */
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+}
+
+.banner .button {
+  display: inline-flex;
+  align-items: center;
+}
+
+.banner--info {
+  background: var(--color-info-surface);
+  border-bottom: 2px solid var(--color-winter);
+}
+
+.banner--warning {
+  background: var(--color-warning-surface);
+  border-bottom: 2px solid var(--color-danger);
+}

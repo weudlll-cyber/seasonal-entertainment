@@ -16,7 +16,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { onReconnect } from '../chat/index.js';
-import './SiteBanner.css';
+import Banner from './Banner.jsx';
 
 export const CHECK_MS = 5 * 60_000;
 
@@ -56,7 +56,7 @@ export default function UpdateNotice({
   if (!available) return null;
   return (
     // News for the reader, not an emergency: announced when the reader is free.
-    <p className="banner site-banner site-banner--info" role="status">
+    <Banner tone="info" role="status">
       <span>A new version of {what} is available.</span>
       <button
         type="button"
@@ -65,6 +65,6 @@ export default function UpdateNotice({
       >
         Reload
       </button>
-    </p>
+    </Banner>
   );
 }

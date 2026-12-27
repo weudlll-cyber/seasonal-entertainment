@@ -10,7 +10,7 @@
 // ============================================================
 
 import { Component, Suspense } from 'react';
-import './SiteBanner.css';
+import Banner from './Banner.jsx';
 
 export default class LazyBoundary extends Component {
   state = { failed: false, resetKey: this.props.resetKey };
@@ -26,7 +26,7 @@ export default class LazyBoundary extends Component {
   render() {
     if (this.state.failed) {
       return (
-        <p className="banner site-banner site-banner--warning" role="alert">
+        <Banner role="alert">
           <span>This part of the page could not be loaded.</span>
           <button
             type="button"
@@ -35,7 +35,7 @@ export default class LazyBoundary extends Component {
           >
             Reload
           </button>
-        </p>
+        </Banner>
       );
     }
     return <Suspense>{this.props.children}</Suspense>;

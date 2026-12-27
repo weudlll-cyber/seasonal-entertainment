@@ -41,19 +41,6 @@
   align-items: center;
 }
 
-/* The reminder notices (CallNotices.jsx): the shell's banner with its two buttons. */
-.call-notice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-}
-
-.call-notice .button {
-  display: inline-flex;
-  align-items: center;
-}
-
 .call-list {
   display: grid;
   gap: var(--space-2);

@@ -94,7 +94,7 @@ it('shows the banner now on the site, its settings and a preview of the edits', 
   fireEvent.change(field('Banner text'), { target: { value: 'Call at 9' } });
   // The preview shows the edited text with the stored link and style.
   const line = within(preview()).getByText('Call at 9').closest('p');
-  expect(line).toHaveClass('site-banner--warning');
+  expect(line).toHaveClass('banner--warning');
   expect(line).not.toHaveAttribute('role'); // a preview is not read out on every keystroke
   expect(within(preview()).getByRole('link', { name: 'Read more' })).toHaveAttribute(
     'href',

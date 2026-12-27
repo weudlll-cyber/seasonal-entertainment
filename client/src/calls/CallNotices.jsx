@@ -14,6 +14,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import Banner from '../app/Banner.jsx';
 import { readStored, writeStored } from '../app/storage.js';
 import { usePersonalEvents } from '../chat/events.js';
 import './calls.css';
@@ -66,7 +67,7 @@ export default function CallNotices() {
   return (
     <div className="call-notices">
       {shown.map((notice) => (
-        <p key={keyOf(notice)} className="banner call-notice" role="status">
+        <Banner key={keyOf(notice)} role="status">
           <strong>{textOf(notice)}</strong>
           <Link className="button" to={`/calls/${notice.call.id}`} onClick={() => dismiss(notice)}>
             Listen
@@ -78,7 +79,7 @@ export default function CallNotices() {
           >
             Dismiss
           </button>
-        </p>
+        </Banner>
       ))}
     </div>
   );

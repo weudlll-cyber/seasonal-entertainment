@@ -34,13 +34,13 @@ describe('site banner', () => {
     expect(banner).toHaveTextContent('Maintenance tonight from 22:00 <b>not bold</b>');
     expect(banner.querySelector('b')).toBeNull(); // no HTML
     expect(screen.getByRole('link', { name: 'Read more' })).toHaveAttribute('href', '/start');
-    expect(banner).toHaveClass('site-banner--info');
+    expect(banner).toHaveClass('banner--info');
   });
 
   it('a warning is announced at once, in its own style', async () => {
     await at('/games', { ...BANNER, 'banner.style': 'warning', 'banner.link': '' });
     const banner = await screen.findByRole('alert');
-    expect(banner).toHaveClass('site-banner--warning');
+    expect(banner).toHaveClass('banner--warning');
     expect(screen.queryByRole('link', { name: 'Read more' })).toBeNull();
   });
 
