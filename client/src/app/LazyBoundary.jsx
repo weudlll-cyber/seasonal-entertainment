@@ -26,7 +26,7 @@ export default class LazyBoundary extends Component {
   render() {
     if (this.state.failed) {
       return (
-        <Banner role="alert">
+        <Banner tone="warning" role="alert">
           <span>This part of the page could not be loaded.</span>
           <button
             type="button"

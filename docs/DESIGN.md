@@ -224,7 +224,7 @@ it.
    **site banner** (an admin's
    message for everyone, `SiteBanner.jsx`, docs/SETTINGS.md: plain text, an optional "Read more"
    link to a page of this site, info on `--color-info-surface` with a winter-blue edge or warning on
-   `--color-warning-surface` with a red edge (both classes over the shell's `.banner`;
+   `--color-warning-surface` with a red edge (the tones of `Banner.jsx`; the 2FA banner and call notices use its plain tone;
    `client/e2e/siteBanner.spec.js` checks they differ in both themes), "Dismiss" remembered per text
    in this browser), then the 2FA banner and call notices — and below them the routed page. Home
    takes the room left below the banners, so it still fits the window with a banner on. A page

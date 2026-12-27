@@ -17,6 +17,10 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
 - Where a page states a number an admin can change, it shows the configured value through a placeholder
   the server fills in when it serves the page, never a fixed number: `{{chat.retentionDays}}` and
   `{{accounts.sessionIdleDays}}` on the privacy page (`docs/ARCHITECTURE.md`, "Info pages").
+- The one `Banner` component has three tones. The two-factor reminder, the call reminders, the recording
+  notice and the closed-registration line keep the plain look they had before (warning surface, thin
+  border); the sign-in-ended notice and the update notice keep the winter-blue edge; the red edge is only
+  for the admin's site-wide banner set to warning (and the page-load failure).
 
 ## 2026-12-24
 
