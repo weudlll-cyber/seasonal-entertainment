@@ -285,6 +285,7 @@ validate_answers() {
   [[ "$WWW_REDIRECT" == yes || "$WWW_REDIRECT" == no ]] || die "WWW_REDIRECT is yes or no"
   [[ "$RECORDING" == yes || "$RECORDING" == no ]] || die "RECORDING is yes or no"
   [[ "$ACME_EMAIL" == *@*.* ]] || die "not an email address: $ACME_EMAIL"
+  require_plain_env_value "The CoinGecko API key" "${COINGECKO_API_KEY:-}"
   # Docker would make a missing bind source an empty folder; refuse instead.
   for file in "$PRICE_BOT_DB" "$PRICE_BOT_MINING_RATES" "$EVENT_BOT_DB" "$ACME_CA_BUNDLE"; do
     [[ -z "$file" || -f "$file" ]] || die "no such file: $file"

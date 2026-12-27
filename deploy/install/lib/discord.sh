@@ -31,12 +31,13 @@ discord_secret_from_file() {
 }
 
 # Checks the answers (never printing the secret): ids are Discord ids, the secret one word of
-# printable characters.
+# printable characters that site.env keeps as they are (require_plain_env_value, common.sh).
 discord_check() {
   [[ "$DISCORD_CLIENT_ID" =~ $DISCORD_ID_RE ]] || die "DISCORD_CLIENT_ID is not a Discord id (17-20 digits)"
   [[ "$DISCORD_GUILD_ID" =~ $DISCORD_ID_RE ]] || die "DISCORD_GUILD_ID is not a Discord id (17-20 digits)"
   [[ "$DISCORD_CLIENT_SECRET" =~ ^[[:graph:]]{8,200}$ ]] ||
     die "the Discord client secret must be 8-200 characters without spaces (it is not shown)"
+  require_plain_env_value "The Discord client secret" "$DISCORD_CLIENT_SECRET"
 }
 
 # Sets DISCORD_CLIENT_ID, DISCORD_GUILD_ID and DISCORD_CLIENT_SECRET for write_site_env, or

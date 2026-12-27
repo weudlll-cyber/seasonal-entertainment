@@ -261,7 +261,10 @@ everything else works.
 - the **Seasonal Tokens server's id** (default `902220302199689266`);
 - the **client secret**: the path of a file holding it, or typed hidden (`*`). It is stored only
   in `deploy/site/site.env` (mode 600) and never shown or logged. A file is the safer way (no
-  terminal history); delete that file afterwards.
+  terminal history); delete that file afterwards. A secret (like the CoinGecko key) with a `$`, a
+  quote, a backquote, a backslash, a line break or ` #` in it is refused before anything is
+  changed, because the env file would read it differently from what was typed; the refusal does
+  not show it.
 
 The answers file takes `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID` and `DISCORD_CLIENT_SECRET_FILE`
 (the secret itself never goes into it). To add, change or remove it later, run

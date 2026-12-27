@@ -7,7 +7,8 @@
 #              discord.sh; docs/DEPLOYMENT.md, "Discord login"): from the answers file with a
 #              secret file (its first line, CRLF and spaces at the ends dropped) into site.env;
 #              asked on a terminal once (not again after an empty answer, again with --discord);
-#              ids that are no Discord ids and a secret with spaces refused, never showing the
+#              ids that are no Discord ids, a secret with spaces and a secret or CoinGecko key an env file would
+#              change (a "$", quote, backslash, " #", line break) refused, never showing the
 #              secret; a missing secret file named; a remembered "none" not asked again; --discord
 #              answered with Enter removing the settings; nothing printed ever contains the
 #              secret. Plain checks, no framework; no root needed. Run: bash
@@ -63,6 +64,19 @@ never_shown 'id refusal'
 printf 'two words\n' >"$work/spaced"
 run DISCORD_CLIENT_ID="$CLIENT" DISCORD_CLIENT_SECRET_FILE="$work/spaced"
 if grep -q 'without spaces (it is not shown)' "$work/out" && ! grep -q 'two words' "$work/out"; then ok 'a secret with spaces refused, not shown'; else bad "spaced secret: $(cat "$work/out")"; fi
+# What an env file would change on the way (a "$", a quote, a backslash, " #") is refused, not shown,
+# and nothing is written; the value of the same kind with none of them goes through.
+for bad_secret in 'abc$HOME-12345' 'abc"def-12345678' "abc'def-12345678" 'abc\def-12345678' 'abc`def-12345678'; do
+  printf '%s\n' "$bad_secret" >"$work/unsafe"
+  : >"$work/site.env"
+  run DISCORD_CLIENT_ID="$CLIENT" DISCORD_CLIENT_SECRET_FILE="$work/unsafe"
+  if grep -q 'env file would change it' "$work/out" && ! grep -qF -- "$bad_secret" "$work/out" && [[ -z "$(kv_get "$work/site.env" DISCORD_CLIENT_SECRET)" ]]; then ok "an unsafe secret refused, not shown: ${bad_secret:3:3}"; else bad "unsafe secret '${bad_secret:3:3}': $(cat "$work/out")"; fi
+done
+# The same check for the CoinGecko key (install.sh, validate_answers): a " #" or a line break too.
+for bad_key in 'ab #cd' $'ab\ncd' 'ab$cd'; do
+  if out="$( (require_plain_env_value 'The CoinGecko API key' "$bad_key") 2>&1)" || ! grep -q 'env file would change it' <<<"$out"; then bad "key accepted: $out"; else ok 'a CoinGecko key with an unsafe character refused'; fi
+done
+if (require_plain_env_value 'The CoinGecko API key' 'CG-abc123_DEF.456') >/dev/null 2>&1; then ok 'a plain key passes'; else bad 'plain key refused'; fi
 run DISCORD_CLIENT_ID="$CLIENT" DISCORD_CLIENT_SECRET_FILE="$work/missing"
 if grep -q "cannot read the Discord secret file: $work/missing" "$work/out"; then ok 'a missing secret file named'; else bad "missing file: $(cat "$work/out")"; fi
 
