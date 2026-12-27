@@ -13,7 +13,8 @@
 //              no cookie there: it offers its embed token as a subprotocol (api/http.js), and when
 //              that socket closes, asks whether the token still works (if not, it is dropped).
 //              Too many open connections of the account (or, for guests, the address): the
-//              server closes the new one with TOO_MANY_CONNECTIONS (shared/chatRules.js).
+//              server closes the new one with TOO_MANY_CONNECTIONS (shared/chatRules.js), its
+//              reason being the limit that applies (a site setting), which the page names.
 //              Then no retry loop: the page says so (ConnectionLimitNotice.jsx) and tries again
 //              when the reader asks (retryConnection) or another tab of this browser closes
 //              its connection (a BroadcastChannel message). Open again after a drop, it tells
@@ -47,7 +48,7 @@ let idle = null;
 // The account the open socket belongs to (a user id, or null for a guest); undefined until a
 // panel has told it. The first value needs no new socket: the cookie was there at connect.
 let account;
-let refused = false; // the last socket was closed as one too many
+let refused = null; // { limit } when the last socket was closed as one too many, else null
 const refusedListeners = new Set();
 // A drop by the server or the network (not a close of our own) makes the next open a reconnect.
 let dropped = false;
@@ -70,7 +71,7 @@ function setRefused(value) {
 
 function open() {
   retry = null;
-  if (refused) setRefused(false);
+  if (refused) setRefused(null);
   const protocols = socketProtocols();
   const current = new WebSocket(socketUrl(), protocols);
   socket = current;
@@ -90,7 +91,7 @@ function open() {
     // A socket replaced meanwhile (closed on purpose, then reopened) must not interfere.
     if (socket !== current) return;
     socket = null;
-    if (event?.code === TOO_MANY_CONNECTIONS) return setRefused(true);
+    if (event?.code === TOO_MANY_CONNECTIONS) return setRefused({ limit: Number(event.reason) });
     // Closed for a token that ended? The answer drops it (api/http.js), and the page then
     // reconnects as a guest.
     if (protocols.length > 0) api('/embed/me').catch(() => {});
@@ -122,7 +123,8 @@ if (freed) {
   });
 }
 
-// Whether this page's connection was refused as one too many; listener(refused) on changes.
+// { limit } when this page's connection was refused as one too many (the limit the server
+// named in its close reason), else null; listener(refused) on changes.
 export const connectionRefused = () => refused;
 export function onConnectionRefused(listener) {
   refusedListeners.add(listener);

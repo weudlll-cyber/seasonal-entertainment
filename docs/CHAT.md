@@ -116,9 +116,10 @@ importing a file of the module other than `index.js` and `events.js`.
   at most 20 per address for guests without an account (`CHAT_MAX_CONNECTIONS_PER_MEMBER`,
   `CHAT_MAX_GUEST_CONNECTIONS_PER_IP`). The address is the one our own proxies forwarded
   (`TRUST_PROXY` hops, as for the rate limits). One more is accepted and closed at once with
-  close code 4008 (`server/src/chat/socket.js`), so the browser can tell it from a network drop.
-  The page then shows "You have the chat open in too many windows (at most 5). Close one and
-  try again." in the chat area (`ConnectionLimitNotice.jsx`). It does not retry in a loop: it
+  close code 4008 (`server/src/chat/socket.js`), so the browser can tell it from a network drop;
+  the close reason is the limit that applies now (a site setting), never a number the page
+  carries. The page then shows "You have the chat open in too many windows (at most N). Close
+  one and try again." in the chat area (`ConnectionLimitNotice.jsx`; N from the reason). It does not retry in a loop: it
   tries again when the reader presses "Try again", or when another tab of the same browser
   closes its connection (a `BroadcastChannel` message). Tests: `server/test/chatLimits.test.js`,
   `client/src/chat/connectionLimit.test.jsx`.

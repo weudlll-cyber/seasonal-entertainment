@@ -5,8 +5,8 @@
 // Description: Test helper: a stand-in for the browser's WebSocket. Records every socket made
 //              (FakeSocket.all), the subprotocols it offered, what each sent, and whether it
 //              was closed; opens on the next timer tick like a real one; push() delivers a
-//              server event to the page; closeByServer(code) closes it as the server would,
-//              with a close code. installFakeSocket() makes every test of the file start with an
+//              server event to the page; closeByServer(code, reason) closes it as the server would,
+//              with a close code and reason. installFakeSocket() makes every test of the file start with an
 //              empty list and the fake as the page's WebSocket.
 // ============================================================
 
@@ -44,9 +44,9 @@ export class FakeSocket {
     this.onclose?.();
   }
 
-  closeByServer(code) {
+  closeByServer(code, reason = '') {
     this.readyState = 3;
-    act(() => this.onclose?.({ code }));
+    act(() => this.onclose?.({ code, reason }));
   }
 
   push(event) {

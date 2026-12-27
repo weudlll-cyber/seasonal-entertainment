@@ -15,7 +15,7 @@ import ConnectionLimitNotice from './ConnectionLimitNotice.jsx';
 import { TOO_MANY_CONNECTIONS } from '@seasonal-entertainment/shared/chatRules.js';
 import { joinRoom } from './connection.js';
 
-const TEXT = 'You have the chat open in too many windows (at most 5). Close one and try again.';
+const TEXT = 'You have the chat open in too many windows (at most 3). Close one and try again.';
 let leave;
 installFakeSocket();
 beforeEach(() => {
@@ -33,7 +33,8 @@ function refusedPage() {
   render(<ConnectionLimitNotice />);
   leave = joinRoom('general', () => {});
   act(() => vi.advanceTimersByTime(1)); // the socket opens
-  FakeSocket.all[0].closeByServer(TOO_MANY_CONNECTIONS);
+  // The server names the limit in the close reason.
+  FakeSocket.all[0].closeByServer(TOO_MANY_CONNECTIONS, '3');
 }
 
 it('says so in the chat area and does not retry in a loop; "Try again" does', () => {
