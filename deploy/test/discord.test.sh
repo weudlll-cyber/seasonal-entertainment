@@ -66,6 +66,7 @@ run DISCORD_CLIENT_ID="$CLIENT" DISCORD_CLIENT_SECRET_FILE="$work/spaced"
 if grep -q 'without spaces (it is not shown)' "$work/out" && ! grep -q 'two words' "$work/out"; then ok 'a secret with spaces refused, not shown'; else bad "spaced secret: $(cat "$work/out")"; fi
 # What an env file would change on the way (a "$", a quote, a backslash, " #") is refused, not shown,
 # and nothing is written; the value of the same kind with none of them goes through.
+# shellcheck disable=SC2016  # the dollar sign is the point: it must stay literal
 for bad_secret in 'abc$HOME-12345' 'abc"def-12345678' "abc'def-12345678" 'abc\def-12345678' 'abc`def-12345678'; do
   printf '%s\n' "$bad_secret" >"$work/unsafe"
   : >"$work/site.env"
@@ -73,6 +74,7 @@ for bad_secret in 'abc$HOME-12345' 'abc"def-12345678' "abc'def-12345678" 'abc\de
   if grep -q 'env file would change it' "$work/out" && ! grep -qF -- "$bad_secret" "$work/out" && [[ -z "$(kv_get "$work/site.env" DISCORD_CLIENT_SECRET)" ]]; then ok "an unsafe secret refused, not shown: ${bad_secret:3:3}"; else bad "unsafe secret '${bad_secret:3:3}': $(cat "$work/out")"; fi
 done
 # The same check for the CoinGecko key (install.sh, validate_answers): a " #" or a line break too.
+# shellcheck disable=SC2016  # the dollar sign is the point: it must stay literal
 for bad_key in 'ab #cd' $'ab\ncd' 'ab$cd'; do
   if out="$( (require_plain_env_value 'The CoinGecko API key' "$bad_key") 2>&1)" || ! grep -q 'env file would change it' <<<"$out"; then bad "key accepted: $out"; else ok 'a CoinGecko key with an unsafe character refused'; fi
 done
