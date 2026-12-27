@@ -91,11 +91,11 @@ case "$check" in
     ;;
   nginx-files)
     # The names that load after the other sites' files.
-    for name in site calls; do
+    for name in site calls catch-all; do
       [[ -f "/etc/nginx/sites-available/zz-seasonal-$name.conf" && -L "/etc/nginx/sites-enabled/zz-seasonal-$name.conf" ]] ||
         fail nginx-files "zz-seasonal-$name.conf is missing"
     done
-    pass "nginx files: zz-seasonal-site.conf and zz-seasonal-calls.conf"
+    pass "nginx files: zz-seasonal-site.conf, zz-seasonal-calls.conf and zz-seasonal-catch-all.conf"
     ;;
   wss)
     # A LiveKit token signed with the installer's key pair, then a WebSocket upgrade over TLS.

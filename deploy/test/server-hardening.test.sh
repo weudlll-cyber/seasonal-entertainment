@@ -131,6 +131,29 @@ if [[ "$(grep -cF 'REDIS_PASSWORD: ${REDIS_PASSWORD:?' "$recording")" == 2 ]] &&
   grep -qF -- '--requirepass "$$REDIS_PASSWORD"' "$recording"; then ok 'Redis requires the password; LiveKit and egress give it'; else bad 'the compose file does not use REDIS_PASSWORD everywhere'; fi
 if grep -qF -- "'--requirepass'" "$recording" || grep -qE -- '--requirepass [^"$]' "$recording"; then bad 'the password is spelled on a command line'; else ok 'the password is read from the environment, not written on a command line'; fi
 
+# --- The catch-all for unknown names on port 80 (nginx-default.sh) ---
+has_ipv6() { return 0; }
+catch_all="$(nginx_catch_all_conf)"
+if grep -qxF '    listen 80 default_server;' <<<"$catch_all" && grep -qxF '    listen [::]:80 default_server;' <<<"$catch_all" &&
+  grep -qxF '    return 444;' <<<"$catch_all" && ! grep -q '443' <<<"$catch_all"; then ok 'the catch-all closes port 80 for IPv4 and IPv6, leaves 443 to the reject servers'; else bad 'catch-all conf'; fi
+has_ipv6() { return 1; }
+if ! nginx_catch_all_conf | grep -q '::'; then ok 'no IPv6 line without IPv6'; else bad 'IPv6 line without IPv6'; fi
+# nginx -T pretended: the welcome page's default server alone, then another site's.
+nginx() {
+  printf '%s\n' '# configuration file /etc/nginx/sites-enabled/default:' 'server { listen 80 default_server; listen [::]:80 default_server; }'
+  [[ "${OTHER_DEFAULT:-}" != yes ]] || printf '%s\n' '# configuration file /etc/nginx/sites-enabled/their.conf:' 'server { listen 80 default_server; }'
+}
+if ! nginx_port80_default_taken; then ok 'the welcome page does not count as another default for port 80'; else bad 'welcome page counted'; fi
+OTHER_DEFAULT=yes
+if nginx_port80_default_taken; then ok "another site's default_server for port 80 is found"; else bad 'other default not found'; fi
+unset OTHER_DEFAULT
+unset -f nginx
+NGINX_DISTRO_DEFAULT="$work/default-link"
+ln -s /etc/nginx/sites-available/default "$NGINX_DISTRO_DEFAULT" 2>/dev/null
+if [[ ! -L "$NGINX_DISTRO_DEFAULT" ]] || nginx_distro_default_link; then ok 'the welcome page link is recognised (where links work)'; else bad 'welcome page link'; fi
+rm -f "$NGINX_DISTRO_DEFAULT"
+if ! nginx_distro_default_link; then ok 'no link, no welcome page to switch off'; else bad 'link found where none is'; fi
+
 # --- A checkout anyone but root could change ---
 # stat pretended: "<uid> <mode>" per folder from $work/folders ("path uid mode" lines).
 stat() { awk -v p="${*: -1}" '$1 == p { print $2, $3 }' "$work/folders"; }

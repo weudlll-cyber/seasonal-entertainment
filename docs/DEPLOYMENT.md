@@ -213,29 +213,24 @@ with both fingerprints.
 
 #### Unknown names: a catch-all
 
-An option for the server, not part of the installer (decided 2026-11-02, in use on the owner's
-server since then): unknown names get **no answer at all** instead of the distribution's welcome
-page on port 80 or another site's certificate on 443. `deploy/nginx/catch-all.conf` is one server
-marked `default_server` on port 80 (IPv4 and IPv6) and port 443 (IPv4): `return 444` closes the
-connection, and on 443 `ssl_reject_handshake on` refuses the handshake before a certificate is
-shown (nginx 1.19.4 or newer). IPv6 443 is left to the installer, which makes such a server there
-itself where no other site listens.
+The installer closes the door on port 80 too (decided 2026-11-02 as an option for the owner's
+server, made part of the installer 2026-12-27): a request for a name no site serves, by IP address,
+without a name or with a stranger's, gets **no answer at all** instead of the distribution's
+welcome page. It writes `zz-seasonal-catch-all.conf`: one server marked `default_server` on
+port 80 (IPv4, and IPv6 when the server speaks it) with `return 444`, which closes the
+connection. On 443 the reject server of the list above does the same where no other site
+listens; where another site does, its answer stays (the installer never takes it over).
 
-```sh
-tar czf /root/etc-nginx-before-catch-all.tar.gz -C / etc/nginx    # to go back
-install -m 644 /opt/seasonal-entertainment/deploy/nginx/catch-all.conf /etc/nginx/sites-available/
-ln -s /etc/nginx/sites-available/catch-all.conf /etc/nginx/sites-enabled/catch-all.conf
-rm /etc/nginx/sites-enabled/default    # the link only; sites-available/default stays
-nginx -t && systemctl reload nginx     # never a restart
-```
-
-Then every site must answer as before (status, redirect, certificate), and
-`curl -H 'Host: unknown.invalid' http://127.0.0.1/` must end with "Empty reply from server". If
-`nginx -t` reports a duplicate default server for `0.0.0.0:443`, the installer already refuses
-unknown names there (no other site on 443): drop the `listen 443` line. The installer accepts the
-catch-all: it counts as another site on 443, keeps out of its way, and its check of the answer for
-unknown names compares with no answer before and after (the installer tests' nginx scenario adds
-it before `--update`).
+The welcome page is switched off with it: the installer removes the link
+`/etc/nginx/sites-enabled/default` (only that link, and only while it points to
+`sites-available/default`; the file stays), since two default servers for port 80 are an nginx
+error. Like every change to nginx it is checked with `nginx -t` first, reloaded (never
+restarted), and put back if a check fails. If another site is already the `default_server` of
+port 80 (for example a catch-all of your own), the installer adds nothing and says so.
+`--uninstall` removes the installer's file and leaves the welcome page off; to bring it back:
+`ln -s /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default` and reload nginx.
+The installer tests' nginx scenario checks that port 80 is closed after the install and after
+`--update`, and that 443 keeps the other site's answer.
 
 ### Discord login
 
