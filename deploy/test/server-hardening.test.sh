@@ -8,7 +8,7 @@
 #              (each once, always, no script or style policy, and every add_header of the site's
 #              server block repeated there, HSTS among them); the Discord callback and file links are logged
 #              without their query, nothing else's logging changed; LiveKit's signalling port
-#              listens on 127.0.0.1 (every address only in Caddy mode); the installer refuses a
+#              listens on 127.0.0.1 (in Caddy mode on the Docker bridge's address too, never on every address); the installer refuses a
 #              checkout that anyone but root could change; the backup folder is 750, its writer
 #              uid 1000, its group the PC's read-only backup user when there is one; the recordings
 #              folder is 2775, owner 1000, group 0, and a link in its place is refused. Generated
@@ -97,14 +97,22 @@ if ! nginx_calls_conf yes | grep -q access_log; then ok 'the calls server logs a
 
 # --- LiveKit's signalling port ---
 compose="$REPO/deploy/calls/docker-compose.yml"
-if grep -qF 'command: --config /etc/livekit.yaml --bind ${LIVEKIT_BIND:-127.0.0.1}' "$compose"; then ok 'LiveKit binds 7880 to LIVEKIT_BIND, 127.0.0.1 by default'; else bad 'LiveKit command'; fi
+if grep -qF 'command: --config /etc/livekit.yaml --bind 127.0.0.1 ${LIVEKIT_BIND_EXTRA:-}' "$compose"; then ok 'LiveKit binds 7880 to 127.0.0.1 and LIVEKIT_BIND_EXTRA'; else bad 'LiveKit command'; fi
+if cat "$compose" "$REPO/deploy/calls/livekit.yaml" | grep -v "^ *#" | grep -q "0\.0\.0\.0"; then bad "LiveKit listens on every address"; else ok "no every-address bind in the call service files"; fi
 calls_env() { echo "$work/calls.env"; }
 site_env() { echo "$work/site.env"; }
-for case in nginx:127.0.0.1 caddy:0.0.0.0; do
+docker_bridge_address() { echo 172.17.0.1; }
+for case in "nginx:" "caddy:--bind 172.17.0.1"; do
   rm -f "$work/calls.env"
   MODE="${case%%:*}" write_calls_env >/dev/null
-  if [[ "$(kv_get "$work/calls.env" LIVEKIT_BIND)" == "${case#*:}" ]]; then ok "LIVEKIT_BIND in ${case%%:*} mode: ${case#*:}"; else bad "LIVEKIT_BIND in ${case%%:*} mode"; fi
+  if [[ "$(kv_get "$work/calls.env" LIVEKIT_BIND_EXTRA)" == "${case#*:}" ]]; then ok "LIVEKIT_BIND_EXTRA in ${case%%:*} mode: ${case#*:}"; else bad "LIVEKIT_BIND_EXTRA in ${case%%:*} mode"; fi
 done
+# The earlier setting is taken away, and a Caddy mode without a bridge address stops the installer.
+printf "LIVEKIT_BIND=0.0.0.0\n" >>"$work/calls.env"
+write_calls_env >/dev/null
+if [[ -z "$(kv_get "$work/calls.env" LIVEKIT_BIND)" ]]; then ok "the old LIVEKIT_BIND line is removed"; else bad "old LIVEKIT_BIND kept"; fi
+docker_bridge_address() { :; }
+if (MODE=caddy livekit_bind_extra) 2>&1 | grep -q "cannot find the Docker bridge"; then ok "Caddy mode without a bridge address stops"; else bad "no bridge address went on"; fi
 MODE=nginx
 
 # --- The recording's Redis has a password: made once, read by Redis, LiveKit and egress ---

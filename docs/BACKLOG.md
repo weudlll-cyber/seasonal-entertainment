@@ -28,7 +28,6 @@ Found by the audit of 2026-12-23 and not fixed in it (each is a change of behavi
 ### Needs the owner's decision
 
 - **Up next and Community: the kit's "and N more" line** (`data-sk-more-line`): not added for now (decided 2026-12-22); the owner may still decide otherwise.
-- **Caddy mode: LiveKit's signalling port 7880 binds 0.0.0.0** because the site's Caddy container reaches it via host-gateway (`deploy/site/caddy/calls.caddy:14`, `deploy/install/lib/config.sh:193`); only the firewall keeps it closed. Latent, never observed; LiveKit still demands a signed token. Decide with the one-installer step (step 7).
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
   the site is live (only exact `https://` origins).
 
@@ -184,6 +183,7 @@ One commit per id; the decisions are in `docs/DECISIONS.md`.
 - **21-14:** creating a call shares it (and audits create and share) inside the creation's transaction, so a failing share leaves no call, chat room or audit entry; starting marks the call live first, then opens the room, and `undoLive` (`store.js`) takes the mark back when the room cannot be opened, so of two starts at once one opens a room. Tests in `calls.test.js`, `callShared.test.js`.
 - **07-1:** the server closes a refused chat connection with the limit that applies as the close reason (`socket.js`); `connection.js` keeps `{ limit }` and `ConnectionLimitNotice.jsx` names it, so a changed setting changes the message. Tests: `connectionLimit.test.jsx`, `settingsChat.test.js` (reason `1` and `2`).
 - **14-11:** the recording's Redis needs a password: the installer makes `REDIS_PASSWORD` once (kept by later runs) in `deploy/calls/.env`; Redis starts with `--requirepass` read from its environment, LiveKit (`REDIS_PASSWORD`) and egress (`redis.password`) give it. Proof: `server-hardening.test.sh` (made once, kept, absent without recording, no command-line spelling), CI's compose check with the add-on file and its deploy job (the recording containers start). LiveKit reading `REDIS_PASSWORD` is LiveKit's own flag; only the deploy job's recording run shows it on a real server.
+- **15-13:** LiveKit's port 7880 never listens on every address: `--bind 127.0.0.1` always, plus `LIVEKIT_BIND_EXTRA` (`--bind <Docker bridge gateway>`, from `docker network inspect bridge`) in Caddy mode only, where the site's Caddy container comes in through host-gateway; the old `LIVEKIT_BIND` setting and its latent BACKLOG note are gone (the installer removes the line from `deploy/calls/.env`). Proof: `server-hardening.test.sh` (both modes, old line removed, no bridge address stops, no `0.0.0.0` in the call files), CI's compose check and deploy job (Caddy mode reaches LiveKit through the proxy). LiveKit accepting `--bind` twice is its documented flag; only the deploy job's Caddy run shows it end to end.
 - **Noticed, left:** `addMissingColumns` still carries the November-and-later steps of the games, profiles, push, two-factor and upload tables; their cut-off is the same rule (steps of November on stay until the live database has passed them).
 
 ## Closed work

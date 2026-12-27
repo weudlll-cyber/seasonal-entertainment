@@ -22,10 +22,10 @@ own names in their place.
   the installer runs, because the certificates are fetched during the run.
 - Open ports: **80/tcp and 443/tcp** (certificates and the site; also 443/udp for HTTP/3 in
   Caddy mode). With calls also **7881/tcp, 3478/udp, 5349/tcp and 50000–50499/udp**. Port 7880
-  (LiveKit's signalling) stays closed: it is reached only through the proxy. In nginx mode LiveKit
-  listens there on 127.0.0.1 only (since 2026-11-04, `LIVEKIT_BIND` in `deploy/calls/.env`); in
-  Caddy mode on every address, because the site's Caddy container reaches it over the Docker
-  bridge, so there the firewall alone keeps it closed.
+  (LiveKit's signalling) stays closed: it is reached only through the proxy. LiveKit
+  listens there on 127.0.0.1; in Caddy mode also on the Docker bridge's address
+  (`LIVEKIT_BIND_EXTRA` in `deploy/calls/.env`, set by the installer), because the site's Caddy
+  container reaches it there; never on every address.
 - Ports 80 and 443 either free, or held by nginx (see "The two modes").
 - Outgoing internet: Docker's and Ubuntu's package repositories, mirror.gcr.io (Google's mirror of Docker Hub), the npm registry
   (the image is built on the server) and Let's Encrypt.
