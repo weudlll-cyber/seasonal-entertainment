@@ -7,23 +7,14 @@
 //              is loaded up front (see the import below).
 // ============================================================
 
-import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import App from '../app/App.jsx';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 // The info page (with the Markdown renderer, the client's heaviest module to load) is lazy in
 // the app. Loaded here once while the file is collected, so its first, cold load does not
 // fall inside a test's timed wait; the route then gets it from the module cache.
 import './InfoPage.jsx';
-
-function renderAt(path) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
-}
 
 describe('public info pages', () => {
   it('lists published pages and opens one', async () => {
@@ -34,7 +25,7 @@ describe('public info pages', () => {
         body: { ok: true, page: { slug: 'faq', title: 'FAQ', body: '## First question' } },
       },
     });
-    renderAt('/info');
+    renderApp('/info');
     fireEvent.click(await screen.findByRole('link', { name: 'FAQ' }));
     // By name: the page itself loads on first use (lazy), so wait for its own heading.
     expect(
@@ -48,7 +39,7 @@ describe('public info pages', () => {
       ...GUEST,
       'GET /info/secret-draft': { status: 404, body: { ok: false, error: 'not_found' } },
     });
-    renderAt('/info/secret-draft');
+    renderApp('/info/secret-draft');
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 });
@@ -71,7 +62,7 @@ describe('info editor', () => {
         },
       },
     });
-    renderAt('/admin/info/new');
+    renderApp('/admin/info/new');
     fireEvent.change(await screen.findByLabelText('Address'), { target: { value: 'faq' } });
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'FAQ' } });
     fireEvent.change(screen.getByLabelText('Text (Markdown)'), { target: { value: '## Q' } });

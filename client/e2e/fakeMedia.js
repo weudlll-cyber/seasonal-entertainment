@@ -40,3 +40,6 @@ export const needsFakeScreen = (test) =>
     ({ browserName }) => browserName !== 'chromium',
     'only Chromium picks a fake screen for a share without a prompt'
   );
+
+// The first four bytes of a WebM (EBML) file, to tell a recording from encrypted bytes.
+export const WEBM_MAGIC = Buffer.from([0x1a, 0x45, 0xdf, 0xa3]);

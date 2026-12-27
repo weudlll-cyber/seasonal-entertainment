@@ -12,15 +12,14 @@
 //              messages from another origin, window or source.
 // ============================================================
 
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { fakeTrack } from '../calls/testRoom.js';
 import { rooms } from '../test/fakeLiveKit.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { CALL_HOST_SOURCE, CALL_SOURCE } from './callView.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 vi.mock('livekit-client', () => import('../test/fakeLiveKit.js'));
 // The framing game: a stand-in for the parent's location, which jsdom cannot give a frame.
@@ -32,11 +31,10 @@ vi.mock('./callView.js', async (actual) => ({
 }));
 
 let host;
+installFakeSocket();
 beforeEach(() => {
   rooms.length = 0;
   framing.game = 'bingo';
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   const frame = document.createElement('iframe');
   document.body.append(frame);
   host = frame.contentWindow;
@@ -61,12 +59,7 @@ const answers = (status, join = JOINED) => ({
   'POST /calls/7/join': join,
 });
 
-const renderView = () =>
-  render(
-    <MemoryRouter initialEntries={['/embed/call/7?theme=dark']}>
-      <App />
-    </MemoryRouter>
-  );
+const renderView = () => renderApp('/embed/call/7?theme=dark');
 const sent = () => host.postMessage.mock.calls.map(([message, origin]) => ({ ...message, origin }));
 const sentOf = (type) => sent().filter((m) => m.type === type);
 const fromGame = (data, { origin = window.location.origin, source = host } = {}) =>

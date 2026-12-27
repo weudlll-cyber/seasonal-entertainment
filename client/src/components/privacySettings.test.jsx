@@ -10,21 +10,17 @@
 // ============================================================
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { newKeyPair } from '@seasonal-entertainment/shared/crypto.js';
-import App from '../app/App.jsx';
 import { DirectPanel } from '../chat/index.js';
 import { SessionProvider } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const MIA = { id: 1, username: 'mia', email: 'mia@example.org', role: 'member' };
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 
 it('the switch is on by default, and off once switched off', async () => {
   let showOnline = true;
@@ -35,11 +31,7 @@ it('the switch is on by default, and off once switched off', async () => {
       return { body: { ok: true } };
     },
   });
-  render(
-    <MemoryRouter initialEntries={['/account#privacy']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/account#privacy');
   const toggle = await screen.findByRole('switch', { name: "Show when I'm online" });
   expect(toggle).toBeChecked();
   fireEvent.click(toggle);
@@ -58,11 +50,7 @@ it('"Link previews in direct messages" is on by default, and off once switched o
       return { body: { ok: true } };
     },
   });
-  render(
-    <MemoryRouter initialEntries={['/account#privacy']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/account#privacy');
   const name = 'Link previews in direct messages';
   const toggle = await screen.findByRole('switch', { name });
   expect(toggle).toBeChecked();

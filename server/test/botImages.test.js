@@ -22,6 +22,7 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { buildEventFixture, buildEventImages } from '../src/bots/fixtures.js';
 import { fixtureImageNetwork } from '../src/bots/fixtureNetwork.js';
 import { botImageFile } from '../src/bots/images.js';
+import { FIXTURE_NOW as NOW, weekUrl } from './helpers/botFixtures.js';
 import { largePng } from './helpers/media.js';
 import { PUBLIC_IP, html, previewInternet } from './helpers/previewNet.js';
 import { makeTestApp } from './helpers/testApp.js';
@@ -30,9 +31,7 @@ import { makeTestApp } from './helpers/testApp.js';
 // during a full verify): wait up to 10 s.
 const FETCHED = { timeout: 10_000 };
 
-const NOW = Date.parse('2026-10-21T12:34:00Z');
-const MONDAY = Date.parse('2026-10-19T00:00:00Z');
-const WEEK = `/api/bot-events?from=${MONDAY}&to=${MONDAY + 7 * 24 * 60 * 60_000}`;
+const WEEK = weekUrl();
 const QUIZ = 'https://images.bot-fixtures.test/quiz.png';
 const HOST = 'images.bot-fixtures.test';
 let dir;

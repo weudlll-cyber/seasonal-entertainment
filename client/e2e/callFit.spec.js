@@ -13,7 +13,7 @@
 
 import { expect, test } from '@playwright/test';
 import { ADMIN_STATE, adminApi } from './adminState.js';
-import { openCall } from './callPage.js';
+import { openCall, startCall } from './callPage.js';
 import { memberPage } from './members.js';
 import { fakeMedia, needsFakeMedia } from './fakeMedia.js';
 
@@ -74,8 +74,7 @@ test('cameras keep their picture; the listener panel scrolls only when it must',
 }) => {
   test.setTimeout(240_000);
   const api = await adminApi(baseURL);
-  const call = (await (await api.post('/api/calls', { data: { title: 'Fit' } })).json()).call;
-  expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);
+  const call = await startCall(api, 'Fit');
 
   const host = await (await browser.newContext({ storageState: ADMIN_STATE })).newPage();
   await openCall(host, call.id);

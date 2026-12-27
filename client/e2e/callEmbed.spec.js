@@ -13,7 +13,7 @@
 
 import { expect, test } from '@playwright/test';
 import { ADMIN_STATE, adminApi } from './adminState.js';
-import { openCall } from './callPage.js';
+import { openCall, startCall } from './callPage.js';
 import { frameView, messages, participant } from './embeddedCall.js';
 import { refused } from './frames.js';
 import { DEV_PROXY_URL, SERVER_URL } from './ports.js';
@@ -35,9 +35,7 @@ test('a game frames the view: listen, mute, collapse, leave, the end', async ({
 }) => {
   test.setTimeout(180_000);
   const api = await adminApi(baseURL);
-  const call = (await (await api.post('/api/calls', { data: { title: 'Game night' } })).json())
-    .call;
-  expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);
+  const call = await startCall(api, 'Game night');
 
   const page = await (await browser.newContext()).newPage();
   await page.goto('/games/test-game/');

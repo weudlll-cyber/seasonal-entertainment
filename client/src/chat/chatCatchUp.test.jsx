@@ -12,9 +12,9 @@
 // ============================================================
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { SessionProvider, useSession } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi } from '../test/mockApi.js';
 import { ChatPanel } from './index.js';
 
@@ -27,10 +27,7 @@ const ROOMS = {
   },
 };
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 
 const msg = (id, body) => ({
   id,

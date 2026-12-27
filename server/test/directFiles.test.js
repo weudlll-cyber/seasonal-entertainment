@@ -20,10 +20,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { decryptFile, encryptFile } from '@seasonal-entertainment/shared/crypto.js';
 import { OPEN_REPORTS_MAX } from '../src/chat/directReportRoutes.js';
 import { runChatRetention } from '../src/chat/retention.js';
-import { auditActions } from './helpers/chat.js';
 import { readDirect, sendDirect } from './helpers/direct.js';
 import { memberWithKey } from './helpers/keys.js';
-import { makeStaff, makeTestApp } from './helpers/testApp.js';
+import { makeStaff, makeTestApp, auditActions } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());
@@ -115,13 +114,7 @@ describe('files in direct messages', () => {
 
   it('the room upload size applies (plus the encryption overhead)', async () => {
     // The room upload rules with a small per-file size (the others as configured).
-    const uploads = {
-      maxBytes: 1000,
-      dailyBytes: 1e6,
-      thumbWidth: 480,
-      pendingMinutes: 60,
-      nameMax: 100,
-    };
+    const uploads = { maxBytes: 1000, dailyBytes: 1e6 };
     const m = await members({ uploads });
     const fits = await encryptFile(new Uint8Array(1000));
     expect((await upload(m.anna, m.ben, fits.data)).status).toBe(201);

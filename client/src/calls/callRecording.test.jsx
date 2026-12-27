@@ -19,16 +19,15 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatWhen } from '../app/dates.js';
 import { rooms } from '../test/fakeLiveKit.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
 vi.mock('livekit-client', () => import('../test/fakeLiveKit.js'));
 
+installFakeSocket();
 beforeEach(() => {
   rooms.length = 0;
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
 });
 
 const CALL = (extra) => ({

@@ -13,17 +13,16 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import CallEventItem from '../pages/CallEventItem.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { rooms } from '../test/fakeLiveKit.js';
 import { renderApp } from '../test/renderApp.jsx';
 
 vi.mock('livekit-client', () => import('../test/fakeLiveKit.js'));
 
+installFakeSocket();
 beforeEach(() => {
   rooms.length = 0;
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
 });
 
 const CALL = (id, title, extra = {}) => ({

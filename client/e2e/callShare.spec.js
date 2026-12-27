@@ -12,7 +12,7 @@
 
 import { expect, test } from '@playwright/test';
 import { ADMIN_STATE, adminApi } from './adminState.js';
-import { openCall } from './callPage.js';
+import { openCall, startCall } from './callPage.js';
 import { expectOneRowComposer } from './composer.js';
 import { fakeMedia, needsFakeScreen } from './fakeMedia.js';
 
@@ -25,9 +25,7 @@ test('a screen share shows large even when the spotlight update fails', async ({
 }) => {
   test.setTimeout(180_000);
   const api = await adminApi(baseURL);
-  const call = (await (await api.post('/api/calls', { data: { title: 'Share test' } })).json())
-    .call;
-  expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);
+  const call = await startCall(api, 'Share test');
 
   // The presenter (the run's admin, on the stage with the camera on).
   const presenter = await (await browser.newContext({ storageState: ADMIN_STATE })).newPage();

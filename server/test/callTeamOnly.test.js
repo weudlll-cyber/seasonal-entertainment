@@ -20,9 +20,8 @@ import { findPreview } from '../src/calls/recordingPreview.js';
 import { findListedRecording } from '../src/calls/recordings.js';
 import { listCalls } from '../src/calls/store.js';
 import { recentRecordings } from '../src/recap/sources.js';
-import { auditActions } from './helpers/chat.js';
 import { organiser, recordingApp } from './helpers/calls.js';
-import { registerUser } from './helpers/testApp.js';
+import { registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
 let dir;

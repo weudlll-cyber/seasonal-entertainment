@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: Helpers shared by the two bot admin authorize tests (botAdminAuthorize.test.js,
 //              priceBotAdminAuthorize.test.js): nginx's subrequest, the check that an answer is
-//              never cached and repeats nothing the request sent, and the audit rows.
+//              never cached and repeats nothing the request sent. (The audit rows: auditRows in
+//              testApp.js.)
 // ============================================================
 
 import { expect } from 'vitest';
@@ -28,8 +29,3 @@ export function expectCleanAnswer(res, token) {
   expect(all).not.toContain(token);
   expect(all).not.toContain('X-Original');
 }
-
-export const botAuditRows = (t) =>
-  t.db
-    .prepare('SELECT actor_name, action, target_type, target_id, before, after FROM audit_log')
-    .all();

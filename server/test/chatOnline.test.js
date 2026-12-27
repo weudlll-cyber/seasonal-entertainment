@@ -11,18 +11,21 @@
 // ============================================================
 
 import { afterEach, expect, it, vi } from 'vitest';
-import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
+import {
+  closeSockets,
+  cookieOf,
+  listeningChat,
+  liveSocket,
+  stopServer,
+} from './helpers/chatSocket.js';
 import { post } from './helpers/chat.js';
 import { seedTestSteps } from './helpers/steps.js';
 import { registerUser } from './helpers/testApp.js';
 
 let t;
 let server;
-let sockets = [];
 afterEach(async () => {
-  sockets.forEach((page) => page.ws.close());
-  await Promise.all(sockets.map((page) => page.closed));
-  sockets = [];
+  await closeSockets();
   await stopServer(server);
   t.close();
 });
@@ -32,8 +35,7 @@ const count = async () => (await t.client().get('/api/chat/glimpse')).body.onlin
 it('counts members shown online and pushes the number to readers of general', async () => {
   let url;
   ({ t, server, url } = await listeningChat());
-  const guest = connect(url);
-  sockets.push(guest);
+  const guest = liveSocket(url);
   await guest.opened;
   await guest.subscribe('general');
   expect(await count()).toBe(0);
@@ -42,8 +44,7 @@ it('counts members shown online and pushes the number to readers of general', as
   const { agent: ben } = await registerUser(t, 'ben');
   await mia.put('/api/auth/privacy').send({ showOnline: false }); // ben stays visible
   for (const agent of [mia, ben]) {
-    const page = connect(url, { cookie: cookieOf(agent) });
-    sockets.push(page);
+    const page = liveSocket(url, { cookie: cookieOf(agent) });
     await page.opened;
     await page.subscribe('general'); // answered: the server has this connection
   }
@@ -62,8 +63,7 @@ it('tells a new reader of general the count at once, the member itself included'
   let url;
   ({ t, server, url } = await listeningChat());
   const { agent: mia } = await registerUser(t, 'mia');
-  const page = connect(url, { cookie: cookieOf(mia) });
-  sockets.push(page);
+  const page = liveSocket(url, { cookie: cookieOf(mia) });
   await page.opened;
   await page.subscribe('general');
   await vi.waitFor(() =>

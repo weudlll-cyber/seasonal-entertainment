@@ -15,9 +15,9 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { runChatRetention } from '../src/chat/retention.js';
 import { findUpload } from '../src/uploads/store.js';
-import { auditActions, chatApp } from './helpers/chat.js';
+import { chatApp } from './helpers/chat.js';
 import { makeImage } from './helpers/media.js';
-import { makeStaff, registerUser } from './helpers/testApp.js';
+import { makeStaff, registerUser, auditActions } from './helpers/testApp.js';
 import { PDF, sendFile, upload, uploadedFiles } from './helpers/uploads.js';
 
 let t;

@@ -13,15 +13,14 @@
 //              held-back sound is offered on Listen.
 // ============================================================
 
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { fakeTrack } from '../calls/testRoom.js';
 import { rooms } from '../test/fakeLiveKit.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { POLL_MS } from './EmbedCallPage.jsx';
+import { renderApp } from '../test/renderApp.jsx';
 
 vi.mock('livekit-client', () => import('../test/fakeLiveKit.js'));
 const framing = vi.hoisted(() => ({ game: 'bingo' }));
@@ -34,13 +33,12 @@ vi.mock('./callView.js', async (actual) => ({
 let host;
 // What the site answers now: the shared call's id (or null) and each call's status.
 let site;
+installFakeSocket();
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   rooms.length = 0;
   framing.game = 'bingo';
   site = { shared: null, status: { 7: 'live', 8: 'live' } };
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   const frame = document.createElement('iframe');
   document.body.append(frame);
   host = frame.contentWindow;
@@ -79,11 +77,7 @@ function view(session = GUEST) {
       return { body: { ok: true, url: 'wss://calls.test', token: 'tok', identity: 'p-me' } };
     },
   });
-  render(
-    <MemoryRouter initialEntries={['/embed/call/shared?theme=dark']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/embed/call/shared?theme=dark');
   return calls;
 }
 const sent = () => host.postMessage.mock.calls.map(([message]) => message);

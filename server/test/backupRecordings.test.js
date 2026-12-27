@@ -23,13 +23,14 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { Decrypter, generateIdentity, identityToRecipient } from 'age-encryption';
+import { generateIdentity, identityToRecipient } from 'age-encryption';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { makeBackup } from '../src/backup/backup.js';
 import { backupRecordings } from '../src/backup/recordings.js';
 import { restoreRecordings } from '../src/backup/restore.js';
 import { openDatabase } from '../src/db/database.js';
 import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
+import { decryptAge } from './helpers/backup.js';
 
 const NOW = new Date('2026-11-11T03:30:00.000Z');
 let dir;
@@ -70,11 +71,7 @@ beforeEach(async () => {
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 const backupOf = (name) => path.join(backupRoot, 'recordings', name);
-const decrypt = async (file) => {
-  const decrypter = new Decrypter();
-  decrypter.addIdentity(identity);
-  return Buffer.from(await decrypter.decrypt(readFileSync(file))).toString();
-};
+const decrypt = async (file) => Buffer.from(await decryptAge(identity, file)).toString();
 const run = (at = NOW, key = recipient) =>
   backupRecordings({ databasePath, mediaDir, backupRoot, recipient: key, now: at });
 

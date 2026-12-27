@@ -14,9 +14,9 @@
 
 import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SessionProvider } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import CommunityCard, { glimpseText } from './CommunityCard.jsx';
 import NextCallCard from './NextCallCard.jsx';
@@ -32,10 +32,7 @@ const message = (id, author, body, extra = {}) => ({
   ...extra,
 });
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 
 const inRouter = (node) =>
   render(

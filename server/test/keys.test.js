@@ -17,8 +17,8 @@ import {
   openSealed,
 } from '@seasonal-entertainment/shared/crypto.js';
 import { afterEach, describe, expect, it } from 'vitest';
-import { browserKeyPair, keysFor } from './helpers/accountKeys.js';
-import { PASSWORD, addRecovery, currentKeyOf, memberWithKey } from './helpers/keys.js';
+import { PASSWORD, browserKeyPair, keysFor } from './helpers/accountKeys.js';
+import { addRecovery, currentKeyOf, memberWithKey } from './helpers/keys.js';
 import { makeTestApp, registerUser } from './helpers/testApp.js';
 
 let t;

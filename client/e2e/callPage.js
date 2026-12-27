@@ -8,7 +8,19 @@
 //              — and its clicks move straight to their target, so an open rail would cover the
 //              left edge of the page ("Join call") for good. A person moves the pointer away;
 //              the test does the same.
+//              startCall creates and starts a call through the admin's API client.
 // ============================================================
+
+import { expect } from '@playwright/test';
+
+// api: adminApi(baseURL); returns the started call ({ id, ... }).
+export async function startCall(api, title) {
+  const created = await api.post('/api/calls', { data: { title } });
+  expect(created.status()).toBe(201);
+  const { call } = await created.json();
+  expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);
+  return call;
+}
 
 // page: a Playwright page; reload: open the page again (it is open already).
 export async function openCall(page, callId, { reload = false } = {}) {

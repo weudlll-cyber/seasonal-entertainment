@@ -4,10 +4,17 @@
 // Project:     Seasonal Entertainment
 // Description: What the layout specs share (layout.spec.js, layoutMenus.spec.js): the pages the
 //              shell is checked on, the desktop window every spec that walks the shell uses, the
-//              window sizes that are shorter than the usual desktop ones, and the two measures: the window does not scroll, the sidebar's panel does
+//              window sizes that are shorter than the usual desktop ones, the two regular phone
+//              windows (PHONES, also read by the account, composer and profile phone specs), and
+//              the two measures: the window does not scroll, the sidebar's panel does
 //              not scroll. Split out of layout.spec.js (decided 2026-12-09, the 400-line rule).
 // ============================================================
 
+// The two regular phone windows (width, height) the phone specs walk through.
+export const PHONES = [
+  [360, 740],
+  [390, 844],
+];
 // The window of the specs that walk the desktop shell (sidebar, no header menu): in the iPhone
 // project they get a desktop-wide window, the touch and WebKit engine stay.
 export const DESKTOP_VIEWPORT = { width: 1280, height: 720 };

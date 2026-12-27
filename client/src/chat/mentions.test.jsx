@@ -10,58 +10,37 @@
 //              also for a muted room.
 // ============================================================
 
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
-import { beforeEach, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { expect, it } from 'vitest';
+import { messagesAnswer, roomMessage, roomsAnswer } from '../test/chatFixtures.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const MIA = { id: 1, username: 'mia', role: 'member' };
-const msg = (id, body, mentions) => ({
-  id,
-  room: 'general',
-  author: 'zoe',
-  authorId: 8,
-  isGuest: false,
-  kind: 'text',
-  body,
-  media: null,
-  file: null,
-  preview: null,
-  mentions,
-  createdAt: '2026-10-18T09:00:00.000Z',
-  hiddenAt: null,
-});
+const msg = (id, body, mentions) =>
+  roomMessage(id, {
+    author: 'zoe',
+    authorId: 8,
+    body,
+    mentions,
+    createdAt: '2026-10-18T09:00:00.000Z',
+  });
 let calls;
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 
 function chat(session, { muted = false } = {}) {
   calls = mockApi({
     ...session,
-    'GET /chat/rooms': {
-      body: {
-        ok: true,
-        rooms: [{ slug: 'general', name: 'General', canWrite: true }],
-        me: { guestName: null, moderator: false },
-      },
-    },
-    'GET /chat/rooms/general/messages': {
-      body: {
-        ok: true,
-        messages: [
-          msg(5, 'hey @mia and @kira, not @ghost', [
-            { id: 1, username: 'mia' },
-            { id: 9, username: 'kira' },
-          ]),
-          msg(6, '@<img src=x onerror=alert(1)>', []),
-        ],
-      },
-    },
+    'GET /chat/rooms': roomsAnswer(),
+    'GET /chat/rooms/general/messages': messagesAnswer([
+      msg(5, 'hey @mia and @kira, not @ghost', [
+        { id: 1, username: 'mia' },
+        { id: 9, username: 'kira' },
+      ]),
+      msg(6, '@<img src=x onerror=alert(1)>', []),
+    ]),
     'GET /chat/favourites': { body: { ok: true, rooms: [], users: [] } },
     'GET /chat/unread': {
       body: {
@@ -81,11 +60,7 @@ function chat(session, { muted = false } = {}) {
       },
     },
   });
-  render(
-    <MemoryRouter initialEntries={['/chat']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/chat');
 }
 
 const list = () => screen.getByRole('list', { name: 'Messages in General' });

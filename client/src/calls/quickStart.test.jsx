@@ -19,7 +19,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../app/App.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { rooms } from '../test/fakeLiveKit.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
@@ -28,10 +28,9 @@ import '../pages/CallPage.jsx';
 
 vi.mock('livekit-client', () => import('../test/fakeLiveKit.js'));
 
+installFakeSocket();
 beforeEach(() => {
   rooms.length = 0;
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
 });
 
 const CALL = (id, title, status) => ({

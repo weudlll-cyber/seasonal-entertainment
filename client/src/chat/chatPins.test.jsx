@@ -12,14 +12,13 @@
 // ============================================================
 
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { LOW_CHAT_QUERY } from '../embed/useLowFrame.js';
 import { SessionProvider } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, NO_KEY, mockApi } from '../test/mockApi.js';
 import { ChatPanel } from './index.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const msg = (id, fields) => ({
   id,
@@ -81,10 +80,7 @@ const item = async (n) =>
   ).closest('li');
 const pinRequests = () => calls.filter((c) => c.key.endsWith('/pins'));
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 
 describe('the pin bar', () => {
   it('shows the newest pin first and pages through the pins both ways', async () => {
@@ -209,11 +205,7 @@ describe('the chat embedded in a game', () => {
       'GET /chat/rooms/general/messages': { body: { ok: true, messages: NEWEST } },
       'GET /chat/rooms/general/pins': { body: { ok: true, pins: [pin(102)] } },
     });
-    render(
-      <MemoryRouter initialEntries={['/embed/chat?room=general']}>
-        <App />
-      </MemoryRouter>
-    );
+    renderApp('/embed/chat?room=general');
     await screen.findByText(isLow ? 'message 103' : /message 103/);
     expect(screen.queryByRole('region', { name: 'Pinned messages' })).toBeNull();
     expect(pinRequests()).toEqual([]);

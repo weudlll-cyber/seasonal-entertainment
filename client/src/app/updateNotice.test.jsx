@@ -12,7 +12,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { joinRoom } from '../chat/connection.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi } from '../test/mockApi.js';
 import UpdateNotice, { CHECK_MS } from './UpdateNotice.jsx';
 
@@ -94,10 +94,7 @@ describe('UpdateNotice', () => {
 
 describe('UpdateNotice and the chat connection', () => {
   let leave;
-  beforeEach(() => {
-    FakeSocket.reset();
-    vi.stubGlobal('WebSocket', FakeSocket);
-  });
+  installFakeSocket();
   afterEach(() => {
     act(() => leave?.());
     act(() => vi.runOnlyPendingTimers());

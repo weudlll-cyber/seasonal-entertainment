@@ -213,7 +213,6 @@ describe('home', () => {
   it("each tile's price carries its length, which sizes it beside the mark", async () => {
     mockApi({
       ...GUEST,
-      'GET /games': { body: { ok: true, games: [] } },
       [UP_NEXT]: { body: { ok: true, connected: true, occurrences: [] } },
       'GET /calls': { body: { ok: true, reminders: [], configured: false } },
       'GET /prices': {

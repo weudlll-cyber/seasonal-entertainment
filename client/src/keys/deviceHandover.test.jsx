@@ -22,11 +22,12 @@ import {
 } from '@seasonal-entertainment/shared/crypto.js';
 import RequireUser from '../session/RequireUser.jsx';
 import { SessionProvider } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { browserKey, keyServer } from '../test/keyServer.js';
 import { deviceEntry, resetDevice } from '../test/memoryDeviceKey.js';
 import { PRELOGIN, PRELOGIN_SALT, mockApi, signedIn } from '../test/mockApi.js';
 import DeviceRequestPrompt from './DeviceRequestPrompt.jsx';
+import { POLL_MS } from './DeviceUnlock.jsx';
 import { KeyProvider } from './KeyContext.jsx';
 import PrivateMessagesSection from './PrivateMessagesSection.jsx';
 
@@ -36,13 +37,10 @@ const anna = { id: 1, username: 'anna', email: 'anna@example.org', role: 'member
 // Derived once, outside any test's clock: Argon2id takes seconds on a loaded machine, and the
 // first call also loads libsodium.
 const { wrapKey: WRAP_KEY } = await deriveAccountKeys('correct-horse-1', PRELOGIN_SALT);
-// How often the new device asks for the answer (DeviceUnlock.jsx).
-const POLL_MS = 2000;
 
+installFakeSocket();
 beforeEach(() => {
   resetDevice();
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
 });
 afterEach(() => {
   vi.useRealTimers();

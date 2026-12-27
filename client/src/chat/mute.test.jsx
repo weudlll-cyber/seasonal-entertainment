@@ -10,12 +10,11 @@
 //              room's notifications off or on).
 // ============================================================
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const ROOMS = [
   { slug: 'general', name: 'General', canWrite: true },
@@ -23,9 +22,8 @@ const ROOMS = [
 ];
 let server;
 
+installFakeSocket();
 beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   server = { help: { count: 4, muted: false }, general: { count: 1, muted: false } };
   const mute = (on) => () => {
     server.help.muted = on;
@@ -50,12 +48,7 @@ beforeEach(() => {
   });
 });
 
-const page = () =>
-  render(
-    <MemoryRouter initialEntries={['/chat']}>
-      <App />
-    </MemoryRouter>
-  );
+const page = () => renderApp('/chat');
 const rooms = () => screen.getByRole('navigation', { name: 'Rooms' });
 const roomsTab = (total) =>
   screen.getByRole('tab', { name: new RegExp(`^Rooms ?${total} unread$`) });

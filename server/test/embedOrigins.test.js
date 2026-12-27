@@ -11,20 +11,17 @@
 //              is framed by this site only, never an approved site, and may capture nothing.
 // ============================================================
 
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
+import { rmSync } from 'node:fs';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { normaliseOrigin } from '../src/embed/origins.js';
-import { SITE, approveSite, removeSite } from './helpers/embed.js';
-import { makeTestApp, registerUser } from './helpers/testApp.js';
+import { APPROVED_DEFAULTS, SITE, approveSite, checkSite, removeSite } from './helpers/embed.js';
+import { builtClient, makeTestApp, registerUser } from './helpers/testApp.js';
 
 let t;
 let clientDist;
 beforeEach(() => {
-  clientDist = mkdtempSync(path.join(tmpdir(), 'se-dist-'));
-  writeFileSync(path.join(clientDist, 'index.html'), '<!doctype html><title>shell</title>');
+  clientDist = builtClient();
   t = makeTestApp({ clientDist });
 });
 afterEach(() => {
@@ -155,20 +152,10 @@ describe('framing', () => {
 
   it('the public check answers per site without listing them', async () => {
     await approveSite(t);
-    const check = async (origin) =>
-      (await t.client().get(`/api/embed/check?origin=${encodeURIComponent(origin)}`)).body;
     // An approved site also hears what guests may do there (embedGuests.test.js).
-    const approved = {
-      ok: true,
-      allowed: true,
-      guestsRead: true,
-      guestsWrite: false,
-      uploads: false,
-      images: false,
-    };
-    expect(await check(SITE)).toEqual(approved);
-    expect(await check('https://GAME.example')).toEqual(approved);
-    expect(await check('https://evil.example')).toEqual({ ok: true, allowed: false });
-    expect(await check('not a site')).toEqual({ ok: true, allowed: false });
+    expect(await checkSite(t)).toEqual(APPROVED_DEFAULTS);
+    expect(await checkSite(t, 'https://GAME.example')).toEqual(APPROVED_DEFAULTS);
+    expect(await checkSite(t, 'https://evil.example')).toEqual({ ok: true, allowed: false });
+    expect(await checkSite(t, 'not a site')).toEqual({ ok: true, allowed: false });
   });
 });

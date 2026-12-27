@@ -12,13 +12,12 @@
 //              Notification: a stand-in.
 // ============================================================
 
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi } from '../test/mockApi.js';
 import { BLOCKED_HELP } from './NotificationSettings.jsx';
+import { renderApp } from '../test/renderApp.jsx';
 
 const MIA = { id: 1, username: 'mia', email: 'mia@example.org', role: 'member' };
 let shown;
@@ -35,12 +34,11 @@ class FakeNotification {
   close() {}
 }
 
+installFakeSocket();
 beforeEach(() => {
   shown = [];
   visibility = 'hidden';
   localStorage.clear();
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   vi.stubGlobal('Notification', FakeNotification);
   FakeNotification.permission = 'default';
   FakeNotification.requestPermission.mockClear();
@@ -58,11 +56,7 @@ async function page(switches = {}, path = '/account#notifications') {
       return { body: { ok: true } };
     },
   });
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp(path);
   await screen.findByRole('heading', { name: 'Notifications' });
   await vi.waitFor(() => expect(FakeSocket.all.length).toBeGreaterThan(0));
   return calls;

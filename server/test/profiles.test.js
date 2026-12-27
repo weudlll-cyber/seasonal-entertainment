@@ -18,10 +18,9 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { figureCode, randomFigure } from '@seasonal/kit';
 import { afterEach, describe, expect, it } from 'vitest';
-import { setSetting } from '../src/settings/store.js';
 import { chatApp } from './helpers/chat.js';
-import { largePng, makeImage } from './helpers/media.js';
-import { PDF, uploadedFiles } from './helpers/uploads.js';
+import { makeImage } from './helpers/media.js';
+import { expectChatImageRules, uploadedFiles } from './helpers/uploads.js';
 import { makeStaff, registerUser } from './helpers/testApp.js';
 
 let t;
@@ -115,13 +114,7 @@ describe('the picture', () => {
       expect(res.headers['content-type']).toBe('image/png');
       expect(res.headers['cache-control']).toBe('private, no-store');
     }
-    expect((await putPicture(agent, PDF)).body.message).toBe(
-      'Allowed pictures: JPG, PNG, WebP and GIF.'
-    );
-    setSetting(t.db, 'chat.imageMaxMegapixels', 12);
-    expect((await putPicture(agent, await largePng(5000, 3000))).status).toBe(400);
-    setSetting(t.db, 'chat.uploadMaxMb', 1);
-    expect((await putPicture(agent, Buffer.alloc(1.2 * 1024 * 1024))).status).toBe(413);
+    await expectChatImageRules(t, (buffer) => putPicture(agent, buffer));
   });
 
   it('a new one replaces the old (its files go); removing it removes the files', async () => {

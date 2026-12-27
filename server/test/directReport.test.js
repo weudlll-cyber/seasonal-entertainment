@@ -13,10 +13,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 import { REVIEWED_COPY_DAYS, runChatRetention } from '../src/chat/retention.js';
-import { auditActions } from './helpers/chat.js';
 import { sendDirect } from './helpers/direct.js';
 import { memberWithKey } from './helpers/keys.js';
-import { makeStaff, makeTestApp } from './helpers/testApp.js';
+import { makeStaff, makeTestApp, auditActions } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());

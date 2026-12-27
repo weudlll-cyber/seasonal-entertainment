@@ -11,7 +11,7 @@
 //              LiveKit's egress service would, and reports each running one's state as
 //              egressStatus ("active" unless a test sets another; recordingStart.js asks).
 //              recordingApp: an app recording into a temporary folder; mp4Lasting: a minimal MP4
-//              of a given length.
+//              of a given length; recordedCall: a live call with a finished recording and its file.
 // ============================================================
 
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -80,6 +80,10 @@ export function fakeCallService({ recordingDir } = {}) {
   };
 }
 
+// The room metadata the stand-in service was last given (parsed), undefined before any.
+export const lastMetadata = (service) =>
+  service.log.filter(([kind]) => kind === 'metadata').at(-1)?.[1];
+
 // { t, service }: an app with the seeded chat rooms whose calls use the stand-in service.
 export function callApp(overrides) {
   const service = fakeCallService({ recordingDir: overrides?.calls?.recording?.dir });
@@ -117,6 +121,18 @@ export function mp4Lasting(seconds) {
     box('mdat', Buffer.alloc(5000, 7)),
     box('moov', box('mvhd', mvhd)),
   ]);
+}
+
+// A finished recording of a new live call, its file in `dir` lasting `seconds`: { call, id }.
+export async function recordedCall(t, dir, olga, title, seconds = 1800) {
+  const call = await liveCall(olga, title);
+  await olga.post(`/api/calls/${call.id}/recording/start`);
+  await olga.post(`/api/calls/${call.id}/recording/stop`);
+  const { id, file } = t.db
+    .prepare('SELECT id, file FROM call_recordings WHERE call_id = ?')
+    .get(call.id);
+  writeFileSync(path.join(dir, file), mp4Lasting(seconds));
+  return { call, id };
 }
 
 export async function organiser(t, name = 'olga') {

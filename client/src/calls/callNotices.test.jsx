@@ -12,7 +12,7 @@
 
 import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 import { noticeKey } from './noticeKey.js';
@@ -23,13 +23,11 @@ const ahead = (minutes) => new Date(Date.now() + minutes * 60_000 - 5_000).toISO
 const CALL = { id: 3, title: 'Town hall', scheduledFor: ahead(10) };
 const reminder = (kind) => ({ type: 'callReminder', kind, call: CALL });
 const DATA = {
-  'GET /games': { body: { ok: true, games: [] } },
   'GET /calls/summary': { body: { ok: true, configured: true, live: false } },
 };
 
+installFakeSocket();
 beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   localStorage.clear();
 });
 

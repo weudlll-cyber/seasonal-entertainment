@@ -9,14 +9,13 @@
 //              after the admin confirms it), and the audit log.
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deriveAccountKeys } from '@seasonal-entertainment/shared/crypto.js';
-import App from '../app/App.jsx';
 import { formatWhen } from '../app/dates.js';
 import { PASSWORDS_DIFFER } from '../components/RepeatPasswordField.jsx';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const admin = { id: 1, username: 'ada', role: 'admin', twoFactorEnabled: true };
 const bert = {
@@ -36,25 +35,17 @@ const GAMES = [
   { slug: 'cases', name: 'Seasonal Cases' },
 ];
 
-function renderAt(path) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
-}
-
 describe('access to /admin', () => {
   it('a member sees "Not allowed" and no Admin link', async () => {
     mockApi(signedIn({ id: 3, username: 'mia', role: 'member' }));
-    renderAt('/admin/users');
+    renderApp('/admin/users');
     expect(await screen.findByRole('heading', { name: 'Not allowed' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
   });
 
   it('a guest is sent to the login page', async () => {
     mockApi(GUEST);
-    renderAt('/admin');
+    renderApp('/admin');
     expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument();
   });
 });
@@ -70,7 +61,7 @@ describe('users page', () => {
 
   it('one hosting box per game, named as the game; a change goes to that game', async () => {
     const calls = mockApi(answers({ 'POST /admin/users/2/game-host': { body: { ok: true } } }));
-    renderAt('/admin/users');
+    renderApp('/admin/users');
     const bingo = await screen.findByLabelText('May host Seasonal Bingo Royale for bert');
     const mini = screen.getByLabelText('May host Seasonal Mini Games for bert');
     const race = screen.getByLabelText('May host Seasonal Race for bert');
@@ -93,7 +84,7 @@ describe('users page', () => {
 
   it('one testing box per game next to hosting: its own route, an admin ticked and fixed', async () => {
     const calls = mockApi(answers({ 'POST /admin/users/2/game-tester': { body: { ok: true } } }));
-    renderAt('/admin/users');
+    renderApp('/admin/users');
     expect(await screen.findByRole('columnheader', { name: 'May test' })).toBeInTheDocument();
     const boxes = ['Bingo Royale', 'Mini Games', 'Race', 'Cases'].map((name) =>
       screen.getByLabelText(`May test Seasonal ${name} for bert`)
@@ -121,7 +112,7 @@ describe('users page', () => {
         },
       })
     );
-    renderAt('/admin/users');
+    renderApp('/admin/users');
     for (const what of ['host', 'test']) {
       const box = await screen.findByLabelText(`May ${what} Seasonal Race for cora`);
       expect([box.checked, box.disabled]).toEqual([true, true]);
@@ -130,7 +121,7 @@ describe('users page', () => {
 
   it('lists users and changes a role', async () => {
     const calls = mockApi(answers({ 'POST /admin/users/2/role': { body: { ok: true } } }));
-    renderAt('/admin');
+    renderApp('/admin');
     expect(await screen.findByRole('link', { name: 'Admin' })).toBeInTheDocument();
     const role = await screen.findByLabelText('Role for bert');
     fireEvent.change(role, { target: { value: 'organiser' } });
@@ -146,7 +137,7 @@ describe('users page', () => {
     it('a role change names the person; admin rights are asked for in plain words', async () => {
       const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
       const calls = mockApi(answers({ 'POST /admin/users/2/role': { body: { ok: true } } }));
-      renderAt('/admin/users');
+      renderApp('/admin/users');
       const role = await screen.findByLabelText('Role for bert');
       fireEvent.change(role, { target: { value: 'admin' } });
       expect(confirm).toHaveBeenLastCalledWith('Give bert admin rights?');
@@ -159,7 +150,7 @@ describe('users page', () => {
     it('a lock and an unlock ask first; nothing is sent when the admin says no', async () => {
       const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
       const calls = mockApi(answers({ 'POST /admin/users/2/lock': { body: { ok: true } } }));
-      renderAt('/admin/users');
+      renderApp('/admin/users');
       const box = await screen.findByLabelText('Locked for bert');
       fireEvent.click(box);
       expect(confirm).toHaveBeenLastCalledWith(expect.stringContaining('Lock bert?'));
@@ -173,7 +164,7 @@ describe('users page', () => {
     it('a change of a game right asks first and names the game', async () => {
       const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
       const calls = mockApi(answers({ 'POST /admin/users/2/game-host': { body: { ok: true } } }));
-      renderAt('/admin/users');
+      renderApp('/admin/users');
       fireEvent.click(await screen.findByLabelText('May host Seasonal Bingo Royale for bert'));
       expect(confirm).toHaveBeenCalledWith('Allow bert to host Seasonal Bingo Royale?');
       fireEvent.click(screen.getByLabelText('May host Seasonal Mini Games for bert'));
@@ -191,7 +182,7 @@ describe('users page', () => {
             }),
         })
       );
-      renderAt('/admin/users');
+      renderApp('/admin/users');
       const role = await screen.findByLabelText('Role for bert');
       fireEvent.change(role, { target: { value: 'organiser' } });
       await vi.waitFor(() => expect(role).toBeDisabled());
@@ -212,7 +203,7 @@ describe('users page', () => {
         },
       })
     );
-    renderAt('/admin/users');
+    renderApp('/admin/users');
     fireEvent.click(await screen.findByLabelText('Locked for bert'));
     const row = screen.getByText('bert').closest('tr');
     expect(await within(row).findByText('The last admin cannot be removed.')).toBeInTheDocument();
@@ -220,7 +211,7 @@ describe('users page', () => {
 
   it('resets a password with a new salt and auth key, never the password', async () => {
     const calls = mockApi(answers({ 'POST /admin/users/2/password': { body: { ok: true } } }));
-    renderAt('/admin/users');
+    renderApp('/admin/users');
     fireEvent.click(await screen.findByRole('button', { name: 'Reset password' }));
     const field = screen.getByLabelText('New password for bert');
     // The shared password rules are checked here: the server cannot see the password.
@@ -255,7 +246,7 @@ describe('users page', () => {
     it('asks first, naming the account; nothing is sent when the admin cancels', async () => {
       const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
       const calls = mockApi(answers({ 'DELETE /admin/users/2': { body: { ok: true } } }));
-      renderAt('/admin/users');
+      renderApp('/admin/users');
       fireEvent.click(await screen.findByRole('button', { name: 'Delete account for bert' }));
       expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Delete the account bert?'));
       expect(deletes(calls)).toEqual([]);
@@ -264,7 +255,7 @@ describe('users page', () => {
     it('deletes after the confirmation and reloads the list', async () => {
       vi.spyOn(window, 'confirm').mockReturnValue(true);
       const calls = mockApi(answers({ 'DELETE /admin/users/2': { body: { ok: true } } }));
-      renderAt('/admin/users');
+      renderApp('/admin/users');
       fireEvent.click(await screen.findByRole('button', { name: 'Delete account for bert' }));
       await vi.waitFor(() => expect(lists(calls)).toHaveLength(2));
       expect(deletes(calls)).toHaveLength(1);
@@ -281,7 +272,7 @@ describe('users page', () => {
           },
         })
       );
-      renderAt('/admin/users');
+      renderApp('/admin/users');
       fireEvent.click(await screen.findByRole('button', { name: 'Delete account for bert' }));
       const row = screen.getByText('bert').closest('tr');
       expect(await within(row).findByText(message)).toBeInTheDocument();
@@ -321,7 +312,7 @@ describe('audit page', () => {
         },
       },
     });
-    renderAt('/admin/audit');
+    renderApp('/admin/audit');
     await screen.findByText('user.lock');
     const rows = screen.getAllByRole('row');
     expect(rows.slice(1).map((r) => within(r).getAllByRole('cell')[2].textContent)).toEqual([

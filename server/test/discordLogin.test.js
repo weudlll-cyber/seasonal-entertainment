@@ -18,13 +18,12 @@ import { codeForStep, stepAt } from '../src/twofa/totp.js';
 import { fitUsername } from '../src/discord/username.js';
 import { setSetting } from '../src/settings/store.js';
 import { proof, proveForLink } from './helpers/accountKeys.js';
+import { DISCORD_ID, discordFlow, signUpWithDiscord } from './helpers/discordFlow.js';
 import { DISCORD_TEST, fakeDiscord } from './helpers/fakeDiscord.js';
 import { STAFF_TOTP_SECRET, makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());
-
-const DISCORD_ID = '906644507628535809';
 
 function setup(overrides = {}) {
   const discord = fakeDiscord();
@@ -46,22 +45,6 @@ function recorder(agent) {
     get: async (path) => keep(await agent.get(path)),
     send: async (method, path, body) => keep(await agent[method](path).send(body)),
   };
-}
-
-// /start, Discord's approval, and the callback: returns the callback's answer.
-async function discordFlow(agent, discord, discordId, query = 'intent=login') {
-  if (query.includes('intent=link')) await proveForLink(agent);
-  const start = await agent.get(`/api/auth/discord/start?${query}`);
-  expect(start.status).toBe(302);
-  return agent.get(discord.approve(start.headers.location, discordId));
-}
-
-async function signUp(agent, discord, discordId = DISCORD_ID, username = 'weudlll') {
-  const back = await discordFlow(agent, discord, discordId);
-  expect(back.headers.location).toMatch(/^\/register\/discord/);
-  const res = await agent.post('/api/auth/discord/register').send({ username, ageConfirmed: true });
-  expect(res.status).toBe(201);
-  return res.body.userId;
 }
 
 describe('the start of a Discord login', () => {
@@ -170,7 +153,7 @@ describe('signing up with Discord', () => {
 
   it('logs the linked account in next time, and keeps the next page', async () => {
     const discord = setup();
-    const userId = await signUp(t.client(), discord);
+    const userId = await signUpWithDiscord(t.client(), discord);
     const agent = t.client();
     const back = await discordFlow(agent, discord, DISCORD_ID, 'intent=login&next=/chat');
     expect(back.headers.location).toBe('/chat');
@@ -179,7 +162,7 @@ describe('signing up with Discord', () => {
 
   it("returns to an embedded game's sign-in route, its own next included", async () => {
     const discord = setup();
-    await signUp(t.client(), discord);
+    await signUpWithDiscord(t.client(), discord);
     for (const slug of ['bingo', 'mini-games', 'race', 'cases']) {
       const next = `/games/${slug}/auth/website?next=%2Fgames%2F${slug}%2F`;
       const query = `intent=login&next=${encodeURIComponent(next)}`;
@@ -190,7 +173,7 @@ describe('signing up with Discord', () => {
 
   it('refuses a locked account', async () => {
     const discord = setup();
-    const userId = await signUp(t.client(), discord);
+    const userId = await signUpWithDiscord(t.client(), discord);
     t.db.prepare('UPDATE users SET locked = 1 WHERE id = ?').run(userId);
     const back = await discordFlow(t.client(), discord, DISCORD_ID);
     expect(back.headers.location).toBe('/login?discord=locked');
@@ -261,7 +244,7 @@ describe('linking and unlinking', () => {
   it('unlinks only with a password, proven, and revokes the token at Discord', async () => {
     const discord = setup();
     const passwordless = t.client();
-    await signUp(passwordless, discord);
+    await signUpWithDiscord(passwordless, discord);
     const refused = await passwordless.delete('/api/auth/discord').send({});
     expect(refused.status).toBe(409);
     expect(refused.body.error).toBe('password_required');

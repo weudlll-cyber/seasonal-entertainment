@@ -11,7 +11,7 @@
 //              the "Files in direct messages" setting is off, the composer has no file button.
 // ============================================================
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   decryptDirect,
@@ -19,15 +19,13 @@ import {
   encryptFile,
   newKeyPair,
 } from '@seasonal-entertainment/shared/crypto.js';
-import { SessionProvider } from '../session/SessionContext.jsx';
 import { storedDirect } from '../test/directFixtures.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn, withSettings } from '../test/mockApi.js';
+import { ZOE, directPage, openDirect } from '../test/openDirect.jsx';
 import { rasterType } from './directFile.js';
-import { DirectPanel } from './index.js';
 import { showDirect } from './directView.js';
 
-const ZOE = { id: 8, username: 'zoe' };
 // Whether `part` occurs anywhere in `bytes`.
 const contains = (bytes, part) => bytes.some((_, at) => part.every((b, i) => bytes[at + i] === b));
 const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
@@ -39,9 +37,8 @@ const HTML = ascii('<!doctype html><script>alert(1)</script>');
 let mia;
 let zoe;
 
+installFakeSocket();
 beforeEach(async () => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   // jsdom has no object URLs: a recognisable stand-in.
   URL.createObjectURL = vi.fn(() => 'blob:decrypted');
   URL.revokeObjectURL = vi.fn();
@@ -53,27 +50,14 @@ beforeEach(async () => {
 async function open({ messages = [], files = {}, extra = {} } = {}) {
   const calls = mockApi({
     ...signedIn({ id: 1, username: 'mia', role: 'member' }),
-    'GET /chat/direct/8': {
-      body: {
-        ok: true,
-        partner: { ...ZOE, online: false },
-        partnerKey: { keyId: 9, publicKey: zoe.publicKey },
-        keys: { 9: zoe.publicKey },
-        messages,
-      },
-    },
+    'GET /chat/direct/8': directPage(ZOE, { keyId: 9, publicKey: zoe.publicKey }, messages),
     'POST /chat/direct/8/read': { body: { ok: true } },
     ...Object.fromEntries(
       Object.entries(files).map(([id, bytes]) => [`GET /chat/direct/files/${id}`, { bytes }])
     ),
     ...extra,
   });
-  act(() => showDirect(ZOE));
-  render(
-    <SessionProvider>
-      <DirectPanel keyId={1} privateKey={mia.privateKey} />
-    </SessionProvider>
-  );
+  openDirect(ZOE, mia.privateKey);
   const list = await screen.findByRole('list', { name: 'Private messages with zoe' });
   return { calls, list };
 }

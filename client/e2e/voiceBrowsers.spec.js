@@ -17,6 +17,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, expect, firefox, test, webkit } from '@playwright/test';
+import { WEBM_MAGIC } from './fakeMedia.js';
 import { DEV_PROXY_URL } from './ports.js';
 
 test.skip(!process.env.SE_VOICE_BROWSERS, 'cross-browser check: set SE_VOICE_BROWSERS=1');
@@ -107,7 +108,7 @@ const play = async ({ base64, type }) => {
 
 const sniff = (base64) => {
   const head = Buffer.from(base64, 'base64').subarray(0, 12);
-  if (head.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))) return 'webm';
+  if (head.subarray(0, 4).equals(WEBM_MAGIC)) return 'webm';
   if (head.subarray(4, 8).toString('latin1') === 'ftyp') return 'mp4';
   return 'other';
 };

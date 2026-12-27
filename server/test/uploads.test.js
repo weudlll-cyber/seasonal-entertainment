@@ -69,13 +69,7 @@ describe('who and what may be uploaded', () => {
 
   it('per-file size and the daily quota', async () => {
     const mia = await member({
-      uploads: {
-        maxBytes: 3000,
-        dailyBytes: 5000,
-        thumbWidth: 480,
-        pendingMinutes: 60,
-        nameMax: 100,
-      },
+      uploads: { maxBytes: 3000, dailyBytes: 5000 },
     });
     expect((await upload(mia, Buffer.concat([PDF, Buffer.alloc(4000)]), 'big.pdf')).status).toBe(
       413

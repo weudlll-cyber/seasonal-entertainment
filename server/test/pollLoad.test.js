@@ -13,6 +13,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { callApp, liveCall } from './helpers/calls.js';
 import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
+import { CHOICE, HOUR } from './helpers/polls.js';
 import { WINDOW_MS, pollsChanged } from '../src/polls/changes.js';
 import { ENDED_PAGE, pollSummary } from '../src/polls/lists.js';
 import {
@@ -38,18 +39,7 @@ afterEach(async () => {
   t?.close();
 });
 
-const HOUR = 3_600_000;
-const POLL = {
-  question: 'Which day suits you?',
-  kind: 'choice',
-  options: ['Friday', 'Saturday'],
-  multiple: false,
-  otherText: false,
-  results: 'after_vote',
-  anonymous: false,
-  voters: 'members',
-  endsAt: null,
-};
+const POLL = { ...CHOICE, options: ['Friday', 'Saturday'] };
 // A poll straight into the store (no rate limit, no event); returns its id.
 const make = (db, userId, extra = {}) => createPoll(db, { ...POLL, ...extra }, { id: userId });
 const ended = (db, userId, extra) => {
@@ -113,7 +103,7 @@ describe('the polls event', () => {
   });
 });
 
-// Today's summary before this change: every poll ever made read and shown, then filtered.
+// The straightforward reading of every poll: each one read and shown, then filtered.
 function summaryOverEveryPoll(db, viewer, at) {
   const open = db
     .prepare('SELECT id FROM polls ORDER BY id DESC')
@@ -124,6 +114,19 @@ function summaryOverEveryPoll(db, viewer, at) {
     .filter((p) => p.open);
   const newest = open.reduce((a, b) => (!a || b.id > a.id ? b : a), null);
   return { unvoted: open.filter((p) => p.canVote && !p.voted).length, newest };
+}
+
+// The SQL texts db prepares while run() runs.
+function preparedBy(db, run) {
+  const statements = [];
+  const prepare = db.prepare.bind(db);
+  db.prepare = (sql) => (statements.push(sql), prepare(sql));
+  try {
+    run();
+  } finally {
+    db.prepare = prepare;
+  }
+  return statements;
 }
 
 describe('the summary', () => {
@@ -168,14 +171,11 @@ describe('the summary', () => {
     expect(pollSummary(db, viewers.mia, at).unvoted).toBe(2);
     expect(pollSummary(db, viewers.olga, at).unvoted).toBe(4);
 
-    // Only open polls are read in full: ended ones are never looked up.
-    const statements = [];
-    const prepare = db.prepare.bind(db);
-    db.prepare = (sql) => (statements.push(sql), prepare(sql));
-    pollSummary(db, viewers.olga, at);
-    db.prepare = prepare;
-    const lookups = statements.filter((sql) => sql.includes('WHERE p.id = ?')).length;
-    expect(lookups).toBe(4);
+    // Only open polls are read in full: ended ones are never looked up. A lookup is the first
+    // statement findPoll prepares, whatever its text.
+    const lookup = preparedBy(db, () => findPoll(db, open))[0];
+    const statements = preparedBy(db, () => pollSummary(db, viewers.olga, at));
+    expect(statements.filter((sql) => sql === lookup)).toHaveLength(4);
   });
 });
 

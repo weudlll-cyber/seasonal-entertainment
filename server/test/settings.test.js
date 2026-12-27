@@ -11,8 +11,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { SETTINGS } from '../src/settings/definitions.js';
 import { getSetting } from '../src/settings/store.js';
-import { auditActions } from './helpers/chat.js';
-import { makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
+import { makeStaff, makeTestApp, registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t.close());
