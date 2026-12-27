@@ -1,0 +1,12 @@
+/* ============================================================
+   File:        UnreadDots.css
+   Path:        client/src/app/UnreadDots.css
+   Project:     Seasonal Entertainment
+   Description: The chat's two unread counters side by side (UnreadDots.jsx; the sidebar's polls
+                item uses the same box, Sidebar.jsx).
+   ============================================================ */
+
+.unread-dots {
+  display: inline-flex;
+  gap: 0.25rem;
+}

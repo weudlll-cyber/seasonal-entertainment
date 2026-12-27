@@ -1,0 +1,60 @@
+/* ============================================================
+   File:        ChatPage.css
+   Path:        client/src/pages/ChatPage.css
+   Project:     Seasonal Entertainment
+   Description: The /chat page's layout (ChatPage.jsx): the chat fills the main column, its tabs'
+                panel takes the height below the title, and the chat card sits on the page like
+                every other card.
+   ============================================================ */
+
+/* The /chat page fills the main column; the chat panel takes the height below its title. It is
+   at least the main column's height and grows with the chat card's content: the composer's
+   button rows and the message list's least height (8rem, ChatPanelVariants.css). A window too
+   short for that scrolls the main column instead of the composer hanging out of the card
+   (2026-11-11). Relative, so the chat menu (NotificationsMenu) sits at the header's right end,
+   taking no height. */
+.chat-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  height: auto;
+  min-height: 100%;
+  padding: var(--space-3);
+}
+
+.chat-page__bar {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+/* The menu's corner is its own: the title and its line end before it. */
+.chat-page:has(.chat-page__bar > *) .page-header {
+  padding-inline-end: calc(var(--hit-target) + var(--space-1));
+}
+
+/* The panel follows the header closely: the page's gap is enough. */
+.chat-page .page-header {
+  margin-bottom: 0;
+}
+
+/* The tab's content (rooms or direct messages) takes the rest of the page's height. */
+.chat-page__panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chat-page .se-chat {
+  flex: 1;
+  min-height: 0;
+  /* On the page the chat is a card like every other; inside it the module stays opaque (its
+     messages, its dialogs), as in the drawer and on other sites. */
+  background: var(--color-card);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}

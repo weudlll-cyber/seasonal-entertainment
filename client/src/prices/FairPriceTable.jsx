@@ -12,6 +12,7 @@
 
 import { Link } from 'react-router';
 import { DISCLAIMER_PATH } from '@seasonal-entertainment/shared/disclaimer.js';
+import '../components/NotAdvice.css';
 import { fairTable } from './fairPrice.js';
 import { NAME_OF, formatUsd } from './priceFormat.js';
 

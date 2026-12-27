@@ -3,8 +3,8 @@
    Path:        client/src/styles/base.css
    Project:     Seasonal Entertainment
    Description: Document-wide base styles built on the design tokens, and the few small rules
-                shared by several pages (the /chat page's layout, not-advice, markdown, two-lines,
-                scroll-hint, unread-dots).
+                shared by several pages (markdown, two-lines, scroll-hint). A rule that belongs to
+                one screen or component lives in that one's own sheet.
    ============================================================ */
 
 *,
@@ -153,14 +153,6 @@ a {
   line-height: 2;
 }
 
-/* "Information only — not financial advice." with its Disclaimer link (NotAdvice.jsx): small
-   and muted, so it is always there without competing with the content it belongs to. */
-.not-advice {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-}
-
 /* Rendered Markdown (info pages, previews), on a card. */
 .markdown {
   overflow-wrap: anywhere;
@@ -172,58 +164,6 @@ a {
 
 .markdown h2 {
   margin-top: var(--space-4);
-}
-
-/* The /chat page fills the main column; the chat panel takes the height below its title. It is
-   at least the main column's height and grows with the chat card's content: the composer's
-   button rows and the message list's least height (8rem, ChatPanelVariants.css). A window too
-   short for that scrolls the main column instead of the composer hanging out of the card
-   (2026-11-11). Relative, so the chat menu (NotificationsMenu) sits at the header's right end,
-   taking no height. */
-.chat-page {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  gap: var(--space-2);
-  height: auto;
-  min-height: 100%;
-  padding: var(--space-3);
-}
-
-.chat-page__bar {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-}
-
-/* The menu's corner is its own: the title and its line end before it. */
-.chat-page:has(.chat-page__bar > *) .page-header {
-  padding-inline-end: calc(var(--hit-target) + var(--space-1));
-}
-
-/* The panel follows the header closely: the page's gap is enough. */
-.chat-page .page-header {
-  margin-bottom: 0;
-}
-
-/* The tab's content (rooms or direct messages) takes the rest of the page's height. */
-.chat-page__panel {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.chat-page .se-chat {
-  flex: 1;
-  min-height: 0;
-  /* On the page the chat is a card like every other; inside it the module stays opaque (its
-     messages, its dialogs), as in the drawer and on other sites. */
-  background: var(--color-card);
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
 }
 
 /* A name or a title: at most two lines, then an ellipsis. The whole text stays the element's
@@ -253,10 +193,4 @@ a {
     linear-gradient(to right, var(--scroll-shade), transparent) left / 1rem 100% no-repeat scroll,
     linear-gradient(to left, var(--scroll-shade), transparent) right / 1rem 100% no-repeat scroll,
     var(--scroll-cover);
-}
-
-/* The two unread counters side by side (UnreadDots). */
-.unread-dots {
-  display: inline-flex;
-  gap: 0.25rem;
 }
