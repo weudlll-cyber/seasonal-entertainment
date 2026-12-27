@@ -14,7 +14,7 @@ import {
   GAME_STATUS_LABELS,
   GAME_VISIBILITIES,
 } from '@seasonal-entertainment/shared/gameRules.js';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField, FormMessage, SelectField } from '../components/FormField.jsx';
 
 export const NEW_GAME = {
   name: '',
@@ -27,18 +27,8 @@ export const NEW_GAME = {
 };
 
 function Choice({ label, value, options, onChange, labels = {} }) {
-  return (
-    <label className="form-field">
-      <span className="form-field__label">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {labels[option] ?? option}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+  const choices = options.map((option) => ({ value: option, label: labels[option] ?? option }));
+  return <SelectField label={label} value={value} options={choices} onChange={onChange} />;
 }
 
 export default function GameForm({ initial, onSave, onCancel, error }) {

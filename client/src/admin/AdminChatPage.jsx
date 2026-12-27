@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
 import { ROOM_ACCESS } from '@seasonal-entertainment/shared/chatRules.js';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
-import { FormMessage } from '../components/FormField.jsx';
+import { FormMessage, Select } from '../components/FormField.jsx';
 import AdminDirectReports from './AdminDirectReports.jsx';
 import AdminRecap from './AdminRecap.jsx';
 import { useSession } from '../session/SessionContext.jsx';
@@ -30,16 +30,10 @@ const NEW_ROOM = {
   stepRule: [],
 };
 
+const ACCESS_OPTIONS = ROOM_ACCESS.map((level) => ({ value: level, label: level }));
+
 function AccessSelect({ label, value, onChange }) {
-  return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-      {ROOM_ACCESS.map((level) => (
-        <option key={level} value={level}>
-          {level}
-        </option>
-      ))}
-    </select>
-  );
+  return <Select aria-label={label} options={ACCESS_OPTIONS} value={value} onChange={onChange} />;
 }
 
 // steps: every Discord step, or null while Discord login is not set up (no rule column).
