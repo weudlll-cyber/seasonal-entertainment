@@ -176,7 +176,7 @@ done
 [[ "$PURGE" == no || "$ACTION" == uninstall ]] || die "--purge-data goes with --uninstall"
 [[ "$UPDATE" == no || -z "$COMMIT_REF" ]] ||
   die "--update and --commit do not go together: --update takes the newest code, --commit REF a chosen one"
-[[ "$UPDATE" == no || "$ACTION" == install ]] || die "--update goes alone (with --answers, --yes, --coingecko, --discord, --bot-admin, --price-bot-admin, --bingo, --mini-games, --race or --cases at most)"
+[[ "$UPDATE" == no || "$ACTION" == install ]] || die "--update goes alone (with --answers, --yes, --coingecko, --discord, --bot-admin, --price-bot-admin, --bingo, --mini-games, --race, --cases or --outage-mail at most)"
 [[ "$ASK_DISCORD" == no || "$ACTION" == install ]] || die "--discord goes with an install, a re-run or --update"
 [[ "$ASK_DISCORD" == no || "$UNATTENDED" == no ]] || die "--discord asks on the terminal: not with --yes"
 [[ "$ASK_BINGO" == no || "$ACTION" == install ]] || die "--bingo goes with an install, a re-run or --update"
@@ -187,6 +187,8 @@ done
 [[ "$ASK_RACE" == no || "$UNATTENDED" == no ]] || die "--race asks on the terminal: not with --yes"
 [[ "$ASK_CASES" == no || "$ACTION" == install ]] || die "--cases goes with an install, a re-run or --update"
 [[ "$ASK_CASES" == no || "$UNATTENDED" == no ]] || die "--cases asks on the terminal: not with --yes"
+[[ "$ASK_OUTAGE_MAIL" == no || "$ACTION" == install ]] || die "--outage-mail goes with an install, a re-run or --update"
+[[ "$ASK_OUTAGE_MAIL" == no || "$UNATTENDED" == no ]] || die "--outage-mail asks on the terminal: not with --yes"
 [[ "$ASK_COINGECKO" == no || "$ACTION" == install ]] || die "--coingecko goes with an install, a re-run or --update"
 [[ "$ASK_COINGECKO" == no || "$UNATTENDED" == no ]] || die "--coingecko asks on the terminal: not with --yes"
 [[ "$ASK_BOT_ADMIN" == no || "$ACTION" == install ]] || die "--bot-admin goes with an install, a re-run or --update"
@@ -283,6 +285,7 @@ validate_answers() {
   [[ "$WWW_REDIRECT" == yes || "$WWW_REDIRECT" == no ]] || die "WWW_REDIRECT is yes or no"
   [[ "$RECORDING" == yes || "$RECORDING" == no ]] || die "RECORDING is yes or no"
   [[ "$ACME_EMAIL" == *@*.* ]] || die "not an email address: $ACME_EMAIL"
+  require_plain_env_value "The CoinGecko API key" "${COINGECKO_API_KEY:-}"
   # Docker would make a missing bind source an empty folder; refuse instead.
   for file in "$PRICE_BOT_DB" "$PRICE_BOT_MINING_RATES" "$EVENT_BOT_DB" "$ACME_CA_BUNDLE"; do
     [[ -z "$file" || -f "$file" ]] || die "no such file: $file"

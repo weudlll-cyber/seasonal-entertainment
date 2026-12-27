@@ -3,7 +3,7 @@
 // Path:        server/test/deletionJournal.test.js
 // Project:     Seasonal Entertainment
 // Description: A restore must not bring back an account deleted after its backup was taken
-//              (accounts/deletionJournal.js and deletionReplay.js, docs/DEPLOYMENT.md
+//              (accounts/deletionJournal.js and deletionReplay.js, docs/BACKUPS.md
 //              "Restoring"): both ways of deleting note the account's id, name and time,
 //              nothing else, in the journal beside the database, which no backup contains;
 //              lines older than 30 days go;

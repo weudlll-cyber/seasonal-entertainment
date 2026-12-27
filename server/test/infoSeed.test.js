@@ -225,15 +225,23 @@ describe('refreshing unedited seed pages', () => {
   // its web push entry and that line in the account deletion list, then its polls entry and
   // those lines in the deletion lists, then the push entry's cap of 10 devices (all
   // 2026-11-13), then the chat messages' pinned exception (2026-12-07), then the player figure's
-  // entry (2026-12-07).
+  // entry (2026-12-07), then the verified safety numbers' entry (2026-12-27).
+  // The numbers an admin can change stood in the text as 90 and 7 days, before the placeholders
+  // (2026-12-27): every earlier text is built from the current one with those numbers back in.
+  const withNumbers = () =>
+    readSeedPage('privacy')
+      .body.replaceAll('{{chat.retentionDays}}', '90 days')
+      .replaceAll('{{accounts.sessionIdleDays}}', '7 days');
   const between = (from, to) => {
-    const body = readSeedPage('privacy').body;
+    const body = withNumbers();
     const start = body.indexOf(from);
     return body.slice(start, body.indexOf(to, start));
   };
   const profileEntry = () => between('- **Your profile**', '- **Your player figure**');
   const FIGURE_ENTRY = between('- **Your player figure**', '- **Discord login**');
-  const withoutFigure = () => readSeedPage('privacy').body.replace(FIGURE_ENTRY, '');
+  const MARKS_ENTRY = between('- **Your verified safety numbers**', '- **Mentions in the chat**');
+  const withoutMarks = () => withNumbers().replace(MARKS_ENTRY, '');
+  const withoutFigure = () => withoutMarks().replace(FIGURE_ENTRY, '');
   const pushEntry = () =>
     between('- **Notifications when a call starts**', '- **Protection against abuse**');
   const pollsEntry = () => between('- **Polls**', '- **Notifications when a call starts**');
@@ -261,6 +269,16 @@ describe('refreshing unedited seed pages', () => {
   // Each layer a seed text gained: its name, the text as it was before it, and what must hold of
   // the part it added (so a stripped part that matches nothing cannot pass for the old text).
   const LAYERS = [
+    [
+      'the placeholders for the days an admin can change',
+      withNumbers,
+      () => expect(readSeedPage('privacy').body).toContain('after {{chat.retentionDays}} ('),
+    ],
+    [
+      'the verified safety numbers',
+      withoutMarks,
+      () => expect(MARKS_ENTRY).toMatch(/it does not know whom you verified/),
+    ],
     [
       'member profiles',
       () => withoutLater('privacy'),

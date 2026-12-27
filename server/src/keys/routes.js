@@ -29,6 +29,7 @@ import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
 import { validBody } from '../http/validate.js';
+import { addSafetyMarkRoutes } from './safetyMarks.js';
 import { currentKey, resealKey, setRecovery, storeNewKey } from './store.js';
 
 // A recovery seal: the private key sealed with a key derived from the recovery code and salt.
@@ -54,6 +55,8 @@ export function keyRoutes(db, config) {
     if (!input) return null;
     return (await provesIdentity(db, config, req, res, input.authKey)) ? input : null;
   }
+
+  addSafetyMarkRoutes(router, db, config);
 
   router.get('/me', allow('member'), (req, res) => {
     res.json({ ok: true, key: currentKey(db, req.user.id) });

@@ -101,7 +101,7 @@ commit, which the client build carries for the update notice):
 | `API_READS_PER_MINUTE`              | `1200`                                        | `GET` under `/api`, `/recordings/<id>` per address and minute (AUTH.md)                   |
 | `BOT_READS_PER_MINUTE`              | `120`                                         | price and bot-event reads per address and minute (AUTH.md)                                |
 | `MEDIA_DIR`                         | `data/media`                                  | chat stickers, GIFs and preview images, served at `/media`                                |
-| `DELETION_JOURNAL`                  | `account-deletions.jsonl` beside the database | deleted accounts for a restore, 30 days (DEPLOYMENT.md, "Restoring")                      |
+| `DELETION_JOURNAL`                  | `account-deletions.jsonl` beside the database | deleted accounts for a restore, 30 days (BACKUPS.md, "Restoring")                         |
 | `LINK_PREVIEWS`                     | `true`                                        | default of both link-preview settings (docs/SETTINGS.md)                                  |
 | `CALLS_URL`                         | (unset: Calls off)                            | call service origin, `wss://...` (docs/CALLS.md)                                          |
 | `CALLS_API_KEY`                     | (unset)                                       | call service API key; set with the other two or none                                      |
@@ -118,7 +118,6 @@ commit, which the client build carries for the update notice):
 | `BOT_ADMIN_EMBEDDED`                | (unset: off; `1` on)                          | embeds the event bot's admin page at `/bot-admin/` (docs/BOTS.md)                         |
 | `PRICE_BOT_ADMIN_EMBEDDED`          | (unset: off; `1` on)                          | embeds the price bot's admin page at `/price-bot-admin/`, admins only (docs/BOTS.md)      |
 | `GAMES_EMBEDDED`                    | (unset: none)                                 | the embedded games, slugs `bingo`, `mini-games`, `race`, `cases` (docs/AUTH.md)           |
-| `GAMES_BINGO_EMBEDDED`              | (unset: off; `1` on)                          | also puts `bingo` in that list (installs from before it)                                  |
 | `GAMES_SYNC_TOKEN`                  | (unset: the feed refuses everyone)            | the embedded games' token for their account-changes feed                                  |
 | `GAMES_LOCAL_ORIGINS`               | (unset: no member results)                    | where the server asks a game for a member's results, `slug=origin,...` (GAME-INTEGRATION) |
 | `VAPID_PUBLIC_KEY`                  | (unset: no web push)                          | with `VAPID_PRIVATE_KEY`: the web push key pair (docs/CALLS.md)                           |
@@ -181,6 +180,16 @@ order, last editor). The public sees only published pages (`/info`, `/info/<slug
 answers 404 exactly like a missing page. Admins edit them at `/admin/info` (create, edit with
 live preview, publish/unpublish, reorder); every change is audited.
 
+**Numbers an admin can change** (decided 2026-12-27): where a page names one, it writes a
+placeholder and the server fills in the configured value as it serves the page
+(`server/src/info/placeholders.js`, `PAGE_DAY_SETTINGS`): `{{chat.retentionDays}}` (how long
+chat messages, private messages and chat files are kept) and `{{accounts.sessionIdleDays}}` (how
+long an unused session lasts), each as "90 days" or "1 day". Any other `{{…}}` stays as written.
+The stored page, the editor and its preview keep the placeholder. The privacy page uses both;
+the numbers no setting changes stay in its text (the 90 days of a reviewed report's copies, the
+14 days of the server's backups, the 30 days of a guest name and of the deletion note, the cap
+of 10 push devices).
+
 **User-written text is never injected as HTML.** `client/src/components/Markdown.jsx` renders
 Markdown with react-markdown, which builds React elements and drops raw HTML (`skipHtml`);
 `javascript:` link targets are removed; external links open with `rel="noopener noreferrer"`.
@@ -211,8 +220,7 @@ list.
 ## Events
 
 Events come **only from the owner's event bot** (decided 2026-10-20; docs/BOTS.md): the site
-reads its occurrences read-only and has no events table or editor of its own (the old `events`
-table is dropped on start, `server/src/db/database.js`). `/events` shows one week, Monday to
+reads its occurrences read-only and has no events table or editor of its own. `/events` shows one week, Monday to
 Sunday **in the viewer's time zone**, and the home page's "Up next" the next two occurrences;
 both list the site's live and planned calls beside them by time (docs/CALLS.md, "In the event
 lists").
@@ -269,8 +277,7 @@ password change and turning 2FA on or off close the account's other sockets at o
   write). Admins edit rooms at `/admin/chat`; audited. A separate **guest-writable** flag
   decides whether guests may write; only General has it, new rooms start without it, and it can
   be set only where everyone may read and write (enforced in `server/src/chat/viewer.js`, not
-  just by the seed). Databases from before the flag get it on start (`migrateChat`): rooms
-  everyone could write in keep guest writing.
+  just by the seed).
 - **Guests** (decided 2026-10-17) write only in guest-writable rooms (General). Their first
   message (or report) gives them a name like `Guest-k7m2qa` (six base32 characters, about a
   billion names) that nobody else holds at the same time (UNIQUE in `chat_guests`, retried on
@@ -502,7 +509,7 @@ client/                    React + Vite client
                            (development only)
   src/main.jsx             entry point
   src/pages/               one folder entry per page (component, CSS, test side by side);
-                           ManageEventsPage: the event bot's admin page in a frame (docs/BOTS.md)
+                           BotAdminFrame: a bot's admin page in a frame, for both bots (docs/BOTS.md)
   src/styles/              tokens.css (all design tokens, light and dark), fonts.css, base.css
   src/calls/               community calls: /calls list, call form and card, LIVE badge,
                            the sidebar's calls summary, a planned call's actions (calendar

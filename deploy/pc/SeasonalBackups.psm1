@@ -2,7 +2,7 @@
 # File:        SeasonalBackups.psm1
 # Path:        deploy/pc/SeasonalBackups.psm1
 # Project:     Seasonal Entertainment
-# Description: Backups to the owner's PC (owner decision 2026-10-19; docs/DEPLOYMENT.md,
+# Description: Backups to the owner's PC (owner decision 2026-10-19; docs/BACKUPS.md,
 #              "Backups to your PC"). Fetches the encrypted nightly backups (<UTC time>.tar.age)
 #              from the VPS with Windows' own OpenSSH client (sftp, key-based, a read-only
 #              backup user), keeps a set number of them, logs every run, and catches up after

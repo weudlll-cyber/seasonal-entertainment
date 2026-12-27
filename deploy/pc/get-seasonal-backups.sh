@@ -4,7 +4,7 @@
 # Path:        deploy/pc/get-seasonal-backups.sh
 # Project:     Seasonal Entertainment
 # Description: Fetches the site's new encrypted backups from the VPS to a Linux or macOS PC
-#              (docs/DEPLOYMENT.md, "Backups to your PC"), the same as Get-SeasonalBackups.ps1
+#              (docs/BACKUPS.md, "Backups to your PC"), the same as Get-SeasonalBackups.ps1
 #              and SeasonalBackups.psm1 do on Windows: sftp with a key as the read-only backup
 #              user, never a prompt (BatchMode); everything on the server that is not here yet
 #              is fetched, so a PC that was off catches up (the server keeps 14 days); files

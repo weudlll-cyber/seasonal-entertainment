@@ -11,6 +11,7 @@
 // ============================================================
 
 import { UnreadCount, useUnread } from '../chat/index.js';
+import './UnreadDots.css';
 
 // ": 2 unread room messages, 1 mention, 3 unread private messages", or "" when nothing is.
 export function unreadSummary({ roomTotal, mentionTotal, directTotal }) {

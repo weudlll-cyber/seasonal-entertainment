@@ -245,15 +245,6 @@
   }
 }
 
-.embed-call__hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* The recording question fits the small frame: it scrolls instead of overflowing. */
 .embed-call .modal {
   max-height: calc(100vh - 16px);

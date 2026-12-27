@@ -21,7 +21,9 @@ CREATE TABLE users (
   email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'member', can_start_games INTEGER NOT NULL DEFAULT 0,
   locked INTEGER NOT NULL DEFAULT 0, session_epoch INTEGER NOT NULL DEFAULT 0, kdf_salt TEXT,
-  legacy INTEGER NOT NULL DEFAULT 0,
+  legacy INTEGER NOT NULL DEFAULT 0, show_online INTEGER NOT NULL DEFAULT 1,
+  dm_link_previews INTEGER NOT NULL DEFAULT 1, notify_mentions INTEGER NOT NULL DEFAULT 0,
+  notify_direct INTEGER NOT NULL DEFAULT 0, notify_recap INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 CREATE TABLE user_keys (

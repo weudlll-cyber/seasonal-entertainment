@@ -145,6 +145,14 @@ export function markLive(db, id) {
   );
 }
 
+// Takes markLive back when the room could not be opened: the call is scheduled again, as if it
+// had not been started (a call that ended meanwhile stays ended).
+export function undoLive(db, id) {
+  db.prepare(
+    "UPDATE calls SET status = 'scheduled', started_at = NULL WHERE id = ? AND status = 'live'"
+  ).run(id);
+}
+
 // true when the call was scheduled or live and is ended now. An ended call is no longer shared
 // with the games.
 export function markEnded(db, id) {

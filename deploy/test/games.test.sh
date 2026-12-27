@@ -179,16 +179,16 @@ MINI_GAMES=no
 games_site_env "$env"
 if [[ -z "$(kv_get "$env" GAMES_EMBEDDED)" && -z "$(kv_get "$env" GAMES_SYNC_TOKEN)" ]]; then ok 'none: neither in site.env'; else bad 'site.env with none'; fi
 
-# --- an install from before the list: Bingo only, then an unattended --update ---
+# --- Bingo only, then an unattended --update ---
 printf 'MODE=nginx\nBINGO=yes\n' >"$STATE_FILE"
-printf 'GAMES_BINGO_EMBEDDED=1\nGAMES_SYNC_TOKEN=%s\n' "$token" >"$env"
+printf 'GAMES_SYNC_TOKEN=%s\n' "$token" >"$env"
 BINGO="" MINI_GAMES="" RACE="" CASES="" UNATTENDED=yes
 load_state
 run_ask
 games_site_env "$env" >/dev/null 2>&1
 save_state
-if [[ -z "$(asked_now)" && "$BINGO" == yes && "$MINI_GAMES" == no ]]; then ok 'Bingo-only install, unattended: nothing asked, Bingo on, Mini Games off'; else bad "bingo-only: $(asked_now) / $BINGO $MINI_GAMES"; fi
-if [[ "$(kv_get "$env" GAMES_EMBEDDED)" == bingo && "$(kv_get "$env" GAMES_SYNC_TOKEN)" == "$token" && -z "$(kv_get "$env" GAMES_BINGO_EMBEDDED)" ]]; then ok 'its site.env: the list says bingo, the same token, the old switch gone'; else bad "bingo-only site.env: $(cat "$env")"; fi
+if [[ -z "$(asked_now)" && "$BINGO" == yes && "$MINI_GAMES" == no ]]; then ok 'Bingo only, unattended: nothing asked, Bingo on, Mini Games off'; else bad "bingo-only:$(asked_now) / $BINGO $MINI_GAMES"; fi
+if [[ "$(kv_get "$env" GAMES_EMBEDDED)" == bingo && "$(kv_get "$env" GAMES_SYNC_TOKEN)" == "$token" ]]; then ok 'its site.env: the list says bingo, the same token'; else bad "bingo-only site.env: $(cat "$env")"; fi
 if [[ "$(kv_get "$STATE_FILE" BINGO)" == yes && "$(kv_get "$STATE_FILE" MINI_GAMES)" == no && "$(kv_get "$STATE_FILE" RACE)" == no && "$(kv_get "$STATE_FILE" CASES)" == no ]]; then ok 'its state: BINGO=yes, MINI_GAMES=no, RACE=no, CASES=no remembered'; else bad 'bingo-only state'; fi
 
 # --- HSTS for the whole host: one value in both proxies (helmet's, pinned in

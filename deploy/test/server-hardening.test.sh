@@ -8,7 +8,7 @@
 #              (each once, always, no script or style policy, and every add_header of the site's
 #              server block repeated there, HSTS among them); the Discord callback and file links are logged
 #              without their query, nothing else's logging changed; LiveKit's signalling port
-#              listens on 127.0.0.1 (every address only in Caddy mode); the installer refuses a
+#              listens on 127.0.0.1 (in Caddy mode on the Docker bridge's address too, never on every address); the installer refuses a
 #              checkout that anyone but root could change; the backup folder is 750, its writer
 #              uid 1000, its group the PC's read-only backup user when there is one; the recordings
 #              folder is 2775, owner 1000, group 0, and a link in its place is refused. Generated
@@ -97,15 +97,62 @@ if ! nginx_calls_conf yes | grep -q access_log; then ok 'the calls server logs a
 
 # --- LiveKit's signalling port ---
 compose="$REPO/deploy/calls/docker-compose.yml"
-if grep -qF 'command: --config /etc/livekit.yaml --bind ${LIVEKIT_BIND:-127.0.0.1}' "$compose"; then ok 'LiveKit binds 7880 to LIVEKIT_BIND, 127.0.0.1 by default'; else bad 'LiveKit command'; fi
+if grep -qF 'command: --config /etc/livekit.yaml --bind 127.0.0.1 ${LIVEKIT_BIND_EXTRA:-}' "$compose"; then ok 'LiveKit binds 7880 to 127.0.0.1 and LIVEKIT_BIND_EXTRA'; else bad 'LiveKit command'; fi
+if cat "$compose" "$REPO/deploy/calls/livekit.yaml" | grep -v "^ *#" | grep -q "0\.0\.0\.0"; then bad "LiveKit listens on every address"; else ok "no every-address bind in the call service files"; fi
 calls_env() { echo "$work/calls.env"; }
 site_env() { echo "$work/site.env"; }
-for case in nginx:127.0.0.1 caddy:0.0.0.0; do
+docker_bridge_address() { echo 172.17.0.1; }
+for case in "nginx:" "caddy:--bind 172.17.0.1"; do
   rm -f "$work/calls.env"
   MODE="${case%%:*}" write_calls_env >/dev/null
-  if [[ "$(kv_get "$work/calls.env" LIVEKIT_BIND)" == "${case#*:}" ]]; then ok "LIVEKIT_BIND in ${case%%:*} mode: ${case#*:}"; else bad "LIVEKIT_BIND in ${case%%:*} mode"; fi
+  if [[ "$(kv_get "$work/calls.env" LIVEKIT_BIND_EXTRA)" == "${case#*:}" ]]; then ok "LIVEKIT_BIND_EXTRA in ${case%%:*} mode: ${case#*:}"; else bad "LIVEKIT_BIND_EXTRA in ${case%%:*} mode"; fi
 done
+# The earlier setting is taken away, and a Caddy mode without a bridge address stops the installer.
+printf "LIVEKIT_BIND=0.0.0.0\n" >>"$work/calls.env"
+write_calls_env >/dev/null
+if [[ -z "$(kv_get "$work/calls.env" LIVEKIT_BIND)" ]]; then ok "the old LIVEKIT_BIND line is removed"; else bad "old LIVEKIT_BIND kept"; fi
+docker_bridge_address() { :; }
+if (MODE=caddy livekit_bind_extra) 2>&1 | grep -q "cannot find the Docker bridge"; then ok "Caddy mode without a bridge address stops"; else bad "no bridge address went on"; fi
 MODE=nginx
+
+# --- The recording's Redis has a password: made once, read by Redis, LiveKit and egress ---
+recording="$REPO/deploy/calls/docker-compose.recording.yml"
+recordings_host_dir() { echo "$work/recordings"; }
+rm -f "$work/calls.env"
+RECORDING=yes write_calls_env >/dev/null
+first="$(kv_get "$work/calls.env" REDIS_PASSWORD)"
+RECORDING=yes write_calls_env >/dev/null
+if [[ "$first" =~ ^[0-9a-f]{64}$ && "$(kv_get "$work/calls.env" REDIS_PASSWORD)" == "$first" ]]; then ok 'REDIS_PASSWORD is made once and kept by the next run'; else bad 'REDIS_PASSWORD made or kept'; fi
+rm -f "$work/calls.env"
+RECORDING=no write_calls_env >/dev/null
+if [[ -z "$(kv_get "$work/calls.env" REDIS_PASSWORD)" ]]; then ok 'no REDIS_PASSWORD without recording'; else bad 'REDIS_PASSWORD without recording'; fi
+if [[ "$(grep -cF 'REDIS_PASSWORD: ${REDIS_PASSWORD:?' "$recording")" == 2 ]] &&
+  grep -qF 'password: ${REDIS_PASSWORD:?' "$recording" &&
+  grep -qF -- '--requirepass "$$REDIS_PASSWORD"' "$recording"; then ok 'Redis requires the password; LiveKit and egress give it'; else bad 'the compose file does not use REDIS_PASSWORD everywhere'; fi
+if grep -qF -- "'--requirepass'" "$recording" || grep -qE -- '--requirepass [^"$]' "$recording"; then bad 'the password is spelled on a command line'; else ok 'the password is read from the environment, not written on a command line'; fi
+
+# --- The catch-all for unknown names on port 80 (nginx-default.sh) ---
+has_ipv6() { return 0; }
+catch_all="$(nginx_catch_all_conf)"
+if grep -qxF '    listen 80 default_server;' <<<"$catch_all" && grep -qxF '    listen [::]:80 default_server;' <<<"$catch_all" &&
+  grep -qxF '    return 444;' <<<"$catch_all" && ! grep -q '443' <<<"$catch_all"; then ok 'the catch-all closes port 80 for IPv4 and IPv6, leaves 443 to the reject servers'; else bad 'catch-all conf'; fi
+has_ipv6() { return 1; }
+if ! nginx_catch_all_conf | grep -q '::'; then ok 'no IPv6 line without IPv6'; else bad 'IPv6 line without IPv6'; fi
+# nginx -T pretended: the welcome page's default server alone, then another site's.
+nginx() {
+  printf '%s\n' '# configuration file /etc/nginx/sites-enabled/default:' 'server { listen 80 default_server; listen [::]:80 default_server; }'
+  [[ "${OTHER_DEFAULT:-}" != yes ]] || printf '%s\n' '# configuration file /etc/nginx/sites-enabled/their.conf:' 'server { listen 80 default_server; }'
+}
+if ! nginx_port80_default_taken; then ok 'the welcome page does not count as another default for port 80'; else bad 'welcome page counted'; fi
+OTHER_DEFAULT=yes
+if nginx_port80_default_taken; then ok "another site's default_server for port 80 is found"; else bad 'other default not found'; fi
+unset OTHER_DEFAULT
+unset -f nginx
+NGINX_DISTRO_DEFAULT="$work/default-link"
+ln -s /etc/nginx/sites-available/default "$NGINX_DISTRO_DEFAULT" 2>/dev/null
+if [[ ! -L "$NGINX_DISTRO_DEFAULT" ]] || nginx_distro_default_link; then ok 'the welcome page link is recognised (where links work)'; else bad 'welcome page link'; fi
+rm -f "$NGINX_DISTRO_DEFAULT"
+if ! nginx_distro_default_link; then ok 'no link, no welcome page to switch off'; else bad 'link found where none is'; fi
 
 # --- A checkout anyone but root could change ---
 # stat pretended: "<uid> <mode>" per folder from $work/folders ("path uid mode" lines).

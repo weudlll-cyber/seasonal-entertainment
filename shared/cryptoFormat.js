@@ -18,6 +18,9 @@ export const DEVICE_SEALED_BYTES = 80;
 // Upper bound for a direct message's ciphertext (base64 characters): room for the text plus a
 // link preview's inline image of at most 50 KB (SE-NIGHT-5).
 export const CIPHERTEXT_MAX = 120_000;
+// Upper bound for a member's sealed safety marks (base64 characters): room for about 700 verified
+// conversations.
+export const SAFETY_MARKS_MAX = 64_000;
 
 // A file of a direct message (crypto_secretstream, crypto.js): the stream header, then chunks of
 // FILE_CHUNK plain bytes, each sealed with STREAM_TAG_BYTES of tag. crypto.test.js proves these

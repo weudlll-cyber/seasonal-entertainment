@@ -16,6 +16,7 @@
 //              by its path /games/<slug> (decided 2026-11-21); an entered URL still wins.
 // ============================================================
 
+import { gameSlugOfPath } from '@seasonal-entertainment/shared/gameRules.js';
 import { gameStatusSources } from './store.js';
 import { StatusInvalid, parseOpenRounds } from './openRoundsContract.js';
 
@@ -35,7 +36,7 @@ const FETCH = {
 // site's own https origin. Without a public https origin (development) nothing is derived.
 function statusUrlOf({ path, statusUrl }, { siteOrigin, embedded }) {
   if (statusUrl) return statusUrl;
-  const slug = /^\/games\/([a-z0-9-]+)$/.exec(path ?? '')?.[1];
+  const slug = gameSlugOfPath(path);
   if (!slug || !embedded.includes(slug) || !siteOrigin?.startsWith('https://')) return null;
   return `${siteOrigin}/games/${slug}/api/public/open-rounds`;
 }

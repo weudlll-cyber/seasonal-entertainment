@@ -20,6 +20,7 @@
 
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import Banner from '../app/Banner.jsx';
 import FormLogo from '../brand/FormLogo.jsx';
 import {
   PASSWORD_MIN,
@@ -90,9 +91,7 @@ export default function RegisterPage() {
     return (
       <section className="page">
         <h1>Register</h1>
-        <p className="banner" role="status">
-          Registration is closed at the moment.
-        </p>
+        <Banner role="status">Registration is closed at the moment.</Banner>
         {logIn}
       </section>
     );

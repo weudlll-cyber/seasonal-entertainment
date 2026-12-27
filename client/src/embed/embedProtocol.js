@@ -17,25 +17,11 @@
 
 import { api } from '../api/http.js';
 import { setEmbedSite } from './embedAuth.js';
+import { framed } from './embedParent.js';
 
 export const EMBED_SOURCE = 'seasonal-chat'; // on every message the embed sends
 export const HOST_SOURCE = 'seasonal-chat-host'; // required on every message the host sends
 export const LOGIN_SOURCE = 'seasonal-chat-login'; // the login popup's hand-over
-
-const framed = () => window.parent !== window;
-
-// The framing page's origin as the browser reports it: ancestorOrigins (Chromium, Safari) or
-// the referrer (Firefox); null when not framed or not known.
-export function parentOrigin() {
-  if (!framed()) return null;
-  const ancestor = window.location.ancestorOrigins?.[0];
-  if (ancestor) return ancestor;
-  try {
-    return new URL(document.referrer).origin;
-  } catch {
-    return null;
-  }
-}
 
 // The origin to talk to: this site itself, or a site the server confirms; else null.
 export async function verifyHost(origin) {

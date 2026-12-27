@@ -16,7 +16,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { encryptFile } from '@seasonal-entertainment/shared/crypto.js';
+import { encryptFile, sealSafetyMarks } from '@seasonal-entertainment/shared/crypto.js';
 import { recordAudit } from '../src/audit/auditLog.js';
 import { issueToken } from '../src/embed/tokens.js';
 import { sealSecret } from '../src/twofa/secretBox.js';
@@ -52,6 +52,9 @@ async function world() {
   const ben = await memberWithKey(t, 'ben');
   const carol = await memberWithKey(t, 'carol');
   const a = anna.user.id;
+  // anna's verified safety numbers, sealed.
+  const marks = await sealSafetyMarks({ [ben.user.id]: '12345' }, anna.pair.privateKey);
+  await anna.agent.put('/api/keys/safety-marks').send({ sealed: marks }).expect(200);
 
   // Room messages: anna mentions ben; ben mentions anna; anna sends a picture.
   const annaPost = (await post(anna.agent, 'general', 'hello @ben').expect(201)).body.message;
@@ -151,6 +154,7 @@ describe('deleting an account', () => {
       recoveryCodes: count('recovery_codes WHERE user_id = ?', a),
       keys: count('user_keys WHERE user_id = ?', a),
       sealedKeys: count('user_secret_keys WHERE user_id = ?', a),
+      safetyMarks: count('user_safety_marks WHERE user_id = ?', a),
       favouriteRooms: count('chat_favourite_rooms WHERE user_id = ?', a),
       favouriteUsers: count('chat_favourite_users WHERE user_id = ? OR favourite_id = ?', a, a),
       readMarks: count('chat_reads WHERE user_id = ?', a),

@@ -9,10 +9,9 @@ moved on in two places: headings use Luxora Grotesk Bold (weight 700, `--font-we
 instead of the mockups' 900 since 2026-10-21, and no page uses "best buy" wording (the mockups'
 "Which season is the best buy today?") since 2026-10-23. docs/DESIGN.md is the current state.
 
-- `StyleBlocks2.dc.html` — home, light
-- `StyleBlocks2Dark.dc.html` — home, dark (same file, dark by default)
-- `StyleSubpages.dc.html` — Games / Events / Chat / Calls, light (page switched by the `page` value)
-- `StyleSubpagesDark.dc.html` — the same, dark
+- `StyleBlocks2.dc.html` — home; light by default, dark with the `dark` value or the mode button
+- `StyleSubpages.dc.html` — Games / Events / Chat / Calls (page switched by the `page` value);
+  light by default, dark with the `dark` value or the mode button
 
 Image references (`/_blob/<id>`) map to these files:
 

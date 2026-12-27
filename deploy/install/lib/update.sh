@@ -10,7 +10,7 @@
 #              reset, a stash or a discarded change), and hands over to that commit's own
 #              installer, which re-runs as a plain re-run does (reexec_installer, also used by
 #              --commit, with --coingecko, --discord, --bot-admin, --price-bot-admin, --bingo, --mini-games,
-#              --race and --cases passed on) except that it takes no second backup (SEASONAL_UPDATE_BACKUP names the one taken here).
+#              --race, --cases and --outage-mail passed on) except that it takes no second backup (SEASONAL_UPDATE_BACKUP names the one taken here).
 #              Anything else it refuses with the reason, before changing anything.
 # ============================================================
 
@@ -29,6 +29,7 @@ reexec_installer() {
   [[ "${ASK_MINI_GAMES:-no}" == no ]] || args+=(--mini-games)
   [[ "${ASK_RACE:-no}" == no ]] || args+=(--race)
   [[ "${ASK_CASES:-no}" == no ]] || args+=(--cases)
+  [[ "${ASK_OUTAGE_MAIL:-no}" == no ]] || args+=(--outage-mail)
   SEASONAL_REEXEC=1 exec "$INSTALL_DIR/deploy/install.sh" "${args[@]}"
 }
 

@@ -7,14 +7,15 @@
 //              link to a page of this site, in the info or warning style. A viewer can dismiss
 //              it; this browser remembers the dismissed text, so a changed text shows again.
 //              BannerLine draws the line itself, for the shell and for the preview on the
-//              organisers' Site banner page (pages/BannerPage.jsx).
+//              organisers' Site banner page (pages/BannerPage.jsx): a Banner (Banner.jsx) with
+//              the class site-banner, which marks it among the other banners and styles nothing.
 // ============================================================
 
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useSiteSettings } from '../session/SessionContext.jsx';
+import Banner from './Banner.jsx';
 import { readStored, writeStored } from './storage.js';
-import './SiteBanner.css';
 
 const DISMISSED = 'se.siteBanner.dismissed';
 
@@ -24,8 +25,9 @@ export function BannerLine({ text, link, style, announce = true, children }) {
   const warning = style === 'warning';
   return (
     // A warning is announced at once; news waits for the reader.
-    <p
-      className={`banner site-banner site-banner--${warning ? 'warning' : 'info'}`}
+    <Banner
+      tone={warning ? 'warning' : 'info'}
+      className="site-banner"
       role={announce ? (warning ? 'alert' : 'status') : undefined}
     >
       <span>{text}</span>
@@ -35,7 +37,7 @@ export function BannerLine({ text, link, style, announce = true, children }) {
         </Link>
       )}
       {children}
-    </p>
+    </Banner>
   );
 }
 

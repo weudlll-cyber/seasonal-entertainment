@@ -5,13 +5,15 @@
 // Description: Turning 2FA on: the current password starts it (the server asks for it, as
 //              the auth key derived from it, session/credentials.js), then
 //              show the QR code and secret, confirm with a first code, then show the recovery
-//              codes once (they are stored hashed and never shown again).
+//              codes once (they are stored hashed and never shown again). Each button is busy
+//              ("Checking…", disabled) while its step runs.
 // ============================================================
 
 import { useState } from 'react';
 import { api } from '../api/http.js';
 import { keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';
+import { BusyButton } from './BusyButton.jsx';
 import { FormField, FormMessage } from './FormField.jsx';
 
 export default function TwoFactorSetup({ onEnabled }) {
@@ -19,30 +21,33 @@ export default function TwoFactorSetup({ onEnabled }) {
   const [setup, setSetup] = useState(null); // { secret, qrCode } once started
   const [recoveryCodes, setRecoveryCodes] = useState(null);
   const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
 
-  async function start(event) {
+  // Runs one step with the button busy: a second press while it works starts nothing.
+  async function step(event, work) {
     event.preventDefault();
-    const password = new FormData(event.currentTarget).get('password');
+    const form = new FormData(event.currentTarget);
     setError(null);
+    setBusy(true);
     try {
-      const { authKey } = await keysForPassword(user.username, password);
+      await work(form);
+    } catch (err) {
+      setError(err.message);
+    }
+    setBusy(false);
+  }
+
+  const start = (event) =>
+    step(event, async (form) => {
+      const { authKey } = await keysForPassword(user.username, form.get('password'));
       setSetup(await api('/2fa/setup', { method: 'POST', body: { authKey } }));
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+    });
 
-  async function confirm(event) {
-    event.preventDefault();
-    const code = new FormData(event.currentTarget).get('code');
-    setError(null);
-    try {
-      const answer = await api('/2fa/enable', { method: 'POST', body: { code } });
+  const confirm = (event) =>
+    step(event, async (form) => {
+      const answer = await api('/2fa/enable', { method: 'POST', body: { code: form.get('code') } });
       setRecoveryCodes(answer.recoveryCodes);
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+    });
 
   if (recoveryCodes) {
     return (
@@ -76,9 +81,7 @@ export default function TwoFactorSetup({ onEnabled }) {
           required
         />
         <FormMessage error={error} />
-        <button className="button" type="submit">
-          Set up two-factor authentication
-        </button>
+        <BusyButton busy={busy}>Set up two-factor authentication</BusyButton>
       </form>
     );
   }
@@ -99,9 +102,7 @@ export default function TwoFactorSetup({ onEnabled }) {
         required
       />
       <FormMessage error={error} />
-      <button className="button" type="submit">
-        Turn on
-      </button>
+      <BusyButton busy={busy}>Turn on</BusyButton>
     </form>
   );
 }

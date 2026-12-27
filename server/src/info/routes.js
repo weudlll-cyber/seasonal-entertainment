@@ -4,11 +4,14 @@
 // Project:     Seasonal Entertainment
 // Description: Public /api/info: the list of published pages and one published page by slug.
 //              Drafts do not exist for the public: a draft slug answers 404 like a missing one.
+//              A page's placeholders ({{chat.retentionDays}}…) are filled in as it is served
+//              (placeholders.js).
 // ============================================================
 
 import express from 'express';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
+import { fillPlaceholders } from './placeholders.js';
 import { findPublished, listPublished } from './store.js';
 
 export function infoRoutes(db) {
@@ -22,7 +25,7 @@ export function infoRoutes(db) {
     const page = findPublished(db, req.params.slug);
     if (!page) return sendError(res, 404, 'not_found', 'No such page.');
     const { slug, title, body, updatedAt } = page;
-    res.json({ ok: true, page: { slug, title, body, updatedAt } });
+    res.json({ ok: true, page: { slug, title, body: fillPlaceholders(db, body), updatedAt } });
   });
 
   return router;

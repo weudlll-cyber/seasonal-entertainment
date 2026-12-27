@@ -3,7 +3,7 @@
 // Path:        server/src/backup/encrypted.js
 // Project:     Seasonal Entertainment
 // Description: Encrypted backups (owner decision 2026-10-19: backups are kept on the owner's
-//              PC; docs/DEPLOYMENT.md, "Backups to your PC"). The backup is made as before
+//              PC; docs/BACKUPS.md, "Backups to your PC"). The backup is made as before
 //              (backup.js) in a temporary folder, packed with the system's tar and encrypted
 //              with age (age-encryption, the age author's own implementation, pinned) to the
 //              owner's public key. Only <UTC time>.tar.age reaches the backup folder: the server

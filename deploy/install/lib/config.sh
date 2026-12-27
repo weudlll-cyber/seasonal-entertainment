@@ -167,7 +167,7 @@ write_caddy_sites() {
 }
 
 write_calls_env() {
-  local file secret
+  local file secret redis_password
   file="$(calls_env)"
   secret="$(kv_get "$(site_env)" CALLS_API_SECRET)"
   say "writing $CALLS_DIR_REL/.env (mode 600)"
@@ -176,6 +176,10 @@ write_calls_env() {
     kv_set "$file" RECORDINGS_DIR "$(recordings_host_dir)"
     kv_set "$file" LIVEKIT_API_KEY "$CALLS_API_KEY_NAME"
     kv_set "$file" LIVEKIT_API_SECRET "$secret"
+    # The Redis of the recording: its password stays the same across runs (the running Redis,
+    # LiveKit and egress all read it from this file).
+    redis_password="$(kv_get "$file" REDIS_PASSWORD)"
+    kv_set "$file" REDIS_PASSWORD "${redis_password:-$(new_secret)}"
   else
     kv_set "$file" COMPOSE_FILE docker-compose.yml
   fi
@@ -183,15 +187,26 @@ write_calls_env() {
   kv_set "$file" CALLS_DOMAIN "$CALLS_DOMAIN"
   kv_set "$file" CALLS_CERT_DIR "$CALLS_CERT_DIR"
   kv_set "$file" ACME_EMAIL "$ACME_EMAIL"
-  kv_set "$file" LIVEKIT_BIND "$(livekit_bind)"
+  kv_set "$file" LIVEKIT_BIND_EXTRA "$(livekit_bind_extra)"
+  # The setting this replaces (in Caddy mode it let LiveKit listen on every address).
+  kv_unset "$file" LIVEKIT_BIND
 }
 
-# Where LiveKit's signalling port 7880 listens (deploy/calls/docker-compose.yml). With nginx it
-# listens on 127.0.0.1 only; in Caddy mode the site's Caddy container reaches it only over the
-# Docker bridge, so there it listens on every address, closed to the outside by the firewall
-# alone.
-livekit_bind() {
-  if [[ "${MODE:-}" == caddy ]]; then echo 0.0.0.0; else echo 127.0.0.1; fi
+# The address the site's Caddy container reaches the host at (its "host-gateway", the default
+# Docker bridge's gateway).
+docker_bridge_address() {
+  docker network inspect bridge --format '{{ (index .IPAM.Config 0).Gateway }}' 2>/dev/null || true
+}
+
+# LIVEKIT_BIND_EXTRA (deploy/calls/docker-compose.yml): LiveKit's signalling port 7880 always
+# listens on 127.0.0.1; in Caddy mode the site's Caddy container reaches it only over the Docker
+# bridge, so there it listens on the bridge's address too (never on every address). Else empty.
+livekit_bind_extra() {
+  [[ "${MODE:-}" == caddy ]] || return 0
+  local address
+  address="$(docker_bridge_address)"
+  [[ -n "$address" ]] || die "cannot find the Docker bridge's address (docker network inspect bridge)"
+  echo "--bind $address"
 }
 
 # The site's data folder (its /data) as the host sees it: the outage watchdog reads it there.

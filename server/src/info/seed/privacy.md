@@ -49,7 +49,7 @@ This list describes what the website's software actually stores.
     hides your steps.
 - **Your login session**: a cookie holding a random session number, and on the server the
   matching session record (which account it belongs to). It ends when you log out, when your
-  password changes, when the account is deleted, or after 7 days without use.
+  password changes, when the account is deleted, or after {{accounts.sessionIdleDays}} without use.
 - **Two-factor authentication** (if you turn it on): the secret your authenticator app uses,
   and your recovery codes as one-way hashes. Deleted when you turn two-factor authentication
   off, or with your account.
@@ -59,9 +59,9 @@ This list describes what the website's software actually stores.
   and the deleted account's username. This log is kept without automatic deletion, also when
   an account named in it is deleted.
 - **Chat messages**: the text, the room, the author's name (account name or guest name) and
-  the time. Deleted automatically after 90 days (the configured retention period), and at once
+  the time. Deleted automatically after {{chat.retentionDays}} (the configured retention period), and at once
   when the author's account is deleted. A message a moderator has pinned in its room is kept,
-  with its file and link preview, for as long as it stays pinned; once unpinned, the 90 days
+  with its file and link preview, for as long as it stays pinned; once unpinned, the {{chat.retentionDays}}
   apply again.
 - **Guest names in the chat**: a guest who writes or reports a message gets a random name such
   as "Guest-k7m2qa", kept with that guest's session. The name is released 30 days after it was
@@ -70,7 +70,7 @@ This list describes what the website's software actually stores.
   browsers. This site stores only the encrypted message, who sent it to whom, which keys were
   used, and when, and cannot read the content; moderators and admins cannot read it either. It
   also stores how far each of you has read a conversation (for the unread mark). Deleted after the
-  chat retention period (90 days), like room messages. When either of you deletes their account,
+  chat retention period ({{chat.retentionDays}}), like room messages. When either of you deletes their account,
   the whole conversation is deleted at once, for both of you.
 - **Link previews in private messages**: when you write a link in a private message, your
   browser asks this site for a preview card (title, description, a small picture) of that link.
@@ -95,6 +95,12 @@ This list describes what the website's software actually stores.
   create one, also with your recovery code. This site cannot unlock either; your recovery code
   itself is never sent here. Your browser keeps an unlocked copy, itself encrypted, until you
   log out, or until you delete your account in it. Deleted with your account.
+- **Your verified safety numbers** (members): when you mark the safety number of a private
+  conversation as verified, your browser adds it to one block of notes and locks the block with a
+  key it derives from your private key, before anything is sent. This site stores the locked block
+  and gives it back to you; it cannot unlock it, so it does not know whom you verified. Your other
+  devices read it once private messages are unlocked there. The block is emptied when you start
+  over with a new key, and deleted with your account.
 - **Mentions in the chat**: when a room message mentions a member as "@name", the site stores
   that this message mentions that member, so it can show it to them. Deleted with the message
   (after the chat retention period), or with the mentioned member's account.
@@ -118,7 +124,7 @@ This list describes what the website's software actually stores.
 - **Files in the chat**: members (not guests) can send images (JPG, PNG, WebP, GIF) and PDF
   files. Images are stored without their hidden metadata, such as camera details and GPS
   location. A file is deleted together with its message, after the chat retention period
-  (90 days), or at once with the account that sent it (the file on the server's disk too).
+  ({{chat.retentionDays}}), or at once with the account that sent it (the file on the server's disk too).
 - **Link previews in the chat**: when a member posts an https link, this site's server fetches
   that page once and stores its title, description, site name and a scaled-down copy of its
   image, which are shown with the message. Your browser loads nothing from the linked site for

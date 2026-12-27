@@ -34,7 +34,7 @@ const ALLOWED_OUTSIDE = new Set([
   // organisers and admins; both use only the chat's public entry (index.js) in return.
   path.join(srcDir, 'polls', 'ChatPollCard.jsx'),
   path.join(srcDir, 'polls', 'PollForm.jsx'),
-  // The safety numbers' per-device marks (safetyStore.js).
+  // The per-device "seen key" of the safety numbers (safetyStore.js).
   path.join(srcDir, 'app', 'storage.js'),
   // The embed state (imports only storage): files load through short-lived links in the chat
   // on another site (useFileLinks.js).

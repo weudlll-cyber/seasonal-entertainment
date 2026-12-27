@@ -6,12 +6,11 @@
 //              changes for the games and who may host which game (ACCOUNT_IDS_SCHEMA, apart
 //              from the users table's own schema, which the one-time rebuild below re-runs). Sessions live in the
 //              "sessions" table, which the session store creates itself. migrateAccounts() brings
-//              older databases up, including the one-time rebuild that made email and the password
+//              a database of October up, with the one-time rebuild that made email and the password
 //              optional for accounts that log in with Discord (SE-DISCORD-1, docs/AUTH.md), and
 //              the move of "may start games" to a grant per game (2026-11-09, gameHosts.js).
 // ============================================================
 
-import { addMissingColumns } from '../db/addColumns.js';
 import { EMBEDDED_GAMES } from '../games/embedded.js';
 
 // username/email: COLLATE NOCASE makes uniqueness case-insensitive in the database itself.
@@ -86,18 +85,10 @@ CREATE TABLE IF NOT EXISTS user_game_testers (
 );
 `;
 
-// Columns that came later. (A "legacy" flag for accounts from before the key split existed
-// until SE-NIGHT-2; databases made before then still carry the unused column, harmlessly.)
+// The two upgrade steps of November 2026 (the columns of October are in every database, decided
+// 2026-12-27). A "legacy" flag for accounts from before the key split existed until SE-NIGHT-2;
+// databases made before then still carry the unused column, harmlessly.
 export function migrateAccounts(db) {
-  addMissingColumns(db, [
-    ['users', 'kdf_salt', 'TEXT'],
-    // Existing accounts keep today's behaviour: shown as online.
-    ['users', 'show_online', 'INTEGER NOT NULL DEFAULT 1 CHECK (show_online IN (0, 1))'],
-    ['users', 'dm_link_previews', 'INTEGER NOT NULL DEFAULT 1 CHECK (dm_link_previews IN (0, 1))'],
-    ['users', 'notify_mentions', 'INTEGER NOT NULL DEFAULT 0 CHECK (notify_mentions IN (0, 1))'],
-    ['users', 'notify_direct', 'INTEGER NOT NULL DEFAULT 0 CHECK (notify_direct IN (0, 1))'],
-    ['users', 'notify_recap', 'INTEGER NOT NULL DEFAULT 0 CHECK (notify_recap IN (0, 1))'],
-  ]);
   // Before the rebuild below, whose new users table no longer has the flag.
   splitHostFlag(db);
   relaxEmailAndPassword(db);

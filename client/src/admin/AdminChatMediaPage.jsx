@@ -15,6 +15,7 @@ import { api } from '../api/http.js';
 import { FormMessage } from '../components/FormField.jsx';
 import MediaPackSection from './MediaPackSection.jsx';
 import { swapped } from './reorder.js';
+import { savedKey } from './savedKey.js';
 import { useRunAndReload } from './useRunAndReload.js';
 
 export default function AdminChatMediaPage() {
@@ -77,7 +78,7 @@ export default function AdminChatMediaPage() {
       </form>
       {packs.map((pack, index) => (
         <MediaPackSection
-          key={`${pack.id}-${version}`}
+          key={savedKey({ id: pack.id, name: pack.name, active: pack.active })}
           pack={pack}
           isFirst={index === 0}
           isLast={index === packs.length - 1}

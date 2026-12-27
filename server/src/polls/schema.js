@@ -15,10 +15,9 @@
 //              An account's deletion takes its poll_voters rows and its named ballots with it
 //              (ON DELETE CASCADE); a poll's creator becomes unknown (SET NULL). An anonymous
 //              poll with results after the end links ballots to accounts only while it is open
-//              (poll_ballot_links). migratePolls() brings an older polls table up to date.
+//              (poll_ballot_links). A room poll's card in the chat is a message that names its
+//              poll (chat_messages.poll_id, chat/schema.js).
 // ============================================================
-
-import { addMissingColumns } from '../db/addColumns.js';
 
 export const POLLS_SCHEMA = `
 CREATE TABLE IF NOT EXISTS polls (
@@ -41,6 +40,8 @@ CREATE TABLE IF NOT EXISTS polls (
   -- who may read the room; goes with the room.
   room_id     INTEGER REFERENCES chat_rooms(id) ON DELETE CASCADE
 );
+CREATE INDEX IF NOT EXISTS polls_by_call ON polls (call_id);
+CREATE INDEX IF NOT EXISTS polls_by_room ON polls (room_id);
 -- "Who may vote: Discord steps": that step or a higher one in its ladder (discord/steps.js).
 -- A step deleted later leaves the poll (CASCADE); with none left only staff may vote.
 CREATE TABLE IF NOT EXISTS poll_step_rules (
@@ -90,22 +91,3 @@ CREATE TRIGGER IF NOT EXISTS poll_links_account_gone BEFORE DELETE ON users BEGI
   WHERE id IN (SELECT ballot_id FROM poll_ballot_links WHERE user_id = OLD.id);
 END;
 `;
-
-// Columns added after a polls table was first created (a development database that ran an
-// earlier state of the branch), the chat messages' link to a room poll's card, then the
-// indexes on them.
-export function migratePolls(db) {
-  addMissingColumns(db, [
-    [
-      'polls',
-      'voters',
-      "TEXT NOT NULL DEFAULT 'members' CHECK (voters IN ('members', 'steps', 'team'))",
-    ],
-    ['polls', 'call_id', 'INTEGER REFERENCES calls(id) ON DELETE SET NULL'],
-    ['polls', 'room_id', 'INTEGER REFERENCES chat_rooms(id) ON DELETE CASCADE'],
-    // A room poll's card in the timeline (chat/messages.js): goes with its poll.
-    ['chat_messages', 'poll_id', 'INTEGER REFERENCES polls(id) ON DELETE CASCADE'],
-  ]);
-  db.exec(`CREATE INDEX IF NOT EXISTS polls_by_call ON polls (call_id);
-    CREATE INDEX IF NOT EXISTS polls_by_room ON polls (room_id);`);
-}

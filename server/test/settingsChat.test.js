@@ -192,7 +192,10 @@ describe('connections and messages', () => {
     const cookie = cookieOf((await registerUser(t, 'mia')).agent);
     setSetting(t.db, 'chat.maxConnectionsPerMember', 1);
     await open(url, { cookie });
-    expect(await liveSocket(url, { cookie }).closed).toBe(TOO_MANY_CONNECTIONS);
+    const refused = liveSocket(url, { cookie });
+    expect(await refused.closed).toBe(TOO_MANY_CONNECTIONS);
+    // The reason names the limit, so the page does not copy the number.
+    expect(await refused.closeReason).toBe('1');
   });
 
   it('"Open connections per guest address" is the per-address limit', async () => {
@@ -200,7 +203,9 @@ describe('connections and messages', () => {
     setSetting(t.db, 'chat.maxGuestConnectionsPerIp', 2);
     await open(url);
     await open(url);
-    expect(await liveSocket(url).closed).toBe(TOO_MANY_CONNECTIONS);
+    const refused = liveSocket(url);
+    expect(await refused.closed).toBe(TOO_MANY_CONNECTIONS);
+    expect(await refused.closeReason).toBe('2');
   });
 
   it('"Messages per member" and "Messages per guest" are the sending limits', async () => {

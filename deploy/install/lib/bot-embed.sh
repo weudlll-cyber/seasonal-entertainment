@@ -4,7 +4,7 @@
 # Path:        deploy/install/lib/bot-embed.sh
 # Project:     Seasonal Entertainment
 # Description: What the installer does alike for every bot admin page embedded in the site (the
-#              event bot's, bot-admin.sh, and the price bot's, price-bot-admin.sh; docs/DEPLOYMENT.md,
+#              event bot's, bot-admin.sh, and the price bot's, price-bot-admin.sh; docs/BOT-ADMIN-SETUP.md,
 #              "The event bot's admin page" and "The price bot's admin page"; nginx mode only):
 #              the checks of a bot's token (it goes into nginx's configuration between double
 #              quotes) and of its address (this server only), the root-only nginx include that
@@ -39,7 +39,7 @@ bot_embed_token_check() {
   die "the bot's admin token $why: it is not written into nginx's configuration; nothing was changed.
   Give the bot a new token made of letters and digits, for example the output of
   'openssl rand -hex 32', as ${key:-its admin token} in ${file:-its env file}, restart the bot,
-  then run this installer again (docs/DEPLOYMENT.md, \"$docs\")"
+  then run this installer again (docs/BOT-ADMIN-SETUP.md, \"$docs\")"
 }
 
 # bot_embed_loopback_url NAME VALUE: the bot takes its token only from this server itself, and

@@ -321,9 +321,11 @@ steps (`server/test/helpers/steps.js`), not the shipped ones.
   - remove it, unless a room is open from it; the row names those rooms;
   - upload an icon: PNG, WebP or SVG, at most 256 KB. Every icon is drawn once into a 64 × 64
     WebP and only that is kept (`server/src/media/icons.js`, through the chat handle's
-    `images.storeIcon`), served from `/media/step-icons/`. An SVG with a DOCTYPE or entities,
-    scripts, foreign objects, event attributes, or links or `url()` to anything but its own
-    parts is refused. Until an icon is uploaded, a neutral placeholder shows (the ladder's
+    `images.storeIcon`), served from `/media/step-icons/`. An SVG may use only shapes,
+    groups, gradients, clip paths, masks, title and description (an allow-list: no scripts,
+    styles, images, links, uses or foreign objects); with a DOCTYPE or entities, event
+    attributes, links or `url()` to anything but its own parts it is refused, the message naming
+    the element or kind. Until an icon is uploaded, a neutral placeholder shows (the ladder's
     shape and the step's initials);
   - or take the icon from a link ("Icon from link", `POST /api/admin/discord/steps/:id/icon-link`
     with `{ url }`, `server/src/discord/iconLink.js`, `client/src/admin/StepIconLink.jsx`):
@@ -575,6 +577,7 @@ All answer `429 too_many_attempts`. Numbers are in `server/src/config.js` (`rate
 | `POST /api/2fa/login`                                        | 15 min | 5     | account  | failed codes    |
 | every `GET` under `/api`                                     | 1 min  | 1200  | IP       | every request   |
 | `POST /api/keys/handover`                                    | 1 h    | 10    | account  | every request   |
+| `GET` and `PUT /api/keys/safety-marks`                       | 1 min  | 30    | account  | every request   |
 | `GET /api/games/<slug>/account-changes`                      | 1 min  | 60    | game, IP | every request   |
 
 `POST /api/auth/prelogin` also shares the two login limiters above (the same counters): a blocked
@@ -792,7 +795,7 @@ chat retention).
   (`server/src/accounts/deletionJournal.js`; `DELETION_JOURNAL`, by default
   `account-deletions.jsonl` beside the database). It lies outside the backups, keeps 30 days
   (older lines go whenever it is written) and lets a restore delete the account again
-  (docs/DEPLOYMENT.md, "Restoring"). A failed note is logged loudly; the account is gone either
+  (docs/BACKUPS.md, "Restoring"). A failed note is logged loudly; the account is gone either
   way.
 - Tests: `server/test/accountDelete.test.js` (the rules), `server/test/deletionJournal.test.js`
   (the journal, and a restore deleting again), `server/test/accountDeleteData.test.js`
@@ -898,8 +901,7 @@ session of this site (decided 2026-11-02 for Bingo, 2026-11-04 for Mini Games, 2
 the race, 2026-11-21 for Cases). One mechanism
 serves every game, the same for each: `server/src/games/embeddedRoutes.js`. A game's routes
 exist only while it is switched on: `GAMES_EMBEDDED`, a comma list of slugs (the installer's
-`--bingo`, `--mini-games`, `--race` and `--cases`, docs/DEPLOYMENT.md, "Embedded games"); `GAMES_BINGO_EMBEDDED=1`,
-the switch of installs from before the list, still puts `bingo` in it. A game switched off,
+`--bingo`, `--mini-games`, `--race` and `--cases`, docs/DEPLOYMENT.md, "Embedded games"). A game switched off,
 and any slug not in the list, answers 404. Every answer carries `Cache-Control: no-store`.
 Each game shows this site's chat in its own room (docs/EMBED.md, "The embedded games' rooms").
 Decisions, the same for every game (taken for Bingo on the dates given, for Mini Games on

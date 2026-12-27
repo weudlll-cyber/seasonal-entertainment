@@ -12,7 +12,7 @@
 
 import { useId, useState } from 'react';
 import { api } from '../api/http.js';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField, FormMessage, SelectField } from '../components/FormField.jsx';
 
 // How a value reads on the page: on/off, an empty text, a choice by its label.
 export function shown(setting, value) {
@@ -59,25 +59,13 @@ export function SettingControl({ setting, value, onChange, hint }) {
   }
   if (setting.type === 'choice') {
     return (
-      <div className="form-field">
-        <label>
-          <span className="form-field__label">{setting.label}</span>
-          <select
-            value={value}
-            aria-describedby={hintId}
-            onChange={(e) => onChange(e.target.value)}
-          >
-            {setting.choices.map((choice) => (
-              <option key={choice.value} value={choice.value}>
-                {choice.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <span id={hintId} className="form-field__hint">
-          {hint}
-        </span>
-      </div>
+      <SelectField
+        label={setting.label}
+        hint={hint}
+        value={value}
+        options={setting.choices}
+        onChange={onChange}
+      />
     );
   }
   const number = setting.type === 'integer';

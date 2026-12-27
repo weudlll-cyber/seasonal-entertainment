@@ -2,9 +2,9 @@
 // File:        presence.test.js
 // Path:        server/test/presence.test.js
 // Project:     Seasonal Entertainment
-// Description: Guards "Show when I'm online": on by default (new and existing accounts); off, the
+// Description: Guards "Show when I'm online": on by default; off, the
 //              member appears offline to everyone else in every presence the server hands out
-//              (favourites, the Direct list, a conversation, the member search) while their own
+//              (favourites, the Direct list, a conversation and its light online answer, the member search) while their own
 //              view of others is unchanged; on again shows them; only the member can change it;
 //              others' open sockets hear "presence" at once.
 // ============================================================
@@ -13,7 +13,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
 import { sendDirect } from './helpers/direct.js';
 import { memberWithKey } from './helpers/keys.js';
-import { withOldDatabase } from './helpers/oldDatabase.js';
 
 let t;
 let server;
@@ -47,11 +46,14 @@ async function presenceOf(viewer, other) {
   const conversation = (await viewer.agent.get(`/api/chat/direct/${other.user.id}`)).body;
   const search = (await viewer.agent.get('/api/chat/members').query({ q: other.user.username }))
     .body.members;
+  // The light answer a conversation asks for when someone changes their visibility.
+  const alone = (await viewer.agent.get(`/api/chat/direct/${other.user.id}/online`)).body.online;
   return [
     favourites.find((u) => u.id === other.user.id).online,
     conversations.find((c) => c.partner.id === other.user.id).partner.online,
     conversation.partner.online,
     search.find((m) => m.id === other.user.id).online,
+    alone,
   ];
 }
 
@@ -59,18 +61,18 @@ describe("Show when I'm online", () => {
   it('is on by default: others see the member online everywhere', async () => {
     const { anna, ben } = await bothOnline();
     expect((await anna.agent.get('/api/auth/session')).body.user.showOnline).toBe(true);
-    expect(await presenceOf(ben, anna)).toEqual([true, true, true, true]);
+    expect(await presenceOf(ben, anna)).toEqual([true, true, true, true, true]);
   });
 
   it('off: offline to everyone else; the member still sees others; on again: online', async () => {
     const { anna, ben } = await bothOnline();
     await anna.agent.put('/api/auth/privacy').send({ showOnline: false }).expect(200);
     expect((await anna.agent.get('/api/auth/session')).body.user.showOnline).toBe(false);
-    expect(await presenceOf(ben, anna)).toEqual([false, false, false, false]);
+    expect(await presenceOf(ben, anna)).toEqual([false, false, false, false, false]);
     // Her own view of ben is unchanged.
-    expect(await presenceOf(anna, ben)).toEqual([true, true, true, true]);
+    expect(await presenceOf(anna, ben)).toEqual([true, true, true, true, true]);
     await anna.agent.put('/api/auth/privacy').send({ showOnline: true }).expect(200);
-    expect(await presenceOf(ben, anna)).toEqual([true, true, true, true]);
+    expect(await presenceOf(ben, anna)).toEqual([true, true, true, true, true]);
   });
 
   it('only the member changes it; others hear "presence" at once', async () => {
@@ -80,33 +82,12 @@ describe("Show when I'm online", () => {
       .put('/api/auth/privacy')
       .send({ showOnline: false, userId: anna.user.id })
       .expect(200);
-    expect(await presenceOf(anna, ben)).toEqual([false, false, false, false]);
-    expect(await presenceOf(ben, anna)).toEqual([true, true, true, true]);
+    expect(await presenceOf(anna, ben)).toEqual([false, false, false, false, false]);
+    expect(await presenceOf(ben, anna)).toEqual([true, true, true, true, true]);
     expect(await sockets[0].next('presence')).toEqual({ type: 'presence' });
     expect((await t.client().put('/api/auth/privacy').send({ showOnline: false })).status).toBe(
       401
     );
     expect((await ben.agent.put('/api/auth/privacy').send({ showOnline: 'no' })).status).toBe(400);
   });
-});
-
-it('existing accounts are on after the migration', () => {
-  withOldDatabase(
-    (old) => {
-      old.exec(`CREATE TABLE users (
-        id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-        email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
-        role TEXT NOT NULL DEFAULT 'member', can_start_games INTEGER NOT NULL DEFAULT 0,
-        locked INTEGER NOT NULL DEFAULT 0, session_epoch INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL DEFAULT 'now')`);
-      old
-        .prepare(
-          "INSERT INTO users (username, email, password_hash) VALUES ('old', 'o@x.org', 'h')"
-        )
-        .run();
-    },
-    (db) => {
-      expect(db.prepare('SELECT show_online AS s FROM users').get().s).toBe(1);
-    }
-  );
 });

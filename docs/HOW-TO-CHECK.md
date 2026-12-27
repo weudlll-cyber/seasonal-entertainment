@@ -137,7 +137,7 @@ Where the website's parts stop shrinking or growing: the rules are in the CSS na
 - Installer tests: `bash deploy/test/run.sh caddy > reports/logs/installer-caddy.log 2>&1`
   (scenarios `caddy`, `nginx`, `jammy`; tens of minutes each). Search the log for `FAIL`.
 - Backup and restore drill: `node scripts/restore.mjs <backup folder> --check`; the drill is in
-  docs/DEPLOYMENT.md, "A restore drill on the PC". Never against `data/`. Make a backup with
+  docs/BACKUPS.md, "A restore drill on the PC". Never against `data/`. Make a backup with
   `node scripts/backup.mjs`.
 
 ## Operator steps (the owner, on the server; never run here)

@@ -22,7 +22,7 @@ import { INFO_SCHEMA } from '../info/schema.js';
 import { KEYS_SCHEMA } from '../keys/schema.js';
 import { MEDIA_SCHEMA } from '../media/schema.js';
 import { PREVIEW_SCHEMA } from '../previews/schema.js';
-import { POLLS_SCHEMA, migratePolls } from '../polls/schema.js';
+import { POLLS_SCHEMA } from '../polls/schema.js';
 import { PUSH_SCHEMA, migratePush } from '../push/schema.js';
 import { PROFILES_SCHEMA, migrateProfiles } from '../profiles/schema.js';
 import { REFERENCE_SCHEMA } from '../reference/schema.js';
@@ -62,15 +62,11 @@ export function openDatabase(databasePath) {
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   for (const schema of SCHEMAS) db.exec(schema);
-  // The site's own events calendar, dropped 2026-10-20: events come only from the event bot
-  // (docs/BOTS.md). Nothing was online yet, so the table simply goes.
-  db.exec('DROP TABLE IF EXISTS events');
   // Columns added after a table was first created (CREATE IF NOT EXISTS skips them).
   migrateAccounts(db);
   migrateChat(db);
   migrateUploads(db);
   migrateCalls(db);
-  migratePolls(db);
   migrateGames(db);
   migratePush(db);
   migrateProfiles(db);

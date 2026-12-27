@@ -9,6 +9,7 @@
 
 import { Link } from 'react-router';
 import { DISCLAIMER_PATH, NOT_ADVICE } from '@seasonal-entertainment/shared/disclaimer.js';
+import './NotAdvice.css';
 
 // className: extra classes from the place it sits in (e.g. the home box's layering).
 /** @param {{ className?: string }} props */

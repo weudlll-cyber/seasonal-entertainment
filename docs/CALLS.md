@@ -106,7 +106,11 @@ Generate a production pair on the call server with
   `client/src/calls/quickStart.test.jsx`.
 - **Status**: `scheduled` → `live` → `ended`, or `scheduled` → `ended` (cancelled); never back.
   A change applies only from the expected status, so two organisers acting at once cannot both
-  succeed. Starting opens the call's room on the call service with the participant cap; ending
+  succeed. Starting marks the call live first, then opens its room on the call service with the
+  participant cap (so of two starts at once only one opens a room); if the room cannot be
+  opened the mark is taken back (`undoLive`) and the call can be started again. Creating a call
+  shares it with the games (when asked) in the same transaction as the creation, so a failing
+  share leaves no call behind; ending
   marks the call ended first (nobody can join any more), then deletes the room (everyone is
   disconnected) and closes the call's chat (`server/src/calls/endCall.js`, the one way a call
   ends).
@@ -228,7 +232,9 @@ Generate a production pair on the call server with
     (`chat.notify.member`, docs/CHAT.md); there is no polling.
   - **Once per kind**: each kind is marked in `call_reminders` (`soon_sent_at`, `live_sent_at`)
     only once it reached an open page, so a member who opens the site within the window still
-    gets it, and a restart never repeats one. Dismissing in one tab dismisses it in the others
+    gets it, and a restart never repeats one. A **team-only** call's notice goes only to a member
+    who is organiser or admin when it is due (`dueNotices`); one who lost the role meanwhile gets
+    nothing, and the notice stays unsent. Dismissing in one tab dismisses it in the others
     (browser storage `se.callNotice.<call>.<kind>`). Nothing shows on that call's own page.
   - **The job** (`server/src/calls/reminders.js`, like the stale-call job): at server start,
     every 30 seconds, and a round at once when a call is started. Off when `backgroundJobs` is
@@ -294,7 +300,10 @@ so every client sees one truth and organisers can sort raised hands first.
   member's real name, lowers the hand. Refused for guests (`guest_listener`), members muted or
   banned in the chat (`sanctioned`; they may still listen), people not connected right now
   (`not_connected`) and when the stage already has as many speakers as the setting allows
-  (`stage_full`; counted from who may publish right now on the call service).
+  (`stage_full`; counted from who may publish right now on the call service, plus the
+  invitations still on their way, so two invitations at once cannot both take the last place).
+  The call service is asked first and the database flag follows; if the service fails, the flag
+  stays as it was (the same for removal and leaving).
 - **Remove** (`DELETE /api/calls/:id/stage/:identity`): back to the listener permission; the call
   service unpublishes their tracks. A speaker may also leave by themselves
   (`POST /api/calls/:id/leave-stage`).
@@ -328,8 +337,8 @@ layout; only an organiser's explicit "all speakers" keeps the grid. A failed spo
 `spotlight_unavailable`, "The spotlight could not be changed right now.") and leaves the call
 working.
 
-`CREATE TABLE IF NOT EXISTS` keeps an older table, so `migrateCalls()` adds the spotlight
-columns to a `calls` table made before they existed; `server/test/callSpotlightResilience.test.js`
+`CREATE TABLE IF NOT EXISTS` keeps an older table, so `migrateCalls()` adds the columns that came
+from November 2026 on to the live `calls` table; `server/test/callSpotlightResilience.test.js`
 and `client/e2e/callShare.spec.js` guard both sides.
 
 ## The call page
@@ -572,7 +581,7 @@ path of this site: the service worker (`client/src/app/sw.js`) checks it with th
 Call recording, video and audio (decided 2026-10-22). It is **off unless set up**:
 `CALLS_RECORDINGS_DIR` names the folder the recordings land in (in production
 `/data/media/recordings`, so backups include them), and LiveKit's egress service writes there
-(docs/DEPLOYMENT.md, "Call recording"). Without it the button is hidden and the routes answer
+(docs/DEPLOYMENT-REFERENCE.md, "Call recording"). Without it the button is hidden and the routes answer
 `404 recording_off`.
 
 - **How**: LiveKit Egress, room composite to an MP4 file (`server/src/calls/service.js`,
@@ -791,14 +800,14 @@ raising or lowering.
 
 ### Ports and firewall
 
-| Port        | Protocol | Open to  | What                                                                                                                                                             |
-| ----------- | -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 443         | TCP      | everyone | the reverse proxy: `wss://<calls domain>` → `127.0.0.1:7880`                                                                                                     |
-| 7880        | TCP      | nobody   | signalling and API; only the reverse proxy reaches it (nginx mode: on 127.0.0.1 only; Caddy mode: bound on every address, closed by the firewall alone, BACKLOG) |
-| 7881        | TCP      | everyone | media over TCP (ICE), for clients whose UDP is blocked                                                                                                           |
-| 50000–50499 | UDP      | everyone | media (500 ports: 250 participants × 2 peer connections)                                                                                                         |
-| 3478        | UDP      | everyone | TURN over UDP                                                                                                                                                    |
-| 5349        | TCP      | everyone | TURN over TLS                                                                                                                                                    |
+| Port        | Protocol | Open to  | What                                                                                                                                         |
+| ----------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 443         | TCP      | everyone | the reverse proxy: `wss://<calls domain>` → `127.0.0.1:7880`                                                                                 |
+| 7880        | TCP      | nobody   | signalling and API; only the reverse proxy reaches it (on 127.0.0.1; Caddy mode also on the Docker bridge's address, never on every address) |
+| 7881        | TCP      | everyone | media over TCP (ICE), for clients whose UDP is blocked                                                                                       |
+| 50000–50499 | UDP      | everyone | media (500 ports: 250 participants × 2 peer connections)                                                                                     |
+| 3478        | UDP      | everyone | TURN over UDP                                                                                                                                |
+| 5349        | TCP      | everyone | TURN over TLS                                                                                                                                |
 
 Example with ufw: `ufw allow 7881/tcp`, `ufw allow 50000:50499/udp`, `ufw allow 3478/udp`,
 `ufw allow 5349/tcp` (443 is open for the site already). The range is narrow on purpose

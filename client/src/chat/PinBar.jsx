@@ -12,17 +12,8 @@
 
 import { useState } from 'react';
 import Icon from '../app/icons.jsx';
+import { messageSummary } from './messageSummary.js';
 import './ChatPins.css';
-
-const KINDS = { sticker: 'Sticker', gif: 'GIF' };
-
-// What the bar says for a message without text (as the low list does).
-function summary(message) {
-  if (message.body) return message.body;
-  if (message.pollId) return 'Poll';
-  if (message.file) return message.file.removed ? 'File removed' : `File: ${message.file.name}`;
-  return KINDS[message.kind] ?? '';
-}
 
 // pins: newest first, each { id, message }; onJump(messageId).
 export default function PinBar({ pins, onJump }) {
@@ -31,7 +22,7 @@ export default function PinBar({ pins, onJump }) {
   // A pin removed live can leave the index past the end: show the last one then.
   const at = Math.min(index, pins.length - 1);
   const { message } = pins[at];
-  const text = summary(message);
+  const text = messageSummary(message);
   const step = (by) => setIndex((at + by + pins.length) % pins.length);
   const several = pins.length > 1;
   return (

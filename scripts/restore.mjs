@@ -12,7 +12,7 @@
 //              from the deletion journal (DELETION_JOURNAL, server/src/accounts/deletionJournal.js)
 //              and named. Last the call recordings from their own backups, decrypted on the PC
 //              into the --recordings folder; every recording the database names but no backup
-//              brought is named as MISSING and the exit code is 1. Stop the site first (docs/DEPLOYMENT.md, "Restoring"). `--check` only
+//              brought is named as MISSING and the exit code is 1. Stop the site first (docs/BACKUPS.md, "Restoring"). `--check` only
 //              verifies the backup.
 // ============================================================
 

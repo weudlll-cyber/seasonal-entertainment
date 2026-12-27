@@ -14,6 +14,7 @@
 //              end (endCall.js).
 // ============================================================
 
+import { roleAtLeast } from '@seasonal-entertainment/shared/accountRules.js';
 import { getSetting } from '../settings/store.js';
 import { isoNow } from '../db/isoNow.js';
 
@@ -43,21 +44,27 @@ export const reminderCallIds = (db, userId) =>
 
 // Notices due at `at` (ms) and not yet delivered: "soon" for a scheduled call starting within
 // the lead time (the "Reminder before a call" setting, 10 minutes by default; not after its
-// start: then it is late, and "live" follows), "live" for a live call. Each row: { userId,
-// callId, title, scheduledFor, kind }.
+// start: then it is late, and "live" follows), "live" for a live call. A team-only call
+// (team.js) is due only for a member who is team at this moment: a reminder made while they
+// were, and then lost the role, never carries its title to them (it stays unsent). Each row:
+// { userId, callId, title, scheduledFor, kind }.
 function dueNotices(db, at = Date.now()) {
   const from = new Date(at).toISOString();
   const until = new Date(at + getSetting(db, 'calls.reminderLeadMinutes') * 60_000).toISOString();
   return db
     .prepare(
       `SELECT r.user_id AS userId, c.id AS callId, c.title, c.scheduled_for AS scheduledFor,
-              CASE c.status WHEN 'live' THEN 'live' ELSE 'soon' END AS kind
-       FROM call_reminders r JOIN calls c ON c.id = r.call_id
+              CASE c.status WHEN 'live' THEN 'live' ELSE 'soon' END AS kind,
+              c.team_only AS teamOnly, u.role
+       FROM call_reminders r
+       JOIN calls c ON c.id = r.call_id
+       JOIN users u ON u.id = r.user_id
        WHERE (c.status = 'live' AND r.live_sent_at IS NULL)
           OR (c.status = 'scheduled' AND r.soon_sent_at IS NULL
               AND c.scheduled_for > ? AND c.scheduled_for <= ?)`
     )
-    .all(from, until);
+    .all(from, until)
+    .filter((due) => !due.teamOnly || roleAtLeast(due.role, 'organiser'));
 }
 
 function markSent(db, { userId, callId, kind }) {

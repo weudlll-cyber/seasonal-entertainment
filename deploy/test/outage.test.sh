@@ -7,7 +7,8 @@
 #              docs/DEPLOYMENT.md, "An e-mail when the site is down"): the answers (server,
 #              port, user and a file holding the password) go into the mail account file, mode
 #              600, the password never printed; a later run and --update keep the file without
-#              asking; no server: no file; --outage-mail asks again; the watchdog's settings
+#              asking; no server: no file; --outage-mail asks again, also after --update (passed on);
+#              the watchdog's settings
 #              file (no password in it) and its timer are installed and enabled, with this
 #              checkout's paths, and the embedded games answered yes (only those) with their health
 #              addresses. systemctl is a stand-in that notes its calls. Plain checks, no
@@ -85,6 +86,18 @@ write_outage_smtp >/dev/null 2>&1
 if [[ "$asked" == OUTAGE_SMTP_HOST && ! -e "$OUTAGE_SMTP_FILE" ]]; then ok '--outage-mail asks again; no server: no file'; else bad "asked=$asked"; fi
 ASK_OUTAGE_MAIL=no
 
+# --update runs the commit's own installer again and passes --outage-mail on (a stand-in prints
+# its options), as it does every other "ask again" option.
+# shellcheck source=SCRIPTDIR/../install/lib/update.sh
+source "$LIB/update.sh"
+fake="$work/checkout"
+mkdir -p "$fake/deploy"
+printf '#!/bin/bash\necho "$*"\n' >"$fake/deploy/install.sh"
+chmod +x "$fake/deploy/install.sh"
+# shellcheck disable=SC2034 # reexec_installer reads them
+got="$( (INSTALL_DIR="$fake" ANSWERS="" UNATTENDED=no ASK_COINGECKO=no ASK_BOT_ADMIN=no ASK_PRICE_BOT_ADMIN=no ASK_DISCORD=no ASK_OUTAGE_MAIL=yes; reexec_installer) )"
+if [[ "$got" == "--outage-mail" ]]; then ok "--update passes --outage-mail on"; else bad "passed on: $got"; fi
+
 # The watchdog: its settings (no secret) and its timer, with this checkout's paths.
 CALLS_DOMAIN=calls.se.test
 # shellcheck disable=SC2034 # read by install_watchdog through the game list (indirect)
@@ -115,7 +128,7 @@ if grep -q '^OnUnitActiveSec=2min$' "$SYSTEMD_DIR/seasonal-watchdog.timer" 2>/de
 else
   bad 'timer not installed or not enabled'
 fi
-if [[ "$envs" == *'WATCH_GAMES=bingo=https://se.test/games/bingo/api/public/open-rounds mini-games=https://se.test/games/mini-games/readyz cases=https://se.test/games/cases/'* && "$envs" != *race* ]]; then
+if [[ "$envs" == *'WATCH_GAMES=Seasonal Bingo Royale=https://se.test/games/bingo/api/public/open-rounds,Seasonal Mini Games=https://se.test/games/mini-games/readyz,Seasonal Cases=https://se.test/games/cases/'* && "$envs" != *race* ]]; then
   ok 'the games answered yes are watched at their health addresses, the others are not'
 else
   bad "watched games: $envs"

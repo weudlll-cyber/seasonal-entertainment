@@ -12,12 +12,17 @@
 #              sites' servers before a reload; where no other site listens on 443, a server of
 #              ours rejects the TLS handshake for unknown names (nginx 1.19.4 or newer). After
 #              every reload the certificate shown without SNI is compared with the one before
-#              the run; when it changed, nginx.sh puts its files back and the run stops.
+#              the run; when it changed, nginx.sh puts its files back and the run stops. Port 80:
+#              a server of ours closes the connection for unknown names (the catch-all), unless
+#              another site is the default server there; it takes the distribution's welcome
+#              page's place.
 # ============================================================
 
-# The installer's nginx files, by their full path: today's names and the names before
-# 2026-11-01 (seasonal-site.conf, seasonal-calls.conf), which loaded before other sites' files.
-NGINX_OWN_FILE_RE='/(zz-)?seasonal-(site|calls)[.]conf$'
+# The installer's nginx files, by their full path.
+NGINX_OWN_FILE_RE='/zz-seasonal-(site|calls|catch-all)[.]conf$'
+
+# The distribution's welcome-page site: a link to its own file, with default_server on port 80.
+NGINX_DISTRO_DEFAULT=/etc/nginx/sites-enabled/default
 
 # The listen directives nginx has loaded, in load order (nginx -T prints the files in the
 # order it reads them): "<file> <ipv4|ipv6>:<port> <default|->". Only listens on all addresses
@@ -83,6 +88,41 @@ nginx_plan_default() {
       warn "no other site listens on 443 ($family) and nginx is older than 1.19.4: requests by IP address get the site's certificate there"
     fi
   done
+}
+
+# true when the distribution's welcome-page site is enabled as it ships (a link to its own file).
+nginx_distro_default_link() {
+  [[ -L "$NGINX_DISTRO_DEFAULT" && "$(readlink "$NGINX_DISTRO_DEFAULT")" == /etc/nginx/sites-available/default ]]
+}
+
+# true when a site that is neither ours nor the welcome page is the default server of port 80.
+nginx_port80_default_taken() {
+  nginx_listens | awk -v own="$NGINX_OWN_FILE_RE" '
+    $1 !~ own && $1 !~ /\/sites-enabled\/default$/ && $2 ~ /:80$/ && $3 == "default" { found = 1 }
+    END { exit !found }'
+}
+
+# The server that closes the connection of a request on port 80 for a name no site serves (by IP
+# address, no name, a stranger's name), IPv4 and IPv6 as the site's. Port 443 has its own in
+# nginx_reject_servers, only where no other site listens there.
+nginx_catch_all_conf() {
+  echo "# Unknown names on port 80 (by IP address, no name, a stranger's name): the connection is closed."
+  echo "server {"
+  listen_lines 80 " default_server"
+  echo "    server_name _;"
+  echo "    return 444;"
+  echo "}"
+}
+
+# Puts the catch-all for port 80 in place (a file of ours, checked and reloaded as the others), and
+# switches the distribution's welcome page off with it (its link only; its file stays). Another
+# site that is already the default for port 80 stays it: then nothing is added.
+nginx_install_catch_all() {
+  if nginx_port80_default_taken; then
+    say "nginx: another site is the default server of port 80: no catch-all added"
+    return 0
+  fi
+  nginx_catch_all_conf | nginx_install_conf catch-all
 }
 
 # The servers of ours that reject the TLS handshake for unknown names (nginx_plan_default).

@@ -16,10 +16,11 @@ name: seasonal-calls
 services:
   livekit:
     image: ${SE_IMAGE_REGISTRY:-docker.io}/livekit/livekit-server:v1.14.1@sha256:d5156d09b1053fd51a11d4cb568031185813044ea6a93a19363705fa270b1b3c
-    # The signalling port 7880 (HTTP and WebSocket) on LIVEKIT_BIND only: 127.0.0.1 unless the
-    # installer's .env says otherwise (Caddy mode on the site's VPS: its Caddy container comes in
-    # over the Docker bridge). The ICE/TCP, TURN and UDP media ports are not affected by it.
-    command: --config /etc/livekit.yaml --bind ${LIVEKIT_BIND:-127.0.0.1}
+    # The signalling port 7880 (HTTP and WebSocket) on 127.0.0.1 only, and on one more address when
+    # the installer's .env gives it as LIVEKIT_BIND_EXTRA ("--bind <address>"; Caddy mode on the
+    # site's VPS: the Docker bridge's address, where its Caddy container comes in). Never on every
+    # address. The ICE/TCP, TURN and UDP media ports are not affected by it.
+    command: --config /etc/livekit.yaml --bind 127.0.0.1 ${LIVEKIT_BIND_EXTRA:-}
     restart: unless-stopped
     # Host networking: WebRTC needs the real UDP ports and the public address unchanged.
     network_mode: host

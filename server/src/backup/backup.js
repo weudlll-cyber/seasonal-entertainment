@@ -2,7 +2,7 @@
 // File:        backup.js
 // Path:        server/src/backup/backup.js
 // Project:     Seasonal Entertainment
-// Description: A consistent backup of the site's data while it runs (docs/DEPLOYMENT.md,
+// Description: A consistent backup of the site's data while it runs (docs/BACKUPS.md,
 //              "Backups"): the SQLite database through SQLite's online backup API (never a
 //              file copy, which could catch a write half-way), checked with integrity_check,
 //              plus the media folder without the call recordings (backed up once each,

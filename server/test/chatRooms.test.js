@@ -3,14 +3,11 @@
 // Path:        server/test/chatRooms.test.js
 // Project:     Seasonal Entertainment
 // Description: Guards the chat room editor (admins only, audited) and the guest-writable flag:
-//              guests write only in rooms explicitly marked so, new rooms are not, and an
-//              existing database gets the flag without changing who may write today.
+//              guests write only in rooms explicitly marked so, new rooms are not.
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { listRooms } from '../src/chat/store.js';
 import { chatApp, post } from './helpers/chat.js';
-import { withOldDatabase } from './helpers/oldDatabase.js';
 import { makeStaff, registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
@@ -51,24 +48,5 @@ describe('room editor', () => {
     expect((await edit({ ...open, writeAccess: 'members', guestWritable: true })).status).toBe(400);
     expect((await edit({ ...open, guestWritable: true })).body.room.guestWritable).toBe(true);
     expect((await post(t.client(), 'lobby', 'hi')).status).toBe(201);
-  });
-
-  it('an existing database gets the flag: open rooms stay guest-writable, others not', () => {
-    withOldDatabase(
-      (old) => {
-        old.exec(`CREATE TABLE chat_rooms (id INTEGER PRIMARY KEY, slug TEXT NOT NULL UNIQUE,
-          name TEXT NOT NULL, read_access TEXT NOT NULL, write_access TEXT NOT NULL,
-          position INTEGER NOT NULL DEFAULT 0);
-          INSERT INTO chat_rooms (slug, name, read_access, write_access) VALUES
-            ('general', 'General', 'everyone', 'everyone'),
-            ('announcements', 'Announcements', 'everyone', 'organisers');`);
-      },
-      (db) => {
-        expect(listRooms(db).map((r) => [r.slug, r.guestWritable])).toEqual([
-          ['general', true],
-          ['announcements', false],
-        ]);
-      }
-    );
   });
 });

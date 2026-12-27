@@ -13,6 +13,7 @@ import { api } from '../api/http.js';
 import { FormMessage } from '../components/FormField.jsx';
 import OutageTestMail from './OutageTestMail.jsx';
 import SettingForm from './SettingForm.jsx';
+import { savedKey } from './savedKey.js';
 
 export default function AdminSettingsPage() {
   const [answer, setAnswer] = useState(null); // { groups, settings }
@@ -45,12 +46,7 @@ export default function AdminSettingsPage() {
           <h3>{group.name}</h3>
           <div className="settings-group__list">
             {group.settings.map((setting) => (
-              // Keyed by the stored value too: a save shows the server's value afresh.
-              <SettingForm
-                key={`${setting.key}:${setting.value}`}
-                setting={setting}
-                onSaved={saved}
-              />
+              <SettingForm key={savedKey(setting)} setting={setting} onSaved={saved} />
             ))}
           </div>
           {group.name === 'Alerts' && (

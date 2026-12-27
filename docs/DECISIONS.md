@@ -3,6 +3,25 @@
 One file for the website's decisions: a fact with its date. Settled ones move to `docs/archive/`.
 Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, `docs/AUTH.md` and so on).
 
+## 2026-12-27
+
+- There is one live installation, plus the development machine. The installer, the server's schema code and
+  the settings carry no upgrade steps for states from before November 2026 and no `GAMES_BINGO_EMBEDDED`
+  setting; `GAMES_EMBEDDED` is the only switch for embedded games.
+- The safety numbers a member marked as verified are kept on the server as one sealed blob per member,
+  not in the browser. The browser seals it (libsodium secretbox) under a key derived from the member's
+  private key, which is never sent; the server stores and returns the blob, cannot open it and never sees
+  who verified whom. The marks hold on every device and after logout and login; the device keeps no copy.
+  A new key pair ("start over") deletes the blob, so the marks start empty. The "seen key" of trust on
+  first use stays per device (`docs/CHAT.md`, "Safety numbers").
+- Where a page states a number an admin can change, it shows the configured value through a placeholder
+  the server fills in when it serves the page, never a fixed number: `{{chat.retentionDays}}` and
+  `{{accounts.sessionIdleDays}}` on the privacy page (`docs/ARCHITECTURE.md`, "Info pages").
+- The one `Banner` component has three tones. The two-factor reminder, the call reminders, the recording
+  notice and the closed-registration line keep the plain look they had before (warning surface, thin
+  border); the sign-in-ended notice and the update notice keep the winter-blue edge; the red edge is only
+  for the admin's site-wide banner set to warning (and the page-load failure).
+
 ## 2026-12-24
 
 - Locking an account bumps its session epoch in the same transaction, so every session issued before the

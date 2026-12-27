@@ -104,16 +104,11 @@ CREATE INDEX IF NOT EXISTS call_recording_chapters_by_recording
   ON call_recording_chapters (recording_id, at_seconds);
 `;
 
-// CREATE TABLE IF NOT EXISTS skips a table that exists already: a calls table made before the
-// spotlight existed (a development database, 2026-10-18) gets its later columns here.
+// CREATE TABLE IF NOT EXISTS skips a table that exists already: the columns added from November
+// 2026 on reach the live database here (the earlier ones are in every database, decided
+// 2026-12-27).
 export function migrateCalls(db) {
   addMissingColumns(db, [
-    ['calls', 'spotlight_identity', 'TEXT'],
-    ['calls', 'spotlight_by', "TEXT CHECK (spotlight_by IN ('organiser', 'self', 'share'))"],
-    ['calls', 'room_missing_since', 'TEXT'],
-    ['calls', 'bot_occurrence_id', 'INTEGER'],
-    ['calls', 'bot_occurrence_start', 'INTEGER'],
-    ['call_recordings', 'seconds', 'INTEGER'],
     ['calls', 'recording_failed_at', 'TEXT'],
     ['call_recordings', 'active_at', 'TEXT'],
     [

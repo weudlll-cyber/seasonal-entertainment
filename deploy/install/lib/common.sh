@@ -20,7 +20,7 @@ STATE_FILE="$STATE_DIR/install.conf"
 # shellcheck disable=SC2034 # read by manage.sh
 SNAPSHOT_ROOT=/var/backups/seasonal-install
 
-# The newest encrypted backup's name in folder $1, or nothing (docs/DEPLOYMENT.md, "Backups").
+# The newest encrypted backup's name in folder $1, or nothing (docs/BACKUPS.md, "Backups").
 # Only <UTC time>.tar.age files count, never the recordings/ folder beside them: it is written
 # right after the archive, so by time it is often the newest entry. The names sort by time.
 newest_backup() {
@@ -304,6 +304,17 @@ kv_set() {
   printf '%s=%s\n' "$key" "$value" >>"$tmp"
   chmod 600 "$tmp"
   mv "$tmp" "$file"
+}
+
+# require_plain_env_value LABEL VALUE: stops, without showing the value, when it holds what an env
+# file read by docker compose or systemd would change on the way: a "$" (read as a variable), a
+# quote, backquote or backslash, a line break, or " #" (a comment). Asked of every secret that
+# goes into site.env, before anything is changed.
+require_plain_env_value() {
+  local label="$1" value="$2"
+  if [[ "$value" == *[\$\"\'\`\\]* || "$value" == *$'\n'* || "$value" == *$'\r'* || "$value" == *' #'* ]]; then
+    die "$label has a \$, a quote, a backquote, a backslash, a line break or \" #\" in it: the site's env file would change it. Use one without them (the value is not shown)."
+  fi
 }
 
 # kv_unset FILE KEY: removes KEY's line (e.g. BOOTSTRAP_TOKEN once the first admin exists).

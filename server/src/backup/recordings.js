@@ -2,7 +2,7 @@
 // File:        recordings.js
 // Path:        server/src/backup/recordings.js
 // Project:     Seasonal Entertainment
-// Description: The call recordings, backed up once each (docs/DEPLOYMENT.md, "Backups"; decided
+// Description: The call recordings, backed up once each (docs/BACKUPS.md, "Backups"; decided
 //              2026-11-11): the nightly archive leaves out media/recordings (backup.js), and
 //              this run, right after it on the same timer (scripts/backup.mjs), copies every
 //              finished recording that has no backup yet into <backupRoot>/recordings/:

@@ -7,13 +7,13 @@
 //              mining rates for the fair price and the converter, miningRates.js), GET
 //              /api/prices/:token?range= (history: 24h, 7d, 30d, 1y, all; at most 500 points)
 //              and GET /api/bot-events?from=&to= (the event bot's occurrences in a window of at
-//              most eight days), each with its event's image on this site when there is one
+//              most eight days, widened to whole minutes), each with its event's image on this site when there is one
 //              (images.js). A bot whose file is not configured answers connected: false.
 //              Answers are cached in memory (config.bots.cacheMs) and rate limited per address.
 // ============================================================
 
 import express from 'express';
-import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
+import { DAY_MS, MINUTE_MS } from '@seasonal-entertainment/shared/time.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
@@ -97,11 +97,15 @@ export function botRoutes(config, chatImages, imageNetwork) {
     if (to - from > MAX_WINDOW_MS)
       return sendError(res, 400, 'invalid_window', 'The window is at most eight days.');
     if (!eventDb) return res.json({ ok: true, connected: false, occurrences: [] });
+    // The window widens to whole minutes (the start down, the end up), so no event at an edge
+    // drops out and every request of one minute shares one cached read of the bot's file.
+    const start = Math.floor(from / MINUTE_MS) * MINUTE_MS;
+    const end = Math.ceil(to / MINUTE_MS) * MINUTE_MS;
     answer(
       res,
       eventDb,
-      `events:${from}:${to}`,
-      (db) => botOccurrences(db, from, to),
+      `events:${start}:${end}`,
+      (db) => botOccurrences(db, start, end),
       // The image's address on this site, looked up per answer (not cached with the rows):
       // an image fetched meanwhile shows at once. The bot's own URL is never passed on.
       (occurrences) => ({

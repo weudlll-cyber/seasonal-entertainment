@@ -11,9 +11,9 @@
 // ============================================================
 
 import { Link, useLocation } from 'react-router';
+import Banner from '../app/Banner.jsx';
 import { herePath, withNext } from './nextPage.js';
 import { useSession } from './SessionContext.jsx';
-import '../app/SiteBanner.css';
 
 export const SESSION_ENDED = 'Your sign-in has ended. Please sign in again.';
 
@@ -22,13 +22,13 @@ export default function SessionEndedNotice() {
   const location = useLocation();
   if (!sessionEnded) return null;
   return (
-    <p className="banner site-banner site-banner--info" role="alert">
+    <Banner tone="info" role="alert">
       <span>{SESSION_ENDED}</span>
       {location.pathname !== '/login' && (
         <Link className="button button--primary" to={withNext('/login', herePath(location))}>
           Sign in
         </Link>
       )}
-    </p>
+    </Banner>
   );
 }

@@ -4,9 +4,9 @@
 # Path:        deploy/install/lib/nginx.sh
 # Project:     Seasonal Entertainment
 # Description: nginx mode (docs/DEPLOYMENT.md, "The two modes"): the installer's own server
-#              files zz-seasonal-site.conf and zz-seasonal-calls.conf (never an existing file;
-#              the names before 2026-11-01, seasonal-site.conf and seasonal-calls.conf, are
-#              moved to these), always checked with nginx -t and the load order before a reload
+#              files zz-seasonal-site.conf, zz-seasonal-calls.conf and zz-seasonal-catch-all.conf
+#              (port 80 for unknown names; never an existing file),
+#              always checked with nginx -t and the load order before a reload
 #              (never a restart), and the answer for unknown names compared after it
 #              (nginx-default.sh); a failed check puts the previous files back. Before a
 #              certificate exists, first only port 80 (redirect, and the folder certbot proves
@@ -51,13 +51,12 @@ nginx_conf_path() {
   fi
 }
 
-# Every path the installer's files may have, in every folder, under today's and the old names.
+# Every path the installer's files may have, in every folder.
 nginx_own_paths() {
   local dir name
   for dir in sites-available sites-enabled conf.d; do
-    for name in site calls; do
+    for name in site calls catch-all; do
       echo "/etc/nginx/$dir/zz-seasonal-$name.conf"
-      echo "/etc/nginx/$dir/seasonal-$name.conf"
     done
   done
 }
@@ -70,12 +69,13 @@ nginx_own_files() {
   done
 }
 
-# A tar of the installer's files as they are now (its path is printed), for nginx_put_back.
+# A tar of the installer's files as they are now, and the welcome page's link when it is there (the
+# catch-all switches it off), its path printed, for nginx_put_back.
 nginx_save_own() {
   local saved
   saved="$(mktemp)"
   # shellcheck disable=SC2046 # one path per word; the paths hold no spaces
-  tar -C / -cf "$saved" --files-from /dev/null $(nginx_own_files | sed 's|^/||')
+  tar -C / -cf "$saved" --files-from /dev/null $( (nginx_own_files; if nginx_distro_default_link; then echo "$NGINX_DISTRO_DEFAULT"; fi) | sed 's|^/||')
   echo "$saved"
 }
 
@@ -111,37 +111,16 @@ nginx_commit() {
   rm -f "$saved"
 }
 
-# nginx_place NAME FILE: FILE becomes the installer's file for NAME under today's name; the old
-# name and its link go.
+# nginx_place NAME FILE: FILE becomes the installer's file for NAME.
 nginx_place() {
   local name="$1" file="$2" path
   path="$(nginx_conf_path "$name")"
   chmod 644 "$file"
-  rm -f "/etc/nginx/sites-enabled/seasonal-$name.conf" "/etc/nginx/sites-available/seasonal-$name.conf" \
-    "/etc/nginx/conf.d/seasonal-$name.conf"
   mv "$file" "$path"
   [[ "$NGINX_CONF_STYLE" != sites ]] || ln -sfn "$path" "/etc/nginx/sites-enabled/zz-seasonal-$name.conf"
-}
-
-# Files from before 2026-11-01 (seasonal-*.conf) get today's names, all in one step: with only
-# one of them moved, the other would still load before the other sites' files.
-nginx_migrate_names() {
-  local name old saved moved=""
-  saved="$(nginx_save_own)"
-  for name in site calls; do
-    for old in "/etc/nginx/sites-available/seasonal-$name.conf" "/etc/nginx/conf.d/seasonal-$name.conf"; do
-      [[ -f "$old" ]] || continue
-      mv "$old" "$old.move"
-      nginx_place "$name" "$old.move"
-      moved+=" seasonal-$name.conf"
-    done
-  done
-  if [[ -z "$moved" ]]; then
-    rm -f "$saved"
-    return 0
-  fi
-  nginx_commit "the new file names" "$saved"
-  say "nginx:$moved renamed to zz-seasonal-*.conf (they now load after the other sites' files)"
+  # The catch-all takes the welcome page's place as default server of port 80: both would be
+  # "duplicate default server". The link only; nginx_put_back brings it back.
+  [[ "$name" != catch-all ]] || ! nginx_distro_default_link || rm -f "$NGINX_DISTRO_DEFAULT"
 }
 
 # nginx_install_conf NAME: puts the server file from stdin in place, checked by nginx_commit.
@@ -152,7 +131,7 @@ nginx_install_conf() {
   cat >"$new"
   nginx_place "$name" "$new"
   nginx_commit "zz-seasonal-$name.conf" "$saved"
-  say "nginx: zz-seasonal-$name.conf in place (nginx -t passed, load order and the answer for unknown names unchanged, reloaded)"
+  say "nginx: zz-seasonal-$name.conf in place (nginx -t passed, load order and the TLS answer for unknown names unchanged, reloaded)"
 }
 
 # The listen lines of one server: IPv4, and IPv6 when the server speaks it.
@@ -322,7 +301,6 @@ setup_nginx() {
   # reject them (nginx-default.sh).
   nginx_record_default
   nginx_plan_default
-  nginx_migrate_names
   # The token include before a file of ours names it (nginx -t would fail without it).
   bot_admin_before_nginx
   price_bot_admin_before_nginx
@@ -341,6 +319,7 @@ setup_nginx() {
   install_certbot_hook
   nginx_site_conf yes | nginx_install_conf site
   [[ -z "${CALLS_DOMAIN:-}" ]] || nginx_calls_conf yes | nginx_install_conf calls
+  nginx_install_catch_all
   bot_admin_after_nginx
   price_bot_admin_after_nginx
 }

@@ -21,7 +21,7 @@ compose_site() { (cd "$INSTALL_DIR/$SITE_DIR_REL" && docker compose "$@"); }
 compose_calls() { (cd "$INSTALL_DIR/$CALLS_DIR_REL" && docker compose "$@"); }
 
 # The backup folder: written by the site image's "node" user (uid 1000), read by root and, when
-# it exists, by the read-only user that copies the backups to a PC (its group; docs/DEPLOYMENT.md,
+# it exists, by the read-only user that copies the backups to a PC (its group; docs/BACKUPS.md,
 # "Backups to your PC"); nobody else may even list it. install -d also sets mode and owner of a
 # folder that exists already, so a re-run fixes one made 755 before 2026-11-04.
 BACKUP_READER=seasonal-backup
@@ -120,46 +120,34 @@ stop_calls() {
   if [[ -f "$(calls_env)" ]]; then compose_calls down --remove-orphans >/dev/null 2>&1 || true; fi
 }
 
-# What is wrong with a password, or nothing: mirrors validatePassword in shared/accountRules.js
-# (PASSWORD_MIN 10 in UTF-16 units, as JavaScript's length counts; PASSWORD_MAX 72 bytes of
-# UTF-8), so the installer asks again instead of the site refusing it after the questions.
-# Counted in the C locale, byte by byte, whatever the server's locale is.
-password_problem() {
-  local LC_ALL=C password="$1" continuation four_byte units
-  continuation="${password//[^$'\x80'-$'\xbf']/}"
-  four_byte="${password//[^$'\xf0'-$'\xf7']/}"
-  # Characters = bytes - continuation bytes; one beyond U+FFFF counts twice in UTF-16.
-  units=$((${#password} - ${#continuation} + ${#four_byte}))
-  if ((units < 10)); then
-    echo "Password must be at least 10 characters long."
-  elif ((${#password} > 72)); then
-    echo "Password must be at most 72 bytes long."
-  fi
-}
-
 # The first admin: the password from the terminal only, given on stdin, never stored, logged
-# or printed. A password the site would refuse, or two that differ, are asked again.
+# or printed. Two that differ are asked again, and so is a password the site's own rule refuses
+# (scripts/bootstrap-admin.mjs, exit code 2, with the rule's message: the installer holds no
+# copy of the rule).
 install_admin() {
-  local password confirm problem out
+  local password confirm out status
   [[ "${ADMIN_DONE:-no}" == yes ]] && return 0
   if ! have_tty; then
     warn "no terminal: the first admin was not created. Run: sudo $INSTALL_DIR/deploy/install.sh --admin"
     return 0
   fi
-  ask ADMIN_NAME "First admin: user name"
-  ask ADMIN_EMAIL "First admin: email"
   while true; do
+    ask ADMIN_NAME "First admin: user name"
+    ask ADMIN_EMAIL "First admin: email"
     ask_secret password "Password for $ADMIN_NAME (10 to 72 characters; shown as *)"
-    problem="$(password_problem "$password")"
-    if [[ -n "$problem" ]]; then
-      warn "$problem Please type it again."
+    ask_secret confirm "The same password again"
+    if [[ "$password" != "$confirm" ]]; then
+      warn "the two passwords differ; please type both again"
       continue
     fi
-    ask_secret confirm "The same password again"
-    [[ "$password" == "$confirm" ]] && break
-    warn "the two passwords differ; please type both again"
+    status=0
+    out="$(printf '%s\n' "$password" | compose_site exec -T site node scripts/bootstrap-admin.mjs "$ADMIN_NAME" "$ADMIN_EMAIL" 2>&1)" || status=$?
+    # 2: the name, address or password breaks a rule of the site: its message, then all again.
+    ((status == 2)) || break
+    warn "${out##*\[bootstrap-admin\] } Please type it again."
+    unset ADMIN_NAME ADMIN_EMAIL
   done
-  if out="$(printf '%s\n' "$password" | compose_site exec -T site node scripts/bootstrap-admin.mjs "$ADMIN_NAME" "$ADMIN_EMAIL" 2>&1)"; then
+  if ((status == 0)); then
     say "first admin \"$ADMIN_NAME\" created: log in at https://$SITE_DOMAIN/login and set up 2FA"
   elif [[ "$out" == *'refused (409)'* ]]; then
     say "an admin exists already (kept)"
@@ -188,7 +176,7 @@ backup_now() {
   [[ -n "$NEWEST_BACKUP" ]] || die "no encrypted .tar.age backup in $BACKUP_HOST_DIR"
 }
 
-# The nightly backup, encrypted to the owner's age public key (docs/DEPLOYMENT.md, "Backups"),
+# The nightly backup, encrypted to the owner's age public key (docs/BACKUPS.md, "Backups"),
 # and one backup now, checked, so a run ends with a backup that is known to work.
 install_backups() {
   local earlier

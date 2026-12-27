@@ -64,11 +64,11 @@ event calendar is not connected.".
 All public (guests too), read-only, rate limited per address (`botRead`: 120 a minute) and
 cached in memory for **5 minutes** per question (`server/src/bots/routes.js`):
 
-| Route                                   | Answer                                                                                                                                                                                           |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /api/prices`                       | `{ connected, prices: [{ token, price, at, change24h, spark }] }`                                                                                                                                |
-| `GET /api/prices/:token?range=7d`       | `{ connected, token, range, points: [[ms, price], …] }` (at most 500)                                                                                                                            |
-| `GET /api/bot-events?from=<ms>&to=<ms>` | `{ connected, occurrences: [{ id, ids, name, description, category, start, places: [{ locationLabel, locationUrl }], status, image }] }`, one per event and start; the window at most eight days |
+| Route                                   | Answer                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /api/prices`                       | `{ connected, prices: [{ token, price, at, change24h, spark }] }`                                                                                                                                                                                                                                      |
+| `GET /api/prices/:token?range=7d`       | `{ connected, token, range, points: [[ms, price], …] }` (at most 500)                                                                                                                                                                                                                                  |
+| `GET /api/bot-events?from=<ms>&to=<ms>` | `{ connected, occurrences: [{ id, ids, name, description, category, start, places: [{ locationLabel, locationUrl }], status, image }] }`, one per event and start; the window at most eight days, widened to whole minutes (start down, end up) so one cached read serves every request of that minute |
 
 A configured file that cannot be read (missing, locked, being replaced) answers **503**
 `bot_unavailable`; the reason goes to the server log, and the next request tries again
@@ -237,8 +237,8 @@ docs/DEPLOYMENT.md).
 - The sidebar's **Manage events** (organisers and admins, `client/src/app/navigation.js`) shows
   only while the session answer says the page is set up: `features.botAdmin` in
   `GET /api/auth/session`, from `BOT_ADMIN_EMBEDDED`; no domain is built into the client.
-- It opens `/manage-events` (`client/src/pages/ManageEventsPage.jsx`, loaded on first use like the
-  other staff pages): it asks `GET /bot-admin/health` (same origin) first and on "Retry"; with an
+- It opens `/manage-events` (`BotAdminFrame` in `client/src/pages/` with the event bot of
+  `botAdminBots.js`, loaded on first use like the other staff pages): it asks `GET /bot-admin/health` (same origin) first and on "Retry"; with an
   OK it shows the bot's page `/bot-admin/admin` (its `/admin` under the base path) in a frame filling the content area (title "Event bot admin"), without
   one "The event bot's admin page does not answer right now." and a Retry button. The frame has no
   `sandbox`: the bot's page is same-origin and needs scripts, its own requests and forms, and a
@@ -277,14 +277,14 @@ docs/DEPLOYMENT.md).
 Admins manage the price bot's groups and mining rates on its own admin page, embedded in the site
 the same way as the event bot's, and for **admins only** (decided 2026-12-06; organisers may not).
 The site is switched on for it with `PRICE_BOT_ADMIN_EMBEDDED=1` (off by default; the installer sets
-it, docs/DEPLOYMENT.md, "The price bot's admin page"). Both pages share one implementation on each
+it, docs/BOT-ADMIN-SETUP.md, "The price bot's admin page"). Both pages share one implementation on each
 side: the client's `BotAdminFrame.jsx`, the server's authorize-route factory
 (`server/src/bots/adminAuthorizeRoutes.js`) and the installer's `bot-embed.sh`; only names, the
 role and the bot's contract differ.
 
 - The sidebar's **Manage price bot** (admins only) shows while the session answer says the page is
   set up: `features.priceBotAdmin`, from `PRICE_BOT_ADMIN_EMBEDDED`. It opens `/manage-price-bot`
-  (`ManagePriceBotPage.jsx`): `GET /price-bot-admin/health` first (and on "Retry"), then the bot's
+  (`BotAdminFrame` with the price bot of `botAdminBots.js`): `GET /price-bot-admin/health` first (and on "Retry"), then the bot's
   page `/price-bot-admin/admin?theme=light|dark` in a frame (title "Price bot admin"), else "The price bot's admin
   page does not answer right now." and a Retry button; an admin without 2FA is led to set it up.
 - Request path: the host's nginx serves `location /price-bot-admin/`, first asks the site
@@ -410,7 +410,6 @@ move the sample week to the current one.
 - `client/src/prices/comparisonChart.test.jsx`: two coins as % change with a 0 % line, heading
   and legend; the read-out per coin; one coin in US dollars; picking writes the address; "All
   coins"; a coin without price disabled; a data gap leaves a gap in the line.
-- `server/test/droppedTables.test.js`: the old `events` table is dropped on start.
 - `client/e2e/events.spec.js`: the real server reading a fixture event bot; no events editor in
   the admin area.
 - `server/test/info.test.js`: the info slug `prices` is reserved (`/info/prices` is this page).

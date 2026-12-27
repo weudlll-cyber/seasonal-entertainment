@@ -14,11 +14,12 @@ import { useEffect, useState } from 'react';
 import { ROOM_ACCESS } from '@seasonal-entertainment/shared/chatRules.js';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
-import { FormMessage } from '../components/FormField.jsx';
+import { FormMessage, Select } from '../components/FormField.jsx';
 import AdminDirectReports from './AdminDirectReports.jsx';
 import AdminRecap from './AdminRecap.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import RoomStepRule from './RoomStepRule.jsx';
+import { savedKey } from './savedKey.js';
 import { useRunAndReload } from './useRunAndReload.js';
 
 const NEW_ROOM = {
@@ -30,16 +31,10 @@ const NEW_ROOM = {
   stepRule: [],
 };
 
+const ACCESS_OPTIONS = ROOM_ACCESS.map((level) => ({ value: level, label: level }));
+
 function AccessSelect({ label, value, onChange }) {
-  return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-      {ROOM_ACCESS.map((level) => (
-        <option key={level} value={level}>
-          {level}
-        </option>
-      ))}
-    </select>
-  );
+  return <Select aria-label={label} options={ACCESS_OPTIONS} value={value} onChange={onChange} />;
 }
 
 // steps: every Discord step, or null while Discord login is not set up (no rule column).
@@ -162,9 +157,15 @@ export default function AdminChatPage() {
           </thead>
           <tbody>
             {data.rooms.map((room) => (
-              <RoomRow key={`${room.id}-${version}`} room={room} steps={steps} onSave={saveRoom} />
+              <RoomRow key={savedKey(room)} room={room} steps={steps} onSave={saveRoom} />
             ))}
-            <RoomRow key={`new-${version}`} room={NEW_ROOM} steps={steps} onSave={saveRoom} />
+            {/* Empty again once a room was added. */}
+            <RoomRow
+              key={`new-${data.rooms.length}`}
+              room={NEW_ROOM}
+              steps={steps}
+              onSave={saveRoom}
+            />
           </tbody>
         </table>
       </div>

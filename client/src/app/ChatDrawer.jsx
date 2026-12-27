@@ -85,7 +85,7 @@ export default function ChatDrawer() {
         >
           <Icon name="chat" size={24} />
           {/* The button's name, out of sight: no aria-label stands in for what is seen. */}
-          <span className="chat-launcher__note">Chat{unreadSummary(unread)}</span>
+          <span className="visually-hidden">Chat{unreadSummary(unread)}</span>
           <span className="chat-launcher__counts">
             <UnreadDots />
           </span>

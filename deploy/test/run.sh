@@ -3,7 +3,7 @@
 # File:        run.sh
 # Path:        deploy/test/run.sh
 # Project:     Seasonal Entertainment
-# Description: The installer's end-to-end tests (docs/DEPLOYMENT.md, "Testing the installer"),
+# Description: The installer's end-to-end tests (docs/DEPLOYMENT-REFERENCE.md, "Testing the installer"),
 #              on any PC with Docker: `bash deploy/test/run.sh [caddy] [nginx] [jammy]` (all
 #              three by default). Each scenario starts a systemd Ubuntu container as the server
 #              (server.Dockerfile), with Pebble standing in for Let's Encrypt and a small DNS
@@ -13,23 +13,21 @@
 #              once more (the data must still be there). Scenarios: "caddy" = an empty 24.04
 #              server, calls with recording, www redirect, backups; "nginx" = a 24.04 server
 #              whose nginx already serves another site with its own certificate and no
-#              default_server (requests by IP address must keep its answer; before the re-run
-#              the installer's files get their old names, which the re-run must move), and ufw
+#              default_server (requests by IP address must keep its answer), and ufw
 #              active with combined, range and IPv4-only rules, calls, a bot's file, backups,
 #              and --update from a bare "origin" in the server that gets a newer commit (refused
 #              first while a tracked file is modified), every run on a terminal without --yes:
-#              the CoinGecko key asked once and answered empty, then never again; before the
-#              re-run 80/tcp and 443/tcp are added and recorded as the installer's beside the
-#              server's 80,443/tcp (as an earlier installer did), which the re-run must remove;
+#              the CoinGecko key asked once and answered empty, then never again;
 #              the KEEP SAFE note only when a run creates a 2FA key, one backup per run; the event
 #              bot's admin page asked once and answered empty (remembered "none", not asked
 #              again), then configured with an answers file naming a stub bot's env file (its
 #              token double-quoted, with punctuation, in a CRLF file) and
 #              checked through the site's login (checks-bot-admin.sh; once with the installer's
 #              X-Acting-User line taken out, which the header check must see), kept by
-#              --update, removed by --uninstall and back after the install that follows; before
-#              --update the optional catch-all for unknown names (deploy/nginx/catch-all.conf) is
-#              added, which --update must accept with no answer for unknown names; "jammy" =
+#              --update, removed by --uninstall and back after the install that follows; the
+#              installer's own catch-all for unknown names on port 80 (zz-seasonal-catch-all.conf; the
+#              welcome page's link goes with it) closes the connection there while 443 keeps the other
+#              site's answer, and --update keeps it; "jammy" =
 #              a 22.04 server with ufw active and the app profile "Nginx Full", the site alone,
 #              and a too-short password and a differing confirmation typed first.
 #              Not part of npm run verify or CI (it takes long and needs Docker with privileged
@@ -164,19 +162,6 @@ password_hidden() {
   [[ "$out" != *"$TEST_ADMIN_PASSWORD"* && "$out" == *'**********'* ]]
 }
 
-# The installer's nginx files under the names an earlier version gave them (before 2026-11-01),
-# as a server installed with it has them: requests by IP address then reach the calls file.
-old_nginx_names() {
-  # shellcheck disable=SC2016 # $n is the server shell's own variable
-  on_server sh -ec 'for n in site calls; do
-      mv /etc/nginx/sites-available/zz-seasonal-$n.conf /etc/nginx/sites-available/seasonal-$n.conf
-      rm /etc/nginx/sites-enabled/zz-seasonal-$n.conf
-      ln -s /etc/nginx/sites-available/seasonal-$n.conf /etc/nginx/sites-enabled/seasonal-$n.conf
-    done
-    nginx -t 2>/dev/null
-    systemctl reload nginx'
-}
-
 # An "origin" for --update inside the server: a bare repository whose default branch (master)
 # holds the commit about to be installed; the checkout tracks it, as a clone from GitHub does.
 make_origin() {
@@ -255,16 +240,6 @@ update_backup_taken() {
   [[ -n "$file" ]] && on_server test -s "$file"
 }
 
-# The optional catch-all for unknown names (deploy/nginx/catch-all.conf; docs/DEPLOYMENT.md,
-# "Unknown names: a catch-all"), added as the docs say. From then on unknown names get no
-# answer, and every later check compares with that.
-add_catch_all() {
-  on_server sh -c "install -m 644 $REMOTE/deploy/nginx/catch-all.conf /etc/nginx/sites-available/ &&
-    ln -s /etc/nginx/sites-available/catch-all.conf /etc/nginx/sites-enabled/catch-all.conf &&
-    rm /etc/nginx/sites-enabled/default && nginx -t 2>/dev/null && systemctl reload nginx"
-  on_server sh -c '/etc/seasonal-test/checks.sh unknown-name-answer >/etc/seasonal-test/unknown-name-answer'
-}
-
 # true when port 80 closes the connection for an unknown name (curl: 52, empty reply).
 no_http_answer() {
   local code=0
@@ -283,14 +258,6 @@ output_lacks() { ! output_has "$@"; }
 # The encrypted backups on the server.
 backup_count() { on_server sh -c "find /var/backups/seasonal -maxdepth 1 -name '*.tar.age' 2>/dev/null | wc -l"; }
 backups_added() { [[ "$(backup_count)" == $(($1 + $2)) ]]; }
-
-# As the first deployment's installer (2026-11-01) left a server whose ufw had 80,443/tcp: its
-# own 80/tcp and 443/tcp beside it (IPv4 and IPv6), recorded as the installer's.
-redundant_ufw_rules() {
-  on_server sh -ec 'ufw allow 80/tcp >/dev/null
-    ufw allow 443/tcp >/dev/null
-    printf "80/tcp\n443/tcp\n" >> /etc/seasonal/ufw-added'
-}
 
 # The answers file: the same keys a person would fill in (deploy/install/answers.example).
 answers() {
@@ -340,6 +307,7 @@ scenario() {
     on_server sh -c 'mkdir -p /srv/bots && : > /srv/bots/snapshots.db'
     make_origin
   fi
+  [[ "$mode" != nginx ]] || ok "before the install port 80 answers an unknown name (the check after it can fail)" http_answer
   [[ "$ufw" == no ]] || on_server /etc/seasonal-test/prepare-ufw.sh "$name" | tee -a "$RESULTS"
   answers "$calls" "$recording" "$www" "$backups" "$price_bot"
 
@@ -352,6 +320,7 @@ scenario() {
   check health
   [[ "$www" == no ]] || check www
   [[ "$mode" == caddy ]] || { check other; check unknown-name; }
+  [[ "$mode" == caddy ]] || ok "the installer's catch-all: port 80 closes the connection for an unknown name" no_http_answer
   # Answered empty on the terminal: remembered as "none", nothing set up.
   [[ "$BOT_ADMIN" != ask ]] || check bot-admin-absent none
   [[ -z "$calls" ]] || check wss
@@ -369,16 +338,7 @@ scenario() {
   before="$(check secrets-hash)"
   [[ -z "$calls" ]] || livekit_started="$(livekit_started_at)"
 
-  if [[ "$mode" == nginx ]]; then
-    say "--- the nginx files under the old names, as an earlier installer left them"
-    old_nginx_names
-    ok "with the old names requests by IP address reach the installer's file (the check sees it)" fails unknown-name
-    say "--- 80/tcp and 443/tcp added and recorded beside 80,443/tcp, as an earlier installer left them"
-    redundant_ufw_rules
-    ok "with them ufw differs from the expected rules (the check sees it)" fails ufw "${ufw_added[@]}"
-  fi
-
-  say "--- second install (idempotent$([[ "$mode" == nginx ]] && echo '; moves the old nginx file names, removes the redundant ufw rules'))"
+  say "--- second install (idempotent)"
   local backups_before
   backups_before="$(backup_count)"
   # Answered (empty) by the first install: from now on it must not be asked.
@@ -392,10 +352,6 @@ scenario() {
     ok "the re-run takes one backup" backups_added "$backups_before" 1
     ok "the re-run's backup is not called the first one" output_lacks "$from" 'the first one is'
     ok "the re-run's backup is called a new one" output_has "$from" 'a new one now is'
-  fi
-  if [[ "$mode" == nginx ]]; then
-    ok "the re-run says it removed 80/tcp" output_has "$from" 'firewall: removed 80/tcp'
-    ok "the re-run says it removed 443/tcp" output_has "$from" 'firewall: removed 443/tcp'
   fi
   # An update must not cut running calls: LiveKit keeps running when nothing of it changed.
   [[ -z "$calls" ]] || ok "LiveKit not restarted by the re-run" same_livekit "$livekit_started"
@@ -426,13 +382,6 @@ scenario() {
     restore_site_conf
     check bot-admin-headers
 
-    say "--- the catch-all for unknown names (docs/DEPLOYMENT.md), added before --update"
-    ok "without it port 80 answers an unknown name (the check below can fail)" http_answer
-    add_catch_all
-    ok "with it port 80 closes the connection for an unknown name" no_http_answer
-    ok "and 443 shows no certificate to an unknown name" on_server sh -c       "! grep -v 'no TLS answer' /etc/seasonal-test/unknown-name-answer"
-    check other
-
     say "--- --update to a newer commit of origin's default branch"
     local old_commit new_commit answers_before
     old_commit="$(head_commit)"
@@ -455,7 +404,7 @@ scenario() {
     ok "remembered answers unchanged by --update" test "$(answers_hash)" = "$answers_before"
     check served-commit "$new_commit"
     check unknown-name
-    ok "--update keeps the catch-all: port 80 still closes the connection" no_http_answer
+    ok "--update keeps the installer's catch-all: port 80 still closes the connection" no_http_answer
     check_login
     check bot-admin-page
     check bot-admin-headers

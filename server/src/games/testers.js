@@ -10,19 +10,16 @@
 //              gets its "Open" link.
 // ============================================================
 
+import { gameCardPath, gameSlugOfPath } from '@seasonal-entertainment/shared/gameRules.js';
 import { mayHost, mayTest } from '../accounts/gameHosts.js';
 import { EMBEDDED_GAMES } from './embedded.js';
 
-// The card's path of an embedded game; one trailing slash is the same card.
-const cardPaths = (slug) => [`/games/${slug}`, `/games/${slug}/`];
-
 // Is the game's card "Coming soon" right now? No card at all: no, as for a game on its own.
 export function testersOnly(db, slug) {
-  const [bare, slash] = cardPaths(slug);
   return Boolean(
     db
-      .prepare("SELECT 1 FROM games WHERE status = 'coming_soon' AND path IN (?, ?)")
-      .get(bare, slash)
+      .prepare("SELECT 1 FROM games WHERE status = 'coming_soon' AND path = ?")
+      .get(gameCardPath(slug))
   );
 }
 
@@ -35,6 +32,8 @@ export const testersOnlyBySlug = (db) =>
 export function mayOpenCard(db, user, game) {
   if (!user || game.status !== 'coming_soon') return false;
   if (user.role === 'admin') return true;
-  const slug = Object.keys(EMBEDDED_GAMES).find((s) => cardPaths(s).includes(game.path));
-  return Boolean(slug) && (mayHost(db, user, slug) || mayTest(db, user, slug));
+  const slug = gameSlugOfPath(game.path);
+  return (
+    Object.hasOwn(EMBEDDED_GAMES, slug) && (mayHost(db, user, slug) || mayTest(db, user, slug))
+  );
 }

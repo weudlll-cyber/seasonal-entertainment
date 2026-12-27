@@ -210,9 +210,5 @@
 }
 
 .call-recording-banner {
-  display: flex;
   flex-basis: 100%; /* a line of its own in the header */
-  gap: var(--space-1);
-  align-items: center;
-  margin: 0;
 }

@@ -116,9 +116,10 @@ importing a file of the module other than `index.js` and `events.js`.
   at most 20 per address for guests without an account (`CHAT_MAX_CONNECTIONS_PER_MEMBER`,
   `CHAT_MAX_GUEST_CONNECTIONS_PER_IP`). The address is the one our own proxies forwarded
   (`TRUST_PROXY` hops, as for the rate limits). One more is accepted and closed at once with
-  close code 4008 (`server/src/chat/socket.js`), so the browser can tell it from a network drop.
-  The page then shows "You have the chat open in too many windows (at most 5). Close one and
-  try again." in the chat area (`ConnectionLimitNotice.jsx`). It does not retry in a loop: it
+  close code 4008 (`server/src/chat/socket.js`), so the browser can tell it from a network drop;
+  the close reason is the limit that applies now (a site setting), never a number the page
+  carries. The page then shows "You have the chat open in too many windows (at most N). Close
+  one and try again." in the chat area (`ConnectionLimitNotice.jsx`; N from the reason). It does not retry in a loop: it
   tries again when the reader presses "Try again", or when another tab of the same browser
   closes its connection (a `BroadcastChannel` message). Tests: `server/test/chatLimits.test.js`,
   `client/src/chat/connectionLimit.test.jsx`.
@@ -544,12 +545,23 @@ mediaItemId?, preview? }, nonce, recipientPublicKey, senderPrivateKey)`, a fresh
     slice gives one group of 5 digits, 12 groups (`safetyNumber` in `shared/crypto.js`). Both
     members see the same number; a new key on either side makes another one. Made in the
     browser; no server change.
-  - **Verified**: "Mark as verified" stores the number in this browser
-    (`se.dm.verified.<me>.<partner>`, `chat/safetyStore.js`), never on the server: another
-    device of the same member knows nothing of it. While the current number is the stored one,
-    the header shows "Verified".
+  - **Verified** (marks kept on the server, decided 2026-12-27): "Mark as verified" adds the
+    number to the member's marks, `{ [partnerId]: "12345 …" }`, one block per member. The
+    browser seals it with libsodium's secretbox under a key derived from the member's private
+    key (`sealSafetyMarks` in `shared/crypto.js`; the key is never sent) and the server keeps
+    the sealed blob (`user_safety_marks`, at most 64,000 base64 characters; `GET` and `PUT
+/api/keys/safety-marks`, the signed-in member's own only, 30 a minute per account,
+    `rateLimits.safetyMarks`; the embedded chat's token reaches no `/keys` path). The server
+    cannot open it and never sees who verified whom. When a conversation opens, the browser
+    reads and opens the blob (`chat/safetyMarks.js`), so the marks hold on every device and
+    after logging out and in; a change reads the blob again first, so a mark made on another
+    device meanwhile is not lost. Nothing of the marks stays on the device: they live in memory
+    while a conversation is open. A blob that does not open (changed, or sealed with an earlier
+    private key) reads as no marks; "Start over" with a new key pair deletes the blob. Deleting
+    the account deletes it. While the current number is the marked one, the header shows
+    "Verified"; a mark that could not be saved says so.
   - **Trust on first use**: this browser remembers the partner's key id
-    (`se.dm.seenKey.<me>.<partner>`). When a conversation opens with another key than last
+    (`se.dm.seenKey.<me>.<partner>`, `chat/safetyStore.js`; per device). When a conversation opens with another key than last
     seen here, it shows "<name>'s security key changed — verify the safety number again" and
     the verified mark is removed. Sending is never blocked. The notices in the message list
     where the key changed carry the same words.
@@ -695,7 +707,9 @@ beside favourite members, in the Direct list and conversation, and in "Find a me
   presence the server hands out goes through one place (`hub.onlineUserIds()`), which leaves them
   out. Their own view of others does not change.
 - **Live**: a change is pushed as "presence" to every member's open sockets; open lists (the
-  favourites, the Direct list) reload their online marks at once.
+  favourites, the Direct list) reload their online marks at once, and an open conversation asks
+  `GET /api/chat/direct/:id/online` for the partner's mark alone (never the messages, which
+  reload only when a direct message arrives).
 - There are no room online lists. The one count — the home page's Community box, "● N online"
   (2026-10-21) — uses the same place: only the number leaves the server, never who.
 

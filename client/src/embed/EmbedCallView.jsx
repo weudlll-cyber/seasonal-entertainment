@@ -231,7 +231,7 @@ export default function EmbedCallView({
             <Breakable text={who ?? ''} />
           </span>
         )}
-        {form === 'column' && text && <span className="embed-call__hidden">{text}</span>}
+        {form === 'column' && text && <span className="visually-hidden">{text}</span>}
         {listenOrMute}
         <ViewButton icon="expand" label="Expand" onClick={() => onCollapse(false)} />
       </div>

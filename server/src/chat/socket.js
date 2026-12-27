@@ -15,8 +15,8 @@
 //              at most `chat.maxConnectionsPerMember` open sockets per member account (cookie
 //              and embed together), at most `chat.maxGuestConnectionsPerIp` per address for
 //              guests; one more is accepted and
-//              closed at once with TOO_MANY_CONNECTIONS, which the client shows and does not
-//              retry in a loop (client/src/chat/connection.js). A frame above MAX_FRAME_BYTES (4096) or any
+//              closed at once with TOO_MANY_CONNECTIONS (the close reason is the limit), which
+//              the client shows and does not retry in a loop (client/src/chat/connection.js). A frame above MAX_FRAME_BYTES (4096) or any
 //              other socket error closes that socket only (it is logged, without the frame); so
 //              does a socket that sends more than 30 messages in a minute.
 // ============================================================
@@ -120,9 +120,8 @@ export function attachChatSocket(server, { hub, sessionParser, db, config, embed
           ? 'chat.maxConnectionsPerMember'
           : 'chat.maxGuestConnectionsPerIp'
       );
-      if (hub.countOpen(owner) >= limit) {
-        return ws.close(TOO_MANY_CONNECTIONS, 'too many connections');
-      }
+      // The reason is the limit itself: the page names it (client ConnectionLimitNotice.jsx).
+      if (hub.countOpen(owner) >= limit) return ws.close(TOO_MANY_CONNECTIONS, String(limit));
       hub.add(ws, sessionId, data, owner.ip);
       serve(ws, { hub, db });
     });

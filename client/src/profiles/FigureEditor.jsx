@@ -42,7 +42,7 @@ function PartPicker({ picker, spec, onPick }) {
             <input
               type="radio"
               name={`figure-${picker.field}`}
-              className="figure-picker__input"
+              className="visually-hidden"
               checked={spec[picker.field] === option.id}
               onChange={() => onPick(picker.field, option.id)}
             />
@@ -56,7 +56,7 @@ function PartPicker({ picker, spec, onPick }) {
                 decorative
               />
             )}
-            <span className="figure-picker__name">{option.name}</span>
+            <span className="visually-hidden">{option.name}</span>
           </label>
         ))}
       </div>

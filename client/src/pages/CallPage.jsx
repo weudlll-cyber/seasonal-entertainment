@@ -35,6 +35,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { api, isPassingFailure } from '../api/http.js';
+import Banner from '../app/Banner.jsx';
 import CallChat from '../calls/CallChat.jsx';
 import { useChatCollapsed } from '../calls/useChatCollapsed.js';
 import CallPolls from '../calls/CallPolls.jsx';
@@ -225,8 +226,8 @@ export default function CallPage() {
         </button>
         {/* Inside the header: the page is a grid of header, stage and chat. */}
         {live.recordingNotice && (
-          <p className="banner call-recording-banner" role="status">
-            {recordingLabel(recordingState, 'This call is now being recorded')}{' '}
+          <Banner className="call-recording-banner" role="status">
+            {recordingLabel(recordingState, 'This call is now being recorded')}
             <button
               type="button"
               className="button button--secondary"
@@ -234,7 +235,7 @@ export default function CallPage() {
             >
               Dismiss
             </button>
-          </p>
+          </Banner>
         )}
         {/* Only while nothing records: a new start clears it on the server. */}
         {answer.canManage && info.status === 'live' && !recording && recordingFailedAt && (

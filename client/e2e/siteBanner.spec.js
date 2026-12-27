@@ -2,7 +2,7 @@
 // File:        siteBanner.spec.js
 // Path:        client/e2e/siteBanner.spec.js
 // Project:     Seasonal Entertainment
-// Description: The site banner's two styles as the browser draws them (SiteBanner.css), in
+// Description: The site banner's two styles as the browser draws them (Banner.css), in
 //              both themes: info has the winter tint and warning the warning surface, so they
 //              differ, and neither is the shell's plain .banner look. The page's session answer
 //              is changed in this page only (page.route), so the run's shared settings stay as

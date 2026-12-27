@@ -32,6 +32,7 @@ import { useSystemNotifications } from '../notify/useSystemNotifications.js';
 import RecoveryOffer from '../keys/RecoveryOffer.jsx';
 import SessionEndedNotice from '../session/SessionEndedNotice.jsx';
 import { useSession } from '../session/SessionContext.jsx';
+import Banner from './Banner.jsx';
 import ChatDrawer from './ChatDrawer.jsx';
 import LazyBoundary from './LazyBoundary.jsx';
 import { hasChatButton, isCallPage } from './navigation.js';
@@ -59,12 +60,14 @@ export default function Layout() {
         <UpdateNotice />
         <SiteBanner />
         {user?.twoFactorRequired && (
-          <p className="banner" role="status">
-            {roleAtLeast(user.role, 'organiser')
-              ? 'Your role requires two-factor authentication.'
-              : 'This site requires two-factor authentication for every member.'}{' '}
-            <Link to="/account#two-factor">Set it up now</Link>.
-          </p>
+          <Banner role="status">
+            <span>
+              {roleAtLeast(user.role, 'organiser')
+                ? 'Your role requires two-factor authentication.'
+                : 'This site requires two-factor authentication for every member.'}{' '}
+              <Link to="/account#two-factor">Set it up now</Link>.
+            </span>
+          </Banner>
         )}
         {user && <CallNotices />}
         {/* A page loaded on first use (App.jsx) leaves the shell standing while it arrives, and

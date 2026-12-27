@@ -2,7 +2,7 @@
 // File:        schema.js
 // Path:        server/src/chat/schema.js
 // Project:     Seasonal Entertainment
-// Description: The chat tables and migrateChat(), which brings older databases up.
+// Description: The chat tables and migrateChat(), which renames the race game's room.
 //              Rooms: who may read and write, guest_writable, unlisted (a call's chat, shown
 //              only where a panel names it), closed (read-only for everyone).
 //              Messages: text, or a sticker / GIF from the media library (media/schema.js),
@@ -19,8 +19,6 @@
 //              encrypted, docs/CHAT.md). Reports of a private conversation: the reason and,
 //              only when the reporter chose to share them, copies of the selected messages.
 // ============================================================
-
-import { addMissingColumns } from '../db/addColumns.js';
 
 export const CHAT_SCHEMA = `
 CREATE TABLE IF NOT EXISTS chat_rooms (
@@ -51,6 +49,8 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   body           TEXT    NOT NULL,
   media_item_id  INTEGER REFERENCES media_items(id) ON DELETE SET NULL,
   preview_id     INTEGER REFERENCES link_previews(id) ON DELETE SET NULL,
+  -- A room poll's card in the timeline (polls/, messages.js): goes with its poll.
+  poll_id        INTEGER REFERENCES polls(id) ON DELETE CASCADE,
   created_at     TEXT    NOT NULL,
   hidden_at      TEXT,
   hidden_by      TEXT
@@ -151,33 +151,9 @@ CREATE TABLE IF NOT EXISTS direct_report_copies (
 );
 `;
 
-// Columns added after a table was first created; CREATE IF NOT EXISTS skips them.
-const ADDED_COLUMNS = [
-  ['chat_rooms', 'listed', 'INTEGER NOT NULL DEFAULT 1 CHECK (listed IN (0, 1))'],
-  ['chat_rooms', 'closed', 'INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0, 1))'],
-  [
-    'chat_rooms',
-    'guest_writable',
-    'INTEGER NOT NULL DEFAULT 0 CHECK (guest_writable IN (0, 1))',
-    // Rooms everyone could write in until then (General) stay guest-writable.
-    `UPDATE chat_rooms SET guest_writable = 1
-     WHERE read_access = 'everyone' AND write_access = 'everyone'`,
-  ],
-  [
-    'chat_messages',
-    'kind',
-    "TEXT NOT NULL DEFAULT 'text' CHECK (kind IN ('text', 'sticker', 'gif'))",
-  ],
-  ['chat_messages', 'media_item_id', 'INTEGER REFERENCES media_items(id) ON DELETE SET NULL'],
-  ['chat_messages', 'preview_id', 'INTEGER REFERENCES link_previews(id) ON DELETE SET NULL'],
-  ['chat_reports', 'reviewed_at', 'TEXT'],
-  ['chat_messages', 'author_system', 'INTEGER NOT NULL DEFAULT 0 CHECK (author_system IN (0, 1))'],
-];
-
+// The columns of every table are in the statements above: the live database has them all (the
+// last column added here was of 2026-10-23; the earlier upgrade steps went on 2026-12-27).
 export function migrateChat(db) {
-  addMissingColumns(db, ADDED_COLUMNS);
-  // Replaced by chat_reads (2026-10-18) before it was ever released; never held real data.
-  db.exec('DROP TABLE IF EXISTS direct_reads');
   // The seeded "Seasonal Race" room became the race game's room, whose slug is the game's
   // (decided 2026-11-11). Only the slug changes: messages, rules and everything else hang on
   // the room's id. Once: afterwards no room has the old slug, and a "race" room already there

@@ -9,6 +9,7 @@
 // ============================================================
 
 import { LADDERS, LADDER_NAMES } from '@seasonal-entertainment/shared/discordLadders.js';
+import { Select } from '../components/FormField.jsx';
 
 // steps: every step (Admin → Discord steps, lowest first); value: the chosen step ids;
 // onChange(ids); label: the room's name, for the fields' names.
@@ -22,21 +23,18 @@ export default function RoomStepRule({ steps, value, onChange, label }) {
   return (
     <div className="room-step-rule">
       {LADDERS.map((ladder) => (
-        <select
+        <Select
           key={ladder}
           aria-label={`${LADDER_NAMES[ladder]} step that opens ${label}`}
           value={chosen(ladder)}
-          onChange={(e) => pick(ladder, e.target.value)}
-        >
-          <option value="">{LADDER_NAMES[ladder]}: not needed</option>
-          {steps
-            .filter((s) => s.ladder === ladder)
-            .map((s) => (
-              <option key={s.id} value={s.id}>
-                {LADDER_NAMES[ladder]} ≥ {s.name}
-              </option>
-            ))}
-        </select>
+          options={[
+            { value: '', label: `${LADDER_NAMES[ladder]}: not needed` },
+            ...steps
+              .filter((s) => s.ladder === ladder)
+              .map((s) => ({ value: s.id, label: `${LADDER_NAMES[ladder]} ≥ ${s.name}` })),
+          ]}
+          onChange={(id) => pick(ladder, id)}
+        />
       ))}
     </div>
   );

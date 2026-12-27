@@ -13,6 +13,7 @@ import express from 'express';
 import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
+import { isFileBody } from '../http/fileBody.js';
 import { loadById } from '../http/loadById.js';
 import { required, sameIds, validBody } from '../http/validate.js';
 import { deleteMediaFile, saveMediaFile } from './files.js';
@@ -91,8 +92,7 @@ export function adminMediaRoutes(db, config) {
   router.post('/packs/:id/items', allow('admin'), loadPack, rawFile, async (req, res) => {
     const text = validBody({ body: req.query }, res, ITEM_TEXT);
     if (!text) return;
-    if (typeof req.body === 'string' || Array.isArray(req.body) || !Buffer.isBuffer(req.body))
-      return sendError(res, 400, 'invalid_file', 'No file sent.');
+    if (!isFileBody(req.body)) return sendError(res, 400, 'invalid_file', 'No file sent.');
     let image;
     try {
       image = await checkImage(req.body, libraryRules(config, req.pack.kind));

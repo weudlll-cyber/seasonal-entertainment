@@ -10,8 +10,9 @@
 #              hides the button (its CALLS_RECORDINGS_DIR unset). The recordings land in
 #              RECORDINGS_DIR on the host, the folder the site reads (its CALLS_RECORDINGS_DIR);
 #              inside the egress container it is /recordings (the site's
-#              CALLS_EGRESS_OUTPUT_DIR). Keys from ./.env (not committed). Egress gets 3 CPUs and
-#              counts a recording at 2.0 of them (cpu_cost), so it accepts one. Chrome's font cache
+#              CALLS_EGRESS_OUTPUT_DIR). Keys and the Redis password from ./.env (not
+#              committed). Egress gets 3 CPUs and counts a recording at 2.0 of them
+#              (cpu_cost), so it accepts one. Chrome's font cache
 #              lives in the volume egress-cache, filled once by egress-cache (the service) before
 #              egress starts, so a recording is active within about 7.6 s also right after an
 #              update (2026-11-09, measured below).
@@ -22,13 +23,21 @@ services:
     environment:
       # LiveKit hands recording jobs to the egress service through Redis.
       REDIS_HOST: 127.0.0.1:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in deploy/calls/.env}
 
   redis:
     image: ${SE_IMAGE_REGISTRY:-docker.io}/library/redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     restart: unless-stopped
     network_mode: host
-    # Only this machine: nothing outside talks to Redis.
-    command: ['redis-server', '--bind', '127.0.0.1', '--port', '6379', '--save', '']
+    # Only this machine, and only with the password: another process on the server cannot use it.
+    # The installer makes the password (REDIS_PASSWORD in ./.env); "$$" is a "$" for the shell
+    # inside the container, which reads it from its environment (not from the command line).
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in deploy/calls/.env}
+    command:
+      - sh
+      - -c
+      - exec redis-server --bind 127.0.0.1 --port 6379 --save "" --requirepass "$$REDIS_PASSWORD"
 
   # Fills Chrome's font cache before egress starts (decided 2026-11-09). Chrome brings its own
   # fontconfig, which cannot use the image's prebuilt cache, so the first Chrome in a newly made
@@ -84,6 +93,7 @@ services:
         ws_url: ws://127.0.0.1:7880
         redis:
           address: 127.0.0.1:6379
+          password: ${REDIS_PASSWORD:?set REDIS_PASSWORD in deploy/calls/.env}
         logging:
           level: info
         cpu_cost:

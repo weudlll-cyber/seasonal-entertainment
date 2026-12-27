@@ -23,6 +23,7 @@ import PageHeader from '../brand/PageHeader.jsx';
 import { RoomPanel, onDirectRequest, requestDirect, useUnread } from '../chat/index.js';
 import NotificationsMenu from '../notify/NotificationsMenu.jsx';
 import { useSession } from '../session/SessionContext.jsx';
+import './ChatPage.css';
 
 export default function ChatPage() {
   const { user } = useSession();

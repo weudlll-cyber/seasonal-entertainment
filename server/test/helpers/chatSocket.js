@@ -32,7 +32,8 @@ export const cookieOf = (agent) =>
     .map((c) => c.toValueString())
     .join('; ');
 
-// Opens a socket and collects every event it receives; closed resolves with the close code.
+// Opens a socket and collects every event it receives; closed resolves with the close code,
+// closeReason with its reason text.
 // protocols: subprotocols to offer (the embedded chat's token, embed/).
 export function connect(url, { origin = ORIGIN, cookie, protocols = [] } = {}) {
   const ws = new WebSocket(url, protocols, {
@@ -45,7 +46,11 @@ export function connect(url, { origin = ORIGIN, cookie, protocols = [] } = {}) {
     ws.once('error', reject);
     ws.once('unexpected-response', (_req, res) => reject(new Error(`HTTP ${res.statusCode}`)));
   });
-  const closed = new Promise((resolve) => ws.once('close', (code) => resolve(code)));
+  const closing = new Promise((resolve) =>
+    ws.once('close', (code, reason) => resolve({ code, reason: String(reason) }))
+  );
+  const closed = closing.then((end) => end.code);
+  const closeReason = closing.then((end) => end.reason);
   // Resolves with the first event (already received or still to come) that `matches`. The
   // proof that nothing else was pushed: wait for a "witness" event sent after the action in
   // question; a socket gets its pushes in order, so anything earlier is in `events` by then.
@@ -62,7 +67,7 @@ export function connect(url, { origin = ORIGIN, cookie, protocols = [] } = {}) {
     ws.send(JSON.stringify({ type: 'subscribe', room }));
     return Promise.race([next('subscribed'), next('error')]);
   };
-  return { ws, events, opened, closed, next, until, subscribe };
+  return { ws, events, opened, closed, closeReason, next, until, subscribe };
 }
 
 // Sockets opened by liveSocket in the running test file (each file has its own module).

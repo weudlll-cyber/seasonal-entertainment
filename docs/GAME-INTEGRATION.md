@@ -217,7 +217,7 @@ deletes) is each game's own work; the website serves two signals:
   game is no grant for another, and hosting is not testing (a host without a testing grant gets
   `false`).
 - **`X-Game-Testers-Only: true | false`**: `true` while the card of this game, the card whose
-  path is `/games/<slug>` (one trailing slash counts), has the status `coming_soon`, whoever may
+  path is `/games/<slug>` (no trailing slash), has the status `coming_soon`, whoever may
   see the card; no card at all is `false`.
 
 **How this differs from "on every request"** (the kit expects `X-Game-Testers-Only` on every

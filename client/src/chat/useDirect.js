@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { useFavourites } from './favourites.js';
-import { useDirectEvents } from './useDirectEvents.js';
+import { useDirectEvents, usePresenceEvents } from './useDirectEvents.js';
 
 // Favourites first, then everyone else; within each, the most recent conversation first.
 function sortConversations(list) {
@@ -42,5 +42,6 @@ export function useDirectConversations() {
     load();
   }, [load, favouriteIds]);
   useDirectEvents(load);
+  usePresenceEvents(load); // the list holds the online marks, and it is only names
   return { conversations, error };
 }

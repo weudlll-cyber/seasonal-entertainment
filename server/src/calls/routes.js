@@ -4,8 +4,9 @@
 // Project:     Seasonal Entertainment
 // Description: /api/calls: the listing and one call for everyone (when calls are configured),
 //              a summary for the sidebar's LIVE badge, and management for organisers and
-//              admins — create (with its unlisted chat room), start (opens the room on the call
-//              service), end (endCall.js: closes that room, which disconnects everyone, and
+//              admins — create (with its unlisted chat room and, when asked, its share with the
+//              games, in one transaction), start (marks it live, then opens the room on the call
+//              service; the mark is taken back when that fails), end (endCall.js: closes that room, which disconnects everyone, and
 //              makes the chat read-only); for admins alone, delete an ended call completely
 //              (deleteCall.js: the call, its chat and recordings). Every management action is
 //              audited and rate-limited per account. The listing names a member's reminded calls
@@ -53,6 +54,7 @@ import {
   openToEveryone,
   setCallEvent,
   setChatRoom,
+  undoLive,
 } from './store.js';
 import { isTeam } from './team.js';
 
@@ -196,10 +198,11 @@ export function callRoutes(db, config, service, chat, wentLive) {
       });
       setChatRoom(db, callId, room.id);
       setCallEvent(db, callId, occurrence);
+      // Sharing is part of the creation: a failing share leaves no call behind.
+      audit(req, 'call.create', findCall(db, callId));
+      if (input.sharedWithGames) shareCall(db, req.user, findCall(db, callId), other);
       return callId;
     })();
-    audit(req, 'call.create', findCall(db, id));
-    if (input.sharedWithGames) shareCall(db, req.user, findCall(db, id), other);
     const call = findCall(db, id);
     res.status(201).json({ ok: true, call: shown(call, chat) });
   });
@@ -214,9 +217,16 @@ export function callRoutes(db, config, service, chat, wentLive) {
       if (req.call.status !== 'scheduled') {
         return sendError(res, 409, 'wrong_status', 'Only a scheduled call can be started.');
       }
-      await service.openRoom(req.call.roomName, getSetting(db, 'calls.maxParticipants'));
+      // Marked live first: of two people starting at once only one gets past here and opens the
+      // room. If the room cannot be opened the mark is taken back, so the call can be started again.
       if (!markLive(db, req.call.id)) {
         return sendError(res, 409, 'wrong_status', 'Only a scheduled call can be started.');
+      }
+      try {
+        await service.openRoom(req.call.roomName, getSetting(db, 'calls.maxParticipants'));
+      } catch (err) {
+        undoLive(db, req.call.id);
+        throw err;
       }
       audit(req, 'call.start', req.call);
       wentLive(req.call);
