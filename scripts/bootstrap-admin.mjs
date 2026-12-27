@@ -7,7 +7,8 @@
 //              <email>` with the password on standard input. Like a browser, it derives the
 //              salt and auth key from the password (shared/crypto.js) and calls
 //              POST /api/auth/bootstrap on this machine with BOOTSTRAP_TOKEN in the
-//              x-bootstrap-token header; the password itself is never sent. Reads PORT,
+//              x-bootstrap-token header; the password itself is never sent. A name, address or password
+//              that breaks the site's rules ends with exit code 2 and the rule's message. Reads PORT,
 //              PUBLIC_ORIGIN and BOOTSTRAP_TOKEN from the environment (the container's).
 // ============================================================
 
@@ -18,9 +19,11 @@ import {
 } from '@seasonal-entertainment/shared/accountRules.js';
 import { deriveAccountKeys, newSalt } from '@seasonal-entertainment/shared/crypto.js';
 
-const fail = (message) => {
+// Exit code 1: it did not work; 2: the input broke a rule of the site (the installer asks again).
+const INPUT_REFUSED = 2;
+const fail = (message, code = 1) => {
   console.error(`[bootstrap-admin] ${message}`);
-  process.exit(1);
+  process.exit(code);
 };
 
 const [username, email] = process.argv.slice(2);
@@ -34,7 +37,7 @@ for await (const chunk of process.stdin) password += chunk;
 password = password.replace(/\r?\n$/, '');
 // The browser's own rules (shared/accountRules.js), checked before anything is sent.
 const problem = validateUsername(username) ?? validateEmail(email) ?? validatePassword(password);
-if (problem) fail(problem);
+if (problem) fail(problem, INPUT_REFUSED);
 
 const salt = await newSalt();
 const { authKey } = await deriveAccountKeys(password, salt);

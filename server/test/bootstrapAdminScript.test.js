@@ -5,7 +5,7 @@
 // Description: scripts/bootstrap-admin.mjs against a running site: with the right token it
 //              creates the first admin, who then logs in with that password (only a salt and
 //              auth key were sent); a wrong token is refused; a password the browser's rules
-//              refuse is never sent.
+//              refuse is never sent and ends with exit code 2 and the rule's message.
 // ============================================================
 
 import { spawn } from 'node:child_process';
@@ -76,7 +76,8 @@ it('is refused with a wrong token, and sends nothing for a refused password', as
   expect(wrong.code).toBe(1);
   expect(wrong.out).toMatch(/refused \(403\)/);
   const short = await bootstrap(port, { password: 'short' });
-  expect(short.code).toBe(1);
+  // Exit code 2: the input broke a rule (the installer then asks for another password).
+  expect(short.code).toBe(2);
   expect(short.out).toMatch(/at least 10 characters/);
   expect(admins()).toEqual([]);
 });

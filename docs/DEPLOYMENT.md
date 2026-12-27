@@ -82,10 +82,11 @@ to about 480 MB per recorded hour on the server and in the backups, about two mo
 to three) while it runs; "no" when unsure). A question answered by the answers file or an earlier run is not asked,
 and its explanation is not shown.
 
-The password is typed with one `*` per character (backspace and Ctrl-U work). Before the
-confirmation, the installer checks it against the site's own rules (`validatePassword` in
-`shared/accountRules.js`: at least 10 characters, at most 72 bytes); a password that breaks
-them, or a confirmation that differs, is explained and asked again, and the run goes on. The
+The password is typed with one `*` per character (backspace and Ctrl-U work). The
+installer holds no copy of the site's rules: `scripts/bootstrap-admin.mjs` checks the name, the
+address and the password with the site's own (`shared/accountRules.js`: a password of at least 10
+characters and at most 72 bytes) and ends with exit code 2 and that rule's message, which the
+installer shows before it asks again; so is a confirmation that differs, and the run goes on. The
 password is never printed, logged or stored: it goes to `scripts/bootstrap-admin.mjs` on stdin.
 
 For an unattended run, copy `deploy/install/answers.example` somewhere **outside** the checkout,
