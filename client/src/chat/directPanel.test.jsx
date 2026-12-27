@@ -7,14 +7,15 @@
 //              is decrypted in the browser (with a notice where the partner's key changed, and
 //              messages for an earlier own key marked unreadable) and marked read; sending puts
 //              only ciphertext on the wire, and a changed partner key is encrypted for again;
-//              there is nothing to write into before the partner's key is known.
+//              there is nothing to write into before the partner's key is known; a change of
+//              anyone's online status asks for the online mark alone, not the messages.
 // ============================================================
 
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { decryptDirect, newKeyPair } from '@seasonal-entertainment/shared/crypto.js';
 import { storedDirect } from '../test/directFixtures.js';
-import { installFakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { ZOE, directPage, openDirect, showPanel } from '../test/openDirect.jsx';
 import { showDirect } from './directView.js';
@@ -117,6 +118,23 @@ describe('a conversation', () => {
     await vi.waitFor(() =>
       expect(calls.find((c) => c.key === 'POST /chat/direct/8/read')?.body).toEqual({ lastId: 11 })
     );
+  });
+
+  it('a change of online status asks for the online mark only; a message reloads the messages', async () => {
+    let online = true;
+    const { calls } = await open({
+      'GET /chat/direct/8/online': () => ({ body: { ok: true, online } }),
+    });
+    expect(screen.getByText('online')).toBeInTheDocument();
+    await vi.waitFor(() => expect(FakeSocket.all.length).toBeGreaterThan(0));
+    const loads = () => calls.filter((c) => c.key === 'GET /chat/direct/8').length;
+    const before = loads();
+    online = false;
+    act(() => FakeSocket.all.at(-1).push({ type: 'presence' }));
+    await vi.waitFor(() => expect(screen.queryByText('online')).toBeNull());
+    expect(loads()).toBe(before);
+    act(() => FakeSocket.all.at(-1).push({ type: 'direct' }));
+    await vi.waitFor(() => expect(loads()).toBe(before + 1));
   });
 
   it('sends only ciphertext, made for the partner', async () => {

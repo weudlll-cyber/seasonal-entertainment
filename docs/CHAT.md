@@ -696,7 +696,9 @@ beside favourite members, in the Direct list and conversation, and in "Find a me
   presence the server hands out goes through one place (`hub.onlineUserIds()`), which leaves them
   out. Their own view of others does not change.
 - **Live**: a change is pushed as "presence" to every member's open sockets; open lists (the
-  favourites, the Direct list) reload their online marks at once.
+  favourites, the Direct list) reload their online marks at once, and an open conversation asks
+  `GET /api/chat/direct/:id/online` for the partner's mark alone (never the messages, which
+  reload only when a direct message arrives).
 - There are no room online lists. The one count — the home page's Community box, "● N online"
   (2026-10-21) — uses the same place: only the number leaves the server, never who.
 

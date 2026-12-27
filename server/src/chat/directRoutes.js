@@ -16,7 +16,8 @@
 //              (for the recipient's notification; never any text). A conversation is read
 //              in pages of 100, newest first: ?before=<id> gives the 100 before that id, and
 //              `more` says whether there are older ones still. The partner comes with their
-//              player figure's code (profiles/figure.js).
+//              player figure's code (profiles/figure.js); GET /:id/online answers whether they are
+//              shown as online alone.
 // ============================================================
 
 import express from 'express';
@@ -92,6 +93,12 @@ export function directRoutes(db, hub, allowMessage) {
       messages,
       more,
     });
+  });
+
+  // Only whether the partner is shown as online: the page asks when someone changed their
+  // visibility ("presence"), instead of loading and decrypting the conversation again.
+  router.get('/:id/online', allow('member'), ...partner, (req, res) => {
+    res.json({ ok: true, online: hub.onlineUserIds().has(req.partner.id) });
   });
 
   router.post('/:id', allow('member'), ...partner, (req, res) => {

@@ -15,7 +15,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, api } from '../api/http.js';
 import { shareReportFiles } from './directFile.js';
 import { mergeMessages } from './messageList.js';
-import { useDirectEvents } from './useDirectEvents.js';
+import { useDirectEvents, usePresenceEvents } from './useDirectEvents.js';
 
 import { loadCrypto } from '../api/loadCrypto.js';
 
@@ -76,6 +76,22 @@ export function useDirectConversation(partnerId, keyId, privateKey) {
     load();
   }, [load]);
   useDirectEvents(load);
+
+  // Someone changed their online visibility: only the partner's online mark is asked again, not
+  // the 100 messages (fetched and decrypted).
+  const loadOnline = useCallback(async () => {
+    try {
+      const { online } = await api(`/chat/direct/${partnerId}/online`);
+      setState((prev) =>
+        prev.partnerId !== partnerId || !prev.data
+          ? prev
+          : { ...prev, data: { ...prev.data, partner: { ...prev.data.partner, online } } }
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  }, [partnerId]);
+  usePresenceEvents(loadOnline);
 
   // The 100 messages before the oldest shown, decrypted with the keys their page names.
   async function loadOlder() {
