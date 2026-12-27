@@ -328,8 +328,8 @@ layout; only an organiser's explicit "all speakers" keeps the grid. A failed spo
 `spotlight_unavailable`, "The spotlight could not be changed right now.") and leaves the call
 working.
 
-`CREATE TABLE IF NOT EXISTS` keeps an older table, so `migrateCalls()` adds the spotlight
-columns to a `calls` table made before they existed; `server/test/callSpotlightResilience.test.js`
+`CREATE TABLE IF NOT EXISTS` keeps an older table, so `migrateCalls()` adds the columns that came
+from November 2026 on to the live `calls` table; `server/test/callSpotlightResilience.test.js`
 and `client/e2e/callShare.spec.js` guard both sides.
 
 ## The call page
