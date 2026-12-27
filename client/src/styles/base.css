@@ -3,7 +3,7 @@
    Path:        client/src/styles/base.css
    Project:     Seasonal Entertainment
    Description: Document-wide base styles built on the design tokens, and the few small rules
-                shared by several pages (markdown, two-lines, scroll-hint). A rule that belongs to
+                shared by several pages (markdown, two-lines, visually-hidden, scroll-hint). A rule that belongs to
                 one screen or component lives in that one's own sheet.
    ============================================================ */
 
@@ -164,6 +164,17 @@ a {
 
 .markdown h2 {
   margin-top: var(--space-4);
+}
+
+/* Out of sight, still read out: words that are the name of what carries them (a note after a
+   visible name, a radio button's input and name). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* A name or a title: at most two lines, then an ellipsis. The whole text stays the element's

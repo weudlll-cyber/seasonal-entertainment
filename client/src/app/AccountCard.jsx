@@ -42,7 +42,7 @@ export default function AccountCard() {
           </span>
           {/* After the visible name and role, for a screen reader: the link's name starts with
               what is seen (WCAG 2.5.3). */}
-          <span className="account-card__note">, your account</span>
+          <span className="visually-hidden">, your account</span>
         </Link>
       ) : (
         user === null && (

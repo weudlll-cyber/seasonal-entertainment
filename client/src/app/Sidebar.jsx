@@ -49,7 +49,7 @@ function NavItem({ item, note, extra = null }) {
       <NavLink to={item.to} className="nav-item" title={item.label}>
         <Icon name={item.icon} />
         <span className="nav-item__label">{item.label}</span>
-        {note && <span className="nav-item__note">{note}</span>}
+        {note && <span className="visually-hidden">{note}</span>}
         {extra}
         {item.dot && <span className={`nav-item__dot nav-item__dot--${item.dot}`} />}
       </NavLink>
