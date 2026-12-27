@@ -545,12 +545,23 @@ mediaItemId?, preview? }, nonce, recipientPublicKey, senderPrivateKey)`, a fresh
     slice gives one group of 5 digits, 12 groups (`safetyNumber` in `shared/crypto.js`). Both
     members see the same number; a new key on either side makes another one. Made in the
     browser; no server change.
-  - **Verified**: "Mark as verified" stores the number in this browser
-    (`se.dm.verified.<me>.<partner>`, `chat/safetyStore.js`), never on the server: another
-    device of the same member knows nothing of it. While the current number is the stored one,
-    the header shows "Verified".
+  - **Verified** (marks kept on the server, decided 2026-12-27): "Mark as verified" adds the
+    number to the member's marks, `{ [partnerId]: "12345 …" }`, one block per member. The
+    browser seals it with libsodium's secretbox under a key derived from the member's private
+    key (`sealSafetyMarks` in `shared/crypto.js`; the key is never sent) and the server keeps
+    the sealed blob (`user_safety_marks`, at most 64,000 base64 characters; `GET` and `PUT
+/api/keys/safety-marks`, the signed-in member's own only, 30 a minute per account,
+    `rateLimits.safetyMarks`; the embedded chat's token reaches no `/keys` path). The server
+    cannot open it and never sees who verified whom. When a conversation opens, the browser
+    reads and opens the blob (`chat/safetyMarks.js`), so the marks hold on every device and
+    after logging out and in; a change reads the blob again first, so a mark made on another
+    device meanwhile is not lost. Nothing of the marks stays on the device: they live in memory
+    while a conversation is open. A blob that does not open (changed, or sealed with an earlier
+    private key) reads as no marks; "Start over" with a new key pair deletes the blob. Deleting
+    the account deletes it. While the current number is the marked one, the header shows
+    "Verified"; a mark that could not be saved says so.
   - **Trust on first use**: this browser remembers the partner's key id
-    (`se.dm.seenKey.<me>.<partner>`). When a conversation opens with another key than last
+    (`se.dm.seenKey.<me>.<partner>`, `chat/safetyStore.js`; per device). When a conversation opens with another key than last
     seen here, it shows "<name>'s security key changed — verify the safety number again" and
     the verified mark is removed. Sending is never blocked. The notices in the message list
     where the key changed carry the same words.

@@ -223,6 +223,7 @@ export function readConfig(env = process.env) {
       register: { windowMs: 60 * 60_000, max: 5 }, // registrations per IP
       passwordChange: { windowMs: 15 * 60_000, max: 5 }, // failed attempts per user
       keyHandover: { windowMs: 60 * 60_000, max: 10 }, // new-device requests per account
+      safetyMarks: { windowMs: 60_000, max: 30 }, // reads and changes of the sealed marks per account
       bootstrap: { windowMs: 60 * 60_000, max: 10 }, // attempts per IP
       twoFactor: { windowMs: 15 * 60_000, max: 5 }, // failed codes per user / per IP at login
       chatReport: { windowMs: 60_000, max: 10 }, // chat reports per IP

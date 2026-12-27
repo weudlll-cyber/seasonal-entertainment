@@ -12,7 +12,7 @@
 //              the top (or with "Load older messages"), and the composer. A message made for an
 //              earlier key cannot be read and says so. The partner's messages can be reported
 //              (ReportDirectDialog: shared only with consent). The header's "…" opens "Verify
-//              safety number" (SafetyNumberDialog); a number marked as verified on this device
+//              safety number" (SafetyNumberDialog); a number the member marked as verified
 //              shows a "Verified" badge, and a partner key that changed since this device last
 //              saw it a notice above the messages (useSafetyNumber).
 // ============================================================

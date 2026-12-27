@@ -8,7 +8,8 @@
 //              format and are typed back in any case; direct messages open for both sides and
 //              for nobody else; the safety number is the same on both sides, has 12 groups of
 //              5 digits and changes when either key changes; a public key follows from its
-//              private key.
+//              private key; the sealed safety marks open only with their own private key and are
+//              refused when changed.
 // ============================================================
 
 import sodiumModule from 'libsodium-wrappers-sumo';
@@ -26,11 +27,13 @@ import {
   newSalt,
   normaliseRecoveryCode,
   openFromDevice,
+  openSafetyMarks,
   openSealed,
   publicKeyOf,
   safetyNumber,
   sealBytes,
   sealForDevice,
+  sealSafetyMarks,
 } from './crypto.js';
 import {
   DEVICE_SEALED_BYTES,
@@ -222,6 +225,39 @@ describe('safety numbers', () => {
   it('use the public key that belongs to the private key', async () => {
     const anna = await newKeyPair();
     expect(await publicKeyOf(anna.privateKey)).toBe(anna.publicKey);
+  });
+});
+
+describe('sealed safety marks', () => {
+  const marks = { 8: '11111 22222', 9: '33333 44444' };
+
+  it('make a round trip with the same private key, and never repeat a nonce', async () => {
+    const anna = await newKeyPair();
+    const sealed = await sealSafetyMarks(marks, anna.privateKey);
+    expect(await openSafetyMarks(sealed, anna.privateKey)).toEqual(marks);
+    expect(await sealSafetyMarks(marks, anna.privateKey)).not.toBe(sealed);
+    expect(sealed).not.toContain('11111');
+  });
+
+  it('open for no other private key', async () => {
+    const [anna, ben] = await Promise.all([newKeyPair(), newKeyPair()]);
+    const sealed = await sealSafetyMarks(marks, anna.privateKey);
+    expect(await openSafetyMarks(sealed, ben.privateKey)).toBeNull();
+  });
+
+  it('are refused when the blob was changed or is not a map of strings', async () => {
+    const anna = await newKeyPair();
+    const sealed = await sealSafetyMarks(marks, anna.privateKey);
+    const bytes = sodium.from_base64(sealed, sodium.base64_variants.ORIGINAL);
+    bytes[bytes.length - 1] ^= 1;
+    expect(await openSafetyMarks(b64(bytes), anna.privateKey)).toBeNull();
+    expect(await openSafetyMarks('not base64 at all', anna.privateKey)).toBeNull();
+    expect(
+      await openSafetyMarks(await sealSafetyMarks([1], anna.privateKey), anna.privateKey)
+    ).toBe(null);
+    expect(
+      await openSafetyMarks(await sealSafetyMarks({ 8: 5 }, anna.privateKey), anna.privateKey)
+    ).toBe(null);
   });
 });
 

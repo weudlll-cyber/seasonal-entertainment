@@ -577,6 +577,7 @@ All answer `429 too_many_attempts`. Numbers are in `server/src/config.js` (`rate
 | `POST /api/2fa/login`                                        | 15 min | 5     | account  | failed codes    |
 | every `GET` under `/api`                                     | 1 min  | 1200  | IP       | every request   |
 | `POST /api/keys/handover`                                    | 1 h    | 10    | account  | every request   |
+| `GET` and `PUT /api/keys/safety-marks`                       | 1 min  | 30    | account  | every request   |
 | `GET /api/games/<slug>/account-changes`                      | 1 min  | 60    | game, IP | every request   |
 
 `POST /api/auth/prelogin` also shares the two login limiters above (the same counters): a blocked

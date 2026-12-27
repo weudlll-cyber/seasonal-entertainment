@@ -8,6 +8,12 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
 - There is one live installation, plus the development machine. The installer, the server's schema code and
   the settings carry no upgrade steps for states from before November 2026 and no `GAMES_BINGO_EMBEDDED`
   setting; `GAMES_EMBEDDED` is the only switch for embedded games.
+- The safety numbers a member marked as verified are kept on the server as one sealed blob per member,
+  not in the browser. The browser seals it (libsodium secretbox) under a key derived from the member's
+  private key, which is never sent; the server stores and returns the blob, cannot open it and never sees
+  who verified whom. The marks hold on every device and after logout and login; the device keeps no copy.
+  A new key pair ("start over") deletes the blob, so the marks start empty. The "seen key" of trust on
+  first use stays per device (`docs/CHAT.md`, "Safety numbers").
 
 ## 2026-12-24
 

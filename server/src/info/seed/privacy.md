@@ -95,6 +95,12 @@ This list describes what the website's software actually stores.
   create one, also with your recovery code. This site cannot unlock either; your recovery code
   itself is never sent here. Your browser keeps an unlocked copy, itself encrypted, until you
   log out, or until you delete your account in it. Deleted with your account.
+- **Your verified safety numbers** (members): when you mark the safety number of a private
+  conversation as verified, your browser adds it to one block of notes and locks the block with a
+  key it derives from your private key, before anything is sent. This site stores the locked block
+  and gives it back to you; it cannot unlock it, so it does not know whom you verified. Your other
+  devices read it once private messages are unlocked there. The block is emptied when you start
+  over with a new key, and deleted with your account.
 - **Mentions in the chat**: when a room message mentions a member as "@name", the site stores
   that this message mentions that member, so it can show it to them. Deleted with the message
   (after the chat retention period), or with the mentioned member's account.

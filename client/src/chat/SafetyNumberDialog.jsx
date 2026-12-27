@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: "Verify safety number" of a direct conversation (docs/CHAT.md, "Safety
 //              numbers"): the 60 digits in 12 groups, what to do with them in plain English,
-//              and "Mark as verified" (or removing the mark) for this device. A modal dialog
+//              and "Mark as verified" (or removing the mark), kept for the member on every device
+//              (safetyMarks.js), with a note when saving it failed. A modal dialog
 //              like the report dialog: focus moves in, Escape closes.
 // ============================================================
 
@@ -48,10 +49,12 @@ export default function SafetyNumberDialog({ safety, partnerName, onClose }) {
           do not send anything private and tell an admin.
         </p>
         <p className="chat-note">
-          The mark is kept on this device only. When {partnerName}&apos;s security key or yours
-          changes, the number changes and the mark goes away.
+          The mark is kept for you on every device you unlock, sealed so that only you can read it,
+          not even this site&apos;s server. When {partnerName}&apos;s security key or yours changes,
+          the number changes and the mark goes away.
         </p>
-        {safety.verified && <p className="chat-safety__done">Verified on this device.</p>}
+        {safety.verified && <p className="chat-safety__done">Verified.</p>}
+        {safety.failed && <p role="alert">The mark could not be saved. Try again.</p>}
         <div className="chat-dialog__actions">
           {safety.verified ? (
             <button

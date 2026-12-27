@@ -5,7 +5,9 @@
 // Description: Data access for members' keys: the current key (public key, sealed private key,
 //              optional recovery seal), a new key pair (first one or "start over": a new id,
 //              the recovery seal gone), re-sealing the same private key (password change,
-//              recovered access), and the recovery seal itself. Only sealed values are stored.
+//              recovered access), the recovery seal itself, and the member's sealed safety marks
+//              (one blob, replaced as a whole; a new key pair deletes it). Only sealed values are
+//              stored.
 // ============================================================
 
 import { isoNow } from '../db/isoNow.js';
@@ -36,6 +38,8 @@ export function storeNewKey(db, userId, publicKey, sealedPrivateKey) {
         .prepare('INSERT INTO user_keys (user_id, public_key, created_at) VALUES (?, ?, ?)')
         .run(userId, publicKey, isoNow()).lastInsertRowid
     );
+    // The marks were sealed with the old private key: they could not be opened any more.
+    db.prepare('DELETE FROM user_safety_marks WHERE user_id = ?').run(userId);
     db.prepare(
       `INSERT INTO user_secret_keys (user_id, key_id, sealed_private) VALUES (?, ?, ?)
        ON CONFLICT (user_id) DO UPDATE SET key_id = excluded.key_id,
@@ -82,4 +86,19 @@ export function setRecovery(db, userId, recovery) {
       )
       .run(recovery?.salt ?? null, recovery?.sealed ?? null, userId).changes === 1
   );
+}
+
+// The member's sealed safety marks, or null when none were stored.
+export function sealedMarks(db, userId) {
+  return (
+    db.prepare('SELECT sealed FROM user_safety_marks WHERE user_id = ?').get(userId)?.sealed ?? null
+  );
+}
+
+// Replaces the member's sealed marks.
+export function storeSealedMarks(db, userId, sealed) {
+  db.prepare(
+    `INSERT INTO user_safety_marks (user_id, sealed, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT (user_id) DO UPDATE SET sealed = excluded.sealed, updated_at = excluded.updated_at`
+  ).run(userId, sealed, isoNow());
 }

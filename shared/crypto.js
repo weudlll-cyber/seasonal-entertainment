@@ -9,9 +9,9 @@
 //              recovery code, encrypting direct messages (crypto_box), files in direct messages
 //              (crypto_secretstream, chunked, a fresh key per file), handing the private key to a
 //              new device of the same member (crypto_box_seal to that device's one-time key, with a
-//              6-digit code both screens show; docs/AUTH.md), and the safety number two members
-//              compare to check their keys (docs/CHAT.md). Binary values travel as standard base64
-//              (with padding).
+//              6-digit code both screens show; docs/AUTH.md), the safety number two members
+//              compare to check their keys, and the sealed blob of the numbers a member marked as
+//              verified (docs/CHAT.md). Binary values travel as standard base64 (with padding).
 // ============================================================
 
 import sodiumModule from 'libsodium-wrappers-sumo';
@@ -23,6 +23,7 @@ const sodium = /** @type {any} */ (sodiumModule).default ?? sodiumModule;
 // their terminating NUL byte.
 const AUTH_CONTEXT = 'se-auth\0';
 const WRAP_CONTEXT = 'se-wrap\0';
+const MARKS_CONTEXT = 'se-marks'; // exactly 8 bytes
 // Recovery code: 6 groups of 5 characters from an alphabet without look-alikes (0/O, 1/I/L):
 // 30 characters, each one of 31 chosen uniformly: about 148.6 bits of randomness.
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -69,7 +70,8 @@ export async function deriveAccountKeys(password, saltBase64) {
   return { authKey: b64(authKey), wrapKey };
 }
 
-// secretbox with a fresh random nonce; the result is base64(nonce + ciphertext).
+// secretbox of bytes (or a string, which libsodium encodes) with a fresh random nonce; the result
+// is base64(nonce + ciphertext).
 export async function sealBytes(bytes, key) {
   await ready();
   const nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES);
@@ -281,4 +283,29 @@ export async function safetyNumber(publicKeyA, publicKeyB) {
     groups.push(String(value % 10 ** SAFETY_DIGITS).padStart(SAFETY_DIGITS, '0'));
   }
   return groups;
+}
+
+// The member's verified safety numbers ({ [partnerId]: "12345 …" }) sealed for the server to
+// keep: a secretbox key derived from the private key (never sent), so only the member can read
+// or change the blob, on every device that has the key. Sealed under a fresh nonce each time.
+export async function sealSafetyMarks(marks, privateKey) {
+  await ready();
+  const key = sodium.crypto_kdf_derive_from_key(KEY_BYTES, 3, MARKS_CONTEXT, privateKey);
+  return sealBytes(JSON.stringify(marks), key);
+}
+
+// The marks, or null when the blob does not open with this private key (another key, or a
+// changed blob) or is not a plain object of strings.
+export async function openSafetyMarks(sealedBase64, privateKey) {
+  await ready();
+  const key = sodium.crypto_kdf_derive_from_key(KEY_BYTES, 3, MARKS_CONTEXT, privateKey);
+  const bytes = await openSealed(sealedBase64, key);
+  if (!bytes) return null;
+  try {
+    const marks = JSON.parse(sodium.to_string(bytes));
+    const plain = marks && typeof marks === 'object' && !Array.isArray(marks);
+    return plain && Object.values(marks).every((v) => typeof v === 'string') ? marks : null;
+  } catch {
+    return null;
+  }
 }

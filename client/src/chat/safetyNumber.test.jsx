@@ -6,13 +6,21 @@
 //              real cryptography: both members see the same 12 groups of 5 digits under the
 //              conversation's "…" → "Verify safety number"; a new key gives another number;
 //              a partner key that changed since this device last saw it shows the notice and
-//              removes the verified mark, and sending stays possible; the mark is kept per
-//              device (another browser's storage knows nothing of it).
+//              removes the verified mark, and sending stays possible; the mark is kept on the
+//              server, sealed (the fake server here holds the blob): it holds on another device
+//              and after logging out and in, nothing of it stays in the browser, a changed blob
+//              or a new key of the member's own reads as no marks, and a mark that cannot be
+//              saved says so.
 // ============================================================
 
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { newKeyPair, safetyNumber } from '@seasonal-entertainment/shared/crypto.js';
+import {
+  newKeyPair,
+  openSafetyMarks,
+  safetyNumber,
+  sealSafetyMarks,
+} from '@seasonal-entertainment/shared/crypto.js';
 import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { directPage, openDirect } from '../test/openDirect.jsx';
@@ -23,10 +31,14 @@ const ZOE = { id: 8, username: 'zoe', role: 'member' };
 const NOTICE = "zoe's security key changed — verify the safety number again";
 let mia;
 let zoe;
+let sealedMarks; // the blob the fake server keeps for the signed-in member
+let saveStatus; // the status of saving a mark
 
 installFakeSocket();
 beforeEach(async () => {
   localStorage.clear();
+  sealedMarks = null;
+  saveStatus = 200;
   act(() => showDirect(null));
   [mia, zoe] = [await newKeyPair(), await newKeyPair()];
 });
@@ -37,6 +49,11 @@ async function openAs(me, myPair, partner, partnerKey) {
     ...signedIn(me),
     [`GET /chat/direct/${partner.id}`]: directPage(partner, partnerKey),
     [`POST /chat/direct/${partner.id}/read`]: { body: { ok: true } },
+    'GET /keys/safety-marks': () => ({ body: { ok: true, sealed: sealedMarks } }),
+    'PUT /keys/safety-marks': ({ sealed }) => {
+      if (saveStatus === 200) sealedMarks = sealed;
+      return { status: saveStatus, body: { ok: saveStatus === 200 } };
+    },
   });
   const view = openDirect(partner, myPair.privateKey);
   await screen.findByRole('list', { name: `Private messages with ${partner.username}` });
@@ -81,19 +98,64 @@ describe('safety numbers', () => {
     expect((await readNumber('zoe')).groups).not.toEqual(before);
   });
 
-  it('marking it verified shows the badge, on this device only', async () => {
+  it('marking it verified shows the badge and holds on another device and after logging in again', async () => {
     const view = await openAs(MIA, mia, ZOE, { keyId: 9, publicKey: zoe.publicKey });
     const { dialog } = await readNumber('zoe');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Mark as verified' }));
-    expect(within(dialog).getByText('Verified on this device.')).toBeInTheDocument();
+    expect(await within(dialog).findByText('Verified.')).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     expect(screen.getByText('Verified')).toBeInTheDocument();
     view.unmount();
-    // The same member on another device: that browser's storage has no mark.
+    // The server holds it sealed: nothing readable, and nothing is kept in this browser.
+    expect(sealedMarks).not.toMatch(/\d{5}/);
+    expect(JSON.stringify(localStorage)).not.toMatch(/\d{5} \d{5}/);
+    expect(Object.keys(localStorage).some((k) => k.startsWith('se.dm.verified.'))).toBe(false);
+    // The same member on another device, or after logging out and in: the browser's storage is
+    // empty, the mark is still there.
     localStorage.clear();
+    await openAs(MIA, mia, ZOE, { keyId: 9, publicKey: zoe.publicKey });
+    expect(await screen.findByText('Verified')).toBeInTheDocument();
+  });
+
+  it('removing the mark removes it on the server', async () => {
+    await openAs(MIA, mia, ZOE, { keyId: 9, publicKey: zoe.publicKey });
+    const { dialog } = await readNumber('zoe');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Mark as verified' }));
+    fireEvent.click(
+      await within(dialog).findByRole('button', { name: 'Remove the verified mark' })
+    );
+    expect(await within(dialog).findByRole('button', { name: 'Mark as verified' })).toBeEnabled();
+    expect(await openSafetyMarks(sealedMarks, mia.privateKey)).toEqual({});
+  });
+
+  it('a blob that was changed, or made for another key, reads as no marks', async () => {
+    const number = (await safetyNumber(mia.publicKey, zoe.publicKey)).join(' ');
+    sealedMarks = await sealSafetyMarks({ [ZOE.id]: number }, mia.privateKey);
+    const view = await openAs(MIA, mia, ZOE, { keyId: 9, publicKey: zoe.publicKey });
+    expect(await screen.findByText('Verified')).toBeInTheDocument();
+    view.unmount();
+    // Changed: one character of the blob differs.
+    const at = sealedMarks.length - 5;
+    sealedMarks =
+      sealedMarks.slice(0, at) + (sealedMarks[at] === 'A' ? 'B' : 'A') + sealedMarks.slice(at + 1);
+    const changed = await openAs(MIA, mia, ZOE, { keyId: 9, publicKey: zoe.publicKey });
+    await readNumber('zoe');
+    expect(screen.queryByText('Verified')).toBeNull();
+    changed.unmount();
+    // Sealed with the member's old key (they started over): unreadable now.
+    sealedMarks = await sealSafetyMarks({ [ZOE.id]: number }, (await newKeyPair()).privateKey);
     await openAs(MIA, mia, ZOE, { keyId: 9, publicKey: zoe.publicKey });
     await readNumber('zoe');
     expect(screen.queryByText('Verified')).toBeNull();
+  });
+
+  it('says so when the mark could not be saved', async () => {
+    saveStatus = 500;
+    await openAs(MIA, mia, ZOE, { keyId: 9, publicKey: zoe.publicKey });
+    const { dialog } = await readNumber('zoe');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Mark as verified' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('could not be saved');
+    expect(within(dialog).queryByText('Verified.')).toBeNull();
   });
 
   it('a changed partner key: the notice, the mark removed, sending still possible', async () => {
@@ -108,7 +170,9 @@ describe('safety numbers', () => {
     await openAs(MIA, mia, ZOE, { keyId: 10, publicKey: zoeNew.publicKey });
     expect(await screen.findByRole('status')).toHaveTextContent(NOTICE);
     expect(screen.queryByText('Verified')).toBeNull();
-    expect(Object.keys(localStorage).some((k) => k.startsWith('se.dm.verified.'))).toBe(false);
+    await waitFor(async () =>
+      expect(await openSafetyMarks(sealedMarks, mia.privateKey)).toEqual({})
+    );
     expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
   });
 });
