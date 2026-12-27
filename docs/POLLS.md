@@ -94,7 +94,7 @@ Decided 2026-11-11:
   counts against their message limit (429 `too_many_messages`). A poll outside any room is not a
   chat matter and goes as before.
 - The poll appears as a **card in the room's timeline**: a chat message of its creator whose
-  `poll_id` names it (`chat_messages.poll_id`, added by `migratePolls`; the card goes with its
+  `poll_id` names it (`chat_messages.poll_id`; the card goes with its
   poll), posted, pushed and counted for unread exactly as a member's post (the chat handle's
   `polls.post`: `addMessage`, the hub's `broadcast` and `notifyReaders`, as `routes.js` and
   `system.post` do). The timeline renders it in `ChatMessage.jsx` (`ChatPollCard`, the same
@@ -178,7 +178,6 @@ carries it). Every row of a poll goes the moment it ends: by hand and with its c
 (`endPoll`, `endCallPolls`), when its end time passes within 10 seconds (the polls job,
 `startPollJobs`, and before every vote and list: `dropEndedLinks`). A trigger,
 `poll_links_account_gone`, deletes a still-linked ballot when its account is deleted.
-`migratePolls()` adds columns to a polls table from an earlier state of the branch.
 
 ## API
 

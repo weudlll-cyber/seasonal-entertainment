@@ -171,6 +171,7 @@ One commit per id; the decisions are in `docs/DECISIONS.md`.
 
 - **22-15:** the `DROP TABLE IF EXISTS events` at every start and its test are gone (one live installation, started long since).
 - **21-9:** the chat tables' `ADDED_COLUMNS` list and the `direct_reads` drop, and the calls columns added before November (spotlight, room-missing, event link, `seconds`), are gone; the columns of November on stay in `migrateCalls`, the race room's slug rename (2026-11-11) in `migrateChat`.
+- **23-6:** `migratePolls` is gone: the polls arrived on `master` with all their columns (2026-11-11); the two indexes sit in `POLLS_SCHEMA` and `chat_messages.poll_id` in the chat's own table definition.
 
 ## Closed work
 

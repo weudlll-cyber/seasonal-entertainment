@@ -49,6 +49,8 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   body           TEXT    NOT NULL,
   media_item_id  INTEGER REFERENCES media_items(id) ON DELETE SET NULL,
   preview_id     INTEGER REFERENCES link_previews(id) ON DELETE SET NULL,
+  -- A room poll's card in the timeline (polls/, messages.js): goes with its poll.
+  poll_id        INTEGER REFERENCES polls(id) ON DELETE CASCADE,
   created_at     TEXT    NOT NULL,
   hidden_at      TEXT,
   hidden_by      TEXT
