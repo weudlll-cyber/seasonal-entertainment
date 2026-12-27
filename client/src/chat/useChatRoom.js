@@ -17,6 +17,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/http.js';
 import { connectAs, joinRoom } from './connection.js';
+import { mergeMessages } from './messageList.js';
+import { roomPath } from './roomPath.js';
 import { useChatRooms } from './useChatRooms.js';
 import { useMessageJump } from './useMessageJump.js';
 
@@ -60,14 +62,6 @@ function applyEvent(list, event, moderator) {
   }
 }
 
-// Fetched messages merged into the list: one entry per id (the fetched copy wins), by id.
-// A plain replace would drop a message pushed while the fetch was on its way.
-export function mergeMessages(list, fetched) {
-  const byId = new Map(list.map((m) => [m.id, m]));
-  fetched.forEach((m) => byId.set(m.id, m));
-  return [...byId.values()].sort((a, b) => a.id - b.id);
-}
-
 // roomInput: the panel's `room` input. The reader's tab choice holds while the input stays the
 // same; a new input (the host switched rooms) wins.
 // unlisted: the input names an unlisted room (a call's chat), which the room list then includes.
@@ -100,7 +94,7 @@ export function useChatRoom(roomInput, user, unlisted = false) {
     if (!known) return;
     let current = true; // a load for an earlier room or reader must not land in this list
     setMessages([]);
-    api(`/chat/rooms/${room}/messages`)
+    api(`${roomPath(room)}/messages`)
       .then((data) => {
         if (!current) return;
         setMessages((list) => mergeMessages(list, data.messages));
@@ -129,7 +123,7 @@ export function useChatRoom(roomInput, user, unlisted = false) {
       // connection reopened, e.g. right after a login) was never pushed: fetch what is newer
       // than the newest one here (or the newest messages, if none has arrived yet).
       const after = latest.current ? `?after=${latest.current}` : '';
-      api(`/chat/rooms/${room}/messages${after}`)
+      api(`${roomPath(room)}/messages${after}`)
         .then((data) => current && setMessages((list) => mergeMessages(list, data.messages)))
         .catch(() => {}); // a failed catch-up leaves the list as it was; the next one retries
     });
@@ -146,7 +140,7 @@ export function useChatRoom(roomInput, user, unlisted = false) {
       if (!userId) return;
       if (seen.current.room === room && seen.current.id >= lastId) return;
       seen.current = { room, id: lastId };
-      api(`/chat/rooms/${room}/read`, { method: 'POST', body: { lastId } }).catch(() => {});
+      api(`${roomPath(room)}/read`, { method: 'POST', body: { lastId } }).catch(() => {});
     },
     [room, userId]
   );
@@ -155,7 +149,7 @@ export function useChatRoom(roomInput, user, unlisted = false) {
   async function send(payload) {
     setError(null);
     try {
-      const { message } = await api(`/chat/rooms/${room}/messages`, {
+      const { message } = await api(`${roomPath(room)}/messages`, {
         method: 'POST',
         body: payload,
       });

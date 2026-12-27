@@ -8,7 +8,8 @@
 //              mining times (handlers/swap.py). Mining rates are tokens mined per hour.
 // ============================================================
 
-const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+import { SEASON_IDS as SEASONS } from './priceFormat.js';
+
 const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
 
 // actual: { season: price }, rates: { season: tokens per hour }. Over the seasons that have a

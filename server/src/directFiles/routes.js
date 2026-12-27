@@ -20,9 +20,13 @@
 
 import path from 'node:path';
 import express from 'express';
+import { MIN_ENCRYPTED_BYTES, encryptedSize } from '@seasonal-entertainment/shared/cryptoFormat.js';
+import { MIB } from '@seasonal-entertainment/shared/sizes.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 import { recordAudit } from '../audit/auditLog.js';
 import { partnerHandlers } from '../chat/directPartner.js';
 import { allow } from '../http/access.js';
+import { rawBody } from '../http/bodies.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
 import { saveMediaFile } from '../media/files.js';
@@ -43,12 +47,6 @@ import {
   mayFetchDirectFile,
   reporterSharedFile,
 } from './store.js';
-import { rawBody } from '../http/bodies.js';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-// secretstream: a 24-byte header and 17 bytes per 64 KB chunk.
-const STREAM_OVERHEAD = (maxBytes) => 24 + 17 * (Math.ceil(maxBytes / (64 * 1024)) + 1);
-const NAME_MAX = 100;
 
 // A file sent as a download that no browser renders: the site never shows these itself.
 function sendDownload(res, config, file, name) {
@@ -104,13 +102,13 @@ export function directFileRoutes(db, config) {
     filesOn,
     ...partnerHandlers(db),
     perMember,
-    raw(() => maxBytes() + STREAM_OVERHEAD(maxBytes())),
+    raw(() => encryptedSize(maxBytes())),
     (req, res) => {
       if (
         typeof req.body === 'string' ||
         Array.isArray(req.body) ||
         !Buffer.isBuffer(req.body) ||
-        req.body.length < 24 + 17
+        req.body.length < MIN_ENCRYPTED_BYTES
       ) {
         return sendError(res, 400, 'invalid_file', 'This is not an encrypted file.');
       }
@@ -119,7 +117,7 @@ export function directFileRoutes(db, config) {
         return sendError(res, voice.error.status, voice.error.code, voice.error.message);
       }
       if (overQuota(req.user.id, req.body.length)) {
-        const mb = Math.round(uploadLimits(db).dailyBytes / 1024 / 1024);
+        const mb = Math.round(uploadLimits(db).dailyBytes / MIB);
         return sendError(res, 429, 'upload_quota', `Upload limit reached: ${mb} MB per 24 hours.`);
       }
       const file = saveMediaFile(config, req.body, 'bin', DIRECT_FOLDER);
@@ -163,7 +161,7 @@ export function directFileRoutes(db, config) {
         partnerId: req.partner.id,
         messageId,
       });
-      const name = String(req.query.name ?? '').slice(0, NAME_MAX);
+      const name = String(req.query.name ?? '').slice(0, config.uploads.nameMax);
       const original = shared && fileOfMessage(db, messageId);
       if (
         !original ||

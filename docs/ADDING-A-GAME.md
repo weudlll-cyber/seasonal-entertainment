@@ -47,8 +47,9 @@ allowlist.
 
 **Installer and proxies**
 
-- `deploy/install/lib/games.sh`: one line in `EMBEDDED_GAMES`, `"<slug> <KEY> <Name>"` (KEY is
-  the slug in upper case with `_` for `-`). The question, the remembered answer and the nginx
+- `deploy/install/lib/games.sh`: one line in `EMBEDDED_GAMES`, `"<slug> <KEY> <health address> <Name>"`
+  (KEY is the slug in upper case with `_` for `-`; the health address is the game's own, else
+  `/games/<slug>/`, docs/GAME-INTEGRATION.md). The question, the remembered answer and the nginx
   feed denial (`location ~* ^/api/games/<slug>/account-changes`, any letter case) all follow
   from it. The header comment names the games.
 - `deploy/install.sh`: `<KEY>` in `ANSWER_KEYS`, the usage line `--<slug>`, `ASK_<KEY>=no`, the

@@ -86,6 +86,53 @@ export default function ChatPanel({
       line
     );
 
+  // Under the messages: the read-only note, a guest's prompt, or the composer (with the poll
+  // form for organisers and admins, docs/POLLS.md).
+  function footer() {
+    if (!current) return null;
+    if (!current.canWrite) {
+      return instead(
+        <p className="chat-note">
+          {readOnlyNote ?? 'You can read this room, but not write in it.'}
+        </p>
+      );
+    }
+    if (!user && guestPrompt) return instead(guestPrompt);
+    return (
+      <>
+        {pollForm && (
+          <div className="chat-poll-form">
+            <PollForm room={room} onCreated={() => setPollForm(false)} />
+          </div>
+        )}
+        <ChatComposer
+          user={user}
+          guestName={info.me.guestName}
+          onSend={chat.send}
+          room={room}
+          files={files && settings['chat.uploads']}
+          lead={lead}
+          voice={
+            voice && settings['chat.voiceRooms']
+              ? { scope: `room:${room}`, upload: uploadRoomVoice }
+              : null
+          }
+          actions={
+            info.me.moderator && (
+              <ChatButton
+                icon="poll"
+                text={pollForm ? 'Close poll form' : 'Poll'}
+                secondary
+                aria-expanded={pollForm}
+                onClick={() => setPollForm(!pollForm)}
+              />
+            )
+          }
+        />
+      </>
+    );
+  }
+
   return (
     <section
       className={`se-chat se-chat--${variant}${showRoomTabs ? ' se-chat--rooms' : ''}${low ? ' se-chat--low' : ''}`}
@@ -122,51 +169,7 @@ export default function ChatPanel({
             error={chat.error}
             notice={chat.notice ?? (room === roomInput ? roomNote : null)}
           />
-          {current?.canWrite ? (
-            !user && guestPrompt ? (
-              instead(guestPrompt)
-            ) : (
-              <>
-                {pollForm && (
-                  <div className="chat-poll-form">
-                    <PollForm room={room} onCreated={() => setPollForm(false)} />
-                  </div>
-                )}
-                <ChatComposer
-                  user={user}
-                  guestName={info.me.guestName}
-                  onSend={chat.send}
-                  room={room}
-                  files={files && settings['chat.uploads']}
-                  lead={lead}
-                  voice={
-                    voice && settings['chat.voiceRooms']
-                      ? { scope: `room:${room}`, upload: uploadRoomVoice }
-                      : null
-                  }
-                  actions={
-                    // Organisers and admins start a poll in this room (docs/POLLS.md).
-                    info?.me.moderator && (
-                      <ChatButton
-                        icon="poll"
-                        text={pollForm ? 'Close poll form' : 'Poll'}
-                        secondary
-                        aria-expanded={pollForm}
-                        onClick={() => setPollForm(!pollForm)}
-                      />
-                    )
-                  }
-                />
-              </>
-            )
-          ) : (
-            current &&
-            instead(
-              <p className="chat-note">
-                {readOnlyNote ?? 'You can read this room, but not write in it.'}
-              </p>
-            )
-          )}
+          {footer()}
         </div>
       </ChatVariant.Provider>
     </section>

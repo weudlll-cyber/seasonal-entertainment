@@ -5,8 +5,8 @@
 // Description: One-off: cuts the site's brand images (docs/DESIGN.md, "Brand images") out of
 //              the owner's logo (1254 × 1254, transparent) into client/public/brand/: the full
 //              logo with lettering, the round emblem without lettering, and its four quarters
-//              (controller, circle of people, balls, play button). Crop boxes from the design
-//              reference (docs/design/se-style/README.md), each trimmed to its content, scaled
+//              (controller, circle of people, balls, play button). Crop boxes in IMAGES below
+//              (the design reference, docs/design/se-style/README.md, points here), each trimmed to its content, scaled
 //              down and saved as WebP with transparency (at most about 200 KB each). The source
 //              is only read. Also the banners' faint season-icon pattern (season-pattern.webp:
 //              one repeating tile of the four season marks of client/src/assets/seasons/).
@@ -15,18 +15,11 @@
 
 import { mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const source = process.argv[2];
 if (!source) throw new Error('Usage: node scripts/build-brand-images.mjs "<logo.png>"');
-const out = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-  'client',
-  'public',
-  'brand'
-);
+const out = path.join(import.meta.dirname, '..', 'client', 'public', 'brand');
 mkdirSync(out, { recursive: true });
 
 // [file, crop box (left, top, right, bottom) in the source's pixels or null, largest width]

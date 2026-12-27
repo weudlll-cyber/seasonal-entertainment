@@ -17,7 +17,6 @@ import { Decrypter } from 'age-encryption';
 import { makeTestApp, registerUser } from './testApp.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-export const DAY_MS = 24 * 60 * 60 * 1000;
 
 // A running site with two members and one media file: { t, databasePath, mediaDir }; the caller
 // closes t.

@@ -15,11 +15,12 @@
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { GIF_LIMITS, STICKER_LIMITS } from '@seasonal-entertainment/shared/adminLimits.js';
 import { readCallsConfig } from './calls/config.js';
 import { readDiscordConfig } from './discord/config.js';
 import { readEmbeddedGames, readLocalOrigins } from './games/embedded.js';
 import { readPushConfig } from './push/config.js';
-import { checkProduction } from './productionConfig.js';
+import { SECRET_MIN, checkProduction } from './productionConfig.js';
 import { readSecretKey } from './secretKey.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -47,10 +48,12 @@ function readOnOff(value, name) {
   throw new Error(`${name} must be "1" or "0", got "${value}"`);
 }
 
-// The games' sync token: at least 32 characters, or none.
+// The games' sync token: at least SECRET_MIN characters, or none.
 function readSyncToken(value) {
   if (value === undefined || value === '') return null;
-  if (value.length < 32) throw new Error('GAMES_SYNC_TOKEN must have at least 32 characters');
+  if (value.length < SECRET_MIN) {
+    throw new Error(`GAMES_SYNC_TOKEN must have at least ${SECRET_MIN} characters`);
+  }
   return value;
 }
 
@@ -73,6 +76,7 @@ function readStaff2fa(env, isProduction) {
 
 export function readConfig(env = process.env) {
   const isProduction = env.NODE_ENV === 'production';
+  const publicOrigin = env.PUBLIC_ORIGIN || null;
   const databasePath = path.resolve(
     env.DATABASE_PATH ?? path.join(repoRoot, 'data', 'seasonal.db')
   );
@@ -105,12 +109,12 @@ export function readConfig(env = process.env) {
     imageMaxPixels: 50_000_000,
     // Library upload limits per pack kind (decided 2026-10-17).
     media: {
-      sticker: { maxBytes: 512 * 1024, maxSide: 1024 },
-      gif: { maxBytes: 3 * 1024 * 1024, maxSide: 640 },
+      sticker: { ...STICKER_LIMITS },
+      gif: { ...GIF_LIMITS },
     },
     // The site's own origin (https://...), used by the CSRF and WebSocket origin checks.
     // Without it, the request's own Host header is taken: right locally, wrong behind a proxy.
-    publicOrigin: env.PUBLIC_ORIGIN || null,
+    publicOrigin,
     trustProxy: readInt(env, 'TRUST_PROXY', 0, 0, 10),
     sessionSecret: readSessionSecret(env, isProduction),
     // Encrypts 2FA secrets at rest (secretKey.js, twofa/secretBox.js).
@@ -128,7 +132,7 @@ export function readConfig(env = process.env) {
     // The call service (LiveKit, docs/CALLS.md); null when not configured (feature off).
     calls: readCallsConfig(env, isProduction),
     // Discord login and roles (docs/AUTH.md, "Discord"); null when not configured (feature off).
-    discord: readDiscordConfig(env, env.PUBLIC_ORIGIN || null),
+    discord: readDiscordConfig(env, publicOrigin),
     chat: {
       // Messages older than this are deleted by the retention job. Default of a site setting.
       retentionDays: readInt(env, 'CHAT_RETENTION_DAYS', 90, 1, 3650),

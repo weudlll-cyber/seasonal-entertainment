@@ -11,19 +11,14 @@
 
 import express from 'express';
 import { adminMediaRoutes } from '../media/adminRoutes.js';
-import { MEDIA_URL_PREFIX, deleteMediaFile, mediaUrl } from '../media/files.js';
-import { ICON_MAX_BYTES, ICON_TOO_LARGE, storeIcon } from '../media/icons.js';
-import { ImageRejected } from '../media/imageCheck.js';
+import { MEDIA_URL_PREFIX } from '../media/files.js';
+import { createImages } from '../media/images.js';
 import { mediaRoutes } from '../media/routes.js';
 import { seedChatMedia } from '../media/seed.js';
-import { fetchImage } from '../previews/fetchImage.js';
-import { FetchRefused, safeFetch } from '../previews/safeFetch.js';
 
 // The real internet as the guarded fetch reaches it, for a development network that answers
 // one fake host itself and hands every other one on (games/statusFixture.js, through index.js).
 export { realNetwork as internetNetwork } from '../previews/safeFetch.js';
-import { imageMaxPixels, uploadLimits } from '../settings/derived.js';
-import { IMAGE_TYPES, processUpload } from '../uploads/process.js';
 import { getSetting } from '../settings/store.js';
 import { directFileRoutes } from '../directFiles/routes.js';
 import { directPreviewRoutes } from '../previews/directPreview.js';
@@ -35,9 +30,7 @@ import { afterRoomDeleted, deleteRoomData } from './roomDeletion.js';
 import { directReportRoutes } from './directReportRoutes.js';
 import { directRoutes } from './directRoutes.js';
 import { favouriteRoutes } from './favouriteRoutes.js';
-import { withAuthorSteps } from './authorSteps.js';
-import { withMentions } from './mentions.js';
-import { addMessage, addSystemMessage } from './messages.js';
+import { addMessage, addSystemMessage, readerMessages } from './messages.js';
 import { memberRoutes } from './memberRoutes.js';
 import { ChatHub } from './hub.js';
 import { adminChatRoomRoutes, chatModerationRoutes } from './moderationRoutes.js';
@@ -131,60 +124,8 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
   );
 
   return {
-    // For areas that show outside images from this site (the event bot's, bots/images.js):
-    // the link previews' guarded image fetch (previews/fetchImage.js), with the site's pixel
-    // limit (a setting) added, and the public media address of a stored file.
-    // storeIcon: an admin's icon upload (the Discord steps, discord/adminRoutes.js) drawn into
-    // a 64 x 64 WebP in step-icons/: { ok, file } or { ok: false, message }; remove: a stored
-    // icon's file goes; iconLimit: its byte limit and the upload's answer beyond it. download:
-    // the same guarded fetch, raw, for code that checks the bytes itself (the steps' icon from a
-    // link, discord/iconLink.js): { ok, status, body } or { ok: false, reason } (safeFetch's
-    // reason; anything else on the way is "unreachable").
-    images: {
-      fetch: (url, limits, options, network) =>
-        fetchImage(url, { ...limits, maxPixels: imageMaxPixels(db) }, options, network),
-      url: mediaUrl,
-      async download(url, options, network) {
-        try {
-          return { ok: true, ...(await safeFetch(url, options, network)) };
-        } catch (err) {
-          return { ok: false, reason: err instanceof FetchRefused ? err.message : 'unreachable' };
-        }
-      },
-      async storeIcon(buffer) {
-        try {
-          return {
-            ok: true,
-            file: await storeIcon(config, buffer, 'step-icons', imageMaxPixels(db)),
-          };
-        } catch (err) {
-          if (!(err instanceof ImageRejected)) throw err;
-          return { ok: false, message: err.message };
-        }
-      },
-      remove: (file) => deleteMediaFile(config, file),
-      iconLimit: { bytes: ICON_MAX_BYTES, message: ICON_TOO_LARGE },
-      // A member's profile picture (profiles/routes.js) by the chat images' rules (image types,
-      // the size and megapixel settings) and stored like them: { ok, stored } (processUpload's
-      // row: file, thumbFile, mime) or { ok: false, message }. pictureMaxBytes: the size setting
-      // now, the upload body's limit.
-      async storePicture(buffer) {
-        const limits = { maxBytes: uploadLimits(db).maxBytes, maxPixels: imageMaxPixels(db) };
-        try {
-          return {
-            ok: true,
-            stored: await processUpload(buffer, 'picture', config, {
-              ...limits,
-              types: IMAGE_TYPES,
-            }),
-          };
-        } catch (err) {
-          if (!(err instanceof ImageRejected)) throw err;
-          return { ok: false, message: err.message };
-        }
-      },
-      pictureMaxBytes: () => uploadLimits(db).maxBytes,
-    },
+    // For areas that show or store outside images from this site (media/images.js).
+    images: createImages(db, config),
     // For account code: open chat sockets follow logouts and account changes.
     sessions: {
       ended: (sessionId) => hub.disconnectSession(sessionId),
@@ -230,9 +171,7 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
       post(slugs, body) {
         const room = slugs.map((slug) => findRoomBySlug(db, slug)).find(Boolean);
         if (!room) return null;
-        // Internal ids stay on the server, as in routes.js.
-        const { roomId, authorUserId, authorGuest, ...rest } = addSystemMessage(db, room, body);
-        const [message] = withAuthorSteps(db, withMentions(db, [rest]));
+        const [message] = readerMessages(db, [addSystemMessage(db, room, body)]);
         hub.broadcast(room.id, { type: 'message', message });
         hub.notifyReaders(room, { type: 'activity', room: room.slug });
         return { ...message, room: room.slug };
@@ -275,8 +214,7 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
       },
       post(room, user, pollId) {
         const created = addMessage(db, room, { user, guest: null }, { kind: 'text', pollId });
-        const { roomId, authorUserId, authorGuest, ...rest } = created;
-        const [message] = withAuthorSteps(db, withMentions(db, [rest]));
+        const [message] = readerMessages(db, [created]);
         hub.broadcast(room.id, { type: 'message', message });
         hub.notifyReaders(room, { type: 'activity', room: room.slug });
       },

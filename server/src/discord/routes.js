@@ -40,14 +40,14 @@ import { selfOrigin } from '../http/csrf.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
-import { startSession } from '../http/session.js';
+import { saveSession, startSession } from '../http/session.js';
 import { mustBeTrue, validBody } from '../http/validate.js';
 import { isRegistrationOpen, registrationOpen } from '../accounts/registrationOpen.js';
 import { beginSecondFactor } from '../twofa/routes.js';
 import { isTwoFactorEnabled } from '../twofa/store.js';
 import { CALLBACK_PATH } from './config.js';
 import { claimSignup, dropGrant, dropSignup, signupExpired } from './droppedGrants.js';
-import { storeRead } from './refresh.js';
+import { readMember, storeRead } from './refresh.js';
 import { DiscordTakenError, deleteLink, findLink, findLinkByDiscordId, saveRead } from './store.js';
 import { openToken, sealToken } from './tokenBox.js';
 import { suggestUsername } from './username.js';
@@ -68,9 +68,6 @@ const sameText = (a, b) =>
 const freshLinkProof = (session) =>
   typeof session?.discordLinkProofAt === 'number' &&
   Date.now() - session.discordLinkProofAt < LINK_PROOF_MS;
-
-const saved = (req) =>
-  new Promise((resolve, reject) => req.session.save((e) => (e ? reject(e) : resolve())));
 
 // discord: the area's handle (discord/index.js): { config, api, key, onChange }; onChange(userId)
 // lets open chat connections re-check their rooms after the steps may have changed.
@@ -101,7 +98,7 @@ export function discordRoutes(db, appConfig, discord) {
     if (!input) return;
     if (!(await provesIdentity(db, appConfig, req, res, input.authKey))) return;
     req.session.discordLinkProofAt = Date.now();
-    await saved(req);
+    await saveSession(req);
     res.json({ ok: true });
   });
 
@@ -127,7 +124,7 @@ export function discordRoutes(db, appConfig, discord) {
       userId: req.user?.id ?? null,
       at: Date.now(),
     };
-    await saved(req);
+    await saveSession(req);
     const url = new URL(discord.config.authorizeUrl);
     url.search = new URLSearchParams({
       response_type: 'code',
@@ -146,9 +143,7 @@ export function discordRoutes(db, appConfig, discord) {
   // Back to `page` with ?discord=<reason>; counted as a failure unless `counted` is false.
   function back(res, page, reason, { counted = true } = {}) {
     if (counted) res.locals.discordFailed = true;
-    const url = new URL(page, 'http://x');
-    url.searchParams.set('discord', reason);
-    res.redirect(`${url.pathname}${url.search}`);
+    res.redirect(`${page}?discord=${encodeURIComponent(reason)}`);
   }
 
   async function logIn(req, res, flow, discordUser, tokens) {
@@ -165,7 +160,7 @@ export function discordRoutes(db, appConfig, discord) {
     }
     await startSession(req, user);
     req.session.discordProofAt = Date.now();
-    await saved(req);
+    await saveSession(req);
     res.redirect(flow.next);
   }
 
@@ -180,12 +175,11 @@ export function discordRoutes(db, appConfig, discord) {
     // revoked: that would end the grant just given too.
     const earlier = req.session.discordSignup;
     if (earlier && earlier.discordId !== discordUser.id) await dropSignup(db, discord, earlier);
-    let member;
-    try {
-      member = { status: 'member', roleIds: await discord.api.memberRoles(tokens.accessToken) };
-    } catch (err) {
-      member = { status: err.kind === 'not_member' ? 'not_member' : 'member', roleIds: [] };
-    }
+    // A sign-up during a Discord outage goes on as a member without roles.
+    const member = await readMember(discord.api, tokens.accessToken).catch(() => ({
+      status: 'member',
+      roleIds: [],
+    }));
     req.session.discordSignup = {
       discordId: discordUser.id,
       discordName: discordUser.username,
@@ -194,7 +188,7 @@ export function discordRoutes(db, appConfig, discord) {
       next: flow.next,
       at: Date.now(),
     };
-    await saved(req);
+    await saveSession(req);
     res.redirect(`/register/discord?next=${encodeURIComponent(flow.next)}`);
   }
 
@@ -205,7 +199,7 @@ export function discordRoutes(db, appConfig, discord) {
       const proven = freshLinkProof(req.session);
       delete req.session.discordLinkProofAt; // one link per proof
       if (!proven) {
-        await saved(req);
+        await saveSession(req);
         await dropGrant(db, discord, discordUser.id, tokens.refreshToken);
         return back(res, '/account', 'proof_required');
       }
@@ -228,7 +222,7 @@ export function discordRoutes(db, appConfig, discord) {
     }
     discord.onChange(user.id);
     req.session.discordProofAt = Date.now();
-    await saved(req);
+    await saveSession(req);
     if (flow.intent === 'link') return back(res, '/account', 'linked', { counted: false });
     res.redirect(flow.next);
   }
@@ -237,7 +231,7 @@ export function discordRoutes(db, appConfig, discord) {
     const flow = req.session?.discordFlow;
     if (flow) {
       delete req.session.discordFlow; // once only
-      await saved(req);
+      await saveSession(req);
     }
     const fallback = flow?.intent === 'login' || !flow ? '/login' : '/account';
     if (!flow || Date.now() - flow.at > FLOW_MS || !sameText(req.query.state, flow.state)) {
@@ -273,7 +267,7 @@ export function discordRoutes(db, appConfig, discord) {
     const signup = req.session?.discordSignup;
     if (!signup || !signupExpired(signup)) return signup ?? null;
     delete req.session.discordSignup;
-    await saved(req);
+    await saveSession(req);
     await dropSignup(db, discord, signup);
     return null;
   }
@@ -335,13 +329,13 @@ export function discordRoutes(db, appConfig, discord) {
     if (!user) {
       // The sweep took it (or it timed out just now): this copy must not be saved back.
       delete req.session.discordSignup;
-      await saved(req);
+      await saveSession(req);
       return sendError(res, 409, 'signup_expired', 'Please start again with Discord.');
     }
     await startSession(req, user);
     // The Discord login just happened: it counts as the proof for the first key setup.
     req.session.discordProofAt = signup.at;
-    await saved(req);
+    await saveSession(req);
     res.status(201).json({ ok: true, userId: user.id });
   });
 

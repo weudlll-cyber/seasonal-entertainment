@@ -137,7 +137,7 @@
   display: flex;
   gap: 4px;
   align-items: center;
-  height: 44px;
+  height: var(--hit-target);
   overflow: hidden;
 }
 
@@ -149,7 +149,7 @@
   inset: 0 0 auto;
   z-index: 3;
   box-sizing: border-box;
-  max-height: 44px;
+  max-height: var(--hit-target);
   margin: 0;
   overflow: auto;
   background: var(--chat-bg);

@@ -8,9 +8,9 @@
 //              `npm run verify` or CI; the browser tests are not counted.
 // ============================================================
 
-import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { runNpm } from './run.mjs';
 
 const WORKSPACES = ['shared', 'server', 'client'];
 const root = path.resolve(import.meta.dirname, '..');
@@ -19,14 +19,11 @@ const results = [];
 for (const workspace of WORKSPACES) {
   console.log(`\n=== ${workspace} ===`);
   const reports = path.join(root, 'coverage', workspace);
-  // shell: true lets "npx" resolve on Windows and Linux alike (as in verify.mjs). The command is
-  // this script's own fixed text.
-  // nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true
-  const run = spawnSync(
+  const run = runNpm(
     `npx vitest run --coverage.enabled --coverage.provider=v8 ` +
       `--coverage.reportsDirectory="${reports}" --coverage.reporter=html ` +
       `--coverage.reporter=json-summary --coverage.reporter=text-summary`,
-    { cwd: path.join(root, workspace), stdio: 'inherit', shell: true }
+    { cwd: path.join(root, workspace), stdio: 'inherit' }
   );
   let lines = null;
   try {

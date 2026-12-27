@@ -27,14 +27,8 @@ import { noteDeletion } from '../src/accounts/deletionJournal.js';
 import { KEEP_DAYS, makeBackup } from '../src/backup/backup.js';
 import { checkDatabase } from '../src/backup/files.js';
 import { restoreBackup, verifyBackup } from '../src/backup/restore.js';
-import {
-  DAY_MS,
-  backupRoot,
-  backupSite,
-  restoreTarget,
-  runScript,
-  usernames,
-} from './helpers/backup.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
+import { backupRoot, backupSite, restoreTarget, runScript, usernames } from './helpers/backup.js';
 
 const NOW = new Date('2026-10-19T03:00:00.000Z');
 

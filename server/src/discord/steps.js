@@ -37,8 +37,8 @@ export function readStepSeed(file = STEP_SEED_FILE) {
 // storeIcon (the chat handle's images.storeIcon: the upload pipeline); one it refuses is left
 // out, the step kept. Returns how many steps were added.
 /**
- * @param {any} db
- * @param {{ seed?: any, storeIcon?: (icon: Buffer) => Promise<any> }} [options]
+ * @param {import('./refresh.js').Db} db
+ * @param {{ seed?: ReturnType<typeof readStepSeed>, storeIcon?: (icon: Buffer) => Promise<{ ok: boolean, file?: string, message?: string }> }} [options]
  */
 export async function seedSteps(db, { seed = readStepSeed(), storeIcon } = {}) {
   const seeded = () =>
@@ -68,12 +68,17 @@ export async function seedSteps(db, { seed = readStepSeed(), storeIcon } = {}) {
 // comes from the chat's media handle (urlOf below), which serves the folder.
 export const STEP_COLUMNS = `id, ladder, name, position, role_id AS roleId, icon_file AS iconFile`;
 
+// SQL ordering a ladder column by LADDERS (a name outside the list sorts first: the table's
+// CHECK, built from the same list in schema.js, keeps one out).
+export const ladderOrderSql = (column) =>
+  `CASE ${column} ${LADDERS.map((ladder, i) => `WHEN '${ladder}' THEN ${i + 1}`).join(' ')} END`;
+
 // Every step, by ladder and order.
 export const listSteps = (db) =>
   db
     .prepare(
       `SELECT ${STEP_COLUMNS} FROM discord_steps
-       ORDER BY CASE ladder WHEN 'holder' THEN 1 WHEN 'farmer' THEN 2 ELSE 3 END, position, id`
+       ORDER BY ${ladderOrderSql('ladder')}, position, id`
     )
     .all();
 

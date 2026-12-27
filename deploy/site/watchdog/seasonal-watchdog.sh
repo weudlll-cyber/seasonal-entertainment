@@ -14,7 +14,12 @@
 #              how that went (as the data folder's owner, never as root there). The recipient
 #              comes from a file the site writes
 #              (server/src/alerts/outageFiles.js), the mail account from the root-only file the
-#              installer writes; the password goes to curl on its standard input, never on a
+#              installer writes. The trade-off, accepted: the files in the site's data folder
+#              (the recipient, the test request) are read as root although the site's container
+#              user writes them, so what they hold is checked here (ADDRESS_RE, REQUEST_RE), but
+#              whoever controls that user can name the address and, with a new time stamp each
+#              time, make the host send a test mail with the mail account (no rate limit); the
+#              password goes to curl on its standard input, never on a
 #              command line, and is never printed. Only bash and curl (its SMTP support).
 #              Settings, all from the environment (the timer's unit sets them): WATCH_SITE_URL,
 #              WATCH_CALLS_URL (empty: no call service), WATCH_GAMES (slug=address pairs,

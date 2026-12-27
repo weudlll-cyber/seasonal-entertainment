@@ -145,6 +145,46 @@ export default function EmbedChatPage() {
       {shownRoom && <ChatPageLink room={shownRoom} />}
     </>
   ) : null;
+
+  function panel() {
+    if (shown === 'rooms') {
+      // On another site the room waits for the verified site and its rules: members upload only
+      // where the site allows it; a guest reads and writes only as the site's rules allow, else
+      // is offered the login.
+      if (foreign && !host) return null;
+      if (!readsRooms) return <LogInToRead login={login} ready />;
+      return (
+        <RoomPanel
+          room={picked ?? asked}
+          onRoom={setShownRoom}
+          variant="compact"
+          voice={false}
+          pins={opened}
+          low={low}
+          lead={lead}
+          files={!foreign || (Boolean(user) && embedUploads())}
+          guestPrompt={foreign && !guestsMayWrite() ? <LogInToWrite login={login} ready /> : null}
+        />
+      );
+    }
+    if (low) {
+      // Private messages need more height than the strip has.
+      return (
+        <div className="embed-chat__direct">
+          {picker}
+          <a href="/chat" target="_blank" rel="noopener">
+            Open the chat page
+          </a>
+        </div>
+      );
+    }
+    return foreign ? (
+      <EmbedDirect onUnlock={login.logIn} />
+    ) : (
+      <DirectTab variant="compact" voice={false} />
+    );
+  }
+
   return (
     <main ref={root} className={`embed-chat${low ? ' embed-chat--low' : ''}`}>
       <UpdateNotice what="the chat" />
@@ -158,40 +198,7 @@ export default function EmbedChatPage() {
         />
       )}
       <div id="embed-panel" className="embed-chat__panel">
-        {shown === 'rooms' ? (
-          // On another site the room waits for the verified site and its rules: members
-          // upload only where the site allows it; a guest reads and writes only as the
-          // site's rules allow, else is offered the login.
-          foreign && !host ? null : !readsRooms ? (
-            <LogInToRead login={login} ready />
-          ) : (
-            <RoomPanel
-              room={picked ?? asked}
-              onRoom={setShownRoom}
-              variant="compact"
-              voice={false}
-              pins={opened}
-              low={low}
-              lead={lead}
-              files={!foreign || (Boolean(user) && embedUploads())}
-              guestPrompt={
-                foreign && !guestsMayWrite() ? <LogInToWrite login={login} ready /> : null
-              }
-            />
-          )
-        ) : low ? (
-          // Private messages need more height than the strip has.
-          <div className="embed-chat__direct">
-            {picker}
-            <a href="/chat" target="_blank" rel="noopener">
-              Open the chat page
-            </a>
-          </div>
-        ) : foreign ? (
-          <EmbedDirect onUnlock={login.logIn} />
-        ) : (
-          <DirectTab variant="compact" voice={false} />
-        )}
+        {panel()}
       </div>
     </main>
   );

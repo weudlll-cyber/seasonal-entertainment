@@ -9,10 +9,12 @@
 //              since a pack's section is built anew after every change.
 // ============================================================
 
+import { GIF_LIMITS, STICKER_LIMITS } from '@seasonal-entertainment/shared/adminLimits.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { FormMessage } from '../components/FormField.jsx';
 import MediaPackSection from './MediaPackSection.jsx';
+import { swapped } from './reorder.js';
 import { useRunAndReload } from './useRunAndReload.js';
 
 export default function AdminChatMediaPage() {
@@ -32,8 +34,11 @@ export default function AdminChatMediaPage() {
   }
 
   function move(index, step) {
-    const ids = packs.map((p) => p.id);
-    [ids[index], ids[index + step]] = [ids[index + step], ids[index]];
+    const ids = swapped(
+      packs.map((p) => p.id),
+      index,
+      step
+    );
     run(() => api('/admin/chat/media/packs/reorder', { method: 'POST', body: { ids } }));
   }
 
@@ -54,8 +59,10 @@ export default function AdminChatMediaPage() {
     <>
       <h2>Chat media</h2>
       <p>
-        Stickers: WebP or PNG, at most 512 KB and 1024 px per side. GIFs: GIF or animated WebP, at
-        most 3 MB and 640 px per side. Members send them; guests cannot.
+        Stickers: WebP or PNG, at most {STICKER_LIMITS.maxBytes / 1024} KB and{' '}
+        {STICKER_LIMITS.maxSide} px per side. GIFs: GIF or animated WebP, at most{' '}
+        {GIF_LIMITS.maxBytes / 1024 / 1024} MB and {GIF_LIMITS.maxSide} px per side. Members send
+        them; guests cannot.
       </p>
       <FormMessage error={error} />
       <form className="admin-row-actions" onSubmit={createPack}>

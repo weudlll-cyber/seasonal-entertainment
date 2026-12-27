@@ -13,6 +13,7 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
+import { expectCleanAnswer, nginxAuthorize } from './helpers/botAdmin.js';
 import {
   makeStaff,
   makeTestApp,
@@ -27,24 +28,9 @@ afterEach(() => t.close());
 
 const TOKEN = 'bot-token-the-site-must-never-repeat';
 
-// nginx's subrequest: the browser's headers plus the original method and URI.
-const authorize = (agent, method = 'GET', uri = '/bot-admin/') =>
-  agent
-    .get('/api/bot-admin/authorize')
-    .set('X-Original-Method', method)
-    .set('X-Original-URI', uri)
-    .set('X-Bot-Admin-Token', TOKEN);
-
+const authorize = nginxAuthorize('bot-admin', TOKEN, '/bot-admin/');
 const AUDIT = 'actor_name, action, target_type, target_id, before, after';
-
-// Every answer: never cached, and nothing of the request in it (no header, no value).
-function expectClean(res) {
-  expect(res.headers['cache-control']).toBe('no-store');
-  expect(res.headers['x-bot-admin-token']).toBeUndefined();
-  const all = JSON.stringify(res.headers) + res.text;
-  expect(all).not.toContain(TOKEN);
-  expect(all).not.toContain('X-Original');
-}
+const expectClean = (res) => expectCleanAnswer(res, TOKEN);
 
 describe('who is let through', () => {
   it('an organiser with 2FA: 204 and X-Acting-User', async () => {

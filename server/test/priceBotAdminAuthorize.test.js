@@ -13,10 +13,12 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
+import { expectCleanAnswer, nginxAuthorize } from './helpers/botAdmin.js';
 import {
   makeStaff,
   makeTestApp,
   registerUser,
+  setRole,
   auditActions,
   auditRows,
 } from './helpers/testApp.js';
@@ -26,19 +28,9 @@ afterEach(() => t.close());
 
 const TOKEN = 'price-bot-token-the-site-must-never-repeat';
 
-const authorize = (agent, method = 'GET', uri = '/price-bot-admin/admin') =>
-  agent
-    .get('/api/price-bot-admin/authorize')
-    .set('X-Original-Method', method)
-    .set('X-Original-URI', uri)
-    .set('X-Bot-Admin-Token', TOKEN);
-
-const AUDIT = 'actor_name, action, target_type, target_id, after';
-
-function expectClean(res) {
-  expect(res.headers['cache-control']).toBe('no-store');
-  expect(JSON.stringify(res.headers) + res.text).not.toContain(TOKEN);
-}
+const authorize = nginxAuthorize('price-bot-admin', TOKEN, '/price-bot-admin/admin');
+const AUDIT = 'actor_name, action, target_type, target_id, before, after';
+const expectClean = (res) => expectCleanAnswer(res, TOKEN);
 
 describe('who is let through', () => {
   it('an admin with 2FA: 204 and X-Acting-User', async () => {
@@ -66,6 +58,18 @@ describe('who is let through', () => {
     const guest = await authorize(t.client());
     expect(guest.status).toBe(401);
     expectClean(guest);
+  });
+
+  it('an admin without 2FA: 403 two_factor_required, nothing audited', async () => {
+    t = makeTestApp({ priceBotAdminEmbedded: true });
+    const { agent, user } = await registerUser(t, 'otto');
+    setRole(t, user.id, 'admin');
+    const res = await authorize(agent, 'POST', '/price-bot-admin/api/groups/7');
+    expect(res.status).toBe(403);
+    expect(res.body.error).toBe('two_factor_required');
+    expect(res.headers['x-acting-user']).toBeUndefined();
+    expectClean(res);
+    expect(auditRows(t, AUDIT)).toEqual([]);
   });
 
   it('a locked admin: the session ends, 401', async () => {
@@ -117,6 +121,7 @@ describe('changes: the Origin rule and the audit log', () => {
         action: 'price_bot_admin.change',
         target_type: 'price_bot_admin',
         target_id: '/price-bot-admin/api/groups/7',
+        before: null,
         after: JSON.stringify({ method: 'POST' }),
       },
     ]);

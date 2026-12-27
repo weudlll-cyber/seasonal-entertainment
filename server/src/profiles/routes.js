@@ -71,9 +71,6 @@ function profileView(db, profile, viewer, urlOf) {
   };
 }
 
-// The files a change took away, deleted once it is written (through the chat handle).
-export const deleteFiles = (chat, files) => files.forEach((file) => chat.images.remove(file));
-
 // chat: mountChat()'s handle (chat/mount.js), the only way into the chat area; gameResults:
 // games/memberSummary.js's createGameResults.
 export function memberProfileRoutes(db, config, chat, gameResults) {
@@ -97,8 +94,10 @@ export function memberProfileRoutes(db, config, chat, gameResults) {
   });
 
   router.get('/:username/picture/:variant', allow('member'), shown, (req, res) => {
-    const file = req.profile[VARIANTS[req.params.variant]];
-    if (!Object.hasOwn(VARIANTS, req.params.variant) || !file) {
+    const file = Object.hasOwn(VARIANTS, req.params.variant)
+      ? req.profile[VARIANTS[req.params.variant]]
+      : null;
+    if (!file) {
       return sendError(res, 404, 'not_found', 'No such picture.');
     }
     res.set('Cache-Control', 'private, no-store');
@@ -153,12 +152,12 @@ export function ownProfileRoutes(db, config, chat) {
     if (!picture?.ok) {
       return sendError(res, 400, 'invalid_file', picture?.message ?? 'No picture was sent.');
     }
-    deleteFiles(chat, setPicture(db, req.user.id, picture.stored));
+    chat.images.removeAll(setPicture(db, req.user.id, picture.stored));
     res.status(201).json({ ok: true });
   });
 
   router.delete('/picture', allow('member'), perUser, (req, res) => {
-    deleteFiles(chat, removePicture(db, req.user.id));
+    chat.images.removeAll(removePicture(db, req.user.id));
     res.json({ ok: true });
   });
 

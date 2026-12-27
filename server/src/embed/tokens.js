@@ -12,6 +12,7 @@
 // ============================================================
 
 import { createHash, randomBytes } from 'node:crypto';
+import { HOUR_MS } from '@seasonal-entertainment/shared/time.js';
 import { findUserById } from '../accounts/userStore.js';
 
 const TOKEN_HOURS = 12;
@@ -21,7 +22,7 @@ const hash = (token) => createHash('sha256').update(token).digest('hex');
 export function issueToken(db, user, origin, now = Date.now()) {
   db.prepare('DELETE FROM embed_tokens WHERE expires_at <= ?').run(new Date(now).toISOString());
   const token = randomBytes(32).toString('base64url');
-  const expiresAt = new Date(now + TOKEN_HOURS * 60 * 60_000).toISOString();
+  const expiresAt = new Date(now + TOKEN_HOURS * HOUR_MS).toISOString();
   db.prepare(
     `INSERT INTO embed_tokens (token_hash, user_id, origin, session_epoch, created_at, expires_at)
      VALUES (?, ?, ?, ?, ?, ?)`

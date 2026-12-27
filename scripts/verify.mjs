@@ -6,7 +6,7 @@
 //              CI runs exactly this script, so local green means CI green.
 // ============================================================
 
-import { spawnSync } from 'node:child_process';
+import { runNpm } from './run.mjs';
 
 const STEPS = [
   { name: 'lint', script: 'lint' },
@@ -29,10 +29,7 @@ for (const step of STEPS) {
   }
   console.log(`\n=== ${step.name} (npm run ${step.script}) ===`);
   const t0 = Date.now();
-  // shell: true lets "npm" resolve to npm.cmd on Windows and npm on Linux alike. The script names
-  // are the STEPS list above, fixed text.
-  // nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true
-  const run = spawnSync(`npm run ${step.script}`, { stdio: 'inherit', shell: true });
+  const run = runNpm(`npm run ${step.script}`, { stdio: 'inherit' });
   results.set(step.name, {
     status: run.status === 0 ? 'pass' : 'FAIL',
     seconds: (Date.now() - t0) / 1000,

@@ -29,7 +29,8 @@ import { makeBackup } from '../src/backup/backup.js';
 import { backupRecordings } from '../src/backup/recordings.js';
 import { restoreRecordings } from '../src/backup/restore.js';
 import { openDatabase } from '../src/db/database.js';
-import { DAY_MS, decryptAge } from './helpers/backup.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
+import { decryptAge } from './helpers/backup.js';
 
 const NOW = new Date('2026-11-11T03:30:00.000Z');
 let dir;

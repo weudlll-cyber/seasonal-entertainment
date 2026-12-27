@@ -22,6 +22,7 @@ import Database from 'better-sqlite3';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { formatDateTime } from '@seasonal-entertainment/shared/localWeek.js';
 import { formatChange } from '@seasonal-entertainment/shared/priceChange.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 import { readBotDb } from '../src/bots/botDb.js';
 import { botOccurrences } from '../src/bots/events.js';
 import { buildEventFixture, buildPriceFixture } from '../src/bots/fixtures.js';
@@ -34,7 +35,6 @@ import { chatApp } from './helpers/chat.js';
 import { seedTestSteps } from './helpers/steps.js';
 import { makeStaff, registerUser, auditActions } from './helpers/testApp.js';
 
-const DAY = 24 * 60 * 60_000;
 // Monday 26 October 2026, 09:00 in Vienna (CET, after the clock change) is 08:00 UTC.
 const MONDAY_NINE = Date.parse('2026-10-26T08:00:00Z');
 let dir;
@@ -79,16 +79,16 @@ describe('posting', () => {
     expect(weeklyRecapRound(deps(), MONDAY_NINE)).toBe(true);
     expect(weeklyRecapRound(deps(), MONDAY_NINE + 60_000)).toBe(false);
     // A second round with the same database.
-    expect(weeklyRecapRound(deps(), MONDAY_NINE + 2 * DAY)).toBe(false);
+    expect(weeklyRecapRound(deps(), MONDAY_NINE + 2 * DAY_MS)).toBe(false);
     expect(recapsIn('announcements')).toHaveLength(1);
     // The next Monday's.
-    expect(weeklyRecapRound(deps(), MONDAY_NINE + 7 * DAY)).toBe(true);
+    expect(weeklyRecapRound(deps(), MONDAY_NINE + 7 * DAY_MS)).toBe(true);
     expect(recapsIn('announcements')).toHaveLength(2);
   });
 
   it('a new site first started on a Friday posts its first recap on Monday, not that day', () => {
     appWith();
-    const friday = MONDAY_NINE - 3 * DAY;
+    const friday = MONDAY_NINE - 3 * DAY_MS;
     expect(weeklyRecapRound(deps(), friday)).toBe(false);
     expect(weeklyRecapRound(deps(), friday + 60 * 60_000)).toBe(false);
     expect(recapsIn('announcements')).toHaveLength(0);
@@ -143,10 +143,10 @@ describe('settings', () => {
     weeklyRecapRound(deps(), MONDAY_NINE - 60_000);
     expect(weeklyRecapRound(deps(), MONDAY_NINE)).toBe(true);
     setSetting(t.db, 'recap.weekday', 'wednesday'); // on Tuesday
-    expect(weeklyRecapRound(deps(), MONDAY_NINE + DAY)).toBe(false);
-    expect(weeklyRecapRound(deps(), MONDAY_NINE + 2 * DAY)).toBe(false); // Wednesday 09:00
+    expect(weeklyRecapRound(deps(), MONDAY_NINE + DAY_MS)).toBe(false);
+    expect(weeklyRecapRound(deps(), MONDAY_NINE + 2 * DAY_MS)).toBe(false); // Wednesday 09:00
     expect(recapsIn('announcements')).toHaveLength(1);
-    expect(weeklyRecapRound(deps(), MONDAY_NINE + 9 * DAY)).toBe(true); // next Wednesday
+    expect(weeklyRecapRound(deps(), MONDAY_NINE + 9 * DAY_MS)).toBe(true); // next Wednesday
   });
 
   it('the room is a choice of the rooms everyone reads', async () => {
@@ -169,7 +169,7 @@ describe('content', () => {
     const { user: organiser } = await registerUser(t, 'olga');
     const callId = createCall(
       t.db,
-      { title: 'Community call', scheduledFor: new Date(MONDAY_NINE + 2 * DAY).toISOString() },
+      { title: 'Community call', scheduledFor: new Date(MONDAY_NINE + 2 * DAY_MS).toISOString() },
       organiser.id
     );
     t.db
@@ -179,8 +179,8 @@ describe('content', () => {
       )
       .run(
         callId,
-        new Date(MONDAY_NINE - DAY).toISOString(),
-        new Date(MONDAY_NINE - DAY + 60_000).toISOString()
+        new Date(MONDAY_NINE - DAY_MS).toISOString(),
+        new Date(MONDAY_NINE - DAY_MS + 60_000).toISOString()
       );
     const lines = postRecap(deps(), MONDAY_NINE).body.split('\n');
 
@@ -193,14 +193,14 @@ describe('content', () => {
             .prepare(
               `SELECT price FROM snapshots WHERE token = ? AND ts_ms >= ? ORDER BY ts_ms ${order} LIMIT 1`
             )
-            .get(token, MONDAY_NINE - 7 * DAY).price
+            .get(token, MONDAY_NINE - 7 * DAY_MS).price
       );
       return `- ${token[0].toUpperCase()}${token.slice(1)}: ${formatChange((last - first) / first)}`;
     });
     changes.close();
     // Each event line: one of the bot's occurrences in the next 7 days, or the call.
     const occurrences = readBotDb(files.events, (db) =>
-      botOccurrences(db, MONDAY_NINE, MONDAY_NINE + 7 * DAY)
+      botOccurrences(db, MONDAY_NINE, MONDAY_NINE + 7 * DAY_MS)
     );
     const eventLines = lines.slice(
       lines.indexOf('The next 7 days:') + 1,
@@ -222,7 +222,7 @@ describe('content', () => {
     expect(lines[0]).toBe('Weekly recap for the week of Monday 26 October');
     expect(lines.slice(2, 7)).toEqual(['Prices over the past 7 days:', ...expected]);
     expect(lines).toContain(
-      `- Community call, ${formatDateTime(MONDAY_NINE - DAY, 'UTC', MONDAY_NINE)}: /calls/${callId}`
+      `- Community call, ${formatDateTime(MONDAY_NINE - DAY_MS, 'UTC', MONDAY_NINE)}: /calls/${callId}`
     );
     expect(lines.at(-1)).toBe(
       'Information only — not financial advice. Disclaimer: /info/disclaimer'

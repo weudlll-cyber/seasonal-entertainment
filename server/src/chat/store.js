@@ -10,8 +10,8 @@
 import { randomBytes } from 'node:crypto';
 import { GUEST_PREFIX } from '@seasonal-entertainment/shared/chatRules.js';
 import { base32Encode } from '../twofa/totp.js';
+import { isoNow } from '../db/isoNow.js';
 
-const now = () => new Date().toISOString();
 // stepRule: the steps that open the room ([{ id, ladder, position }]; empty: no rule), read
 // with the step order as it is now, so reordering the steps moves the rule along.
 const ROOM_COLUMNS = `id, slug, name, read_access AS readAccess, write_access AS writeAccess,
@@ -122,7 +122,7 @@ export function assignGuestName(db, random = randomGuestSuffix) {
   );
   for (let attempt = 0; attempt < 50; attempt++) {
     const name = `${GUEST_PREFIX}${random()}`;
-    if (insert.run(id, name, now()).changes === 1) return { id, name };
+    if (insert.run(id, name, isoNow()).changes === 1) return { id, name };
   }
   return null;
 }
@@ -130,7 +130,8 @@ export function assignGuestName(db, random = randomGuestSuffix) {
 // true while the guest still holds the name (it is released after 30 days unused).
 export function touchGuest(db, guestId) {
   return (
-    db.prepare('UPDATE chat_guests SET last_seen = ? WHERE id = ?').run(now(), guestId).changes > 0
+    db.prepare('UPDATE chat_guests SET last_seen = ? WHERE id = ?').run(isoNow(), guestId).changes >
+    0
   );
 }
 
@@ -139,7 +140,7 @@ export function touchGuest(db, guestId) {
 export function reportMessage(db, messageId, reporter) {
   db.prepare(
     'INSERT OR IGNORE INTO chat_reports (message_id, reporter, created_at) VALUES (?, ?, ?)'
-  ).run(messageId, reporter, now());
+  ).run(messageId, reporter, isoNow());
 }
 
 // --- sanctions -----------------------------------------------------------------------
@@ -153,7 +154,7 @@ export function activeSanction(db, { user, guest }) {
          AND ${user ? 'user_id = ?' : 'guest_id = ?'}
        ORDER BY until IS NULL DESC, until DESC LIMIT 1`
     )
-    .get(now(), user ? user.id : guest.id);
+    .get(isoNow(), user ? user.id : guest.id);
 }
 
 // target: the message author, as stored on the message.
@@ -164,7 +165,15 @@ export function addSanction(db, { kind, message, minutes, moderator }) {
       `INSERT INTO chat_sanctions (kind, user_id, guest_id, target, until, created_by, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`
     )
-    .run(kind, message.authorUserId, message.authorGuest, message.author, until, moderator, now());
+    .run(
+      kind,
+      message.authorUserId,
+      message.authorGuest,
+      message.author,
+      until,
+      moderator,
+      isoNow()
+    );
   return Number(lastInsertRowid);
 }
 
@@ -172,7 +181,7 @@ export function addSanction(db, { kind, message, minutes, moderator }) {
 export function markReportsReviewed(db, messageId) {
   return db
     .prepare('UPDATE chat_reports SET reviewed_at = ? WHERE message_id = ? AND reviewed_at IS NULL')
-    .run(now(), messageId).changes;
+    .run(isoNow(), messageId).changes;
 }
 
 export function listActiveSanctions(db) {
@@ -182,13 +191,13 @@ export function listActiveSanctions(db) {
        FROM chat_sanctions WHERE lifted_at IS NULL AND (until IS NULL OR until > ?)
        ORDER BY id DESC`
     )
-    .all(now());
+    .all(isoNow());
 }
 
 export function liftSanction(db, id) {
   return (
     db
       .prepare('UPDATE chat_sanctions SET lifted_at = ? WHERE id = ? AND lifted_at IS NULL')
-      .run(now(), id).changes === 1
+      .run(isoNow(), id).changes === 1
   );
 }

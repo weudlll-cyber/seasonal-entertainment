@@ -27,10 +27,20 @@ export function useChatRooms(include = null) {
 
   useEffect(() => {
     if (!known) return;
+    // An answer for a reader who has since left (login, logout) is dropped, as in useChatRoom.
+    let current = true;
     api(include ? `/chat/rooms?include=${encodeURIComponent(include)}` : '/chat/rooms')
-      .then(setInfo)
-      .catch((err) => setError(err.message));
+      .then((answer) => current && setInfo(answer))
+      .catch((err) => current && setError(err.message));
+    return () => {
+      current = false;
+    };
   }, [known, userId, version, include]);
+
+  // The previous reader's rooms never stay on screen for the next one.
+  useEffect(() => {
+    setInfo(null);
+  }, [userId]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   usePersonalEvents(useCallback((event) => event.type === 'access' && reload(), [reload]));

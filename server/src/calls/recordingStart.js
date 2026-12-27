@@ -20,6 +20,7 @@
 //              ends it unstarted because its room closed or the call ended, the row goes without
 //              the failure notice; any other end (failed, or aborted with the room still there)
 //              is a real failure and gets it, as for the button (fixed 2026-11-09).
+//              stopCallRecording is the one way a recording stops.
 // ============================================================
 
 import { randomBytes } from 'node:crypto';
@@ -29,6 +30,7 @@ import {
   addRecording,
   dropStartingRecording,
   markRecordingActive,
+  markRecordingStopped,
   startingRecordings,
 } from './recordings.js';
 import { findCall } from './store.js';
@@ -98,7 +100,13 @@ function watchRecordingStart(db, service, call, recordingId) {
       }
       if (OVER.has(status)) return await failed(db, service, call, running, `egress ${status}`);
       if (!running.fromStart && Date.now() - Date.parse(running.startedAt) >= START_LIMIT_MS) {
-        return await failed(db, service, call, running, 'not active within 60 s');
+        return await failed(
+          db,
+          service,
+          call,
+          running,
+          `not active within ${START_LIMIT_MS / 1000} s`
+        );
       }
       schedule();
     } catch (error) {
@@ -119,6 +127,21 @@ export async function startCallRecording(db, service, call, startedBy, { fromSta
   const id = addRecording(db, { callId: call.id, egressId, file, startedBy, fromStart });
   await publishRoomState(db, service, call);
   watchRecordingStart(db, service, call, id);
+}
+
+// Stops the call's running recording, if any: the egress, then its row, then the room says so.
+// Used by the stop route (recordingRoutes.js) and by endCall.js (where the room is closed right
+// after). One not yet active (starting, or waiting for the first speaker) has no file: its row
+// goes, without a failure notice (the watch above then ends).
+export async function stopCallRecording(db, service, call) {
+  const running = activeRecording(db, call.id);
+  if (!running) return false;
+  await service.stopRecording(running.egressId);
+  if (!running.activeAt) {
+    dropStartingRecording(db, running, { notice: false });
+    return true;
+  }
+  return markRecordingStopped(db, running.id);
 }
 
 // After a restart: every recording still starting is watched again.

@@ -16,10 +16,9 @@
 import { expect, test } from '@playwright/test';
 import { ADMIN_STATE, adminApi } from './adminState.js';
 import { memberPage } from './members.js';
+import { DESKTOP_VIEWPORT } from './layoutShared.js';
 
-// These walk the desktop shell (header links, the menu always open): in the iPhone project they
-// get a desktop-wide window, the touch and WebKit engine stay.
-test.use({ viewport: { width: 1280, height: 720 } });
+test.use({ viewport: DESKTOP_VIEWPORT });
 
 // One after the other: the home box shows the newest open poll, so the tests must not create
 // theirs at the same time; each ends its polls when done.

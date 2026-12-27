@@ -3,7 +3,7 @@
 // Path:        client/src/chat/chatCatchUp.test.jsx
 // Project:     Seasonal Entertainment
 // Description: A room message sent while the chat connection reopens after a login is never
-//              lost (BACKLOG "Check a live room message right after login"). The two gaps,
+//              lost. The two gaps,
 //              each held open on purpose: (a) the message is stored after the panel's load but
 //              before the server confirms the new socket's subscription, so it is neither loaded
 //              nor pushed — the panel must fetch what it missed once the subscription stands;

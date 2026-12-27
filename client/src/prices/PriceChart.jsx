@@ -44,7 +44,19 @@ export default function PriceChart({ series, timeZone }) {
       const index = nearestIndex(points, ms);
       return Math.abs(points[index][0] - ms) > MAX_GAP_MS ? null : { index, line: i };
     });
-  const found = at === null ? [] : pointsAt(at);
+  // What the dots and the read-out show: per coin with data there, its point and % change.
+  const hits = (at === null ? [] : pointsAt(at)).flatMap((hit) =>
+    hit
+      ? [
+          {
+            ...series[hit.line],
+            point: series[hit.line].points[hit.index],
+            mark: scaled.lines[hit.line][hit.index],
+            change: values[hit.line][hit.index][1],
+          },
+        ]
+      : []
+  );
   const unit = compare ? `% change since ${time(scaled.minX)}` : 'US dollars';
   const label = compare
     ? `Comparison of ${series.map((s) => s.name).join(', ')}: % change from ${time(scaled.minX)} to ${time(scaled.maxX)}`
@@ -118,20 +130,17 @@ export default function PriceChart({ series, timeZone }) {
               />
             ))}
           </svg>
-          {found.map(
-            (hit) =>
-              hit && (
-                <span
-                  key={series[hit.line].token}
-                  className={`price-chart__mark coin--${series[hit.line].token}`}
-                  aria-hidden="true"
-                  style={{
-                    left: `${(scaled.lines[hit.line][hit.index][0] / BOX.width) * 100}%`,
-                    top: `${(scaled.lines[hit.line][hit.index][1] / BOX.height) * 100}%`,
-                  }}
-                />
-              )
-          )}
+          {hits.map(({ token, mark }) => (
+            <span
+              key={token}
+              className={`price-chart__mark coin--${token}`}
+              aria-hidden="true"
+              style={{
+                left: `${(mark[0] / BOX.width) * 100}%`,
+                top: `${(mark[1] / BOX.height) * 100}%`,
+              }}
+            />
+          ))}
         </div>
       </div>
       <div className="price-chart__times" aria-hidden="true">
@@ -151,20 +160,16 @@ export default function PriceChart({ series, timeZone }) {
         {at === null ? (
           'Point at the chart, or focus it and use the arrow keys, to read the prices.'
         ) : !compare ? (
-          `${formatUsd(series[0].points[found[0].index][1])} at ${time(series[0].points[found[0].index][0])}`
+          `${formatUsd(hits[0].point[1])} at ${time(hits[0].point[0])}`
         ) : (
           <>
             At {time(at)}:
             <ul>
-              {found.map(
-                (hit) =>
-                  hit && (
-                    <li key={series[hit.line].token}>
-                      {series[hit.line].name}: {formatUsd(series[hit.line].points[hit.index][1])} (
-                      {formatChange(values[hit.line][hit.index][1] / 100)})
-                    </li>
-                  )
-              )}
+              {hits.map(({ token, name, point, change }) => (
+                <li key={token}>
+                  {name}: {formatUsd(point[1])} ({formatChange(change / 100)})
+                </li>
+              ))}
             </ul>
           </>
         )}

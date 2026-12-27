@@ -103,7 +103,7 @@
 .se-chat .chat-mentions__option {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--hit-target);
   padding: 0 var(--chat-space-1);
   border-radius: var(--chat-radius);
   cursor: pointer;
@@ -135,8 +135,8 @@
    square in every variant. */
 .se-chat .chat-composer .chat-button--icon-only {
   justify-content: center;
-  width: 44px;
-  min-height: 44px;
+  width: var(--hit-target);
+  min-height: var(--hit-target);
   padding: 0;
 }
 
@@ -173,7 +173,7 @@
 @media (max-width: 599.98px) {
   .se-chat--full .chat-composer .chat-button--voice {
     justify-content: center;
-    width: 44px;
+    width: var(--hit-target);
     padding: 0;
   }
 
@@ -215,7 +215,7 @@
 }
 
 .se-chat--compact .chat-composer textarea {
-  height: 44px;
+  height: var(--hit-target);
   padding: 0.6rem var(--chat-space-1);
   resize: none;
 }
@@ -227,8 +227,8 @@
 
 .se-chat--compact .chat-composer__actions .chat-button {
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: var(--hit-target);
+  height: var(--hit-target);
   padding: 0;
 }
 

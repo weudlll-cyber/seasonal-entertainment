@@ -17,10 +17,8 @@ import DirectFile from './DirectFile.jsx';
 import { MessageMedia, MessageText } from './MessageParts.jsx';
 import MessageMenu from './MessageMenu.jsx';
 import PreviewCard from './PreviewCard.jsx';
+import { messageTime } from './messageTime.js';
 import { safePreview } from './useDirectLinkPreview.js';
-
-const time = (iso) =>
-  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 
 // library: the sticker/GIF items by id (null while not loaded); figures: { partner, own }, each
 // AuthorFigure's props.
@@ -39,7 +37,7 @@ export default function DirectMessage({
       <div className="chat-message__meta">
         {figures && <AuthorFigure {...(message.fromPartner ? figures.partner : figures.own)} />}
         <strong>{message.fromPartner ? partnerName : ownName}</strong>
-        <time dateTime={message.createdAt}>{time(message.createdAt)}</time>
+        <time dateTime={message.createdAt}>{messageTime(message.createdAt)}</time>
       </div>
       {!message.payload && (
         <p className="chat-note">This message was made for an earlier key and cannot be read.</p>
@@ -50,9 +48,7 @@ export default function DirectMessage({
         </p>
       )}
       {message.payload?.file && <DirectFile file={message.payload.file} />}
-      {preview && (
-        <PreviewCard preview={{ ...preview, image: preview.image && { url: preview.image } }} />
-      )}
+      {preview && <PreviewCard preview={preview} />}
       {message.payload?.mediaItemId && library && (
         <MessageMedia kind={item?.kind} media={item ?? null} />
       )}

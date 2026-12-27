@@ -20,8 +20,8 @@ import { openBackup } from '../src/backup/archive.js';
 import { checkDatabase } from '../src/backup/files.js';
 import { makeEncryptedBackup } from '../src/backup/encrypted.js';
 import { restoreBackup } from '../src/backup/restore.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 import {
-  DAY_MS,
   backupRoot,
   backupSite,
   decryptAge,

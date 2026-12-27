@@ -15,6 +15,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
+import { noticeKey } from './noticeKey.js';
 
 const MIA = { id: 4, username: 'mia', role: 'member' };
 // Ten minutes ahead, less a moment: the text counts up to the start.
@@ -72,9 +73,11 @@ describe('call notices', () => {
     // Another tab dismissed "soon": this tab hears the storage change.
     live.push(reminder('soon'));
     expect(screen.getByText('Town hall starts in 10 minutes')).toBeInTheDocument();
+    const key = noticeKey(reminder('soon'));
+    expect(key).toBe('se.callNotice.3.soon'); // the stored name docs/CALLS.md gives
     act(() => {
-      localStorage.setItem('se.callNotice.3.soon', '1');
-      window.dispatchEvent(new StorageEvent('storage', { key: 'se.callNotice.3.soon' }));
+      localStorage.setItem(key, '1');
+      window.dispatchEvent(new StorageEvent('storage', { key }));
     });
     expect(screen.queryByText('Town hall starts in 10 minutes')).toBeNull();
   });

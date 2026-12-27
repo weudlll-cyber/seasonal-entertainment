@@ -12,8 +12,8 @@
    edge), so it never lies over the name, the time or the text. */
 .se-chat .chat-message {
   position: relative;
-  padding: var(--chat-space-1) calc(var(--hit-target, 44px) + var(--chat-space-1))
-    var(--chat-space-1) var(--chat-space-2);
+  padding: var(--chat-space-1) calc(var(--hit-target) + var(--chat-space-1)) var(--chat-space-1)
+    var(--chat-space-2);
   border-bottom: 1px solid var(--chat-border);
 }
 
@@ -121,8 +121,8 @@
   display: grid;
   place-items: center;
   /* The full touch target (44px), on any host. */
-  width: var(--hit-target, 44px);
-  height: var(--hit-target, 44px);
+  width: var(--hit-target);
+  height: var(--hit-target);
   border: 1px solid var(--chat-border);
   border-radius: var(--chat-radius);
   background: var(--chat-bg);
@@ -219,8 +219,8 @@
 .se-chat .chat-file--image {
   align-items: center;
   justify-content: center;
-  min-width: var(--hit-target, 44px);
-  min-height: var(--hit-target, 44px);
+  min-width: var(--hit-target);
+  min-height: var(--hit-target);
 }
 
 .se-chat .chat-file--image img {

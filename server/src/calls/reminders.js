@@ -15,14 +15,14 @@
 // ============================================================
 
 import { getSetting } from '../settings/store.js';
+import { isoNow } from '../db/isoNow.js';
 
 const CHECK_MS = 30_000;
-const now = () => new Date().toISOString();
 
 export function setReminder(db, userId, callId) {
   db.prepare(
     'INSERT OR IGNORE INTO call_reminders (user_id, call_id, created_at) VALUES (?, ?, ?)'
-  ).run(userId, callId, now());
+  ).run(userId, callId, isoNow());
 }
 
 export function removeReminder(db, userId, callId) {
@@ -63,7 +63,7 @@ function dueNotices(db, at = Date.now()) {
 function markSent(db, { userId, callId, kind }) {
   const column = kind === 'live' ? 'live_sent_at' : 'soon_sent_at';
   db.prepare(`UPDATE call_reminders SET ${column} = ? WHERE user_id = ? AND call_id = ?`).run(
-    now(),
+    isoNow(),
     userId,
     callId
   );

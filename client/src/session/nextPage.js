@@ -43,5 +43,6 @@ export const herePath = ({ pathname, search, hash }) => `${pathname}${search}${h
 export const withNext = (page, next) => (next ? `${page}?next=${encodeURIComponent(next)}` : page);
 
 // The page runs inside the embedded chat's login popup (?next= leads back to /embed-login).
-export const inEmbedLoginFlow = (search) =>
-  safeNext(new URLSearchParams(search).get('next')).startsWith('/embed-login');
+// params: the page's URLSearchParams (or a query string; either is read through a copy).
+export const inEmbedLoginFlow = (params) =>
+  safeNext(new URLSearchParams(params).get('next')).startsWith('/embed-login');

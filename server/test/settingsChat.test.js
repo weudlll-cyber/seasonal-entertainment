@@ -13,7 +13,9 @@
 
 import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { TOO_MANY_CONNECTIONS } from '../src/chat/socket.js';
+import { TOO_MANY_CONNECTIONS } from '@seasonal-entertainment/shared/chatRules.js';
+import { MIB } from '@seasonal-entertainment/shared/sizes.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 import { runChatRetention } from '../src/chat/retention.js';
 import { setSetting } from '../src/settings/store.js';
 import { bodies, chatApp, post } from './helpers/chat.js';
@@ -42,7 +44,6 @@ afterEach(async () => {
   t?.close();
 });
 
-const MIB = 1024 * 1024;
 // A PDF of about `mb` megabytes: the real type, padded.
 const pdfOf = (mb) => Buffer.concat([PDF, Buffer.alloc(Math.round(mb * MIB))]);
 
@@ -217,7 +218,7 @@ describe('connections and messages', () => {
     const mia = await member();
     const { message } = (await post(mia, 'general', 'eight days old')).body;
     await post(mia, 'general', 'new');
-    const eightDays = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
+    const eightDays = new Date(Date.now() - 8 * DAY_MS).toISOString();
     t.db.prepare('UPDATE chat_messages SET created_at = ? WHERE id = ?').run(eightDays, message.id);
     expect(runChatRetention(t.db, t.config).messages).toBe(0); // default 90 days
     setSetting(t.db, 'chat.retentionDays', 7);

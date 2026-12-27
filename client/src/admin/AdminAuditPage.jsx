@@ -6,6 +6,7 @@
 //              after. "Older entries" loads the next page.
 // ============================================================
 
+import { AUDIT_PAGE } from '@seasonal-entertainment/shared/adminLimits.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
@@ -24,7 +25,7 @@ export default function AdminAuditPage() {
     return api(`/admin/audit${query}`)
       .then((data) => {
         setEntries((old) => (beforeId ? [...old, ...data.entries] : data.entries));
-        setMore(data.entries.length === 50);
+        setMore(data.entries.length === AUDIT_PAGE);
       })
       .catch((err) => setError(err.message));
   }

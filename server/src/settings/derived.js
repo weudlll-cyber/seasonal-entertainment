@@ -7,9 +7,8 @@
 //              each use, so a change applies to the next upload or image.
 // ============================================================
 
+import { MIB } from '@seasonal-entertainment/shared/sizes.js';
 import { getSetting } from './store.js';
-
-const MIB = 1024 * 1024;
 
 // { maxBytes, dailyBytes }: one file, and one member's uploads over 24 hours.
 export const uploadLimits = (db) => ({

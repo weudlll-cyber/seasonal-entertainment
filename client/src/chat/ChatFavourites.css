@@ -19,8 +19,8 @@
   place-items: center;
   flex: none;
   box-sizing: border-box;
-  width: 44px;
-  height: 44px;
+  width: var(--hit-target);
+  height: var(--hit-target);
   padding: 6px;
   border: 0;
   border-radius: 14px;
@@ -62,7 +62,7 @@
 .se-chat .chat-rooms__item {
   display: grid;
   grid-template-areas: 'name count star bell';
-  grid-template-columns: minmax(0, 1fr) 2.75rem 44px 44px;
+  grid-template-columns: minmax(0, 1fr) 2.75rem var(--hit-target) var(--hit-target);
   align-items: center;
   border-radius: var(--chat-radius);
 }

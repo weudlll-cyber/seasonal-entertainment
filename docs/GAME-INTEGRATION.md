@@ -318,7 +318,7 @@ its database answers and 503 otherwise; chosen over open-rounds, which is cached
 could answer 200 during an outage; decided 2026-12-04); Seasonal Race at `/games/race/api/health`
 (public, no cookie or proxy secret, 200 while up, 503 when its account store cannot be read;
 added 2026-12-07); every other game at its start page
-`/games/<slug>/`, until it documents a lighter address of its own. A game that adds one tells the website, which changes `game_health_path`
+`/games/<slug>/`, until it documents a lighter address of its own. A game that adds one tells the website, which changes the address in its `EMBEDDED_GAMES` line
 (`deploy/install/lib/games.sh`) and this section; the watchdog needs nothing else.
 
 ### Season feed

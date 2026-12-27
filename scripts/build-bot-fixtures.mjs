@@ -13,7 +13,6 @@
 
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   buildEventFixture,
   buildEventImages,
@@ -22,8 +21,7 @@ import {
 } from '../server/src/bots/fixtures.js';
 
 const FIXTURE_DIR =
-  process.env.BOT_FIXTURE_DIR ||
-  path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'bot-fixtures');
+  process.env.BOT_FIXTURE_DIR || path.join(import.meta.dirname, '..', 'data', 'bot-fixtures');
 export const FIXTURE_FILES = {
   PRICE_BOT_DB: path.join(FIXTURE_DIR, 'snapshots.db'),
   EVENT_BOT_DB: path.join(FIXTURE_DIR, 'stannouncebot.db'),
@@ -31,7 +29,7 @@ export const FIXTURE_FILES = {
 };
 
 // Only when run as the script (dev.mjs imports the paths above).
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   if (process.env.NODE_ENV === 'production') throw new Error('bot fixtures are for development');
   mkdirSync(FIXTURE_DIR, { recursive: true });
   buildPriceFixture(FIXTURE_FILES.PRICE_BOT_DB);
