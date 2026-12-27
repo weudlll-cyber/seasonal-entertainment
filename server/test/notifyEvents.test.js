@@ -40,8 +40,6 @@ async function members() {
   return { mia, bob, tom, miaSocket: await live(mia), bobSocket: await live(bob) };
 }
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
-
 describe('events for browser notifications', () => {
   it('a mention reaches only the mentioned member: author, room, the first 80 characters', async () => {
     const m = await members();
@@ -50,7 +48,10 @@ describe('events for browser notifications', () => {
     const event = await m.miaSocket.next('mention');
     expect(event).toMatchObject({ author: 'tom', room: 'general', roomName: 'General' });
     expect(event.text).toBe(body.slice(0, 80));
-    await settle();
+    // The witness: Bob gets a direct event after it, so a mention pushed to him would be in
+    // his list by now (a socket gets its pushes in order).
+    await sendDirect(m.tom, m.bob.user, { text: 'witness' });
+    await m.bobSocket.next('direct');
     expect(m.bobSocket.events.some((e) => e.type === 'mention')).toBe(false);
   });
 
@@ -58,8 +59,13 @@ describe('events for browser notifications', () => {
     const m = await members();
     const { agent: olga } = await makeStaff(t, 'olga', 'organiser');
     await olga.post('/api/chat/rooms/organisers/messages').send({ body: '@mia secret plans' });
-    await settle();
-    expect(m.miaSocket.events.some((e) => e.type === 'mention')).toBe(false);
+    // The witness: a mention from a room she can read, sent after it, reaches her; the one
+    // from the organisers' room, pushed earlier, would be in her list before it.
+    await m.tom.agent.post('/api/chat/rooms/general/messages').send({ body: '@mia witness' });
+    await m.miaSocket.next('mention');
+    expect(m.miaSocket.events.filter((e) => e.type === 'mention').map((e) => e.room)).toEqual([
+      'general',
+    ]);
   });
 
   it("a direct message's event names the sender and carries no text", async () => {

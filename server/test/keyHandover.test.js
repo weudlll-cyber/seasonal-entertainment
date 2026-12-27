@@ -20,6 +20,7 @@ import { HANDOVER_VALID_MS } from '../src/keys/handover.js';
 import { logIn } from './helpers/accountKeys.js';
 import { auditActions } from './helpers/chat.js';
 import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
+import { sendDirect } from './helpers/direct.js';
 import { PASSWORD, memberWithKey } from './helpers/keys.js';
 
 let t;
@@ -75,6 +76,10 @@ describe('unlocking a new device from an unlocked one', () => {
     expect(await openFromDevice(got.sealed, deviceKeys)).toEqual(d.anna.pair.privateKey);
     // Delivered once: the box is gone.
     expect((await d.newDevice.get(`/api/keys/handover/${id}`)).status).toBe(404);
+    // Bob heard nothing of it: a direct message to him, sent after, arrives, and a socket gets
+    // its pushes in order, so a keyRequest pushed to him would be in his list before it.
+    await sendDirect(d.anna, d.bob.user, { text: 'witness' });
+    await d.bobSocket.next('direct');
     expect(d.bobSocket.events.some((e) => e.type === 'keyRequest')).toBe(false);
     expect(auditActions(t)).toEqual(
       expect.arrayContaining(['keys.handover_request', 'keys.handover_confirm'])

@@ -45,17 +45,21 @@ export function connect(url, { origin = ORIGIN, cookie, protocols = [] } = {}) {
     ws.once('unexpected-response', (_req, res) => reject(new Error(`HTTP ${res.statusCode}`)));
   });
   const closed = new Promise((resolve) => ws.once('close', (code) => resolve(code)));
-  const next = (type) =>
+  // Resolves with the first event (already received or still to come) that `matches`. The
+  // proof that nothing else was pushed: wait for a "witness" event sent after the action in
+  // question; a socket gets its pushes in order, so anything earlier is in `events` by then.
+  const until = (matches) =>
     new Promise((resolve) => {
       const check = () => {
-        const found = events.find((e) => e.type === type);
+        const found = events.find(matches);
         return found ? resolve(found) : setTimeout(check, 10);
       };
       check();
     });
+  const next = (type) => until((e) => e.type === type);
   const subscribe = async (room) => {
     ws.send(JSON.stringify({ type: 'subscribe', room }));
     return Promise.race([next('subscribed'), next('error')]);
   };
-  return { ws, events, opened, closed, next, subscribe };
+  return { ws, events, opened, closed, next, until, subscribe };
 }

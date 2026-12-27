@@ -33,8 +33,13 @@ it('pushes a new direct message to both members and nobody else', async () => {
   expect(toAnna.message).toEqual(body.message);
   expect(toBen.message).toEqual(body.message);
   expect(JSON.stringify(toBen)).not.toContain('secret-canary-live');
-  // Carol's socket, open all along, received nothing at all.
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  expect(sockets[2].events).toEqual([]);
+  // Carol's socket, open all along, received nothing of it. The witness: a message to Carol
+  // herself must arrive, and a socket gets its pushes in order, so if the first one had been
+  // pushed to her it would already be in her list before this one.
+  const second = await sendDirect(anna, carol.user, { text: 'for carol' });
+  await sockets[2].next('direct');
+  expect(sockets[2].events.map((e) => [e.type, e.message?.id])).toEqual([
+    ['direct', second.body.message.id],
+  ]);
   for (const s of sockets) s.ws.close();
 });
