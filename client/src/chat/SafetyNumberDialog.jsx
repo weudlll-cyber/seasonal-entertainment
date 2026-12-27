@@ -49,8 +49,8 @@ export default function SafetyNumberDialog({ safety, partnerName, onClose }) {
           do not send anything private and tell an admin.
         </p>
         <p className="chat-note">
-          Kept for you on every device you unlock, readable only by you. When {partnerName}&apos;s
-          security key or yours changes, the number changes and the mark goes away.
+          {partnerName}&apos;s security key or yours changing alters the number and removes the
+          mark. Kept for you on every device you unlock, readable only by you.
         </p>
         {safety.verified && <p className="chat-safety__done">Verified.</p>}
         {safety.failed && <p role="alert">The mark could not be saved. Try again.</p>}
