@@ -575,7 +575,7 @@ watches answers again:
   file `OUTAGE_SMTP_PASSWORD_FILE`, a file holding it). They go into
   `/etc/seasonal/outage-smtp` (root, mode 600, never printed or logged; `SMTP_TLS=none` there
   only for a relay on this server), kept on every later run and `--update`;
-  `sudo ./deploy/install.sh --outage-mail` asks again. The site never sees the password: only
+  `sudo ./deploy/install.sh --outage-mail` asks again (also together with `--update`, like the other "ask again" options; not with `--yes`). The site never sees the password: only
   the watchdog sends, with `curl` (no other package), the password handed to it on its
   standard input, never on a command line.
 - **A Google app password** (for a Gmail address such as the site's admin address): sign in
