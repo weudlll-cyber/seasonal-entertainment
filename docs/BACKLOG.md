@@ -179,6 +179,7 @@ One commit per id; the decisions are in `docs/DECISIONS.md`.
 - **09-2:** the three two-factor buttons (set up, turn on, turn off) are `BusyButton`s: "Checking…" and disabled while the key is made and the request runs (`twoFactorBusy.test.jsx`; broken once, red, restored).
 - **21-4:** `dueNotices` joins the member's role and leaves a team-only call's notice out unless the member is organiser or admin when it falls due (same rule as the call push, `subscriptionsToSend`); test broken once, red, restored.
 - **22-12:** a guest token carries the time it was made and is refused after 30 days (`GUEST_LIFETIME_DAYS` in `shared/chatRules.js`, also the chat's guest-name release); every guest message or report answers with a fresh token (`ensureGuest`), so 30 days of non-use end it. Tokens of the old form count as no token once (a new guest name). Test broken once, red, restored.
+- **20-13:** the bot events window is widened to whole minutes (start down, end up) before it becomes the cache key, so requests with different milliseconds share one cached read; no event at an edge drops out (`server/src/bots/routes.js`, test in `botData.test.js`).
 - **Noticed, left:** `addMissingColumns` still carries the November-and-later steps of the games, profiles, push, two-factor and upload tables; their cut-off is the same rule (steps of November on stay until the live database has passed them).
 
 ## Closed work

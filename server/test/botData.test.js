@@ -9,7 +9,8 @@
 //              (query_only, bytes unchanged); answers are cached for five minutes; reads are
 //              rate limited; bot occurrences come with the latest override applied, canceled
 //              ones marked, inactive events left out, only web links, no image URL and no
-//              announcement platform; a file that cannot be read answers 503.
+//              announcement platform, in a window widened to whole minutes (one cached read
+//              for all of one minute); a file that cannot be read answers 503.
 // ============================================================
 
 import { createHash } from 'node:crypto';
@@ -24,6 +25,7 @@ import { buildEventFixture, buildPriceFixture } from '../src/bots/fixtures.js';
 import {
   FIXTURE_MONDAY as MONDAY,
   FIXTURE_NOW as NOW,
+  WEEK_MS,
   weekUrl as week,
 } from './helpers/botFixtures.js';
 import { makeTestApp } from './helpers/testApp.js';
@@ -182,6 +184,25 @@ describe('bot events', () => {
     expect(JSON.stringify(occurrences)).not.toContain('images.bot-fixtures.test');
     // The platforms only tell the bot where to announce: never on the site (2026-11-02).
     expect(JSON.stringify(occurrences)).not.toMatch(/platform|telegram|discord|youtube/i);
+  });
+
+  it('a window is widened to whole minutes, so one cached read serves every millisecond of it', async () => {
+    const copy = path.join(dir, 'minutes.db');
+    buildEventFixture(copy, { now: NOW });
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    const api = appWith({ eventDb: copy });
+    const ask = (shift) =>
+      api.get(`/api/bot-events?from=${MONDAY + shift}&to=${MONDAY + WEEK_MS + shift}`);
+    const first = (await ask(1)).body.occurrences;
+    expect(first).toHaveLength(4);
+    const writer = new Database(copy);
+    writer.prepare('UPDATE events SET active = 0').run();
+    writer.close();
+    // Another millisecond of the same minute: the cached read, not a new look at the file.
+    expect((await ask(37)).body.occurrences).toEqual(first);
+    // The next minute reads the file again.
+    expect((await ask(60_001)).body.occurrences).toEqual([]);
   });
 
   it('refuses a window that is not one of at most eight days', async () => {

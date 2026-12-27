@@ -64,11 +64,11 @@ event calendar is not connected.".
 All public (guests too), read-only, rate limited per address (`botRead`: 120 a minute) and
 cached in memory for **5 minutes** per question (`server/src/bots/routes.js`):
 
-| Route                                   | Answer                                                                                                                                                                                           |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /api/prices`                       | `{ connected, prices: [{ token, price, at, change24h, spark }] }`                                                                                                                                |
-| `GET /api/prices/:token?range=7d`       | `{ connected, token, range, points: [[ms, price], …] }` (at most 500)                                                                                                                            |
-| `GET /api/bot-events?from=<ms>&to=<ms>` | `{ connected, occurrences: [{ id, ids, name, description, category, start, places: [{ locationLabel, locationUrl }], status, image }] }`, one per event and start; the window at most eight days |
+| Route                                   | Answer                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /api/prices`                       | `{ connected, prices: [{ token, price, at, change24h, spark }] }`                                                                                                                                                                                                                                      |
+| `GET /api/prices/:token?range=7d`       | `{ connected, token, range, points: [[ms, price], …] }` (at most 500)                                                                                                                                                                                                                                  |
+| `GET /api/bot-events?from=<ms>&to=<ms>` | `{ connected, occurrences: [{ id, ids, name, description, category, start, places: [{ locationLabel, locationUrl }], status, image }] }`, one per event and start; the window at most eight days, widened to whole minutes (start down, end up) so one cached read serves every request of that minute |
 
 A configured file that cannot be read (missing, locked, being replaced) answers **503**
 `bot_unavailable`; the reason goes to the server log, and the next request tries again
