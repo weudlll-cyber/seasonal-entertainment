@@ -199,16 +199,28 @@ describe('step icons', () => {
       svg('<defs><linearGradient id="g"/></defs><circle cx="10" cy="10" r="9" fill="url(#g)"/>')
     );
     expect(clean.status).toBe(200);
-    for (const bad of [
-      '<script>alert(1)</script>',
-      '<image href="https://evil.example/x.png"/>',
-      '<rect onload="x()"/>',
-      '<foreignObject></foreignObject>',
-      '<rect style="fill:url(https://evil.example/a)"/>',
+    // The allow-list: an element outside it is refused, whatever it is, and named.
+    for (const [bad, message] of [
+      ['<script>alert(1)</script>', '<script> is not allowed'],
+      ['<image href="https://evil.example/x.png"/>', '<image> is not allowed'],
+      ['<foreignObject></foreignObject>', '<foreignObject> is not allowed'],
+      ['<style>rect{fill:red}</style><rect/>', '<style> is not allowed'],
+      ['<defs><circle id="c"/></defs><use href="#c"/>', '<use> is not allowed'],
+      ['<a href="#x"><rect/></a>', '<a> is not allowed'],
+      ['<animate attributeName="x"/>', '<animate> is not allowed'],
+      ['<rect onload="x()"/>', 'event attributes'],
+      ['<linearGradient href="#g"/>', 'links'],
+      ['<rect style="fill:url(https://evil.example/a)"/>', 'url() to anything outside'],
     ]) {
       const res = await upload(admin, golden.id, svg(bad));
       expect(res.status, bad).toBe(400);
+      expect(res.body.message, bad).toContain(message);
     }
+    // What an icon is made of passes: groups, paths, shapes, gradients, clip paths.
+    const drawn = svg(
+      '<defs><clipPath id="k"><rect width="20" height="20"/></clipPath></defs><g clip-path="url(#k)"><path d="M0 0L20 20" stroke="red"/><ellipse cx="5" cy="5" rx="3" ry="2"/></g>'
+    );
+    expect((await upload(admin, golden.id, drawn)).status).toBe(200);
     const doctype = Buffer.from('<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY x "y">]><svg/>');
     expect((await upload(admin, golden.id, doctype)).status).toBe(400);
   });
@@ -353,7 +365,8 @@ describe('icon from link', () => {
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({
       error: 'invalid_file',
-      message: 'An SVG icon may not contain scripts.',
+      message:
+        'An SVG icon may only use shapes, groups, gradients and clip paths: <script> is not allowed.',
     });
   });
 

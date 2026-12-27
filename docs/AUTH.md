@@ -321,9 +321,11 @@ steps (`server/test/helpers/steps.js`), not the shipped ones.
   - remove it, unless a room is open from it; the row names those rooms;
   - upload an icon: PNG, WebP or SVG, at most 256 KB. Every icon is drawn once into a 64 × 64
     WebP and only that is kept (`server/src/media/icons.js`, through the chat handle's
-    `images.storeIcon`), served from `/media/step-icons/`. An SVG with a DOCTYPE or entities,
-    scripts, foreign objects, event attributes, or links or `url()` to anything but its own
-    parts is refused. Until an icon is uploaded, a neutral placeholder shows (the ladder's
+    `images.storeIcon`), served from `/media/step-icons/`. An SVG may use only shapes,
+    groups, gradients, clip paths, masks, title and description (an allow-list: no scripts,
+    styles, images, links, uses or foreign objects); with a DOCTYPE or entities, event
+    attributes, links or `url()` to anything but its own parts it is refused, the message naming
+    the element or kind. Until an icon is uploaded, a neutral placeholder shows (the ladder's
     shape and the step's initials);
   - or take the icon from a link ("Icon from link", `POST /api/admin/discord/steps/:id/icon-link`
     with `{ url }`, `server/src/discord/iconLink.js`, `client/src/admin/StepIconLink.jsx`):
