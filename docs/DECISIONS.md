@@ -14,6 +14,9 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
   who verified whom. The marks hold on every device and after logout and login; the device keeps no copy.
   A new key pair ("start over") deletes the blob, so the marks start empty. The "seen key" of trust on
   first use stays per device (`docs/CHAT.md`, "Safety numbers").
+- Where a page states a number an admin can change, it shows the configured value through a placeholder
+  the server fills in when it serves the page, never a fixed number: `{{chat.retentionDays}}` and
+  `{{accounts.sessionIdleDays}}` on the privacy page (`docs/ARCHITECTURE.md`, "Info pages").
 
 ## 2026-12-24
 

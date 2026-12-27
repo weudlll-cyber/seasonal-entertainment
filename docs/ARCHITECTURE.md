@@ -180,6 +180,16 @@ order, last editor). The public sees only published pages (`/info`, `/info/<slug
 answers 404 exactly like a missing page. Admins edit them at `/admin/info` (create, edit with
 live preview, publish/unpublish, reorder); every change is audited.
 
+**Numbers an admin can change** (decided 2026-12-27): where a page names one, it writes a
+placeholder and the server fills in the configured value as it serves the page
+(`server/src/info/placeholders.js`, `PAGE_DAY_SETTINGS`): `{{chat.retentionDays}}` (how long
+chat messages, private messages and chat files are kept) and `{{accounts.sessionIdleDays}}` (how
+long an unused session lasts), each as "90 days" or "1 day". Any other `{{…}}` stays as written.
+The stored page, the editor and its preview keep the placeholder. The privacy page uses both;
+the numbers no setting changes stay in its text (the 90 days of a reviewed report's copies, the
+14 days of the server's backups, the 30 days of a guest name and of the deletion note, the cap
+of 10 push devices).
+
 **User-written text is never injected as HTML.** `client/src/components/Markdown.jsx` renders
 Markdown with react-markdown, which builds React elements and drops raw HTML (`skipHtml`);
 `javascript:` link targets are removed; external links open with `rel="noopener noreferrer"`.

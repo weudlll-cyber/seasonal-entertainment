@@ -3,10 +3,12 @@
 // Path:        server/test/info.test.js
 // Project:     Seasonal Entertainment
 // Description: Guards info pages: drafts invisible to the public, published visible, the
+//              placeholders of the day settings filled in as a page is served, the
 //              editor for admins only, every change audited, slug rules and reordering.
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
+import { setSetting } from '../src/settings/store.js';
 import { makeStaff, makeTestApp, registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
@@ -33,6 +35,26 @@ describe('public visibility', () => {
 
     await agent.post(`/api/admin/info/${page.id}/status`).send({ status: 'draft' });
     expect((await t.client().get('/api/info/faq')).status).toBe(404);
+  });
+});
+
+describe('placeholders', () => {
+  const BODY =
+    'Chat: {{chat.retentionDays}}. Sessions: {{accounts.sessionIdleDays}}. {{other.key}}';
+
+  it('show the configured values, as the setting stands now; the editor keeps them as written', async () => {
+    t = makeTestApp();
+    const { agent, page } = await adminWithPage();
+    await agent.put(`/api/admin/info/${page.id}`).send({ slug: 'faq', title: 'FAQ', body: BODY });
+    await agent.post(`/api/admin/info/${page.id}/status`).send({ status: 'published' });
+    const shown = async () => (await t.client().get('/api/info/faq')).body.page.body;
+
+    // The defaults, then what an admin sets (one day reads "1 day").
+    expect(await shown()).toBe('Chat: 90 days. Sessions: 7 days. {{other.key}}');
+    setSetting(t.db, 'chat.retentionDays', 30);
+    setSetting(t.db, 'accounts.sessionIdleDays', 1);
+    expect(await shown()).toBe('Chat: 30 days. Sessions: 1 day. {{other.key}}');
+    expect((await agent.get(`/api/admin/info/${page.id}`)).body.page.body).toBe(BODY);
   });
 });
 
