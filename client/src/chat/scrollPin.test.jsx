@@ -67,6 +67,55 @@ it('every message is watched; one growing above the newest keeps the reader at t
   expect(list.scrollTop).toBe(900);
 });
 
+function Tracked({ messages }) {
+  const list = useRef(null);
+  const { onScroll, unseen } = useScrollPin(list, 'room', messages);
+  return (
+    <>
+      <ol ref={list} aria-label="Messages" onScroll={onScroll}>
+        {messages.map((m) => (
+          <li key={m.id}>{m.text}</li>
+        ))}
+      </ol>
+      {unseen && <button type="button">New messages</button>}
+    </>
+  );
+}
+
+// As a browser does: scrollTop stops at scrollHeight - clientHeight.
+function layOut(list, { height, client }) {
+  let top = 0;
+  Object.defineProperty(list, 'clientHeight', { configurable: true, value: client });
+  Object.defineProperty(list, 'scrollHeight', { configurable: true, value: height });
+  Object.defineProperty(list, 'scrollTop', {
+    configurable: true,
+    get: () => top,
+    set: (value) => {
+      top = Math.max(0, Math.min(value, height - client));
+    },
+  });
+}
+
+it('a reader who has just scrolled up is not pulled back by a message that comes before the scroll event', () => {
+  const messages = [
+    { id: 1, text: 'one' },
+    { id: 2, text: 'two' },
+  ];
+  const { rerender } = render(<Tracked messages={messages} />);
+  const list = screen.getByRole('list', { name: 'Messages' });
+  layOut(list, { height: 900, client: 100 });
+  rerender(<Tracked messages={[...messages, { id: 3, text: 'three' }]} />); // pinned: at the end
+  expect(list.scrollTop).toBe(800);
+  // The reader scrolls to the top; the browser reports it only with the next frame, and a
+  // message arrives before that.
+  list.scrollTop = 0;
+  rerender(<Tracked messages={[...messages, { id: 3, text: 'three' }, { id: 4, text: 'four' }]} />);
+  expect(list.scrollTop).toBe(0);
+  expect(screen.getByRole('button', { name: 'New messages' })).toBeTruthy();
+  fireEvent.scroll(list); // the late event changes nothing
+  expect(screen.getByRole('button', { name: 'New messages' })).toBeTruthy();
+});
+
 it("the pin's own jump does not unpin the reader when its scroll event comes late", () => {
   render(
     <List

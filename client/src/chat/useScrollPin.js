@@ -9,7 +9,9 @@
 //              any message, not only the newest) keeps a pinned reader at the bottom too, and
 //              so does a list that gets less height (the pinned bar arriving above it).
 //              A jump to a message (focus, useMessageJump.js) scrolls it into view instead and
-//              leaves the bottom, as if the reader had scrolled there.
+//              leaves the bottom, as if the reader had scrolled there. The reader's place is read
+//              again before the list follows anything (a message, a resize): a scroll up that
+//              the browser has not reported yet counts.
 // ============================================================
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -46,10 +48,25 @@ export function useScrollPin(list, room, messages, focus = null) {
     setUnseen(false);
   }, [room]);
 
+  // The reader's place as it is now: whether the list is still pinned. A scroll event comes only
+  // with the next frame, so a message or a resize in between would otherwise snap a reader who
+  // has just scrolled up back to the end (and no "New messages" would follow).
+  const settle = useCallback(() => {
+    const element = list.current;
+    if (!element) return;
+    const up = element.scrollTop < lastTop.current;
+    lastTop.current = element.scrollTop;
+    if (pinned.current && !up) return; // still at the end, or the pin's own jump
+    pinned.current =
+      element.scrollHeight - element.scrollTop - element.clientHeight <= NEAR_BOTTOM_PX;
+    if (pinned.current) setUnseen(false);
+  }, [list]);
+
   // After every change of the list: follow it when pinned; otherwise a newer message than
   // before means "New messages".
   const newestId = messages.at(-1)?.id ?? null;
   useLayoutEffect(() => {
+    settle();
     const isNewer = newestId !== null && newestId !== lastId.current;
     lastId.current = newestId;
     const target =
@@ -64,7 +81,7 @@ export function useScrollPin(list, room, messages, focus = null) {
       lastTop.current = list.current.scrollTop;
     } else if (pinned.current) showNewest();
     else if (isNewer) setUnseen(true);
-  }, [list, focus, messages, newestId, showNewest]);
+  }, [list, focus, messages, newestId, showNewest, settle]);
 
   // A message growing later (an image loaded, a preview card, a direct message's file
   // decrypted — not only the newest one) must not unpin the reader, nor must the list itself
@@ -73,22 +90,13 @@ export function useScrollPin(list, room, messages, focus = null) {
     const element = list.current;
     if (!element || typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(() => {
+      settle();
       if (pinned.current) showNewest();
     });
     observer.observe(element);
     for (const message of element.children) observer.observe(message);
     return () => observer.disconnect();
-  }, [list, messages, showNewest]);
+  }, [list, messages, showNewest, settle]);
 
-  const onScroll = () => {
-    const element = list.current;
-    const up = element.scrollTop < lastTop.current;
-    lastTop.current = element.scrollTop;
-    if (pinned.current && !up) return; // still at the end, or the pin's own jump
-    pinned.current =
-      element.scrollHeight - element.scrollTop - element.clientHeight <= NEAR_BOTTOM_PX;
-    if (pinned.current) setUnseen(false);
-  };
-
-  return { onScroll, unseen, showNewest };
+  return { onScroll: settle, unseen, showNewest };
 }
