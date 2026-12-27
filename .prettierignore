@@ -8,5 +8,6 @@ LICENSE
 *.svg
 # The command guard, copied unchanged from seasonal-kit (its Prettier options differ): change it in the kit only.
 .claude/hooks/
+server/test/command-guard*.test.ts
 # The owner's design reference (docs/design/se-style/): kept exactly as approved.
 docs/design/
