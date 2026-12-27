@@ -25,8 +25,9 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
   `envRead.mjs`), its three tests (`server/test/command-guard*.test.ts`) and `.claude/settings.json` are
   the kit's files from `docs/templates/claude/`, copied unchanged; they change in the kit only. What the
   guard cannot read safely it blocks. Only deleting a release on GitHub is denied; merging stays allowed.
-  The settings differ from the kit's template in the repository name of the `gh api` entry and in the
-  sibling repositories listed for reading; the fixed machine paths stay.
+  The settings differ from the kit's template in the repository name of the `gh api` entry and in three
+  leftovers it does not need: the `pnpm` and `corepack` entries and the read paths of this repository
+  itself (`./**` covers them); the fixed machine paths of the sibling repositories stay.
 
 ## 2026-12-24
 
