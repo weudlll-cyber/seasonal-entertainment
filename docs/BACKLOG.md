@@ -161,7 +161,7 @@ The whole repository was read once (1198 files, 127804 lines, ledger and 317 fin
 - **Other:** 04-7, 05-1, 05-2, 05-4, 06-4, 07-6, 07-7, 07-10, 10-1, 11-2, 12-1, 13-2, 17-7, 27-3.
 - **For the kit (23):** 01-1, 03-1, 04-1, 05-1, 06-5, 06-8, 07-6, 07-7, 08-1, 10-1, 10-9, 11-2, 12-1, 12-8, 13-2, 14-1, 14-4, 14-8, 17-7, 20-1, 24-1, 24-2, 29-8 (03-1 and 14-1 are fixed on the website's side by the branch above; the kit still does not export `isLocalPath`).
 - **Parts a kit block should replace (6):** 04-7, 05-1, 05-2, 07-10, 10-1, 14-5. The table is in the report.
-- **`.claude/settings.json` and `command-guard.mjs` (01-1, 01-2 and the findings around them)** are collected by the kit planner for one owner decision across all repositories; not changed here.
+- **`.claude/settings.json` and `command-guard.mjs` (01-1, 01-2 and the findings around them)** were decided for all repositories on 2026-12-27 and are the kit's files here (`chore/cc-settings`).
 - **24-2 (TOTP and recovery codes written again on the website) and the other 2FA items (29-1, 24-9, 17-7)** belong to the shared account module, not to a change on its own here.
 
 ### Owner decisions of 2026-12-27 (`feat/owner-decisions-2026-12-27`)

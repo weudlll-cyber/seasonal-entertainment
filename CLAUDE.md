@@ -33,10 +33,14 @@ Follow it. This file holds only what is the website's own. English everywhere.
 7. **Nightly runs.** Every order starts with the last scheduled runs (`docs/HOW-TO-CHECK.md`, "CI and
    the nightly runs"); anything red goes on the fault list. When the kit version changes, the
    workflows that name it move in the same change.
-8. **Commands.** The command guard (`.claude/hooks/command-guard.mjs`) allows read-only commands to be
-   chained (git status/log/diff/show/grep, ls, cat, rg, wc and the like); anything that changes state
-   is one command per call. It blocks `git worktree`, force pushes, history rewriting and unbalanced
-   quotes. Never touch `.env` or `data/DEV-ADMIN.txt`.
+8. **Commands.** The command guard (`.claude/hooks/`: `command-guard.mjs`, `readOnly.mjs`,
+   `shell-scan.mjs`, `envRead.mjs`), its tests (`server/test/command-guard*.test.ts`) and
+   `.claude/settings.json` are copied unchanged from the kit (`docs/templates/claude/`, with its
+   `command-guard-NOTES.md`); a change goes into the kit, never here. The guard allows read-only commands
+   to be chained (git status/log/diff/show/grep, ls, cat, rg, wc and the like); anything that changes
+   state is one command per call. It blocks `git worktree`, force pushes, history rewriting, a `.env`
+   file given to a reading command, and what it cannot read (unbalanced quotes). Never touch `.env` or
+   `data/DEV-ADMIN.txt`.
 9. **Games.** Every game stays installable standalone with its own login; embedded on the website only
    the website's login is reachable.
 10. **Decisions.** Never quote the owner. A decision is a fact with a date in `docs/DECISIONS.md`; a

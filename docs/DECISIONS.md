@@ -21,6 +21,12 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
   notice and the closed-registration line keep the plain look they had before (warning surface, thin
   border); the sign-in-ended notice and the update notice keep the winter-blue edge; the red edge is only
   for the admin's site-wide banner set to warning (and the page-load failure).
+- The command guard (`.claude/hooks/`: `command-guard.mjs`, `readOnly.mjs`, `shell-scan.mjs`,
+  `envRead.mjs`), its three tests (`server/test/command-guard*.test.ts`) and `.claude/settings.json` are
+  the kit's files from `docs/templates/claude/`, copied unchanged; they change in the kit only. What the
+  guard cannot read safely it blocks. Only deleting a release on GitHub is denied; merging stays allowed.
+  The settings differ from the kit's template in the repository name of the `gh api` entry and in the
+  sibling repositories listed for reading; the fixed machine paths stay.
 
 ## 2026-12-24
 

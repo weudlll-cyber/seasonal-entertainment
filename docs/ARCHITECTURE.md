@@ -464,7 +464,8 @@ bytes, GHSA-27r3-jxmh-p828, fixed in body-parser 2.4.0, which the lockfile now h
 .gitleaksignore            gitleaks findings checked and accepted, by fingerprint with a reason
 renovate.json              dependency update PRs by Renovate (docs/DEPLOYMENT.md, "Dependency
                            updates")
-.claude/settings.json      agent permissions for this repository
+.claude/settings.json      agent permissions (the kit's template) and the registration of the command
+                           guard; the guard is .claude/hooks/ (four files, copied unchanged from the kit)
 client/                    React + Vite client
   index.html               HTML shell
   src/app/                 route table, app shell (Layout, Sidebar, AccountCard), chat drawer

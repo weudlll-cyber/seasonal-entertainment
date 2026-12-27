@@ -3,7 +3,8 @@
 Commands only: what to run, what it touches, what to do when it fails. The rules are in the kit's
 HANDBOOK (CLAUDE.md names it). Run from the repository root in Git Bash. Long output goes to
 `reports/logs/` (git-ignored); read only the failing part. One state-changing command per call;
-read-only commands may be chained (the command guard, `.claude/hooks/command-guard.mjs`).
+read-only commands may be chained (the command guard, `.claude/hooks/`, copied unchanged from the kit;
+its tests: `npm test --workspace server -- --reporter=dot command-guard`).
 
 ## Before a push
 
