@@ -10,6 +10,8 @@
 //              for Discord steps"). Comes after the chat's tables (it names chat_rooms).
 // ============================================================
 
+import { LADDERS } from '@seasonal-entertainment/shared/discordLadders.js';
+
 // discord_links: one per account and one per Discord user (both unique).
 //   refresh_token:   "enc1:" + the sealed token (discord/tokenBox.js); NULL once Discord refused
 //                    it (status needs_login) or after the account was unlinked.
@@ -43,7 +45,7 @@ CREATE TABLE IF NOT EXISTS discord_links (
 CREATE INDEX IF NOT EXISTS discord_links_due ON discord_links (next_refresh_at);
 CREATE TABLE IF NOT EXISTS discord_steps (
   id        INTEGER PRIMARY KEY AUTOINCREMENT,
-  ladder    TEXT    NOT NULL CHECK (ladder IN ('holder', 'farmer', 'investor')),
+  ladder    TEXT    NOT NULL CHECK (ladder IN (${LADDERS.map((ladder) => `'${ladder}'`).join(', ')})),
   name      TEXT    NOT NULL,
   position  INTEGER NOT NULL,
   role_id   TEXT    UNIQUE,

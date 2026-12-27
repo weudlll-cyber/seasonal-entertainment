@@ -22,6 +22,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/http.js';
+import { pollGames } from '../api/pollGames.js';
 import { deviceZone } from '../app/dates.js';
 import { withCalls } from '@seasonal-entertainment/shared/callEntries.js';
 import { useCalls } from '../calls/useCalls.js';
@@ -66,8 +67,6 @@ function merged(next, calls, to) {
   return { ...next, next: entries.slice(0, UP_NEXT_COUNT) };
 }
 
-const GAMES_REFRESH_MS = 60_000;
-
 export default function LandingPage({ timeZone = deviceZone() }) {
   const { user, expectMember, settings } = useSession();
   const [games, setGames] = useState(undefined); // undefined: loading; [] when none or failed
@@ -79,19 +78,7 @@ export default function LandingPage({ timeZone = deviceZone() }) {
 
   // Visible games depend on who is signed in (members-only cards). Asked again every minute:
   // open sign-ups come and go (the server reads them as often, docs/OPEN-ROUNDS.md).
-  useEffect(() => {
-    let current = true;
-    const load = () =>
-      api('/games')
-        .then((data) => current && setGames(data.games))
-        .catch(() => current && setGames((now) => now ?? []));
-    load();
-    const timer = setInterval(load, GAMES_REFRESH_MS);
-    return () => {
-      current = false;
-      clearInterval(timer);
-    };
-  }, [userId]);
+  useEffect(() => pollGames(setGames, () => setGames((now) => now ?? [])), [userId]);
 
   useEffect(() => {
     upNext(range)

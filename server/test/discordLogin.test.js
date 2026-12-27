@@ -310,7 +310,9 @@ describe('secrets', () => {
       for (const secret of secrets) expect(text).not.toContain(secret);
     // The secret went to Discord only, in the Authorization header of the token calls.
     const tokenCalls = discord.sent.filter((s) => s.path.startsWith('/oauth2/'));
+    const basic = Buffer.from(`${DISCORD_TEST.clientId}:${DISCORD_TEST.clientSecret}`);
     expect(tokenCalls.length).toBeGreaterThan(0);
+    for (const call of tokenCalls) expect(call.auth).toBe(`Basic ${basic.toString('base64')}`);
     for (const call of discord.sent) expect(call.body).not.toContain(DISCORD_TEST.clientSecret);
   });
 });

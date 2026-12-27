@@ -34,7 +34,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { api, ApiError } from '../api/http.js';
+import { api, isPassingFailure } from '../api/http.js';
 import CallChat, { useChatCollapsed } from '../calls/CallChat.jsx';
 import CallPolls from '../calls/CallPolls.jsx';
 import CallRecordings from '../calls/CallRecordings.jsx';
@@ -55,11 +55,6 @@ import { FormMessage } from '../components/FormField.jsx';
 import '../calls/callPage.css';
 
 export const RETRY_MS = 5000;
-
-// A refusal that passes (429, a server error, no answer at all: api/http.js's 'no_answer'),
-// unlike "no such call".
-const passing = (err) =>
-  !(err instanceof ApiError) || err.code === 'no_answer' || err.status === 429 || err.status >= 500;
 
 const STATUS_TEXT = {
   idle: null,
@@ -98,7 +93,7 @@ export default function CallPage() {
       .catch((err) => {
         if (stopped) return;
         setLoadError(err.message);
-        if (passing(err)) retry = setTimeout(() => setAttempt((n) => n + 1), RETRY_MS);
+        if (isPassingFailure(err)) retry = setTimeout(() => setAttempt((n) => n + 1), RETRY_MS);
       });
     return () => {
       stopped = true;

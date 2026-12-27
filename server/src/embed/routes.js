@@ -13,20 +13,18 @@ import express from 'express';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
-import { SITE_RULES, normaliseOrigin } from './origins.js';
+import { SITE_RULES } from './origins.js';
 import { issueToken, revokeToken } from './tokens.js';
 
 // chatSessions: the chat handle's sessions (closes the sockets of a revoked token).
 export function embedRoutes(db, config, origins, chatSessions) {
   const router = express.Router();
-  // Plain http on this machine's own names is fine for trying it out, never in production.
-  const local = { allowLocalHttp: !config.isProduction };
   const perUser = makeLimiter(config.rateLimits.embedToken, {
     keyGenerator: (req) => `user:${req.user.id}`,
   });
 
   router.get('/check', allow('public'), (req, res) => {
-    const { origin } = normaliseOrigin(req.query.origin, local);
+    const { origin } = origins.normalise(req.query.origin);
     if (!origin || !origins.allows(origin)) return res.json({ ok: true, allowed: false });
     // The rules as they hold on that site now: its own override, else the global setting.
     const guests = Object.fromEntries(SITE_RULES.map((rule) => [rule, origins.rule(origin, rule)]));
@@ -35,7 +33,7 @@ export function embedRoutes(db, config, origins, chatSessions) {
 
   // Only for an approved site; the popup hands the token on to the embed (its opener).
   router.post('/token', allow('member'), perUser, (req, res) => {
-    const { origin } = normaliseOrigin(req.body?.origin, local);
+    const { origin } = origins.normalise(req.body?.origin);
     if (!origin || !origins.allows(origin)) {
       return sendError(res, 403, 'origin_not_allowed', 'This site may not embed the chat.');
     }

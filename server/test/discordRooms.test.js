@@ -149,8 +149,13 @@ describe('a room for steps', () => {
     expect(await readStatus(people.bert.agent)).toBe(404);
     // A message posted now in the room no longer reaches him.
     expect((await post(people.dora.agent, 'whales', 'after')).status).toBe(201);
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(bert.events.some((e) => e.type === 'message')).toBe(false);
+    // The witness: a later message in the open room, which reaches him and so proves the
+    // order of his pushes.
+    bert.ws.send(JSON.stringify({ type: 'subscribe', room: 'general' }));
+    await bert.until((e) => e.type === 'subscribed' && e.room === 'general');
+    const witness = (await post(people.dora.agent, 'general', 'witness')).body.message;
+    await bert.until((e) => e.message?.id === witness.id);
+    expect(bert.events.filter((e) => e.type === 'message')).toHaveLength(1);
     bert.ws.close();
   });
 });
