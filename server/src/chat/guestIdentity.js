@@ -16,21 +16,24 @@ import { assignGuestName, touchGuest } from './store.js';
 
 // A guest's first message (or report) gives them a name nobody else holds, kept in the
 // session; later ones mark it as still in use. false (after answering 503) if no name is free.
-// In a frame on another site the new name goes back as a guest token in the answer's header;
-// a token whose name was released meanwhile gets a new name.
+// In a frame on another site the name goes back as a guest token in the answer's header, a
+// fresh one at every use (it lapses after 30 days unused, embed/guestTokens.js); a token whose
+// name was released meanwhile gets a new name.
 export async function ensureGuest(req, res, viewer, db) {
   if (viewer.user) return true;
-  if (viewer.guest && (touchGuest(db, viewer.guest.id) || !req.embedSite)) return true;
-  viewer.guest = assignGuestName(db);
-  if (!viewer.guest) {
-    sendError(res, 503, 'guest_names_exhausted', 'Guest chat is full right now. Please log in.');
-    return false;
+  const held = viewer.guest && (touchGuest(db, viewer.guest.id) || !req.embedSite);
+  if (!held) {
+    viewer.guest = assignGuestName(db);
+    if (!viewer.guest) {
+      sendError(res, 503, 'guest_names_exhausted', 'Guest chat is full right now. Please log in.');
+      return false;
+    }
   }
   if (req.embedSite) {
     res.set(EMBED_GUEST_HEADER, req.signEmbedGuest(viewer.guest));
-    return true;
+  } else if (!held) {
+    req.session.chatGuest = viewer.guest;
+    await saveSession(req);
   }
-  req.session.chatGuest = viewer.guest;
-  await saveSession(req);
   return true;
 }

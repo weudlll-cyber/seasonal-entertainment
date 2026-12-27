@@ -122,12 +122,15 @@ Built 2026-10-23, behind switches: the "Other sites" settings "Guests can read o
   rooms, writing and reporting in them (`server/src/embed/auth.js`); anything else is 403.
 - **The guest name without a cookie**: the guest's first message there gets a name as on the
   site (the same rules), and the answer hands back a **guest token** in the `X-Embed-Guest`
-  header (`server/src/embed/guestTokens.js`): the guest's id, name and the site, signed with a
-  key derived from the session secret. The frame keeps it in its own storage (which the browser
-  keeps per site) and sends it with the next requests; a token for another site, a damaged one
-  or one whose name was released meanwhile counts as no token (a new name). It gives no rights
-  of its own: the site's rules and the chat's guest rules decide every request. It does not
-  expire, and whoever holds it writes under that guest name there, so the site's Caddy leaves it
+  header (`server/src/embed/guestTokens.js`): the guest's id, name, the site and the time it was
+  made, signed with a key derived from the session secret. The frame keeps it in its own storage
+  (which the browser keeps per site) and sends it with the next requests; a token for another
+  site, a damaged one, one older than 30 days or one whose name was released meanwhile counts as
+  no token (a new name). Every guest message or report is answered with a fresh token, so it
+  lapses after 30 days of not being used, as the chat's own guest does (`GUEST_LIFETIME_DAYS`,
+  decided 2026-12-27). It gives no rights of its own: the site's rules and the chat's guest rules
+  decide every request. Whoever holds it writes under that guest name there, so the site's Caddy
+  leaves it
   out of its logs both ways (`deploy/site/Caddyfile`, 2026-11-04;
   `server/test/proxyLogs.test.js`).
 - **The same rules as on the site**: guest-name rules, the guest message limit and the per-address

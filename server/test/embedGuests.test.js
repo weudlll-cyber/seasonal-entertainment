@@ -5,7 +5,8 @@
 // Description: Guests in the chat embedded on an approved other site (embed/auth.js,
 //              guestTokens.js, docs/EMBED.md): writing is off by default and refused; switched
 //              on, a guest writes from an approved site and keeps the name through the signed
-//              token the answer hands back; a site's own rule beats the global setting, for
+//              token the answer hands back (a fresh one at every use, lapsing after 30 days
+//              unused); a site's own rule beats the global setting, for
 //              reading and writing; an unapproved site gets nothing, and a token is good on its
 //              own site only and only intact; sanctions and the guest message limit apply as
 //              on the site; admins set a site's rules (audited) and /api/embed/check reports them.
@@ -13,6 +14,8 @@
 
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
+import { guestTokens } from '../src/embed/guestTokens.js';
 import { setSetting } from '../src/settings/store.js';
 import { chatApp } from './helpers/chat.js';
 import {
@@ -61,7 +64,7 @@ describe('guests writing on another site', () => {
     expect(name).toMatch(/^Guest-/);
     const second = await say(frame(SITE, token), 'still me');
     expect(second.body.message.author).toBe(name);
-    expect(second.headers['x-embed-guest']).toBeUndefined(); // nothing new to keep
+    expect(second.headers['x-embed-guest']).toBeTruthy(); // a fresh token at every use
     // Without the token it is another guest; with a damaged one too.
     expect((await say(frame(), 'someone else')).body.message.author).not.toBe(name);
     // One character inside the signature, always a different one: the last base64url character
@@ -69,6 +72,23 @@ describe('guests writing on another site', () => {
     const at = token.length - 10;
     const damaged = `${token.slice(0, at)}${token[at] === 'A' ? 'B' : 'A'}${token.slice(at + 1)}`;
     expect((await say(frame(SITE, damaged), 'forged')).body.message.author).not.toBe(name);
+  });
+
+  it('a token lapses after 30 days unused; every use hands back a fresh one', async () => {
+    await approved();
+    setSetting(t.db, 'embed.guestsWrite', true);
+    const first = await say(frame(), 'hello');
+    const name = first.body.message.author;
+    const guest = t.db.prepare('SELECT id, name FROM chat_guests WHERE name = ?').get(name);
+    const tokens = guestTokens(t.config.sessionSecret);
+    const aged = (days) => tokens.sign(guest, SITE, Date.now() - days * DAY_MS);
+    // 29 days old: still the guest, and the answer carries a token that is new again.
+    const used = await say(frame(SITE, aged(29)), 'back');
+    expect(used.body.message.author).toBe(name);
+    expect(tokens.verify(used.headers['x-embed-guest'], SITE)).toEqual(guest);
+    // 31 days old: refused, the name is not the guest's any more, and a new guest is made.
+    const late = await say(frame(SITE, aged(31)), 'too late');
+    expect(late.body.message.author).not.toBe(name);
   });
 
   it("in the frame the token's guest counts, never a cookie's from this site", async () => {

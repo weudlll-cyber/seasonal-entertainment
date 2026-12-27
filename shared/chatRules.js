@@ -25,6 +25,10 @@ export const ROOM_ACCESS = ['everyone', 'members', 'organisers'];
 // Guest names look like "Guest-k7m2qa". Registered usernames may not start with "guest-".
 export const GUEST_PREFIX = 'Guest-';
 
+// How long a guest keeps their name unused: the chat releases it after this many days, and a
+// guest token of a framed chat (server/src/embed/guestTokens.js) lapses after the same time.
+export const GUEST_LIFETIME_DAYS = 30;
+
 // http(s):// and www. links, and bare domains such as "example.com/x".
 const LINK = /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/\S*)?/i;
 

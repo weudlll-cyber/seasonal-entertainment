@@ -22,16 +22,16 @@ import { deleteMediaFile } from '../media/files.js';
 import { deleteUnusedPreviews } from '../previews/store.js';
 import { getSetting } from '../settings/store.js';
 import { deleteOrphanUploads } from '../uploads/store.js';
+import { GUEST_LIFETIME_DAYS } from '@seasonal-entertainment/shared/chatRules.js';
 import { DAY_MS, HOUR_MS } from '@seasonal-entertainment/shared/time.js';
 
 const ROUND_MS = 6 * HOUR_MS; // one retention round every 6 hours
-const GUEST_NAME_DAYS = 30;
 export const REVIEWED_COPY_DAYS = 90;
 
 // Returns how many messages (room and direct) were deleted.
 export function deleteExpiredChat(db, retentionDays, now = Date.now()) {
   const messagesBefore = new Date(now - retentionDays * DAY_MS).toISOString();
-  const guestsBefore = new Date(now - GUEST_NAME_DAYS * DAY_MS).toISOString();
+  const guestsBefore = new Date(now - GUEST_LIFETIME_DAYS * DAY_MS).toISOString();
   const copiesReviewedBefore = new Date(now - REVIEWED_COPY_DAYS * DAY_MS).toISOString();
   return db.transaction(() => {
     // A pinned message stays while it is pinned (decided 2026-12-07), its upload and link
