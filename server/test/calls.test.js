@@ -5,7 +5,8 @@
 // Description: Calls management (docs/CALLS.md): only organisers and admins (with 2FA in
 //              order) create, start and end calls; status changes scheduled -> live -> ended
 //              (or scheduled -> ended), never back; start opens the call service's room with
-//              the participant cap, end closes it; the summary's LIVE flag; without a call
+//              the participant cap (two starts at once open one room; a failed opening leaves
+//              the call scheduled), end closes it; the summary's LIVE flag; without a call
 //              service the feature is off; every action is audited.
 // ============================================================
 
@@ -78,6 +79,36 @@ describe('status changes', () => {
     expect((await agent.post(`/api/calls/${call.id}/end`)).status).toBe(409);
     expect((await agent.post(`/api/calls/${call.id}/start`)).status).toBe(409);
     // A refused start never opens a room on the call service.
+    expect(service.log.filter(([kind]) => kind === 'open')).toHaveLength(1);
+  });
+
+  it('a start that cannot open the room leaves the call scheduled, to be started again', async () => {
+    ({ t, service } = callApp());
+    const agent = await organiser(t);
+    const call = await newCall(agent);
+    const open = service.openRoom;
+    service.openRoom = async () => {
+      throw new Error('call service down');
+    };
+    expect((await agent.post(`/api/calls/${call.id}/start`)).status).toBe(500);
+    expect((await agent.get(`/api/calls/${call.id}`)).body.call).toMatchObject({
+      status: 'scheduled',
+      startedAt: null,
+    });
+    service.openRoom = open;
+    expect((await agent.post(`/api/calls/${call.id}/start`)).status).toBe(200);
+    expect(auditActions(t)).toEqual(['call.create', 'call.start']);
+  });
+
+  it('two starts at once open one room', async () => {
+    ({ t, service } = callApp());
+    const agent = await organiser(t);
+    const call = await newCall(agent);
+    const answers = await Promise.all([
+      agent.post(`/api/calls/${call.id}/start`),
+      agent.post(`/api/calls/${call.id}/start`),
+    ]);
+    expect(answers.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(service.log.filter(([kind]) => kind === 'open')).toHaveLength(1);
   });
 

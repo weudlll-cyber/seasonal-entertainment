@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: Sharing a call with the games (docs/CALLS.md): organisers and admins may, others
 //              not; only one call is shared (409 shared_elsewhere, replaced only when asked,
-//              also on create; the index refuses a second flag); a scheduled or live call only;
+//              also on create, where a failing share leaves no call; the index refuses a second
+//              flag); a scheduled or live call only;
 //              ending a call clears it; the public read's two shapes and its cache header; every
 //              change is audited (an older database: callSpotlightResilience.test.js).
 // ============================================================
@@ -110,6 +111,20 @@ describe('only one call is shared', () => {
       'call.unshare',
       'call.share',
     ]);
+  });
+
+  it('a share that fails on create leaves no call, no chat room and no audit entry', async () => {
+    ({ t } = callApp());
+    const olga = await organiser(t);
+    t.db.exec(`CREATE TRIGGER refuse_share BEFORE UPDATE OF shared_with_games ON calls
+               BEGIN SELECT RAISE(ABORT, 'share failed'); END`);
+    const res = await olga.post('/api/calls').send({ title: 'Doomed', sharedWithGames: true });
+    expect(res.status).toBe(500);
+    expect(t.db.prepare('SELECT COUNT(*) AS n FROM calls').get().n).toBe(0);
+    expect(
+      t.db.prepare("SELECT COUNT(*) AS n FROM chat_rooms WHERE slug LIKE 'call-%'").get().n
+    ).toBe(0);
+    expect(auditActions(t)).toEqual([]);
   });
 
   it('is also held by the database', async () => {

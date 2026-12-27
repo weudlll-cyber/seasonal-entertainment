@@ -106,7 +106,11 @@ Generate a production pair on the call server with
   `client/src/calls/quickStart.test.jsx`.
 - **Status**: `scheduled` → `live` → `ended`, or `scheduled` → `ended` (cancelled); never back.
   A change applies only from the expected status, so two organisers acting at once cannot both
-  succeed. Starting opens the call's room on the call service with the participant cap; ending
+  succeed. Starting marks the call live first, then opens its room on the call service with the
+  participant cap (so of two starts at once only one opens a room); if the room cannot be
+  opened the mark is taken back (`undoLive`) and the call can be started again. Creating a call
+  shares it with the games (when asked) in the same transaction as the creation, so a failing
+  share leaves no call behind; ending
   marks the call ended first (nobody can join any more), then deletes the room (everyone is
   disconnected) and closes the call's chat (`server/src/calls/endCall.js`, the one way a call
   ends).
