@@ -28,6 +28,7 @@ import { partnerHandlers } from '../chat/directPartner.js';
 import { allow } from '../http/access.js';
 import { rawBody } from '../http/bodies.js';
 import { sendError } from '../http/errors.js';
+import { isFileBody } from '../http/fileBody.js';
 import { makeLimiter } from '../http/rateLimit.js';
 import { saveMediaFile } from '../media/files.js';
 import { uploadLimits } from '../settings/derived.js';
@@ -104,12 +105,7 @@ export function directFileRoutes(db, config) {
     perMember,
     raw(() => encryptedSize(maxBytes())),
     (req, res) => {
-      if (
-        typeof req.body === 'string' ||
-        Array.isArray(req.body) ||
-        !Buffer.isBuffer(req.body) ||
-        req.body.length < MIN_ENCRYPTED_BYTES
-      ) {
+      if (!isFileBody(req.body) || req.body.length < MIN_ENCRYPTED_BYTES) {
         return sendError(res, 400, 'invalid_file', 'This is not an encrypted file.');
       }
       const voice = voiceClaim(db, req.query);
@@ -163,13 +159,7 @@ export function directFileRoutes(db, config) {
       });
       const name = String(req.query.name ?? '').slice(0, config.uploads.nameMax);
       const original = shared && fileOfMessage(db, messageId);
-      if (
-        !original ||
-        !name ||
-        typeof req.body === 'string' ||
-        Array.isArray(req.body) ||
-        !Buffer.isBuffer(req.body)
-      ) {
+      if (!original || !name || !isFileBody(req.body)) {
         return sendError(res, 404, 'not_found', 'No such shared message with a file.');
       }
       if (reporterSharedFile(db, req.user.id, messageId)) {

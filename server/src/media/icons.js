@@ -16,6 +16,7 @@
 
 import { ICON_MAX_BYTES } from '@seasonal-entertainment/shared/adminLimits.js';
 import sharp from 'sharp';
+import { isFileBody } from '../http/fileBody.js';
 import { saveMediaFile } from './files.js';
 import { ImageRejected, checkImage } from './imageCheck.js';
 
@@ -90,13 +91,7 @@ function checkSvg(buffer) {
 // Returns the stored file's name (subfolder/<32 hex>.webp); throws ImageRejected with a message
 // for the admin. maxPixels: the site's image pixel limit (a setting).
 export async function storeIcon(config, buffer, subfolder, maxPixels) {
-  if (
-    typeof buffer === 'string' ||
-    Array.isArray(buffer) ||
-    !Buffer.isBuffer(buffer) ||
-    buffer.length === 0
-  )
-    throw new ImageRejected('No file sent.');
+  if (!isFileBody(buffer) || buffer.length === 0) throw new ImageRejected('No file sent.');
   if (buffer.length > ICON_MAX_BYTES) {
     throw new ImageRejected(ICON_TOO_LARGE);
   }

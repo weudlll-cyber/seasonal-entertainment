@@ -25,6 +25,7 @@ import { activeTokenById } from '../embed/tokens.js';
 import { allow } from '../http/access.js';
 import { rawBody } from '../http/bodies.js';
 import { sendError } from '../http/errors.js';
+import { isFileBody } from '../http/fileBody.js';
 import { loadById } from '../http/loadById.js';
 import { makeLimiter } from '../http/rateLimit.js';
 import { deleteMediaFile } from '../media/files.js';
@@ -96,7 +97,7 @@ export function uploadRoutes(db, config, hub, embedOrigins) {
   router.post('/uploads', allow('member'), uploadsOn, perMember, rawFile, async (req, res) => {
     // Only a Buffer is a file: with no body the parser leaves an object, and nothing below may
     // take its length or pass it on.
-    if (typeof req.body === 'string' || Array.isArray(req.body) || !Buffer.isBuffer(req.body)) {
+    if (!isFileBody(req.body)) {
       return sendError(res, 400, 'invalid_file', 'No file sent.');
     }
     const since = new Date(Date.now() - DAY_MS).toISOString();
