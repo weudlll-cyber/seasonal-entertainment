@@ -1,0 +1,43 @@
+/* ============================================================
+   File:        SidebarIcons.css
+   Path:        client/src/app/SidebarIcons.css
+   Project:     Seasonal Entertainment
+   Description: The sidebar's items when it shows icons only (data-icons, set by Sidebar.jsx from
+                useIconsOnly.js): the call page's collapsed rail (SidebarRail.css) and the
+                narrow desktop window's icon column (SidebarCompact.css). What only one of the two
+                does stays in its own sheet.
+   ============================================================ */
+
+.sidebar[data-icons] .nav-item {
+  position: relative;
+  justify-content: center;
+  padding: 0;
+}
+
+/* The text stays the link's name, out of sight. */
+.sidebar[data-icons] .nav-item > span:not(.live-badge, .unread-dots) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The LIVE badge and the unread dots shrink to dots on the icon's corner. */
+.sidebar[data-icons] .live-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  font-size: 0;
+}
+
+.sidebar[data-icons] .unread-dots {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  transform: scale(0.75);
+}

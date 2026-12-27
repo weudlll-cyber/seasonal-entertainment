@@ -10,19 +10,8 @@
 //              callOpenGames.css (narrowWindowCss.test.js keeps the three in step).
 // ============================================================
 
-import { useSyncExternalStore } from 'react';
+import { useMediaQuery } from '../app/useMediaQuery.js';
 
 export const NARROW_WINDOW_QUERY = '(max-width: 999.98px)';
 
-// Absent in some environments (tests without a stub): then the window counts as wide.
-const media = () => window.matchMedia?.(NARROW_WINDOW_QUERY);
-
-function subscribe(changed) {
-  const query = media();
-  query?.addEventListener('change', changed);
-  return () => query?.removeEventListener('change', changed);
-}
-
-export function useNarrowWindow() {
-  return useSyncExternalStore(subscribe, () => Boolean(media()?.matches));
-}
+export const useNarrowWindow = () => useMediaQuery(NARROW_WINDOW_QUERY);

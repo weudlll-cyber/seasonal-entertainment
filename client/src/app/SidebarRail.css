@@ -27,7 +27,7 @@
     display: inline-grid;
   }
 
-  /* Collapsed: icons only. */
+  /* Collapsed: icons only (the items: SidebarIcons.css). */
   .sidebar[data-rail]:not([data-expanded]) .sidebar__bar {
     flex-direction: column;
     padding: var(--space-2) 0 var(--space-1);
@@ -41,40 +41,6 @@
   .sidebar[data-rail]:not([data-expanded]) .account-card,
   .sidebar[data-rail]:not([data-expanded]) .sidebar__legal {
     display: none;
-  }
-
-  .sidebar[data-rail]:not([data-expanded]) .nav-item {
-    position: relative;
-    justify-content: center;
-    padding: 0;
-  }
-
-  /* The text stays the link's name, out of sight. */
-  .sidebar[data-rail]:not([data-expanded]) .nav-item > span:not(.live-badge, .unread-dots) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  /* The LIVE badge and the unread dots shrink to dots on the icon's corner. */
-  .sidebar[data-rail]:not([data-expanded]) .live-badge {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 10px;
-    height: 10px;
-    padding: 0;
-    font-size: 0;
-  }
-
-  .sidebar[data-rail]:not([data-expanded]) .unread-dots {
-    position: absolute;
-    top: 4px;
-    right: 2px;
-    transform: scale(0.75);
   }
 
   /* Expanded: the full sidebar over the page, not beside it. */

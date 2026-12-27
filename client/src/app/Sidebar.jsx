@@ -4,7 +4,7 @@
 // Project:     Seasonal Entertainment
 // Description: The site's navigation (docs/DESIGN.md, "Shell"). From 760px a 248px sidebar (below
 //              75rem of window width icons only, with the labels as tooltips and names:
-//              SidebarCompact.css; the markup is the same):
+//              SidebarCompact.css, SidebarIcons.css; the markup is the same):
 //              the emblem and wordmark, main items as pills with icons and their quarter's
 //              season dot (Calls with its LIVE badge after Chat; Polls with a dot while open
 //              polls wait for the member's vote), the staff
@@ -30,8 +30,10 @@ import { useCallsSummary } from '../calls/useCallsSummary.js';
 import { usePollSummary } from '../polls/usePolls.js';
 import { CALLS_ITEM, LEGAL_NAV, MAIN_NAV, staffNavFor } from './navigation.js';
 import UnreadDots, { unreadSummary } from './UnreadDots.jsx';
+import { useIconsOnly } from './useIconsOnly.js';
 import { useRail } from './useRail.js';
 import './Sidebar.css';
+import './SidebarIcons.css';
 import './SidebarRail.css';
 import './SidebarCompact.css';
 
@@ -99,6 +101,7 @@ export default function Sidebar({ rail = false }) {
   const { user, settings, features } = useSession();
   const { pathname } = useLocation();
   const railState = useRail(rail);
+  const iconsOnly = useIconsOnly(rail, railState.expanded);
   // The page the menu was opened on: following a link changes the page and so closes it.
   const [menuPage, setMenuPage] = useState(null);
   const menuOpen = menuPage === pathname;
@@ -124,6 +127,7 @@ export default function Sidebar({ rail = false }) {
       data-open={menuOpen}
       data-rail={rail || undefined}
       data-expanded={railState.expanded || undefined}
+      data-icons={iconsOnly || undefined}
       {...railState.events}
     >
       <div className="sidebar__bar">
