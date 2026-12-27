@@ -9,9 +9,10 @@
 //              mapping). The refresh token leaves this module only sealed.
 // ============================================================
 
-const DAY_MS = 24 * 60 * 60_000;
+import { DAY_MS, HOUR_MS, MINUTE_MS } from '@seasonal-entertainment/shared/time.js';
+
 // A claim older than this is taken to be from a refresh that died (a crash): it may be retaken.
-const CLAIM_MS = 2 * 60_000;
+const CLAIM_MS = 2 * MINUTE_MS;
 const iso = (ms) => new Date(ms).toISOString();
 
 const LINK_COLUMNS = `user_id AS userId, discord_id AS discordId, discord_name AS discordName,
@@ -31,7 +32,7 @@ export const findLinkByDiscordId = (db, discordId) =>
 
 // The next daily read: a day on, plus up to an hour at random, so reads made at the same
 // moment (a busy evening of logins) drift apart over the following days.
-const nextDailyRead = (now) => iso(now + DAY_MS + Math.floor(Math.random() * 60 * 60_000));
+const nextDailyRead = (now) => iso(now + DAY_MS + Math.floor(Math.random() * HOUR_MS));
 
 export class DiscordTakenError extends Error {}
 

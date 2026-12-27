@@ -3,23 +3,24 @@
 // Path:        server/src/calls/recordings.js
 // Project:     Seasonal Entertainment
 // Description: Data access for call recordings (docs/CALLS.md, "Recording"): the running one of
-//              a call (at most one; "starting" until the egress reports it active, then
-//              "active"), adding, activating and stopping its row, the rows still starting, a
-//              failed start's time on the call, a call's recordings and
-//              every recording (the archive), with their length, chapters and preview image
-//              (recordingPreview.js), one recording, and deleting one (the file goes with it).
-//              Nothing
-//              is deleted automatically. The length is the file's own (mp4Duration.js), read
-//              once the file is complete and then kept; never computed from the start and stop
-//              times, which include the egress's start-up. Unknown: null (no length shown).
+//              a call (at most one; "starting", or "waiting" when it started with the
+//              call, until the egress reports it active, then "active"), adding, activating and
+//              stopping its row, the rows still starting, a failed start's time on the call, a
+//              call's recordings and every recording (the archive), with their length, chapters
+//              and preview image (recordingPreview.js), one recording, and deleting one's row
+//              (the route removes the file, recordingRoutes.js). Nothing is deleted
+//              automatically. The length is the file's own (mp4Duration.js), read once the file
+//              is complete and then kept; never computed from the start and stop times, which
+//              include the egress's start-up. Unknown: null (no length shown).
 // ============================================================
 
 import path from 'node:path';
 import { chaptersOf } from './chapters.js';
 import { mp4Duration } from './mp4Duration.js';
 import { previewView } from './recordingPreview.js';
+import { isoNow } from '../db/isoNow.js';
+import { publicCallsOnly } from './team.js';
 
-const now = () => new Date().toISOString();
 const COLUMNS = `id, call_id AS callId, egress_id AS egressId, file, started_at AS startedAt,
   stopped_at AS stoppedAt, started_by AS startedBy, seconds, active_at AS activeAt,
   from_start AS fromStart, preview_file AS previewFile, preview_thumb AS previewThumb,
@@ -70,13 +71,13 @@ export function addRecording(db, { callId, egressId, file, startedBy, fromStart 
         `INSERT INTO call_recordings (call_id, egress_id, file, started_at, started_by, from_start)
          VALUES (?, ?, ?, ?, ?, ?)`
       )
-      .run(callId, egressId, file, now(), startedBy, fromStart ? 1 : 0).lastInsertRowid
+      .run(callId, egressId, file, isoNow(), startedBy, fromStart ? 1 : 0).lastInsertRowid
   );
 }
 
 // A start that did not come, for the organisers' "did not start" message.
 export function noteFailedStart(db, callId) {
-  db.prepare('UPDATE calls SET recording_failed_at = ? WHERE id = ?').run(now(), callId);
+  db.prepare('UPDATE calls SET recording_failed_at = ? WHERE id = ?').run(isoNow(), callId);
 }
 
 // The egress reported it active; true when this did it (the row still starting).
@@ -86,7 +87,7 @@ export function markRecordingActive(db, id) {
       .prepare(
         'UPDATE call_recordings SET active_at = ? WHERE id = ? AND active_at IS NULL AND stopped_at IS NULL'
       )
-      .run(now(), id).changes === 1
+      .run(isoNow(), id).changes === 1
   );
 }
 
@@ -102,12 +103,24 @@ export function dropStartingRecording(db, recording, { notice }) {
 export const recordingFailedAt = (db, callId) =>
   db.prepare('SELECT recording_failed_at AS at FROM calls WHERE id = ?').get(callId)?.at ?? null;
 
+// What a call's clients read of its recording: whether one runs (also while it starts), how far
+// it is, and when the last start failed. The room's metadata (roomState.js) and the call's
+// answer (routes.js) both take it from here.
+export function recordingView(db, callId) {
+  const running = activeRecording(db, callId);
+  return {
+    recording: Boolean(running),
+    recordingState: running ? stateOf(running) : null,
+    recordingFailedAt: recordingFailedAt(db, callId),
+  };
+}
+
 // true when this stopped it (a second stop at the same time does nothing).
 export function markRecordingStopped(db, id) {
   return (
     db
       .prepare('UPDATE call_recordings SET stopped_at = ? WHERE id = ? AND stopped_at IS NULL')
-      .run(now(), id).changes === 1
+      .run(isoNow(), id).changes === 1
   );
 }
 
@@ -121,6 +134,13 @@ export function recordingLength(db, recording, dir) {
   }
   return seconds;
 }
+
+// A finished recording with its call, as the archive lists it; callers add the team filter, an
+// id or the order.
+const LISTED = `SELECT r.id, r.call_id AS callId, r.file, r.started_at AS startedAt, r.seconds, c.title,
+              r.preview_file AS previewFile, r.preview_at AS previewAt
+       FROM call_recordings r JOIN calls c ON c.id = r.call_id
+       WHERE r.stopped_at IS NOT NULL`;
 
 // Finished recordings as listed: with their length, their chapters and their preview image's
 // addresses (null: the site's logo).
@@ -155,10 +175,7 @@ export function listRecordings(db, callId, dir) {
 export function listAllRecordings(db, dir, { team = false } = {}) {
   const rows = db
     .prepare(
-      `SELECT r.id, r.call_id AS callId, r.file, r.started_at AS startedAt, r.seconds, c.title,
-              r.preview_file AS previewFile, r.preview_at AS previewAt
-       FROM call_recordings r JOIN calls c ON c.id = r.call_id
-       WHERE r.stopped_at IS NOT NULL${team ? '' : ' AND c.team_only = 0'}
+      `${LISTED}${publicCallsOnly(team)}
        ORDER BY r.started_at DESC, r.id DESC`
     )
     .all();
@@ -170,14 +187,7 @@ export function listAllRecordings(db, dir, { team = false } = {}) {
 // share page (/recordings/:id, recordingShare.js) and GET /api/calls/recordings/:rid. One of a
 // team-only call (team.js) is null unless `team`: "no such recording".
 export function findListedRecording(db, id, dir, { team = false } = {}) {
-  const row = db
-    .prepare(
-      `SELECT r.id, r.call_id AS callId, r.file, r.started_at AS startedAt, r.seconds, c.title,
-              r.preview_file AS previewFile, r.preview_at AS previewAt
-       FROM call_recordings r JOIN calls c ON c.id = r.call_id
-       WHERE r.id = ? AND r.stopped_at IS NOT NULL${team ? '' : ' AND c.team_only = 0'}`
-    )
-    .get(id);
+  const row = db.prepare(`${LISTED} AND r.id = ?${publicCallsOnly(team)}`).get(id);
   if (!row) return null;
   return { ...asListed(db, [row], dir)[0], callId: row.callId, title: row.title };
 }

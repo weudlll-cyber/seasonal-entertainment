@@ -37,6 +37,8 @@ const IDLE = Object.freeze({
 });
 
 const TICK_MS = 250;
+// After this many failed deliveries the stored upload is dropped and made again (it may expire).
+const DELIVERIES_BEFORE_REUPLOAD = 2;
 const MESSAGES = {
   NotAllowedError:
     'The microphone is blocked. Allow it for this site in the browser, then try again.',
@@ -73,6 +75,7 @@ class VoiceDraft {
   #reason = null; // why the recorder is being stopped: stop | length | size | cancel | left
   #uploaded = null; // the stored upload, once there (a retry does not upload twice)
   #deliveryFailures = 0;
+  #starting = false; // the microphone prompt is open
 
   subscribe = (listener) => {
     this.#listeners.add(listener);
@@ -89,14 +92,18 @@ class VoiceDraft {
 
   // limits: voiceLimits(settings). A refused microphone says why and stays idle.
   async start(limits) {
-    if (this.state.status !== 'idle') return;
+    // A second start during the microphone prompt would open a second, never-closed stream.
+    if (this.state.status !== 'idle' || this.#starting) return;
     this.#limits = limits;
     let stream;
+    this.#starting = true;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (err) {
       this.#set({ ...IDLE, error: MESSAGES[err?.name] ?? 'The microphone could not be used.' });
       return;
+    } finally {
+      this.#starting = false;
     }
     const mimeType = recorderMime();
     const recorder = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: VOICE_BITRATE });
@@ -215,7 +222,7 @@ class VoiceDraft {
       this.#uploaded ??= await upload(blob, seconds);
       if (!(await deliver(this.#uploaded))) {
         this.#deliveryFailures += 1;
-        if (this.#deliveryFailures >= 2) this.#uploaded = null;
+        if (this.#deliveryFailures >= DELIVERIES_BEFORE_REUPLOAD) this.#uploaded = null;
         throw new Error('The message could not be sent.');
       }
     } catch (err) {

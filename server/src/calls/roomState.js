@@ -9,18 +9,11 @@
 //              place builds it, so setting one never drops the other.
 // ============================================================
 
-import { activeRecording, recordingFailedAt, stateOf } from './recordings.js';
+import { recordingView } from './recordings.js';
 import { spotlightOf } from './store.js';
 
-function roomState(db, callId) {
-  const running = activeRecording(db, callId);
-  return JSON.stringify({
-    spotlight: spotlightOf(db, callId),
-    recording: Boolean(running),
-    recordingState: running ? stateOf(running) : null,
-    recordingFailedAt: recordingFailedAt(db, callId),
-  });
-}
+const roomState = (db, callId) =>
+  JSON.stringify({ spotlight: spotlightOf(db, callId), ...recordingView(db, callId) });
 
 // Sets it on the call service for this call's room.
 export const publishRoomState = (db, service, call) =>

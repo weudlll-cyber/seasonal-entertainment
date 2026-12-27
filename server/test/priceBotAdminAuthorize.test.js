@@ -13,28 +13,24 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { auditActions } from './helpers/chat.js';
-import { makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
+import { expectCleanAnswer, nginxAuthorize } from './helpers/botAdmin.js';
+import {
+  makeStaff,
+  makeTestApp,
+  registerUser,
+  setRole,
+  auditActions,
+  auditRows,
+} from './helpers/testApp.js';
 
 let t;
 afterEach(() => t.close());
 
 const TOKEN = 'price-bot-token-the-site-must-never-repeat';
 
-const authorize = (agent, method = 'GET', uri = '/price-bot-admin/admin') =>
-  agent
-    .get('/api/price-bot-admin/authorize')
-    .set('X-Original-Method', method)
-    .set('X-Original-URI', uri)
-    .set('X-Bot-Admin-Token', TOKEN);
-
-const auditRows = () =>
-  t.db.prepare('SELECT actor_name, action, target_type, target_id, after FROM audit_log').all();
-
-function expectClean(res) {
-  expect(res.headers['cache-control']).toBe('no-store');
-  expect(JSON.stringify(res.headers) + res.text).not.toContain(TOKEN);
-}
+const authorize = nginxAuthorize('price-bot-admin', TOKEN, '/price-bot-admin/admin');
+const AUDIT = 'actor_name, action, target_type, target_id, before, after';
+const expectClean = (res) => expectCleanAnswer(res, TOKEN);
 
 describe('who is let through', () => {
   it('an admin with 2FA: 204 and X-Acting-User', async () => {
@@ -62,6 +58,18 @@ describe('who is let through', () => {
     const guest = await authorize(t.client());
     expect(guest.status).toBe(401);
     expectClean(guest);
+  });
+
+  it('an admin without 2FA: 403 two_factor_required, nothing audited', async () => {
+    t = makeTestApp({ priceBotAdminEmbedded: true });
+    const { agent, user } = await registerUser(t, 'otto');
+    setRole(t, user.id, 'admin');
+    const res = await authorize(agent, 'POST', '/price-bot-admin/api/groups/7');
+    expect(res.status).toBe(403);
+    expect(res.body.error).toBe('two_factor_required');
+    expect(res.headers['x-acting-user']).toBeUndefined();
+    expectClean(res);
+    expect(auditRows(t, AUDIT)).toEqual([]);
   });
 
   it('a locked admin: the session ends, 401', async () => {
@@ -94,7 +102,7 @@ describe('who is let through', () => {
     const { agent } = await makeStaff(t, 'ada', 'admin');
     const res = await agent.get('/api/price-bot-admin/authorize');
     expect(res.status).toBe(403);
-    expect(auditRows()).toEqual([]);
+    expect(auditRows(t, AUDIT)).toEqual([]);
   });
 });
 
@@ -106,13 +114,14 @@ describe('changes: the Origin rule and the audit log', () => {
       .set('Content-Type', 'application/json')
       .send({ name: 'body-must-not-be-kept' });
     expect(res.status).toBe(204);
-    const rows = auditRows();
+    const rows = auditRows(t, AUDIT);
     expect(rows).toEqual([
       {
         actor_name: 'ada',
         action: 'price_bot_admin.change',
         target_type: 'price_bot_admin',
         target_id: '/price-bot-admin/api/groups/7',
+        before: null,
         after: JSON.stringify({ method: 'POST' }),
       },
     ]);
@@ -132,7 +141,9 @@ describe('changes: the Origin rule and the audit log', () => {
     for (const method of ['PUT', 'PATCH', 'DELETE']) {
       expect((await authorize(agent, method)).status).toBe(204);
     }
-    expect(auditRows().map((row) => row.action)).toEqual(Array(3).fill('price_bot_admin.change'));
+    expect(auditRows(t, AUDIT).map((row) => row.action)).toEqual(
+      Array(3).fill('price_bot_admin.change')
+    );
   });
 
   it('a foreign Origin on a change: 403 cross_origin, nothing audited', async () => {
@@ -141,7 +152,7 @@ describe('changes: the Origin rule and the audit log', () => {
     const res = await authorize(agent, 'POST').set('Origin', 'https://evil.example');
     expect(res.status).toBe(403);
     expect(res.body.error).toBe('cross_origin');
-    expect(auditRows()).toEqual([]);
+    expect(auditRows(t, AUDIT)).toEqual([]);
   });
 });
 

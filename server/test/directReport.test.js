@@ -11,11 +11,11 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { runChatRetention } from '../src/chat/retention.js';
-import { auditActions } from './helpers/chat.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
+import { REVIEWED_COPY_DAYS, runChatRetention } from '../src/chat/retention.js';
 import { sendDirect } from './helpers/direct.js';
 import { memberWithKey } from './helpers/keys.js';
-import { makeStaff, makeTestApp } from './helpers/testApp.js';
+import { makeStaff, makeTestApp, auditActions } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());
@@ -127,10 +127,9 @@ describe('reading reports', () => {
     await report(anna.agent, ben.user.id, { messageId: ids[2], reason: 'rude', shared });
     const { agent: mod } = await makeStaff(t, 'mona', 'organiser');
     await mod.post('/api/chat/direct-reports/1/reviewed').expect(200);
-    const day = 24 * 60 * 60 * 1000;
-    runChatRetention(t.db, t.config, Date.now() + 89 * day);
+    runChatRetention(t.db, t.config, Date.now() + (REVIEWED_COPY_DAYS - 1) * DAY_MS);
     expect(copiesTable()).toHaveLength(1);
-    runChatRetention(t.db, t.config, Date.now() + 91 * day);
+    runChatRetention(t.db, t.config, Date.now() + (REVIEWED_COPY_DAYS + 1) * DAY_MS);
     expect(copiesTable()).toEqual([]);
   });
 });

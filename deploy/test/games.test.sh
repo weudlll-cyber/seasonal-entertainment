@@ -130,7 +130,7 @@ if [[ "$out" == *'MINI_GAMES is yes or no'* ]]; then ok 'an answer other than ye
 
 # --- the flags: install.sh takes and lists each game's --<slug>; --update passes them on ---
 for entry in "${EMBEDDED_GAMES[@]}"; do
-  read -r slug key name <<<"$entry"
+  read -r slug key _ name <<<"$entry"
   if grep -qxF "    --$slug) ASK_$key=yes ;;" "$DEPLOY/install.sh" && grep -qE "^  --$slug +ask again whether $name is embedded at /games/$slug$" "$DEPLOY/install.sh" && grep -qxF "ASK_$key=no" "$DEPLOY/install.sh"; then ok "install.sh takes and lists --$slug"; else bad "--$slug in install.sh"; fi
 done
 # The commit's own installer, run by --update (reexec_installer): a stand-in that prints its options.

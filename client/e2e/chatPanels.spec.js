@@ -10,9 +10,7 @@
 
 import { expect, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
-import { DEV_PROXY_URL, SERVER_PORT } from './ports.js';
-
-const SERVER = `http://127.0.0.1:${SERVER_PORT}`;
+import { DEV_PROXY_URL, SERVER_URL } from './ports.js';
 
 test.describe('through the Vite dev server', () => {
   test.use({ baseURL: DEV_PROXY_URL });
@@ -37,9 +35,9 @@ test.describe('through the Vite dev server', () => {
     // Both messages come from elsewhere (the admin, straight to the server), so they can only
     // reach the panels over the live connection.
     const admin = await playwright.request.newContext({
-      baseURL: SERVER,
+      baseURL: SERVER_URL,
       storageState: ADMIN_STATE,
-      extraHTTPHeaders: { Origin: SERVER },
+      extraHTTPHeaders: { Origin: SERVER_URL },
     });
     const stamp = Date.now();
     const say = (room, body) => admin.post(`/api/chat/rooms/${room}/messages`, { data: { body } });

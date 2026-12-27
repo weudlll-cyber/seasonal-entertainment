@@ -3,16 +3,16 @@
    Path:        client/src/pages/LandingPage.css
    Project:     Seasonal Entertainment
    Description: Home in the SE style (docs/DESIGN.md, "Home"): the banner, then a four-column
-                grid: featured game and "Up next" (two columns each), the four season price
+                grid: featured game and "Up next" (two columns each; while a poll box is shown
+                it takes one column and "Up next" one, homePoll.css), the four season price
                 tiles in one row (priceTiles.css), then Community, Next call and the fair-price
                 box (homeBottomRow.css). From 1000px wide the page fits the window without
                 scrolling from 1024 x 600 on (its spacing follows the window in a straight
                 line, --home-* below), and no box is ever cut (on a shorter window the main
                 column scrolls instead; "Up next" shows only whole entries; what gives way
-               first: docs/DESIGN.md, "Home"); narrower, the
-                boxes stack two columns wide and the main column scrolls. The banner is in
-                homeBanner.css, "Up next" in homeEvents.css and the featured game's parts in
-                homeGame.css (the 300-line rule).
+                first: docs/DESIGN.md, "Home"); narrower, the boxes stack two columns wide and
+                the main column scrolls. The banner is in homeBanner.css, "Up next" in
+                homeEvents.css and the featured game's parts in homeGame.css (the 300-line rule).
    ============================================================ */
 
 .home {
@@ -269,8 +269,10 @@
     letter-spacing: 0.2em;
   }
 
+  /* The box's padding, and with it the "All ..." link's place (both read these). */
   .home__card {
-    padding: 1.125rem 1.25rem;
+    --home-pad-y: 1.125rem;
+    --home-pad-x: 1.25rem;
   }
 
   /* Half a phone is too narrow for their text: each takes the whole width. */
@@ -286,11 +288,5 @@
     /* A plain block ends the clamp; the clamp's box without a limit loses the spaces between
        its parts. */
     display: block;
-  }
-
-  /* Still on the first content line with the phone's padding. */
-  .home__card-more {
-    top: calc(1.125rem - (var(--hit-target) - 1lh) / 2);
-    inset-inline-end: 1.25rem;
   }
 }

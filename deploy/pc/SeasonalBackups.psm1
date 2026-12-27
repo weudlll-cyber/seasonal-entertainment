@@ -32,14 +32,21 @@ function Select-MissingBackups {
     @(Select-BackupNames $Remote | Where-Object { $Local -notcontains $_ })
 }
 
-# The call recordings' own backups (server/src/backup/recordings.js, since 2026-11-11) in an
-# "ls -l" listing: the size is the 5th field, the path the last; only .age files.
+# What the server names a recording (server/src/calls/recordingStart.js: call-<id>-<ms>-<hex>.mp4)
+# once backed up (server/src/backup/recordings.js, .age).
+$script:RecordingName = '^call-\d+-\d+-[0-9a-f]+\.mp4\.age$'
+
+# The call recordings' own backups (since 2026-11-11) in an "ls -l" listing: the size is the 5th
+# field, the path the last; only those names, so no other name reaches an sftp command.
 function Select-RecordingBackups {
     param([string[]] $Lines)
     @($Lines | ForEach-Object {
             $fields = -split "$_"
-            if ($fields.Count -ge 9 -and $fields[-1] -match '\.age$') {
-                [pscustomobject]@{ Name = Split-Path -Leaf $fields[-1]; Size = [long] $fields[4] }
+            if ($fields.Count -ge 9) {
+                $name = Split-Path -Leaf $fields[-1]
+                if ($name -match $script:RecordingName) {
+                    [pscustomobject]@{ Name = $name; Size = [long] $fields[4] }
+                }
             }
         })
 }

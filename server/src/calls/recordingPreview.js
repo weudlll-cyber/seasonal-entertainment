@@ -11,7 +11,8 @@
 //              deleting the recording and deleting the call give their files back for that too.
 // ============================================================
 
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
+import { publicCallsOnly } from './team.js';
 
 // The stored files of one recording row ({ previewFile, previewThumb }), none when unset.
 export const previewFiles = (row) => [row.previewFile, row.previewThumb].filter(Boolean);
@@ -25,7 +26,7 @@ export function findPreview(db, id, { team = false } = {}) {
       `SELECT r.preview_file AS previewFile, r.preview_thumb AS previewThumb,
               r.preview_mime AS previewMime
        FROM call_recordings r JOIN calls c ON c.id = r.call_id
-       WHERE r.id = ? AND r.stopped_at IS NOT NULL${team ? '' : ' AND c.team_only = 0'}`
+       WHERE r.id = ? AND r.stopped_at IS NOT NULL${publicCallsOnly(team)}`
     )
     .get(id);
   return row?.previewFile ? row : null;
@@ -57,7 +58,7 @@ export function setRecordingPreview(db, id, stored) {
     db.prepare(
       `UPDATE call_recordings SET preview_file = ?, preview_thumb = ?, preview_mime = ?,
               preview_at = ? WHERE id = ?`
-    ).run(stored.file, stored.thumbFile, stored.mime, now(), id);
+    ).run(stored.file, stored.thumbFile, stored.mime, isoNow(), id);
     return replaced;
   })();
 }

@@ -12,8 +12,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createCall, markEnded, markLive } from '../src/calls/store.js';
 import { callApp, newCall, organiser } from './helpers/calls.js';
-import { auditActions, chatApp } from './helpers/chat.js';
-import { makeStaff, registerUser, setRole } from './helpers/testApp.js';
+import { chatApp } from './helpers/chat.js';
+import { makeStaff, registerUser, setRole, auditActions } from './helpers/testApp.js';
 
 let t;
 let service;

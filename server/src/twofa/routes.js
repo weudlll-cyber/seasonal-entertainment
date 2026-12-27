@@ -16,12 +16,12 @@
 import express from 'express';
 import QRCode from 'qrcode';
 import { authKeyField } from '../accounts/credentials.js';
-import { provesPassword } from '../accounts/passwordProof.js';
+import { provesPassword, provesPasswordAndFactor } from '../accounts/passwordProof.js';
 import { bumpSessionEpoch, findUserById, publicUser } from '../accounts/userStore.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
-import { restampSession, startSession } from '../http/session.js';
+import { restampSession, saveSession, startSession } from '../http/session.js';
 import { validBody } from '../http/validate.js';
 import { twoFactorStatus } from './gate.js';
 import { openSecret, sealSecret } from './secretBox.js';
@@ -48,7 +48,7 @@ export const secondFactor = (body) => ({
 // epoch makes a password reset (or any other session end) in between void this step too.
 export function beginSecondFactor(req, user) {
   req.session.pendingLogin = { userId: user.id, at: Date.now(), sessionEpoch: user.sessionEpoch };
-  return new Promise((resolve, reject) => req.session.save((e) => (e ? reject(e) : resolve())));
+  return saveSession(req);
 }
 
 // chatSessions: the chat handle's sessions interface (chat/mount.js).
@@ -111,9 +111,14 @@ export function twoFactorRoutes(db, config, chatSessions) {
   router.post('/disable', allow('member'), perUser, async (req, res) => {
     const input = validBody(req, res, passwordInput);
     if (!input) return;
-    const passwordOk = await passwordMatches(req, input.authKey);
-    const factor = secondFactor(req.body);
-    if (!passwordOk || !(await acceptSecondFactor(db, config, req.user.id, factor))) {
+    const proved = await provesPasswordAndFactor(
+      db,
+      config,
+      req.user.id,
+      input.authKey,
+      secondFactor(req.body)
+    );
+    if (!proved) {
       return sendError(res, 401, 'invalid_credentials', 'Password or code is wrong.');
     }
     disableTwoFactor(db, req.user.id);

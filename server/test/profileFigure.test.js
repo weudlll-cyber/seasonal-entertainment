@@ -11,7 +11,8 @@
 //              the session answer, the games' authorize answer (X-Acting-User-Figure: stored,
 //              else random), room messages (authorFigure: stored or null), a direct
 //              conversation's partner, the member's profile page and, while their name is
-//              shown, their call attributes (callFigure.test.js); it goes with the account.
+//              shown, their call attributes (callStage.test.js, callJoin.test.js); it goes with
+//              the account.
 // ============================================================
 
 import { figureCode, parseFigure, randomFigure } from '@seasonal/kit';

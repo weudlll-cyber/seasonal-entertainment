@@ -48,8 +48,10 @@ export function normaliseOrigin(input, { allowLocalHttp = false } = {}) {
   return { origin: url.origin };
 }
 
-// { list, allows, add, remove, rulesOf, rule, setRule } over the stored list and rules.
-export function createEmbedOrigins(db) {
+// { list, allows, normalise, add, remove, rulesOf, rule, setRule } over the stored list and
+// rules. normalise(input) is normaliseOrigin with plain http on this machine's own names
+// allowed for trying it out, never in production.
+export function createEmbedOrigins(db, config) {
   let cached = null;
   let cachedRules = null;
   const read = () => {
@@ -73,6 +75,7 @@ export function createEmbedOrigins(db) {
   return {
     list: read,
     allows: (origin) => read().includes(origin),
+    normalise: (input) => normaliseOrigin(input, { allowLocalHttp: !config.isProduction }),
     // true when added now, false when it was there already.
     add(origin) {
       if (read().includes(origin)) return false;
@@ -94,12 +97,9 @@ export function createEmbedOrigins(db) {
     },
     // value: one of RULE_VALUES; "inherit" drops the site's own value.
     setRule(origin, rule, value) {
-      const { [rule]: _old, ...others } = rulesOf(origin);
-      const own = Object.fromEntries(
-        Object.entries({ ...others, ...(value === 'inherit' ? {} : { [rule]: value }) }).filter(
-          ([, v]) => v !== 'inherit'
-        )
-      );
+      const own = { ...readRules()[origin] };
+      if (value === 'inherit') delete own[rule];
+      else own[rule] = value;
       writeRules({ ...readRules(), [origin]: own });
     },
   };

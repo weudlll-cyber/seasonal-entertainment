@@ -10,17 +10,14 @@
 // ============================================================
 
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { afterEach, expect, it, vi } from 'vitest';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
 vi.mock('livekit-client', () => import('../test/fakeLiveKit.js'));
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 afterEach(() => vi.restoreAllMocks());
 
 const CALL = (id, title, status, sharedWithGames = false) => ({

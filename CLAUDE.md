@@ -20,7 +20,7 @@ Follow it. This file holds only what is the website's own. English everywhere.
    A browser spec only when the change touches what it checks. Never the full `npm run verify` locally,
    unless a CI run is red and its log cannot explain why.
 4. **Done.** The pull request's CI run on its last push is green. Docs-only changes (Markdown at the
-   root, `docs/**`, `.github/**/*.md`) run only the `docs` job; a `.md` under `server/`, `client/`,
+   root, `docs/**`, `reports/**`, `.github/**/*.md`) run only the `docs` job; a `.md` under `server/`, `client/`,
    `shared/` or `deploy/` runs everything (the server reads `server/src/info/seed/*.md`).
 5. **Branches.** One branch per task, merged into `master` when finished and checked; then deleted on
    origin and locally (`git branch -d`, never `-D`). No force push, no history rewriting. The server

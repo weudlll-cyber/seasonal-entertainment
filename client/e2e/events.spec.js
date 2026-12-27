@@ -25,9 +25,10 @@ test("the bot's week in local time; a canceled one struck through", async ({ pag
   const now = Date.now();
   const today = Math.floor(now / DAY_MS) * DAY_MS;
   const mondayUtc = today - ((new Date(today).getUTCDay() + 6) % 7) * DAY_MS;
-  let quiz = mondayUtc + DAY_MS + 20 * 60 * 60 * 1000;
+  const thisWeeksQuiz = mondayUtc + DAY_MS + 20 * 60 * 60 * 1000;
   // Late on Sunday UTC the Berlin week has already moved on: next week's quiz is shown.
-  if (quiz < startOfWeek(now, ZONE)) quiz += 7 * DAY_MS;
+  const nextWeek = thisWeeksQuiz < startOfWeek(now, ZONE);
+  const quiz = nextWeek ? thisWeeksQuiz + 7 * DAY_MS : thisWeeksQuiz;
   const local = formatLocal(quiz, ZONE);
 
   await page.goto('/events');
@@ -42,7 +43,7 @@ test("the bot's week in local time; a canceled one struck through", async ({ pag
   await expect(entry).toContainText('Sample quiz group');
   await expect(entry).not.toContainText(/telegram|discord/i);
   // Canceled in the fixture's current UTC week; that is this page's week except late on Sunday.
-  if (quiz === mondayUtc + DAY_MS + 20 * 60 * 60 * 1000) {
+  if (!nextWeek) {
     const stream = page.getByRole('listitem').filter({ hasText: '[Sample] Bot Weekend Stream' });
     await expect(stream.locator('del')).toHaveText('[Sample] Bot Weekend Stream');
     await expect(stream).toContainText('canceled');

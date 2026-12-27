@@ -163,7 +163,7 @@ space keeps the zone with its time.
 
 ## Theme logic
 
-1. A **stored choice** (`localStorage` key `se.theme`, `light` or `dark`) wins.
+1. A **stored choice** (`localStorage` key `se.theme`, the kit's key; `light` or `dark`) wins.
 2. Otherwise the **system setting** (`prefers-color-scheme`), followed **live** while nothing is
    stored.
 3. The toggle flips light/dark and stores the choice.
@@ -291,15 +291,16 @@ reference values from 1280 x 720 up (sides 24px from 1280px wide), 6px / 6px / 4
 1024 x 600 and below. No font size, text or 44px control changes; the stacked layout below 1000px
 keeps the reference spacing. Also from 2026-12-10, at every desktop window from 1024 x 600 up: the
 banner is never lower than its content (`min-height: min-content`); "Up next" and "All events" never
-overlap (the link takes its own line below the heading when the box's content is under 11rem). Measured (2026-12-10, with the
-icons-only menu below 75rem): fits at 1024 x 600, 1280 x 630 and 1279 x 663 at 150 %,
-1280 x 720, 1366 x 768, 1920 x 1080 and 8 random windows, and at 1280 x 720 at 125 % zoom (a
-1024 x 576 viewport).
+overlap (the link takes its own line below the heading when the box's content is under 11rem).
+The page fits, with the icons-only menu below 75rem, at 1024 x 600, 1280 x 630 and 1279 x 663 at
+150 %, 1280 x 720, 1366 x 768, 1920 x 1080 and at 1280 x 720 at 125 % zoom (a 1024 x 576
+viewport). The kit owns the scroll and fit behaviour of the lists (`useWholeItems`); the layout
+rules here are being rebuilt with it (HANDOVER, section 4).
 
-**The home's column keeps a slim scrollbar's room** from 1000px wide (`Layout.css`;
-2026-12-13; 8px, in place of the home's end padding): at 630 to 720 high Chrome put a classic scrollbar in although everything fitted, and
-its width then made the lines wrap. With the room always kept the width cannot change, and the
-bar shows exactly where the home cannot fit, which says that it scrolls.
+**The home's column keeps a slim scrollbar's room** from 1000px wide (`Layout.css`; 8px, in
+place of the home's end padding; 2026-12-13): a classic scrollbar appearing would narrow the
+column and wrap lines. With the room always kept the width cannot change, and the bar shows
+exactly where the home cannot fit.
 
 **Nothing is cut and nothing lies over content** (decided 2026-12-13):
 
@@ -332,8 +333,7 @@ To make room (2026-10-21), in this order:
 - **b)** tighter spacing from the tokens: `--space-1` between the boxes, `--space-2` /
   `--space-3` inside them;
 - **c)** in Next call, "Add to calendar" and "Remind me on this site" side by side as round icon
-  buttons (calendar, bell; their full names as accessible names and tooltips): as text pills the
-  two need 289px where the box has 190px at 1280 x 720;
+  buttons (calendar, bell; their full names as accessible names and tooltips), not as text pills;
 - **d)** the Next call title clamped at 2 lines.
 
 A site call's title in "Up next" takes at most two lines, then an ellipsis (the whole title its
@@ -342,39 +342,28 @@ link's text and tooltip; 2026-12-13); "Up next" shows only whole entries.
 With all four, the top row gets a little more of the height than the bottom one (rows 1.05 :
 0.8 : 1.15) for "Up next"'s two pictured events.
 
-**Shorter and narrower windows** (2026-11-01; a 1500 x 940 window at 125 % display scaling
-leaves about 1200 x 650 for the page). Boxes were cut there, so the layout now holds without a
-minimum window:
+**Shorter and narrower windows** (decided 2026-11-01): the layout holds without a minimum
+window, and no box is cut:
 
-- **No row is lower than its boxes' content** (`minmax(min-content, …fr)`); the featured game's
-  label was cut at the top. Its label stays on the first line and the game is centred below it
-  with auto margins, which are 0 when it does not fit (nothing cut; 2026-11-04).
-  Where even the content does not fit (below about 1024 x 600), the main column scrolls; the rows
-  keep their proportions above that.
+- **No row is lower than its boxes' content** (`minmax(min-content, …fr)`). The featured game's
+  label stays on the first line and the game is centred below it with auto margins, which are 0
+  when it does not fit. Where even the content does not fit (below about 1024 x 600), the main
+  column scrolls; the rows keep their proportions above that.
 - **"Up next" shows only whole entries** (the kit's `useWholeItems`): an entry that does not fit is
   hidden (`display: none`, so out of reach), never shown cut. The list does not make its row taller.
 - **The price never runs under the season mark**: the mark has a column of its own, and the
   price's size is the text column's width shared by its characters (container units on the
   tile, its length from `PriceTiles`), so every price fits beside the mark, whatever its digits.
 - **The sidebar fits 650px without a scrollbar**: "Imprint", "Privacy" and "Not financial
-  advice" share one line (a small gap between the 44px targets); with the old gap the third
-  wrapped onto a second line. Since "Manage events" joined the staff items (2026-11-02) the
-  menu is tighter as well, so the fullest menu (Admin or Site banner, and Manage events) fits
-  609px of height: the owner's 1915 x 913 window at 150 % browser zoom leaves 1277 x 609 CSS
-  pixels, where it was 31px too tall and the scrollbar pushed "Not financial advice" out of
-  sight. 8px between nav, account card and legal links (was 16px), 2px between the pills (was
-  4px; they keep their 44px), 8px above the logo (was 16px), none between the logo bar and the
-  first pill (was 8px), 8px at the bottom (was 16px), 4px around the divider (was 8px) and 8px
-  above the account card (was 16px): about 9px to spare there. Since "Polls" joined the main
-  items (2026-11-10) the pills are 40px tall instead of 44px in a window under 660px high
-  (`sidebar.css`), which gives back the 40px the new pill takes; 40px stays well above the 24px
-  minimum target. A shorter window or a larger zoom scrolls the menu again (nothing is lost, it
-  scrolls).
+  advice" share one line (a small gap between the 44px targets). The fullest menu (Admin or Site
+  banner, and Manage events) fits 609px of height (1277 x 609 CSS pixels, a 1915 x 913 window at
+  150 % browser zoom); the gaps are in `sidebar.css`, the pills keep their 44px. In a window under
+  660px high they are 40px tall (still well above the 24px minimum target). A shorter window or a
+  larger zoom scrolls the menu (nothing is lost).
 - **A narrow Fair price box** (one column of a 1280px window, beside Next call) drops its four
-  marks and takes the title on one line; its text wrapped so far that the Disclaimer link was
-  cut. Its text is 14px at line-height 1.3, as the date in Next call: where a wider system font
-  wraps it to three lines (Linux), at full size it made the page too high for a 150 % window
-  (2026-12-13).
+  marks and takes the title on one line, so the Disclaimer link is never cut. Its text is 14px at
+  line-height 1.3, as the date in Next call, so that a wider system font wrapping it to three
+  lines does not make the page too high for a 150 % window (2026-12-13).
 
 - **Rest fixes** (decided 2026-12-14): in an "Up next" box too narrow for a date in two lines
   beside the picture's column, the date takes the row's whole width. On the call page's stage
@@ -531,7 +520,7 @@ scan; only the arrangement changed, every setting, form and text inside the sect
   - Privacy: "Online status shown/hidden · link previews on/off";
   - Notifications: "Push on this device: on/off", once the browser has said.
 - **Open sections**: several at once. The member's own opening and closing is remembered in this
-  browser (`se.accountSections`, `client/src/components/Disclosure.jsx`; blocked storage
+  browser (`se.accountSections`, declared in `client/src/pages/AccountPage.jsx`; blocked storage
   only means nothing is remembered).
 - **Links and notices** open their section from the first render, not remembered:
   - every section's anchor (`#profile`, `#sign-in`, `#private-messages`, `#privacy`,

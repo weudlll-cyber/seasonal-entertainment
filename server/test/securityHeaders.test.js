@@ -10,17 +10,15 @@
 //              bot pages' theme stylesheet (/bot-admin-theme.css) with no-cache.
 // ============================================================
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { makeTestApp } from './helpers/testApp.js';
+import { builtClient, makeTestApp } from './helpers/testApp.js';
 
 let t;
 let clientDist;
 beforeEach(() => {
-  clientDist = mkdtempSync(path.join(tmpdir(), 'se-dist-'));
-  writeFileSync(path.join(clientDist, 'index.html'), '<!doctype html><title>shell</title>');
+  clientDist = builtClient();
   t = makeTestApp({ clientDist });
 });
 afterEach(() => {

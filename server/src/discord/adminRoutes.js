@@ -16,12 +16,14 @@
 //              every open chat connection at once (chat handle's sessions.stepRulesChanged).
 // ============================================================
 
+import { STEP_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
 import express from 'express';
 import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { loadById } from '../http/loadById.js';
-import { required, validBody } from '../http/validate.js';
+import { required, sameIds, validBody } from '../http/validate.js';
+import { SNOWFLAKE } from './config.js';
 import { IconLinkError, fetchIconLink } from './iconLink.js';
 import { LADDERS, listSteps } from './steps.js';
 import {
@@ -38,7 +40,6 @@ import {
 } from './stepStore.js';
 import { rawBody } from '../http/bodies.js';
 
-const SNOWFLAKE = /^\d{17,20}$/;
 const ladderField = (v) =>
   LADDERS.includes(v) ? null : `Ladder must be one of: ${LADDERS.join(', ')}.`;
 // A Discord role id, or null for none yet.
@@ -46,7 +47,7 @@ const roleIdField = (v) =>
   v === null || (typeof v === 'string' && SNOWFLAKE.test(v))
     ? null
     : 'The role id must be a Discord id (17-20 digits), or empty.';
-const STEP_FIELDS = { name: required('Name', 40), roleId: roleIdField };
+const STEP_FIELDS = { name: required('Name', STEP_NAME_MAX), roleId: roleIdField };
 
 // images: the chat handle's images (chat/mount.js): storeIcon, download, remove, url, iconLimit.
 // network: how "Icon from link" reaches the internet (safeFetch's; tests pass a pretend one).
@@ -112,11 +113,7 @@ export function adminDiscordRoutes(db, images, network, sessions) {
   router.post('/ladders/:ladder/order', allow('admin'), (req, res) => {
     if (ladderField(req.params.ladder)) return sendError(res, 404, 'not_found', 'No such ladder.');
     const current = ladderIds(db, req.params.ladder);
-    const sameSet = (ids) =>
-      Array.isArray(ids) && [...ids].sort().join() === [...current].sort().join();
-    const input = validBody(req, res, {
-      ids: (v) => (sameSet(v) ? null : 'ids must list every step of the ladder exactly once.'),
-    });
+    const input = validBody(req, res, { ids: sameIds('every step of the ladder', current) });
     if (!input) return;
     reorderLadder(db, input.ids);
     sessions.stepRulesChanged();

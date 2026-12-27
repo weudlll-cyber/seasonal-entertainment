@@ -13,7 +13,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { GUEST, mockApi, withSettings } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
-const DATA = { 'GET /games': { body: { ok: true, games: [] } } };
 const BANNER = {
   'banner.enabled': true,
   'banner.text': 'Maintenance tonight from 22:00 <b>not bold</b>',
@@ -24,7 +23,7 @@ const BANNER = {
 beforeEach(() => localStorage.clear());
 
 async function at(path, settings) {
-  mockApi({ ...withSettings(GUEST, settings), ...DATA });
+  mockApi(withSettings(GUEST, settings));
   return renderApp(path);
 }
 

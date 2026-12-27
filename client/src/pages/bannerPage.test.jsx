@@ -62,7 +62,7 @@ const field = (label) =>
 const preview = () => screen.getByRole('region', { name: 'Preview' });
 
 it('an organiser finds it in the sidebar', async () => {
-  mockApi({ ...OLGA, 'GET /games': { body: { ok: true, games: [] } } });
+  mockApi(OLGA);
   await renderApp('/games');
   const link = await screen.findByRole('link', { name: 'Site banner' });
   expect(link).toHaveAttribute('href', '/banner');

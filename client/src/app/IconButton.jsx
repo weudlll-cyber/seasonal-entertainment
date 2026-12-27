@@ -3,7 +3,7 @@
 // Path:        client/src/app/IconButton.jsx
 // Project:     Seasonal Entertainment
 // Description: A round button showing one icon and no text (closing the chat drawer, opening
-//              and closing the menu, the menu's rail, the theme): its one label is both its
+//              and closing the menu): its one label is both its
 //              accessible name and the tooltip a mouse user sees (title), saying what a click
 //              does now. The .icon-button look is in styles/forms.css.
 // ============================================================

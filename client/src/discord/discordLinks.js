@@ -17,11 +17,6 @@ export function discordStartUrl(intent, next) {
   return `/api/auth/discord/start?${query}`;
 }
 
-// Leaves the page for Discord and comes back to `next` (the current page by default).
-export function goToDiscord(intent, next = window.location.pathname + window.location.search) {
-  window.location.assign(discordStartUrl(intent, next));
-}
-
 // What the server's ?discord=<reason> means for the person: [kind, text]; kind 'error' or 'ok'.
 const REASONS = {
   expired: ['error', 'The Discord login took too long or was interrupted. Please try again.'],

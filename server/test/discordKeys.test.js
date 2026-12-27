@@ -16,7 +16,8 @@ import { randomBytes } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DISCORD_PROOF_MS } from '../src/accounts/identityProof.js';
 import { REVOKE_FAILED } from '../src/discord/index.js';
-import { keysFor, proof, proveForLink } from './helpers/accountKeys.js';
+import { keysFor, proof } from './helpers/accountKeys.js';
+import { DISCORD_ID, discordFlow, signUpWithDiscord } from './helpers/discordFlow.js';
 import { DISCORD_TEST, fakeDiscord } from './helpers/fakeDiscord.js';
 import { makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
 
@@ -26,7 +27,6 @@ afterEach(() => {
   t?.close();
 });
 
-const DISCORD_ID = '906644507628535809';
 const bytes = (n) => randomBytes(n).toString('base64');
 // Shapes the server checks (it can open none of them): keys 32 bytes, a sealed key 72.
 const keyPair = () => ({ publicKey: bytes(32), sealedPrivateKey: bytes(72) });
@@ -37,21 +37,14 @@ async function setup() {
   discord.addUser(DISCORD_ID, 'weudlll', []);
   t = makeTestApp({ discord: DISCORD_TEST }, { discordFetch: discord.fetch });
   const agent = t.client();
-  const start = await agent.get('/api/auth/discord/start');
-  await agent.get(discord.approve(start.headers.location, DISCORD_ID));
-  const res = await agent
-    .post('/api/auth/discord/register')
-    .send({ username: 'weudlll', ageConfirmed: true });
-  return { discord, agent, userId: res.body.userId };
+  return { discord, agent, userId: await signUpWithDiscord(agent, discord) };
 }
 
 // Requests made as if `ms` later (the proof's clock).
 const later = (ms) => vi.spyOn(Date, 'now').mockReturnValue(Date.now() + ms);
 
-const confirm = async (agent, discord) => {
-  const start = await agent.get('/api/auth/discord/start?intent=confirm&next=/chat');
-  return agent.get(discord.approve(start.headers.location, DISCORD_ID));
-};
+const confirm = (agent, discord) =>
+  discordFlow(agent, discord, DISCORD_ID, 'intent=confirm&next=/chat');
 
 describe('the proof of an account without a password', () => {
   it('is the fresh Discord login, for 10 minutes; then it must confirm again', async () => {
@@ -72,9 +65,7 @@ describe('the proof of an account without a password', () => {
     const { discord } = await setup();
     discord.addUser('200000000000000002', 'anna', []);
     const { agent } = await registerUser(t, 'anna', 'correct-horse-1');
-    await proveForLink(agent);
-    const start = await agent.get('/api/auth/discord/start?intent=link');
-    await agent.get(discord.approve(start.headers.location, '200000000000000002'));
+    await discordFlow(agent, discord, '200000000000000002', 'intent=link');
     // Freshly confirmed with Discord, but no password: refused.
     expect((await agent.post('/api/keys').send(keyPair())).status).toBe(400);
     const res = await agent
@@ -106,8 +97,7 @@ describe('a first password', () => {
     const { discord, agent, userId } = await setup();
     // A second session of the account: another device, logged in with Discord.
     const other = t.client();
-    const start = await other.get('/api/auth/discord/start');
-    await other.get(discord.approve(start.headers.location, DISCORD_ID));
+    await discordFlow(other, discord, DISCORD_ID);
     expect((await other.get('/api/auth/session')).body.user.id).toBe(userId);
     await agent.post('/api/keys').send({ ...keyPair(), recovery: recovery() });
     const { salt, authKey } = await keysFor('a-new-password-1', bytes(16));

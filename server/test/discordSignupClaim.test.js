@@ -13,10 +13,10 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { discordApi } from '../src/discord/api.js';
 import { claimSignup, sweepSignups } from '../src/discord/droppedGrants.js';
+import { DISCORD_ID as ANNA, discordFlow } from './helpers/discordFlow.js';
 import { DISCORD_TEST, fakeDiscord } from './helpers/fakeDiscord.js';
 import { makeTestApp } from './helpers/testApp.js';
 
-const ANNA = '906644507628535809';
 const TIMEOUT = 15 * 60_000;
 let t;
 let discord;
@@ -38,8 +38,7 @@ afterEach(() => {
 
 async function heldSignup() {
   const agent = t.client();
-  const begin = await agent.get('/api/auth/discord/start?intent=login');
-  await agent.get(discord.approve(begin.headers.location, ANNA));
+  await discordFlow(agent, discord, ANNA);
   return agent;
 }
 const register = (agent) =>

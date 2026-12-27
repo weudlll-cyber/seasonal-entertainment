@@ -6,10 +6,9 @@
 //              top bar below 760px) and the main column with the routed page. The window
 //              never scrolls; only the main column does, when its page is taller. Staff
 //              accounts without 2FA, and members while the site requires 2FA for everyone, see
-//              a banner leading them to set it up. Every page except /chat, a call page, /admin,
-//              /manage-events, /manage-price-bot and the login or registration page inside the chat's login popup
-//              (?next=/embed-login…) gets the chat button and drawer (ChatDrawer), and room for the
-//              button (Layout.css).
+//              a banner leading them to set it up. Every page gets the chat button and drawer
+//              (ChatDrawer), and room for the button (Layout.css), except the ones that have the
+//              chat or need the screen to themselves (the `chatButton` rule below).
 //              On a call page the sidebar is an icon rail (more room for the stage). Right
 //              after a member's key pair was made, the recovery-code offer opens over the page.
 //              A newer version of the site than this page's comes first (UpdateNotice), then
@@ -31,19 +30,15 @@ import { useKeys } from '../keys/KeyContext.jsx';
 import { useResumePush } from '../notify/pushPending.js';
 import { useSystemNotifications } from '../notify/useSystemNotifications.js';
 import RecoveryOffer from '../keys/RecoveryOffer.jsx';
-import { inEmbedLoginFlow } from '../session/nextPage.js';
 import SessionEndedNotice from '../session/SessionEndedNotice.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import ChatDrawer from './ChatDrawer.jsx';
 import LazyBoundary from './LazyBoundary.jsx';
-import { isCallPage } from './navigation.js';
+import { hasChatButton, isCallPage } from './navigation.js';
 import SiteBanner from './SiteBanner.jsx';
 import Sidebar from './Sidebar.jsx';
 import UpdateNotice from './UpdateNotice.jsx';
 import './Layout.css';
-
-// The bots' pages: their own buttons would be covered by the chat button.
-const BOT_PAGES = ['/manage-events', '/manage-price-bot'];
 
 export default function Layout() {
   const { user } = useSession();
@@ -54,16 +49,8 @@ export default function Layout() {
   // The main column scrolls on its own: it is a Tab stop while it does, so a page with nothing
   // to focus can still be scrolled by the keyboard (axe scrollable-region-focusable).
   const mainStop = useScrollTabStop();
-  // The full chat page and a call page (its own chat) have the chat already; the admin area
-  // and the bots' pages (whose own buttons the chat button would cover) keep the
-  // screen to themselves; the login popup is a small window for one step.
   const rail = isCallPage(pathname);
-  const chatButton =
-    pathname !== '/chat' &&
-    !BOT_PAGES.includes(pathname) &&
-    !rail &&
-    !pathname.startsWith('/admin') &&
-    !inEmbedLoginFlow(search);
+  const chatButton = hasChatButton(pathname, search);
   return (
     <div className={`shell${rail ? ' shell--rail' : ''}${chatButton ? ' shell--chat' : ''}`}>
       <Sidebar rail={rail} />

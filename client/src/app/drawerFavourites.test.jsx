@@ -8,45 +8,31 @@
 //              colour when they become favourites; guests get no star.
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
-import { beforeEach, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { beforeEach, expect, it } from 'vitest';
+import { installFakeSocket } from '../test/fakeSocket.js';
+import { ROOMS, messagesAnswer, roomsAnswer } from '../test/chatFixtures.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
-import App from './App.jsx';
-
-const ROOMS = [
-  { slug: 'general', name: 'General', canWrite: true },
-  { slug: 'announcements', name: 'Announcements', canWrite: false },
-  { slug: 'help', name: 'Help', canWrite: true },
-];
+import { renderApp } from '../test/renderApp.jsx';
 
 function api(session) {
   mockApi({
     ...session,
-    'GET /chat/rooms': {
-      body: { ok: true, rooms: ROOMS, me: { guestName: null, moderator: false } },
-    },
+    'GET /chat/rooms': roomsAnswer(ROOMS),
     ...Object.fromEntries(
-      ROOMS.map((r) => [`GET /chat/rooms/${r.slug}/messages`, { body: { ok: true, messages: [] } }])
+      ROOMS.map((r) => [`GET /chat/rooms/${r.slug}/messages`, messagesAnswer()])
     ),
     'GET /chat/favourites': { body: { ok: true, rooms: ['help'], users: [] } },
-    'GET /games': { body: { ok: true, games: [] } },
   });
 }
 
+installFakeSocket();
 beforeEach(() => {
   localStorage.clear();
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
 });
 
 async function openPicker() {
-  render(
-    <MemoryRouter initialEntries={['/games']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/games');
   fireEvent.click(screen.getByRole('button', { name: 'Chat' }));
   const drawer = screen.getByRole('dialog', { name: 'Chat' });
   const picker = await within(drawer).findByRole('button', { name: 'Room: General' });

@@ -10,21 +10,18 @@
 //              recordings archive, one recording and its image, the shared-call read the games
 //              use (and its cache header), the call's polls and its chat room, the recap's
 //              sources and the push. Who may create one, that "Open to everyone" is one way,
-//              audited and for the team only, and that an older database gets the column.
+//              audited and for the team only (an older database: callSpotlightResilience.test.js).
 // ============================================================
 
 import { rmSync } from 'node:fs';
-import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it } from 'vitest';
 import { callRoomSlug } from '@seasonal-entertainment/shared/callRoom.js';
-import { CALLS_SCHEMA, migrateCalls } from '../src/calls/schema.js';
 import { findPreview } from '../src/calls/recordingPreview.js';
 import { findListedRecording } from '../src/calls/recordings.js';
 import { listCalls } from '../src/calls/store.js';
 import { recentRecordings } from '../src/recap/sources.js';
-import { auditActions } from './helpers/chat.js';
 import { organiser, recordingApp } from './helpers/calls.js';
-import { registerUser } from './helpers/testApp.js';
+import { registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
 let dir;
@@ -78,15 +75,17 @@ const titles = (lists) => Object.values(lists).flatMap((list) => list.map((c) =>
 
 // Every route with a call's id (the recordings and chapters under it too). The call's id and a
 // recording's id go in; nothing here is allowed to change anything for a non-team asker.
+// The third value: who gets as far as the call's lookup ('all' askers, or members only); the
+// answer there must be a 404. The other rows are refused by role before the lookup.
 const BY_ID = [
-  ['get', (c) => `/api/calls/${c}`],
-  ['get', (c) => `/api/calls/${c}/recordings`],
-  ['get', (c, r) => `/api/calls/${c}/recordings/${r}/video`],
-  ['get', (c) => `/api/calls/${c}/calendar.ics`],
-  ['post', (c) => `/api/calls/${c}/join`],
-  ['post', (c) => `/api/calls/${c}/hand`],
-  ['put', (c) => `/api/calls/${c}/reminder`],
-  ['delete', (c) => `/api/calls/${c}/reminder`],
+  ['get', (c) => `/api/calls/${c}`, 'all'],
+  ['get', (c) => `/api/calls/${c}/recordings`, 'all'],
+  ['get', (c, r) => `/api/calls/${c}/recordings/${r}/video`, 'all'],
+  ['get', (c) => `/api/calls/${c}/calendar.ics`, 'all'],
+  ['post', (c) => `/api/calls/${c}/join`, 'member'],
+  ['post', (c) => `/api/calls/${c}/hand`, 'member'],
+  ['put', (c) => `/api/calls/${c}/reminder`, 'member'],
+  ['delete', (c) => `/api/calls/${c}/reminder`, 'member'],
   ['post', (c) => `/api/calls/${c}/start`],
   ['post', (c) => `/api/calls/${c}/end`],
   ['post', (c) => `/api/calls/${c}/open`],
@@ -113,9 +112,16 @@ describe('every route with the call id', () => {
       ['member', mia],
       ['guest', guest],
     ]) {
-      for (const [method, url] of BY_ID) {
+      for (const [method, url, reach] of BY_ID) {
         const hidden = await answer(agent, method, url(team.id, rid));
         const missing = await answer(agent, method, url(MISSING, rid));
+        // A route this asker may use looks the call up, so the shared answer is a 404; the
+        // others refuse by role first, and equal answers there prove nothing.
+        if (reach === 'all' || (reach === 'member' && who === 'member')) {
+          expect({ method, url: url(team.id, rid), status: hidden.status }).toMatchObject({
+            status: 404,
+          });
+        }
         expect({ who, method, url: url(team.id, rid), ...hidden }).toEqual({
           who,
           method,
@@ -298,25 +304,5 @@ describe('Open to everyone', () => {
     expect(auditActions(t).filter((a) => a === 'call.open_to_everyone')).toHaveLength(1);
     const sent = await olga.put(`/api/calls/${team.id}/shared`).send({ shared: true });
     expect(sent.body.call.teamOnly).toBe(false);
-  });
-});
-
-describe('an older database', () => {
-  it('gets the column, with every call public', () => {
-    const db = new Database(':memory:');
-    db.exec('PRAGMA foreign_keys = OFF');
-    db.exec(CALLS_SCHEMA.replace(/,\s*team_only[^\n]*/, ''));
-    expect(
-      db
-        .prepare('PRAGMA table_info(calls)')
-        .all()
-        .map((c) => c.name)
-    ).not.toContain('team_only');
-    db.prepare(
-      "INSERT INTO calls (title, created_at, room_name) VALUES ('Old', 'now', 'call-old')"
-    ).run();
-    migrateCalls(db);
-    expect(db.prepare('SELECT team_only FROM calls').get()).toEqual({ team_only: 0 });
-    db.close();
   });
 });

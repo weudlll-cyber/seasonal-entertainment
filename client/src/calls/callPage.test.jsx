@@ -14,7 +14,7 @@
 
 import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { rooms } from '../test/fakeLiveKit.js';
 import { renderApp } from '../test/renderApp.jsx';
@@ -25,10 +25,9 @@ import { NO_SHARE_AUDIO, NO_SOUND_SHARED } from './stageModel.js';
 // The stand-in Room (test/fakeLiveKit.js): records what the page asks, lets a test send events.
 vi.mock('livekit-client', () => import('../test/fakeLiveKit.js'));
 
+installFakeSocket();
 beforeEach(() => {
   rooms.length = 0;
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
 });
 
 const CALL = (status) => ({

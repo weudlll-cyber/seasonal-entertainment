@@ -13,6 +13,8 @@
 
 import { deriveAccountKeys, newKeyPair, sealBytes } from '@seasonal-entertainment/shared/crypto.js';
 
+// The password of every test account unless a test says another (registerUser's default).
+export const PASSWORD = 'correct-horse-1';
 const TEST_SALT = 'dGVzdC1zYWx0LTE2Ynl0ZQ==';
 const RESET_SALT = 'cmVzZXQtc2FsdC0xNmJ5dA==';
 const derived = new Map();
@@ -51,7 +53,7 @@ export async function proof(password) {
 
 // What the account page does before "Link Discord" (POST /api/auth/discord/link): proves the
 // password, so the session may start one link (docs/AUTH.md, "Discord").
-export async function proveForLink(agent, password = 'correct-horse-1') {
+export async function proveForLink(agent, password = PASSWORD) {
   const res = await agent.post('/api/auth/discord/link').send(await proof(password));
   if (res.status !== 200) throw new Error(`link proof failed: ${res.status} ${res.text}`);
 }

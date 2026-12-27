@@ -13,11 +13,19 @@
 
 import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { TOO_MANY_CONNECTIONS } from '../src/chat/socket.js';
+import { TOO_MANY_CONNECTIONS } from '@seasonal-entertainment/shared/chatRules.js';
+import { MIB } from '@seasonal-entertainment/shared/sizes.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 import { runChatRetention } from '../src/chat/retention.js';
 import { setSetting } from '../src/settings/store.js';
 import { bodies, chatApp, post } from './helpers/chat.js';
-import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
+import {
+  closeSockets,
+  cookieOf,
+  listeningChat,
+  liveSocket,
+  stopServer,
+} from './helpers/chatSocket.js';
 import { memberWithKey } from './helpers/keys.js';
 import { largePng } from './helpers/media.js';
 import { PUBLIC_IP, html, previewInternet } from './helpers/previewNet.js';
@@ -27,10 +35,8 @@ import { PDF, upload } from './helpers/uploads.js';
 let t;
 let server;
 let internet;
-let sockets = [];
 afterEach(async () => {
-  sockets.forEach((s) => s.ws.terminate());
-  sockets = [];
+  await closeSockets();
   await stopServer(server);
   server = undefined;
   await internet?.close();
@@ -38,7 +44,6 @@ afterEach(async () => {
   t?.close();
 });
 
-const MIB = 1024 * 1024;
 // A PDF of about `mb` megabytes: the real type, padded.
 const pdfOf = (mb) => Buffer.concat([PDF, Buffer.alloc(Math.round(mb * MIB))]);
 
@@ -172,12 +177,12 @@ describe('link previews', () => {
 
 describe('connections and messages', () => {
   async function socketUrl() {
-    ({ t, server } = await listeningChat());
-    return `ws://127.0.0.1:${server.address().port}/ws/chat`;
+    let url;
+    ({ t, server, url } = await listeningChat());
+    return url;
   }
   const open = async (url, options) => {
-    const socket = connect(url, options);
-    sockets.push(socket);
+    const socket = liveSocket(url, options);
     await socket.opened;
     return socket;
   };
@@ -187,9 +192,7 @@ describe('connections and messages', () => {
     const cookie = cookieOf((await registerUser(t, 'mia')).agent);
     setSetting(t.db, 'chat.maxConnectionsPerMember', 1);
     await open(url, { cookie });
-    const second = connect(url, { cookie });
-    sockets.push(second);
-    expect(await second.closed).toBe(TOO_MANY_CONNECTIONS);
+    expect(await liveSocket(url, { cookie }).closed).toBe(TOO_MANY_CONNECTIONS);
   });
 
   it('"Open connections per guest address" is the per-address limit', async () => {
@@ -197,9 +200,7 @@ describe('connections and messages', () => {
     setSetting(t.db, 'chat.maxGuestConnectionsPerIp', 2);
     await open(url);
     await open(url);
-    const third = connect(url);
-    sockets.push(third);
-    expect(await third.closed).toBe(TOO_MANY_CONNECTIONS);
+    expect(await liveSocket(url).closed).toBe(TOO_MANY_CONNECTIONS);
   });
 
   it('"Messages per member" and "Messages per guest" are the sending limits', async () => {
@@ -217,7 +218,7 @@ describe('connections and messages', () => {
     const mia = await member();
     const { message } = (await post(mia, 'general', 'eight days old')).body;
     await post(mia, 'general', 'new');
-    const eightDays = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
+    const eightDays = new Date(Date.now() - 8 * DAY_MS).toISOString();
     t.db.prepare('UPDATE chat_messages SET created_at = ? WHERE id = ?').run(eightDays, message.id);
     expect(runChatRetention(t.db, t.config).messages).toBe(0); // default 90 days
     setSetting(t.db, 'chat.retentionDays', 7);

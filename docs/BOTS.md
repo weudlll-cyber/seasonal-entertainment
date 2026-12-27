@@ -243,7 +243,8 @@ docs/DEPLOYMENT.md).
   one "The event bot's admin page does not answer right now." and a Retry button. The frame has no
   `sandbox`: the bot's page is same-origin and needs scripts, its own requests and forms, and a
   sandbox allowing all three protects nothing while it breaks the page's dialogs and downloads.
-  Staff without 2FA are led to set it up instead (the server would refuse them anyway).
+  An accepted risk: being same-origin, any XSS in a bot's admin app is an XSS on the site; the
+  real fix is an origin of its own for the bots (large, the owner's decision). Staff without 2FA are led to set it up instead (the server would refuse them anyway).
 - The chat button is left off that page, as in the admin area: it would cover the bot's buttons.
 
 **The request path** (production)
@@ -416,7 +417,7 @@ move the sample week to the current one.
 - `server/test/botAdminAuthorize.test.js`: the bot admin page's authorize answer for every kind of
   visitor, the Origin rule and the audit entry of a change, no-store, nothing of the request
   repeated, off without `BOT_ADMIN_EMBEDDED`; the session's `features.botAdmin`.
-- `client/src/pages/manageEventsPage.test.jsx`: Manage events only for staff and only while set
+- `client/src/pages/manageBotPages.test.jsx`: Manage events only for staff and only while set
   up; the frame when the health check answers, the message and Retry when not; staff without 2FA.
 - `client/e2e/manageEvents.spec.js` (real browser, the session's feature and the bot stubbed):
   the item for staff only, the frame loading the stub page and filling the content area, Retry.

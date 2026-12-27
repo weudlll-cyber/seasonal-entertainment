@@ -3,9 +3,9 @@
    Path:        client/src/admin/admin.css
    Project:     Seasonal Entertainment
    Description: Styles of the admin area: section navigation, compact row controls, the users
-                list's "May host" cell, the audit
-                log's details, the info editor (form beside its preview), the media packs and the
-                settings page's groups.
+                list's "May host" cell, the audit log's details, the info editor (form beside its
+                preview), the media packs, the settings page's groups and on/off settings, a site's
+                embedding rules, the Discord step ladder and rows, and the room editor's step rule.
    ============================================================ */
 
 .admin-nav {

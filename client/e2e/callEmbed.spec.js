@@ -11,12 +11,12 @@
 //              gets only the link to the call page, and another origin cannot frame it at all.
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
-import { ADMIN_STATE } from './adminState.js';
-import { openCall } from './callPage.js';
+import { expect, test } from '@playwright/test';
+import { ADMIN_STATE, adminApi } from './adminState.js';
+import { openCall, startCall } from './callPage.js';
 import { frameView, messages, participant } from './embeddedCall.js';
 import { refused } from './frames.js';
-import { DEV_PROXY_URL, SERVER_PORT } from './ports.js';
+import { DEV_PROXY_URL, SERVER_URL } from './ports.js';
 import { needsFakeMedia } from './fakeMedia.js';
 
 // As calls.spec.js: the fake media UI also lets Chrome offer its real local addresses (else
@@ -34,14 +34,8 @@ test('a game frames the view: listen, mute, collapse, leave, the end', async ({
   baseURL,
 }) => {
   test.setTimeout(180_000);
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
-  const call = (await (await api.post('/api/calls', { data: { title: 'Game night' } })).json())
-    .call;
-  expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);
+  const api = await adminApi(baseURL);
+  const call = await startCall(api, 'Game night');
 
   const page = await (await browser.newContext()).newPage();
   await page.goto('/games/test-game/');
@@ -128,6 +122,6 @@ test('another page of the site gets only the link; another origin cannot frame i
   await expect(frame.getByRole('button', { name: 'Listen' })).toHaveCount(0);
 
   await page.goto(`${DEV_PROXY_URL}/games/test-game/`);
-  const other = await frameView(page, `http://127.0.0.1:${SERVER_PORT}/embed/call/1`);
+  const other = await frameView(page, `${SERVER_URL}/embed/call/1`);
   expect(await refused(other.frame)).toBe(true);
 });

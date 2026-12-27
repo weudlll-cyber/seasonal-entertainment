@@ -22,9 +22,9 @@ import {
   isChromium,
   listenerNames,
   personOf,
+  roomStateOf,
   shareAudioNotice,
   shownLarge,
-  spotlightOf,
   spotlightSpeaker,
 } from './stageModel.js';
 
@@ -96,15 +96,47 @@ describe('the spotlight', () => {
 
   it('shows the speaker the server named, if they are on the stage now', () => {
     const meta = JSON.stringify({ spotlight: { identity: 'p-mia', by: 'share' } });
-    expect(spotlightSpeaker(spotlightOf(meta), speakers).name).toBe('mia');
+    expect(spotlightSpeaker(roomStateOf(meta).spotlight, speakers).name).toBe('mia');
     const gone = JSON.stringify({ spotlight: { identity: 'p-ann', by: 'self' } });
-    expect(spotlightSpeaker(spotlightOf(gone), speakers)).toBeNull();
+    expect(spotlightSpeaker(roomStateOf(gone).spotlight, speakers)).toBeNull();
   });
 
   it('falls back to all speakers without a choice, for "all speakers" and broken metadata', () => {
     const all = JSON.stringify({ spotlight: { identity: null, by: 'organiser' } });
     for (const meta of ['', 'not json', JSON.stringify({ spotlight: null }), all]) {
-      expect(spotlightSpeaker(spotlightOf(meta), speakers)).toBeNull();
+      expect(spotlightSpeaker(roomStateOf(meta).spotlight, speakers)).toBeNull();
+    }
+  });
+});
+
+describe('the room metadata', () => {
+  it('reads the recording from one parse: a server from before the two states means active', () => {
+    expect(roomStateOf(JSON.stringify({ recording: true }))).toMatchObject({
+      recording: true,
+      recordingState: 'active',
+      recordingFailedAt: null,
+    });
+    const starting = JSON.stringify({
+      recording: true,
+      recordingState: 'starting',
+      recordingFailedAt: 'then',
+    });
+    expect(roomStateOf(starting)).toMatchObject({
+      recording: true,
+      recordingState: 'starting',
+      recordingFailedAt: 'then',
+    });
+  });
+
+  it('says no recording without the flag, and for empty or broken metadata', () => {
+    for (const meta of [
+      '',
+      undefined,
+      'not json',
+      'null',
+      JSON.stringify({ recordingState: 'active' }),
+    ]) {
+      expect(roomStateOf(meta)).toMatchObject({ recording: false, recordingState: null });
     }
   });
 });

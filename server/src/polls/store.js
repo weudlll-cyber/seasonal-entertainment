@@ -19,9 +19,8 @@
 //              names it (roomSlug, roomName) and is seen only by those who may read the room.
 // ============================================================
 
-import { passesStepRule } from '../discord/steps.js';
-
-const now = () => new Date().toISOString();
+import { ladderOrderSql, passesStepRule } from '../discord/steps.js';
+import { isoNow } from '../db/isoNow.js';
 
 const COLUMNS = `p.id, p.question, p.kind, p.multiple, p.other_text AS otherText, p.results,
   p.anonymous, p.voters, p.ends_at AS endsAt, p.ended_at AS endedAt, p.created_at AS createdAt,
@@ -45,7 +44,7 @@ function withOptions(db, row) {
     .prepare(
       `SELECT s.id, s.ladder, s.position, s.name FROM poll_step_rules r
        JOIN discord_steps s ON s.id = r.step_id WHERE r.poll_id = ?
-       ORDER BY CASE s.ladder WHEN 'holder' THEN 1 WHEN 'farmer' THEN 2 ELSE 3 END, s.position`
+       ORDER BY ${ladderOrderSql('s.ladder')}, s.position`
     )
     .all(row.id);
   return {
@@ -82,7 +81,7 @@ export function createPoll(db, input, user) {
           input.voters,
           input.endsAt === null ? null : new Date(input.endsAt).toISOString(),
           user.id,
-          now(),
+          isoNow(),
           input.callId ?? null,
           input.roomId ?? null
         ).lastInsertRowid
@@ -128,9 +127,9 @@ const hasVoted = (db, pollId, userId) =>
 const voteCount = (db, pollId) =>
   db.prepare('SELECT COUNT(*) AS n FROM poll_ballots WHERE poll_id = ?').get(pollId).n;
 
-// A vote may be changed: results after the end, still open, and a ballot that names its account.
-// Results after the end, still open: anonymous or not (decided 2026-11-11; an anonymous one
-// finds the earlier ballot through poll_ballot_links while it is open).
+// A vote may be changed while the poll is open and its results come after the end: anonymous
+// or not (decided 2026-11-11; an anonymous one finds the earlier ballot through
+// poll_ballot_links while it is open).
 const mayChange = (poll, at = Date.now()) => poll.results === 'after_end' && isOpen(poll, at);
 
 // Anonymous with results after the end: its ballots are linked to their accounts while open.
@@ -197,7 +196,7 @@ export function castVote(db, poll, userId, ballot) {
 
 export function endPoll(db, id) {
   const ended =
-    db.prepare('UPDATE polls SET ended_at = ? WHERE id = ? AND ended_at IS NULL').run(now(), id)
+    db.prepare('UPDATE polls SET ended_at = ? WHERE id = ? AND ended_at IS NULL').run(isoNow(), id)
       .changes === 1;
   dropEndedLinks(db);
   return ended;
@@ -208,7 +207,7 @@ export function endCallPolls(db, callId) {
   const ended =
     db
       .prepare('UPDATE polls SET ended_at = ? WHERE call_id = ? AND ended_at IS NULL')
-      .run(now(), callId).changes > 0;
+      .run(isoNow(), callId).changes > 0;
   dropEndedLinks(db);
   return ended;
 }
@@ -299,6 +298,7 @@ export function shownPoll(db, poll, viewer, at = Date.now()) {
   const voted = viewer.userId !== null && hasVoted(db, poll.id, viewer.userId);
   const seesResults = viewer.team || !open || (poll.results === 'after_vote' && voted);
   const { stepRule, ...rest } = poll;
+  const mayVote = mayVoteIn(poll, viewer);
   return {
     ...rest,
     // The rule ("after_vote" / "after_end"); `results` below are the results themselves.
@@ -308,8 +308,8 @@ export function shownPoll(db, poll, viewer, at = Date.now()) {
     open,
     votes: voteCount(db, poll.id),
     voted,
-    mayVote: mayVoteIn(poll, viewer),
-    canVote: mayVoteIn(poll, viewer) && open && (!voted || mayChange(poll, at)),
+    mayVote,
+    canVote: mayVote && open && (!voted || mayChange(poll, at)),
     myVote: voted && !poll.anonymous ? ownBallot(db, poll, viewer.userId) : null,
     results: seesResults ? resultsOf(db, poll, viewer) : null,
   };

@@ -8,10 +8,9 @@
 // ============================================================
 
 import { expect, test } from '@playwright/test';
+import { DESKTOP_VIEWPORT } from './layoutShared.js';
 
-// These walk the desktop shell (header links, the menu always open): in the iPhone project they
-// get a desktop-wide window, the touch and WebKit engine stay.
-test.use({ viewport: { width: 1280, height: 720 } });
+test.use({ viewport: DESKTOP_VIEWPORT });
 
 test('every step of Start here leads to an existing page', async ({ page }) => {
   await page.goto('/');

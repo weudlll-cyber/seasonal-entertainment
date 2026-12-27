@@ -13,9 +13,8 @@ import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkImage } from '../src/media/imageCheck.js';
-import { auditActions } from './helpers/chat.js';
 import { makeImage } from './helpers/media.js';
-import { makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
+import { makeStaff, makeTestApp, registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());

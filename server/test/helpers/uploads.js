@@ -3,12 +3,17 @@
 // Path:        server/test/helpers/uploads.js
 // Project:     Seasonal Entertainment
 // Description: Chat upload test helpers: upload a file as a member, send it with a message,
-//              and test files (a JPEG carrying GPS EXIF and an orientation tag, a tiny PDF).
+//              and test files (a JPEG carrying GPS EXIF and an orientation tag, a tiny PDF);
+//              expectChatImageRules: the three refusals of every endpoint that takes the chat
+//              images' rules.
 // ============================================================
 
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import { expect } from 'vitest';
+import { setSetting } from '../../src/settings/store.js';
+import { largePng } from './media.js';
 
 export const upload = (agent, buffer, name = 'photo.jpg') =>
   agent
@@ -47,4 +52,15 @@ export function uploadedFiles(config) {
   } catch {
     return [];
   }
+}
+
+// An endpoint that takes the chat images' rules (t: the app; send(buffer): one request to it):
+// a PDF is refused with the picture message, a picture over the megapixel setting with 400, one
+// over the size setting with 413. Changes both settings of t's database.
+export async function expectChatImageRules(t, send) {
+  expect((await send(PDF)).body.message).toBe('Allowed pictures: JPG, PNG, WebP and GIF.');
+  setSetting(t.db, 'chat.imageMaxMegapixels', 12);
+  expect((await send(await largePng(5000, 3000))).status).toBe(400);
+  setSetting(t.db, 'chat.uploadMaxMb', 1);
+  expect((await send(Buffer.alloc(1.2 * 1024 * 1024))).status).toBe(413);
 }

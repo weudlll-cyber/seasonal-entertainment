@@ -10,7 +10,7 @@
 //              or it fails to start, the same functions run on the main thread instead.
 // ============================================================
 
-const crypto = () => import('@seasonal-entertainment/shared/crypto.js');
+import { loadCrypto } from '../api/loadCrypto.js';
 
 let worker = null;
 let workerBroken = false;
@@ -18,7 +18,7 @@ let nextId = 0;
 const waiting = new Map(); // request id -> { op, args, resolve, reject }
 
 async function onMainThread(op, args) {
-  return (await crypto())[op](...args);
+  return (await loadCrypto())[op](...args);
 }
 
 function startWorker() {

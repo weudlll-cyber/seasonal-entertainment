@@ -17,9 +17,9 @@ import session from 'express-session';
 import sqliteStoreFactory from 'better-sqlite3-session-store';
 import { findUserById } from '../accounts/userStore.js';
 import { getSetting } from '../settings/store.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 const SqliteStore = sqliteStoreFactory(session);
-const DAY_MS = 24 * 60 * 60 * 1000;
 // How long a signed-in session may go unused: the "Sign out after" setting (7 days by default).
 const idleLimitMs = (db) => getSetting(db, 'accounts.sessionIdleDays') * DAY_MS;
 const GUEST_SESSION_MS = 30 * DAY_MS;
@@ -118,6 +118,9 @@ export function currentUser(db) {
 const call = (req, method) =>
   new Promise((resolve, reject) => req.session[method]((err) => (err ? reject(err) : resolve())));
 
+// Writes the session to its store now (before an answer that depends on it).
+export const saveSession = (req) => call(req, 'save');
+
 // Login: a fresh session id (no fixation), stamped with the account's current epoch.
 export async function startSession(req, user) {
   await call(req, 'regenerate');
@@ -125,13 +128,13 @@ export async function startSession(req, user) {
   req.session.sessionEpoch = user.sessionEpoch;
   req.session.usedAt = Date.now();
   req.session.cookie.maxAge = req.idleLimitMs;
-  await call(req, 'save');
+  await saveSession(req);
 }
 
 // After an own password change: this session takes the new epoch and stays logged in.
 export async function restampSession(req, sessionEpoch) {
   req.session.sessionEpoch = sessionEpoch;
-  await call(req, 'save');
+  await saveSession(req);
 }
 
 export async function endSession(req) {

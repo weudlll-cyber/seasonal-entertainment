@@ -9,13 +9,12 @@
 //              (client/e2e/embedLow.spec.js).
 // ============================================================
 
-import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { rooms } from '../test/fakeLiveKit.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 vi.mock('livekit-client', () => import('../test/fakeLiveKit.js'));
 // The framing game and its window (desktop or phone), which jsdom cannot give a frame.
@@ -31,11 +30,10 @@ const resize = (width, height) => {
   window.innerWidth = width;
   window.innerHeight = height;
 };
+installFakeSocket();
 beforeEach(() => {
   rooms.length = 0;
   game.phone = false;
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   resize(267, 94);
 });
 afterEach(() => resize(size.width, size.height));
@@ -53,12 +51,7 @@ const answers = (join) => ({
     body: { ok: true, url: 'wss://calls.test', token: 'tok', identity: 'p-me' },
   },
 });
-const renderView = () =>
-  render(
-    <MemoryRouter initialEntries={['/embed/call/7']}>
-      <App />
-    </MemoryRouter>
-  );
+const renderView = () => renderApp('/embed/call/7');
 const button = (name) => screen.queryByRole('button', { name });
 
 it('is one row: Listen, then Mute and Leave, the call page; no Collapse or Expand', async () => {

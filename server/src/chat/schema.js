@@ -2,25 +2,22 @@
 // File:        schema.js
 // Path:        server/src/chat/schema.js
 // Project:     Seasonal Entertainment
-// Description: Chat tables: rooms (who may read/write; guests write only where guest_writable
-//              is set; an unlisted room — a call's chat — shows only where a panel names it;
-//              a closed room is read-only for everyone), messages (author is an account, a
-//              guest or the site itself, author_system; hidden by moderators),
-//              reports, sanctions (mute with an end, ban without) and guest names (unique while
-//              held; released by the retention job). A message is text, or a sticker / GIF
-//              from the media library (media/schema.js), optionally with a link preview
-//              (previews/schema.js); a report counts until a moderator marks it reviewed.
-//              Members' favourite rooms and favourite members (gone with the account).
-//              Direct messages between members: only ciphertext, nonce and who/which keys
-//              (end-to-end encrypted, docs/CHAT.md). How far each member has read, per room
-//              and per direct conversation (chat_reads: the unread counters), and the rooms a
-//              member muted (left out of the room total). @mentions per room message and
-//              mentioned member.
-//              Pinned room messages (chat_pins: one per message, kept past the retention while
-//              pinned; gone with their message, so with its account or room).
-//              Reports of a private conversation: the reason, and only when the reporter chose
-//              to share them, copies of the selected messages as the reporter provided them.
-//              migrateChat() brings older databases up, the race room's new slug included.
+// Description: The chat tables and migrateChat(), which brings older databases up.
+//              Rooms: who may read and write, guest_writable, unlisted (a call's chat, shown
+//              only where a panel names it), closed (read-only for everyone).
+//              Messages: text, or a sticker / GIF from the media library (media/schema.js),
+//              optionally with a link preview (previews/schema.js); the author is an account,
+//              a guest or the site itself (author_system); moderators can hide a message.
+//              Reports (counted until a moderator marks them reviewed), sanctions (mute with
+//              an end, ban without) and guest names (unique while held, released by retention).
+//              Per member: favourite rooms and members (gone with the account), read marks per
+//              room and direct conversation (chat_reads, the unread counters), muted rooms
+//              (left out of the room total), @mentions.
+//              Pins (chat_pins): one per message, kept past the retention while pinned, gone
+//              with their message.
+//              Direct messages: only ciphertext, nonce and the keys involved (end-to-end
+//              encrypted, docs/CHAT.md). Reports of a private conversation: the reason and,
+//              only when the reporter chose to share them, copies of the selected messages.
 // ============================================================
 
 import { addMissingColumns } from '../db/addColumns.js';

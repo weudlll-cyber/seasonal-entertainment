@@ -11,89 +11,63 @@
 //              composer's buttons have their texts as tooltips.
 // ============================================================
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeSocket } from '../test/fakeSocket.js';
+import { ROOMS, messagesAnswer, roomMessage, roomsAnswer } from '../test/chatFixtures.js';
 import { GUEST, mockApi } from '../test/mockApi.js';
-import App from './App.jsx';
 import { roomToShow } from '../chat/index.js';
+import { renderApp } from '../test/renderApp.jsx';
 
-const ROOMS = [
-  { slug: 'general', name: 'General', canWrite: true },
-  { slug: 'announcements', name: 'Announcements', canWrite: false },
-  { slug: 'help', name: 'Help', canWrite: true },
-];
-const msg = (id, room) => ({
-  id,
-  room,
-  author: 'mia',
-  isGuest: false,
-  kind: 'text',
-  body: `hello from ${room}`,
-  media: null,
-  file: null,
-  preview: null,
-  createdAt: '2026-10-17T18:00:00.000Z',
-  hiddenAt: null,
-});
+const msg = (id, room) => roomMessage(id, { room, body: `hello from ${room}` });
 
 beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal('WebSocket', FakeSocket);
   mockApi({
     ...GUEST,
-    'GET /chat/rooms': {
-      body: { ok: true, rooms: ROOMS, me: { guestName: null, moderator: false } },
-    },
+    'GET /chat/rooms': roomsAnswer(ROOMS),
     ...Object.fromEntries(
       ROOMS.map((r, i) => [
         `GET /chat/rooms/${r.slug}/messages`,
-        { body: { ok: true, messages: [msg(i + 1, r.slug)] } },
+        messagesAnswer([msg(i + 1, r.slug)]),
       ])
     ),
-    'GET /games': { body: { ok: true, games: [] } },
     'GET /info': { body: { ok: true, pages: [] } },
   });
 });
 
-const renderAt = (path) =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
 const launcher = () => screen.getByRole('button', { name: 'Chat' });
 const drawer = () => screen.getByRole('dialog', { name: 'Chat' });
 
 describe('where the chat button is', () => {
   it.each(['/', '/games', '/events', '/info'])('shown on %s', (path) => {
-    renderAt(path);
+    renderApp(path);
     expect(launcher()).toBeInTheDocument();
   });
 
   it.each(['/chat', '/admin/users', '/manage-events', '/manage-price-bot'])('not on %s', (path) => {
-    renderAt(path);
+    renderApp(path);
     expect(screen.queryByRole('button', { name: 'Chat' })).toBeNull();
   });
 
   // The login popup of the chat on another site runs these pages with ?next=/embed-login….
   const popupNext = `?next=${encodeURIComponent('/embed-login?origin=https://game.example')}`;
   it.each(['/login', '/register'])('not on %s inside the login popup', async (path) => {
-    renderAt(path + popupNext);
+    renderApp(path + popupNext);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByRole('button', { name: 'Chat' })).toBeNull();
   });
 
   it.each(['/login', '/register', '/login?next=/account'])('shown on %s', (path) => {
-    renderAt(path);
+    renderApp(path);
     expect(launcher()).toBeInTheDocument();
   });
 });
 
 describe('the drawer', () => {
   it('opens with focus inside; Escape closes it and focus goes back to the button', async () => {
-    renderAt('/games');
+    renderApp('/games');
     expect(launcher()).toHaveAttribute('title', 'Open chat');
     fireEvent.click(launcher());
     expect(drawer()).toHaveFocus();
@@ -108,7 +82,7 @@ describe('the drawer', () => {
   });
 
   it('the close button closes it too; "Open full chat" leads to /chat', () => {
-    renderAt('/games');
+    renderApp('/games');
     fireEvent.click(launcher());
     expect(within(drawer()).getByRole('link', { name: 'Open full chat' })).toHaveAttribute(
       'href',
@@ -120,7 +94,7 @@ describe('the drawer', () => {
   });
 
   it('the room picker switches the room, by keyboard; Escape closes only the list', async () => {
-    renderAt('/games');
+    renderApp('/games');
     fireEvent.click(launcher());
     const button = await within(drawer()).findByRole('button', { name: 'Room: General' });
     fireEvent.keyDown(button, { key: 'ArrowDown' });
@@ -142,7 +116,7 @@ describe('the drawer', () => {
   });
 
   it('a click on an option picks it', async () => {
-    renderAt('/games');
+    renderApp('/games');
     fireEvent.click(launcher());
     fireEvent.click(await within(drawer()).findByRole('button', { name: 'Room: General' }));
     fireEvent.click(screen.getByRole('option', { name: /Help/ }));
@@ -152,13 +126,13 @@ describe('the drawer', () => {
 
 describe('remembered per browser', () => {
   it('open state and room survive a reload', async () => {
-    const { unmount } = renderAt('/games');
+    const { unmount } = renderApp('/games');
     fireEvent.click(launcher());
     fireEvent.click(await within(drawer()).findByRole('button', { name: 'Room: General' }));
     fireEvent.click(screen.getByRole('option', { name: /Help/ }));
     unmount();
     await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-    renderAt('/events');
+    renderApp('/events');
     expect(await within(drawer()).findByRole('button', { name: 'Room: Help' })).toBeInTheDocument();
     expect(drawer()).not.toHaveFocus(); // open after a reload: focus is not taken
   });
@@ -170,7 +144,7 @@ describe('remembered per browser', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('blocked');
     });
-    renderAt('/games');
+    renderApp('/games');
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(launcher());
     expect(drawer()).toBeInTheDocument();
@@ -183,9 +157,8 @@ describe('remembered per browser', () => {
       'GET /chat/rooms': {
         body: { ok: true, rooms: [], me: { guestName: null, moderator: false } },
       },
-      'GET /games': { body: { ok: true, games: [] } },
     });
-    renderAt('/games');
+    renderApp('/games');
     fireEvent.click(launcher());
     expect(await within(drawer()).findByText('No rooms available.')).toBeInTheDocument();
   });

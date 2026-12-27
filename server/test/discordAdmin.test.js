@@ -2,26 +2,27 @@
 // File:        discordAdmin.test.js
 // Path:        server/test/discordAdmin.test.js
 // Project:     Seasonal Entertainment
-// Description: Admin's Discord steps (docs/AUTH.md, "Discord: steps"; SE-DISCORD-1 piece 3):
-//              admins only; the ladders (seeded with the test steps, helpers/steps.js); add,
-//              rename, set a role id (a snowflake, unique), reorder (every step of the ladder
-//              once), remove (not a step a room names); icons (PNG and clean SVG drawn into a
-//              64 x 64 WebP and served from /media/step-icons/; an SVG that could reach out or
-//              run anything refused); the role ids seen on members
-//              that no step has (ids and counts only); one audit entry per change; the routes
-//              absent while Discord is not set up. "Icon from link" against a pretend internet
-//              (helpers/previewNet.js, no real network): Discord's two image hosts only, no
-//              redirect, an image type, the transfer cut at the icon limit (256 KB, the upload's
-//              message); fetched once and stored like an upload
-//              (the same pipeline refuses the same SVG); a clear message for each refusal.
+// Description: Admin's Discord steps (docs/AUTH.md, "Discord: steps"): admins only; the
+//              ladders (seeded with the test steps, helpers/steps.js); add, rename, set a role
+//              id (a snowflake, unique), reorder (every step of the ladder once), remove (not a
+//              step a room names); icons (PNG and clean SVG drawn into a 64 x 64 WebP and
+//              served from /media/step-icons/; an SVG that could reach out or run anything
+//              refused); the role ids seen on members that no step has (ids and counts only);
+//              one audit entry per change; the routes absent while Discord is not set up. "Icon
+//              from link" against a pretend internet (helpers/previewNet.js, no real network):
+//              Discord's two image hosts only, no redirect, an image type, the transfer cut at
+//              the icon limit (256 KB, the upload's message); fetched once and stored like an
+//              upload (the same pipeline refuses the same SVG); a clear message for each
+//              refusal.
 // ============================================================
 
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { ICON_MAX_BYTES } from '@seasonal-entertainment/shared/adminLimits.js';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fetchIconLink } from '../src/discord/iconLink.js';
-import { ICON_MAX_BYTES, ICON_TOO_LARGE } from '../src/media/icons.js';
+import { ICON_TOO_LARGE } from '../src/media/icons.js';
 import { DISCORD_TEST, fakeDiscord } from './helpers/fakeDiscord.js';
 import { PUBLIC_IP, previewInternet, redirect } from './helpers/previewNet.js';
 import { seedTestSteps } from './helpers/steps.js';

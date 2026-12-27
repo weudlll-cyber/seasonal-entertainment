@@ -5,8 +5,7 @@
    Description: One speaker's tile (SpeakerTile.jsx): picture box (the video fills it exactly;
                 large it fills the stage; without video a member's figure, 6rem round, or the
                 letter, 3rem), the name line with role and microphone state, the
-                ring while talking, organisers' "…" button. Moved out of stage.css
-                (2026-10-18). Tokens only: both themes.
+                ring while talking, organisers' "…" button. Tokens only: both themes.
    ============================================================ */
 
 .speaker-tile {

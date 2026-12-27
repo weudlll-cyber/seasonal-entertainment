@@ -6,26 +6,16 @@
 //              /admin it changes a member's role, and the audit log shows the change.
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
-import { newAccountData } from './accountKeys.js';
+import { expect, test } from '@playwright/test';
 import { ADMIN, ADMIN_STATE } from './adminState.js';
+import { addMember } from './members.js';
 
 test.use({ storageState: ADMIN_STATE });
 
-test('an admin changes a role and finds it in the audit log', async ({ page, baseURL }) => {
-  // A member to work on, registered from a separate, EMPTY cookie jar. Without the explicit
-  // empty storageState the context inherits test.use({ storageState }) above, the request
-  // carries the admin's cookie, and registering replaces the admin's session.
-  const other = await newRequest.newContext({
-    baseURL,
-    extraHTTPHeaders: { Origin: baseURL },
-    storageState: { cookies: [], origins: [] },
-  });
+test('an admin changes a role and finds it in the audit log', async ({ page }) => {
+  // A member to work on, written into the run's database (members.js).
   const member = `mem${Date.now().toString(36)}`;
-  await other.post('/api/auth/register', {
-    data: await newAccountData(member, 'correct-horse-1'),
-  });
-  await other.dispose();
+  await addMember(member);
 
   await page.goto('/admin');
   await page.getByRole('searchbox').fill(member);

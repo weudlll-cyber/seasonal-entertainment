@@ -3,7 +3,7 @@
 // Path:        client/src/chat/chatCatchUp.test.jsx
 // Project:     Seasonal Entertainment
 // Description: A room message sent while the chat connection reopens after a login is never
-//              lost (BACKLOG "Check a live room message right after login"). The two gaps,
+//              lost. The two gaps,
 //              each held open on purpose: (a) the message is stored after the panel's load but
 //              before the server confirms the new socket's subscription, so it is neither loaded
 //              nor pushed — the panel must fetch what it missed once the subscription stands;
@@ -12,9 +12,9 @@
 // ============================================================
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { SessionProvider, useSession } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi } from '../test/mockApi.js';
 import { ChatPanel } from './index.js';
 
@@ -27,10 +27,7 @@ const ROOMS = {
   },
 };
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 
 const msg = (id, body) => ({
   id,

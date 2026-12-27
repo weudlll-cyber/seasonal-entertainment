@@ -2,18 +2,15 @@
 // File:        retention.js
 // Path:        server/src/chat/retention.js
 // Project:     Seasonal Entertainment
-// Description: Chat retention: messages older than CHAT_RETENTION_DAYS (default 90) are
-//              deleted (their reports with them) unless pinned (pins.js; kept until unpinned,
-//              with their file and preview), direct messages too (the same setting),
-//              shared copies of reported private messages 90 days after the report was
-//              reviewed (decided 2026-10-18), files uploaded with any message that no
-//              longer exists go with it (rows and files on disk; room uploads and the
-//              encrypted files of direct messages alike, with the report copies' shared
-//              files and any direct file no row names, e.g. after an account's deletion),
-//              uploads never sent are
-//              deleted after an hour, unused link previews after the cache time, and guest
-//              names unused for 30 days (the session lifetime) are released. Runs at start and
-//              then every six hours; a run that fails is logged and skipped.
+// Description: Chat retention, run at start and then every six hours; a run that fails is
+//              logged and skipped. Deletes: messages older than CHAT_RETENTION_DAYS (default
+//              90, direct messages too) with their reports, unless pinned (pins.js: kept
+//              until unpinned, with file and preview); shared copies of reported private
+//              messages 90 days after the report was reviewed; files of messages that no
+//              longer exist (room uploads, encrypted direct files, report copies' shared
+//              files, any direct file no row names, e.g. after an account's deletion);
+//              uploads never sent after an hour; unused link previews after the cache time.
+//              Releases guest names unused for 30 days (the session lifetime).
 // ============================================================
 
 import {
@@ -25,10 +22,11 @@ import { deleteMediaFile } from '../media/files.js';
 import { deleteUnusedPreviews } from '../previews/store.js';
 import { getSetting } from '../settings/store.js';
 import { deleteOrphanUploads } from '../uploads/store.js';
+import { DAY_MS, HOUR_MS } from '@seasonal-entertainment/shared/time.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const ROUND_MS = 6 * HOUR_MS; // one retention round every 6 hours
 const GUEST_NAME_DAYS = 30;
-const REVIEWED_COPY_DAYS = 90;
+export const REVIEWED_COPY_DAYS = 90;
 
 // Returns how many messages (room and direct) were deleted.
 export function deleteExpiredChat(db, retentionDays, now = Date.now()) {
@@ -58,7 +56,7 @@ export function deleteExpiredChat(db, retentionDays, now = Date.now()) {
 
 // Link previews no message uses and older than the cache: rows and image files go.
 export function deleteUnusedPreviewFiles(db, config, now = Date.now()) {
-  const before = new Date(now - config.linkPreviews.cacheHours * 60 * 60 * 1000).toISOString();
+  const before = new Date(now - config.linkPreviews.cacheHours * HOUR_MS).toISOString();
   const files = deleteUnusedPreviews(db, before);
   for (const file of files) deleteMediaFile(config, file);
   return files.length;
@@ -110,7 +108,7 @@ export function startChatRetention(db, config, log = console.log) {
     }
   };
   run();
-  const timer = setInterval(run, 6 * 60 * 60 * 1000);
+  const timer = setInterval(run, ROUND_MS);
   timer.unref(); // never keeps the process alive on its own
   return () => clearInterval(timer);
 }

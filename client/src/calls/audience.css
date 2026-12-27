@@ -3,8 +3,9 @@
    Path:        client/src/calls/audience.css
    Project:     Seasonal Entertainment
    Description: The listener panel (Audience.jsx, design "Community Call – Bühne"): collapsed
-                the raised hands and a few more (wrapping, never cut) with "+N", expanded the search (the shared .search-input look)
-                and the whole list scrolling inside a capped height; chips — initial circle and
+                the raised hands and a few more (wrapping, never cut) with "+N", expanded the
+                search (the shared .search-input look) and the whole list scrolling inside a
+                capped height; chips — initial circle and
                 name, raised hands marked in autumn orange, guest tags, a compact Invite button
                 inside the chip. Tokens only: both themes.
    ============================================================ */

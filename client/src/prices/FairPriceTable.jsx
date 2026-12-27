@@ -13,9 +13,8 @@
 import { Link } from 'react-router';
 import { DISCLAIMER_PATH } from '@seasonal-entertainment/shared/disclaimer.js';
 import { fairTable } from './fairPrice.js';
-import { TOKENS, formatUsd } from './priceFormat.js';
+import { NAME_OF, formatUsd } from './priceFormat.js';
 
-const nameOf = Object.fromEntries(TOKENS.map((t) => [t.id, t.name]));
 const signed = (pct) => `${pct > 0 ? '+' : pct < 0 ? '−' : '±'}${Math.abs(pct).toFixed(0)} %`;
 
 // actual: { season: price }; rates: { season: tokens mined per hour }, or null.
@@ -54,7 +53,7 @@ export default function FairPriceTable({ actual, rates }) {
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.season}>
-                    <th scope="row">{nameOf[row.season]}</th>
+                    <th scope="row">{NAME_OF[row.season]}</th>
                     <td>{formatUsd(row.actual)}</td>
                     <td>{formatUsd(row.fair)}</td>
                     <td>{signed(row.deviation)}</td>

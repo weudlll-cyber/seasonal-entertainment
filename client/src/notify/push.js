@@ -10,7 +10,7 @@
 //              handed to the server) or off (removed on both sides). Turning on either works or
 //              throws: a PushFailure says which step of the browser's failed (blocked, not
 //              asked, no answer within SUBSCRIBE_MS, or refused), an ApiError that the server
-//              refused; PushSwitch.jsx says it in words (seen 2026-11-12: the browser's push
+//              refused; pushFailure.js says it in words (seen 2026-11-12: the browser's push
 //              service took 32 s on a fresh Chrome profile, and the switch said nothing).
 // ============================================================
 

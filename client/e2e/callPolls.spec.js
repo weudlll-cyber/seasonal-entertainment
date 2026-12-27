@@ -9,9 +9,9 @@
 //              ended, marked with its call.
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
-import { ADMIN_STATE } from './adminState.js';
-import { openCall } from './callPage.js';
+import { expect, test } from '@playwright/test';
+import { ADMIN_STATE, adminApi } from './adminState.js';
+import { openCall, startCall } from './callPage.js';
 import { memberPage } from './members.js';
 
 test('a poll in a live call: started there, voted beside the stage, ended with the call', async ({
@@ -19,14 +19,9 @@ test('a poll in a live call: started there, voted beside the stage, ended with t
   baseURL,
 }) => {
   test.setTimeout(180_000);
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const api = await adminApi(baseURL);
   const title = `Poll call ${Date.now()}`;
-  const call = (await (await api.post('/api/calls', { data: { title } })).json()).call;
-  expect((await api.post(`/api/calls/${call.id}/start`)).status()).toBe(200);
+  const call = await startCall(api, title);
 
   const host = await (await browser.newContext({ storageState: ADMIN_STATE })).newPage();
   await openCall(host, call.id);

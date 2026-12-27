@@ -9,11 +9,10 @@
 //              NODE_ENV=production, it refuses before it writes anything. A timer left running
 //              would keep it alive: only the time from its last line ("Dev admin ready.") to
 //              its exit is limited, so a slow, loaded machine does not count as a hang. Runs
-//              at the tests' bcrypt cost, as every
-//              other server test (helpers/testApp.js): the hashing strength is not what is
-//              tested, and the production cost made each run several times slower. Every run
-//              is pointed at a .env inside its temporary folder (DEV_ADMIN_ENV_FILE), so no
-//              test creates or changes the repository's real .env.
+//              at the tests' bcrypt cost, as every other server test (helpers/testApp.js): the
+//              hashing strength is not what is tested, and the production cost made each run
+//              several times slower. Every run is pointed at a .env inside its temporary folder
+//              (DEV_ADMIN_ENV_FILE), so no test creates or changes the repository's real .env.
 // ============================================================
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -26,7 +25,7 @@ import { afterEach, expect, it } from 'vitest';
 
 const script = fileURLToPath(new URL('../../scripts/create-dev-admin.mjs', import.meta.url));
 let dir;
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(() => dir && rmSync(dir, { recursive: true, force: true }));
 
 // A throw-away database and media folder in a new temporary folder.
 function throwAwayEnv() {

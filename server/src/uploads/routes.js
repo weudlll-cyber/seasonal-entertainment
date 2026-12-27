@@ -5,8 +5,7 @@
 // Description: Chat file uploads (members only, decided 2026-10-17): upload a file (raw body,
 //              name in the query; while the "File uploads in rooms" setting is on; per-file
 //              size, daily quota and pixel limit from the site settings, rate limit), fetch it,
-//              and the
-//              moderators' "Remove file". A voice message (?voice=1&seconds=N, while "Voice
+//              and the moderators' "Remove file". A voice message (?voice=1&seconds=N, while "Voice
 //              messages in rooms" is on) is a recording of WebM or MP4, kept as it is and
 //              played from /files/:id/audio. Uploaded files are not public: every fetch checks
 //              that the viewer may read the message's room, hidden messages' files go to
@@ -22,7 +21,9 @@ import { recordAudit } from '../audit/auditLog.js';
 import { findMessage } from '../chat/messages.js';
 import { findRoom } from '../chat/store.js';
 import { canRead, chatViewer, isModerator } from '../chat/viewer.js';
+import { activeTokenById } from '../embed/tokens.js';
 import { allow } from '../http/access.js';
+import { rawBody } from '../http/bodies.js';
 import { sendError } from '../http/errors.js';
 import { loadById } from '../http/loadById.js';
 import { makeLimiter } from '../http/rateLimit.js';
@@ -30,7 +31,6 @@ import { deleteMediaFile } from '../media/files.js';
 import { ImageRejected } from '../media/imageCheck.js';
 import { imageMaxPixels, uploadLimits } from '../settings/derived.js';
 import { getSetting } from '../settings/store.js';
-import { activeTokenById } from '../embed/tokens.js';
 import { fileLinks } from './fileLinks.js';
 import { processUpload, processVoice } from './process.js';
 import {
@@ -40,11 +40,10 @@ import {
   findUploadForMessage,
   removeUploadFiles,
 } from './store.js';
-import { fileView } from './view.js';
+import { fileUrls, fileView, variantFile } from './view.js';
 import { voiceClaim } from './voiceClaim.js';
-import { rawBody } from '../http/bodies.js';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { MIB } from '@seasonal-entertainment/shared/sizes.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 // embedOrigins: the approved sites (embed/origins.js), for the embed tokens of file links.
 export function uploadRoutes(db, config, hub, embedOrigins) {
@@ -70,11 +69,6 @@ export function uploadRoutes(db, config, hub, embedOrigins) {
   const loadUpload = loadById((id) => findUpload(db, id), 'upload', 'file');
   const loadMessage = loadById((id) => findMessage(db, id), 'message', 'message');
   const links = fileLinks(config.sessionSecret);
-
-  // What a file has to offer: thumb and full for an image, download for a PDF, audio (played in
-  // place) for a voice message.
-  const VARIANTS = { image: ['thumb', 'full'], pdf: ['download'], voice: ['audio'] };
-  const variantsOf = (upload) => VARIANTS[upload.kind];
 
   // A link instead of the cookie (an image in the chat on another site): its embed token's
   // member asks, as long as the link is intact, unexpired and the token still active.
@@ -108,7 +102,7 @@ export function uploadRoutes(db, config, hub, embedOrigins) {
     const since = new Date(Date.now() - DAY_MS).toISOString();
     const { maxBytes, dailyBytes } = uploadLimits(db);
     if (bytesUploadedSince(db, req.user.id, since) + req.body.length > dailyBytes) {
-      const mb = Math.round(dailyBytes / 1024 / 1024);
+      const mb = Math.round(dailyBytes / MIB);
       return sendError(res, 429, 'upload_quota', `Upload limit reached: ${mb} MB per 24 hours.`);
     }
     const voice = voiceClaim(db, req.query);
@@ -135,10 +129,7 @@ export function uploadRoutes(db, config, hub, embedOrigins) {
     const upload = req.upload;
     const image = upload.kind === 'image';
     const voice = upload.kind === 'voice';
-    const file =
-      { thumb: image && upload.thumbFile, full: image && upload.file }[req.params.variant] ??
-      (req.params.variant === 'audio' && voice ? upload.file : null) ??
-      (req.params.variant === 'download' && !image && !voice ? upload.file : null);
+    const file = variantFile(upload, req.params.variant);
     const allowed = (req.query.link === undefined || linkViewer(req)) && mayFetch(req, upload);
     if (!file || !allowed) return sendError(res, 404, 'not_found', 'No such file.');
     res.set('Cache-Control', 'private, no-store');
@@ -162,14 +153,9 @@ export function uploadRoutes(db, config, hub, embedOrigins) {
     if (!req.upload.file || !mayFetch(req, req.upload)) {
       return sendError(res, 404, 'not_found', 'No such file.');
     }
-    const id = req.upload.id;
-    const link = (variant) =>
-      `/api/chat/files/${id}/${variant}?link=${links.sign(id, variant, req.embed.tokenId)}`;
-    const names = { thumb: 'thumbUrl', full: 'url', download: 'downloadUrl', audio: 'audioUrl' };
-    res.json({
-      ok: true,
-      links: Object.fromEntries(variantsOf(req.upload).map((v) => [names[v], link(v)])),
-    });
+    const { id } = req.upload;
+    const signed = (variant) => `?link=${links.sign(id, variant, req.embed.tokenId)}`;
+    res.json({ ok: true, links: fileUrls(req.upload, signed) });
   });
 
   router.post('/messages/:id/file/remove', allow('organiser'), loadMessage, (req, res) => {

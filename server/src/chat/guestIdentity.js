@@ -5,17 +5,14 @@
 // Description: A guest's identity in the chat: a unique guest name, given on the guest's first
 //              message or report (or when a guest joins a call, calls/), kept in the session;
 //              in a frame on another site, handed to the frame as a signed guest token instead
-//              (embed/guestTokens.js), which the frame keeps and sends back.
-//              Moved out of routes.js (2026-10-19) so the call area can use it through the
-//              chat's handle (mount.js).
+//              (embed/guestTokens.js), which the frame keeps and sends back. The call area uses
+//              it through the chat's handle (mount.js).
 // ============================================================
 
 import { sendError } from '../http/errors.js';
 import { EMBED_GUEST_HEADER } from '../embed/guestTokens.js';
+import { saveSession } from '../http/session.js';
 import { assignGuestName, touchGuest } from './store.js';
-
-const saveSession = (req) =>
-  new Promise((resolve, reject) => req.session.save((e) => (e ? reject(e) : resolve())));
 
 // A guest's first message (or report) gives them a name nobody else holds, kept in the
 // session; later ones mark it as still in use. false (after answering 503) if no name is free.

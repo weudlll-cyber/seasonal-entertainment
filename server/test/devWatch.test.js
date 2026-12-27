@@ -20,12 +20,12 @@ const script = fileURLToPath(new URL('../../scripts/dev-watch.mjs', import.meta.
 let dir;
 let watcher;
 afterEach(async () => {
-  if (watcher.exitCode === null) {
+  if (watcher && watcher.exitCode === null) {
     const exited = new Promise((resolve) => watcher.once('exit', resolve));
     watcher.kill();
     await exited;
   }
-  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  if (dir) rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 // The entry prints a line per start and ends once the watcher is gone, so no process outlives

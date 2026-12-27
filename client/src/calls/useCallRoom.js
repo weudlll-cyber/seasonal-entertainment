@@ -8,34 +8,29 @@
 //              controls. The server decides who may do what (docs/CALLS.md); this hook only
 //              asks it (hands, stage, spotlight, end) and uses what the token allows.
 //              Listeners never publish; adaptive stream, dynacast and simulcast let each
-//              listener receive the video layer that fits. While a recording runs (docs/CALLS.md,
-//              "Recording"), joining — and, for someone who joined before it started, turning
-//              on the microphone, camera or a screen share — waits for "I understand this call
-//              is being recorded" (consent); a recording that starts during the call shows its
-//              banner once (recordingNotice). How far it is (recordingState: starting until the
-//              egress records, then active) and when its last start failed (recordingFailedAt)
-//              come from the room's metadata too. listenOnly (the call view inside a game,
-//              embed/EmbedCallPage.jsx): the server gives a listener's token, organisers too;
-//              shared (the view of the call shared with the games) is refused while the member
-//              is in the call elsewhere, or dropped when they join there: status 'elsewhere',
-//              kept while it asks again. Sound the
-//              browser holds back does not fail a join (controls.startAudio asks again on a
-//              click). Leaving the call page is announced to this browser's other pages
+//              listener receive the video layer that fits.
+//              Recording (docs/CALLS.md, "Recording"): while one runs, joining — and, for someone
+//              who joined before it started, turning on the microphone, camera or a screen
+//              share — waits for "I understand this call is being recorded" (consent); a
+//              recording that starts during the call shows its banner once (recordingNotice).
+//              How far it is (recordingState: starting or waiting, until the egress records,
+//              then active; see stageModel.js) and when its last start failed
+//              (recordingFailedAt) come from the room's metadata too.
+//              listenOnly (the call view inside a game, embed/EmbedCallPage.jsx): the server
+//              gives a listener's token, organisers too. shared (the view of the call shared
+//              with the games) is refused while the member is in the call elsewhere, or dropped
+//              when they join there: status 'elsewhere', kept while it asks again.
+//              Sound the browser holds back does not fail a join (controls.startAudio asks again
+//              on a click). Leaving the call page is announced to this browser's other pages
 //              (leftCall.js). errorCode: the server's code of a failed join (call_full, ...).
 // ============================================================
 
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { DisconnectReason, Room, RoomEvent, Track } from 'livekit-client';
-import { ApiError, api } from '../api/http.js';
+import { ApiError, api, isPassingFailure } from '../api/http.js';
 import { announceLeft } from './leftCall.js';
-import {
-  isChromium,
-  personOf,
-  recordingOf,
-  recordingStateOf,
-  shareAudioNotice,
-  spotlightOf,
-} from './stageModel.js';
+import { isChromium, personOf, roomStateOf, shareAudioNotice } from './stageModel.js';
+import { useRecordingConsent, useRecordingNotice } from './useRecordingConsent.js';
 
 // Every event that changes what the page shows.
 const REDRAW = [
@@ -67,10 +62,6 @@ const SHARE_OPTIONS = {
   surfaceSwitching: 'include',
 };
 
-// A failure that says nothing about the call: no answer, too many requests, the server's own.
-const passing = (err) =>
-  err instanceof ApiError && (err.status === 0 || err.status === 429 || err.status >= 500);
-
 // What the view shows once its connection is gone. The call service keeps one connection per
 // person: the call page joining drops the shared view's, which then waits as for any member
 // who is in the call elsewhere.
@@ -88,10 +79,7 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
   const [errorCode, setErrorCode] = useState(null);
   const [notice, setNotice] = useState(null);
   const [kind, setKind] = useState(null);
-  // A step waiting for "I understand this call is being recorded": { run } or null.
-  const [consent, setConsent] = useState(null);
-  const consented = useRef(false); // this member confirmed it in this call already
-  const [recordingNotice, setRecordingNotice] = useState(false);
+  const consent = useRecordingConsent(() => roomStateOf(room.current?.metadata).recording);
   const [, redraw] = useReducer((n) => n + 1, 0);
   const post = useCallback(
     (path, body) => api(`/calls/${callId}/${path}`, { method: 'POST', body }),
@@ -128,7 +116,7 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
     };
     try {
       const joined = await post('join', Object.keys(body).length ? body : undefined);
-      if (confirmed) consented.current = true;
+      if (confirmed) consent.confirmed();
       const next = new Room({
         adaptiveStream: true,
         dynacast: true,
@@ -159,7 +147,7 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
       // Being recorded: ask first; no connection without the member's yes.
       if (err instanceof ApiError && err.code === 'recording_consent') {
         setStatus('idle');
-        setConsent({ run: () => join(true) });
+        consent.ask(() => join(true));
         return;
       }
       if (err instanceof ApiError && err.code === 'in_call_elsewhere') {
@@ -167,7 +155,7 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
         return;
       }
       // Asking again while elsewhere: no answer, a busy or failing server changes nothing.
-      if (status === 'elsewhere' && passing(err)) return;
+      if (status === 'elsewhere' && isPassingFailure(err)) return;
       setError(err.message);
       setErrorCode(err instanceof ApiError ? err.code : null);
       setStatus('error');
@@ -186,27 +174,21 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
       }
     };
   const local = () => room.current.localParticipant;
-  // Turning something on that is sent (microphone, camera, screen) while a recording runs,
-  // for someone who has not confirmed it yet: asked first.
-  const sending = (turningOn, work) => {
-    if (turningOn && recordingOf(room.current?.metadata) && !consented.current) {
-      setConsent({
-        run: async () => {
-          consented.current = true;
-          await work();
-        },
-      });
-      return undefined;
-    }
-    return work();
-  };
-
   // Starts a screen share; then says whether it carries sound (stageModel.shareAudioNotice).
   async function startShare() {
     await local().setScreenShareEnabled(true, SHARE_OPTIONS);
     const hasAudio = Boolean(local().getTrackPublication(Track.Source.ScreenShareAudio));
     setNotice(shareAudioNotice(hasAudio, isChromium(navigator)));
   }
+
+  const current = room.current;
+  const { spotlight, recording, recordingState, recordingFailedAt } = roomStateOf(
+    current?.metadata
+  );
+  const [recordingNotice, dismissRecordingNotice] = useRecordingNotice(
+    status === 'joined',
+    recording
+  );
 
   const controls = {
     join,
@@ -220,24 +202,20 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
     }),
     toggleMicrophone: act(() => {
       const on = !local().isMicrophoneEnabled;
-      return sending(on, () => local().setMicrophoneEnabled(on));
+      return consent.sending(on, () => local().setMicrophoneEnabled(on));
     }),
     toggleCamera: act(() => {
       const on = !local().isCameraEnabled;
-      return sending(on, () => local().setCameraEnabled(on));
+      return consent.sending(on, () => local().setCameraEnabled(on));
     }),
     toggleShare: act(async () => {
       if (local().isScreenShareEnabled) return local().setScreenShareEnabled(false);
-      await sending(true, startShare);
+      await consent.sending(true, startShare);
     }),
     // The member's answer to the recording question.
-    confirmRecording: act(async () => {
-      const pending = consent;
-      setConsent(null);
-      await pending?.run();
-    }),
-    declineRecording: () => setConsent(null),
-    dismissRecordingNotice: () => setRecordingNotice(false),
+    confirmRecording: act(consent.confirm),
+    declineRecording: consent.decline,
+    dismissRecordingNotice,
     // "Share again with sound": the browser asks once more, so the presenter can pick the
     // whole screen with system audio, or a tab with its audio.
     reshare: act(async () => {
@@ -257,22 +235,6 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
     endCall: act(() => post('end')),
   };
 
-  const current = room.current;
-  const recording = recordingOf(current?.metadata);
-  const { state: recordingState, failedAt: recordingFailedAt } = recordingStateOf(
-    current?.metadata
-  );
-  // A recording that starts while this member is in the call: its banner, once per start.
-  const wasRecording = useRef(null);
-  useEffect(() => {
-    if (status !== 'joined') {
-      wasRecording.current = null;
-      return;
-    }
-    if (wasRecording.current === false && recording) setRecordingNotice(true);
-    if (!recording) setRecordingNotice(false);
-    wasRecording.current = recording;
-  }, [status, recording]);
   const people = current
     ? [
         personOf(current.localParticipant, true),
@@ -287,12 +249,12 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
     kind,
     room: current,
     people,
-    spotlight: spotlightOf(current?.metadata),
+    spotlight,
     recording,
     recordingState,
     recordingFailedAt,
     recordingNotice,
-    consent: Boolean(consent),
+    consent: consent.waiting,
     activeSpeakers: new Set((current?.activeSpeakers ?? []).map((p) => p.identity)),
     controls,
   };

@@ -83,15 +83,15 @@ export default function LoginPage() {
   }
 
   // Not in the chat's login popup on other sites: it hands over a password's keys (embed/).
-  const discord = features.discord && !inEmbedLoginFlow(params);
+  const embedded = inEmbedLoginFlow(params);
   return (
     <section className="page">
       <h1>Login</h1>
       <form className="form" onSubmit={onSubmit}>
         {/* Not in the chat's small login popup: there the fields come first. */}
-        {!inEmbedLoginFlow(params) && <FormLogo />}
+        {!embedded && <FormLogo />}
         <DiscordReason />
-        {discord && (
+        {features.discord && !embedded && (
           <>
             <DiscordButton intent="login" next={params.get('next') ?? undefined}>
               Log in with Discord

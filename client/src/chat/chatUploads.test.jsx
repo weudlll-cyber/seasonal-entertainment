@@ -10,15 +10,13 @@
 // ============================================================
 
 import { fireEvent, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { describe, expect, it, vi } from 'vitest';
+import { GENERAL, messagesAnswer, roomMessage, roomsAnswer } from '../test/chatFixtures.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn, withSettings } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 
 const IMAGE = {
   id: 5,
@@ -35,31 +33,13 @@ const PDF = {
   bytes: 14336,
   downloadUrl: '/api/chat/files/6/download',
 };
-const message = (id, file, body = '') => ({
-  id,
-  room: 'general',
-  author: 'mia',
-  isGuest: false,
-  kind: 'text',
-  body,
-  media: null,
-  file,
-  preview: null,
-  createdAt: '2026-10-17T18:00:00.000Z',
-  hiddenAt: null,
-});
+const message = (id, file, body = '') => roomMessage(id, { body, file });
 
 async function chat(session, { messages = [], moderator = false } = {}) {
   const calls = mockApi({
     ...session,
-    'GET /chat/rooms': {
-      body: {
-        ok: true,
-        rooms: [{ slug: 'general', name: 'General', canWrite: true }],
-        me: { guestName: null, moderator },
-      },
-    },
-    'GET /chat/rooms/general/messages': { body: { ok: true, messages } },
+    'GET /chat/rooms': roomsAnswer([GENERAL], { moderator }),
+    'GET /chat/rooms/general/messages': messagesAnswer(messages),
     'POST /chat/uploads?name=pic.png': { status: 201, body: { ok: true, upload: IMAGE } },
     'POST /chat/uploads?name=report.pdf': { status: 201, body: { ok: true, upload: PDF } },
     'POST /chat/rooms/general/messages': {

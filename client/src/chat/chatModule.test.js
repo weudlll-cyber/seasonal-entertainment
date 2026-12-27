@@ -47,6 +47,11 @@ const ALLOWED_OUTSIDE = new Set([
   '@seasonal/kit/react',
   // A name that may wrap at "_", "." or "-" (imports only React; decided 2026-12-13).
   path.join(srcDir, 'components', 'Breakable.jsx'),
+  // Leaf files that import nothing: the one lazy loader of the crypto module (loadCrypto.js), the
+  // picture types the composer accepts (pictureTypes.js) and the shared byte-size constants.
+  path.join(srcDir, 'api', 'loadCrypto.js'),
+  path.join(srcDir, 'components', 'pictureTypes.js'),
+  '@seasonal-entertainment/shared/sizes.js',
 ]);
 
 const importsOf = (file) =>
@@ -54,10 +59,15 @@ const importsOf = (file) =>
     (m) => m[1]
   );
 
+// Tests and their helpers (src/test/) may reach into the module: they set it up for a test.
+const testSupport = path.join(srcDir, 'test') + path.sep;
 const sourceFiles = (dir) =>
   readdirSync(dir, { recursive: true })
     .map((name) => path.join(dir, name))
-    .filter((file) => /\.(js|jsx)$/.test(file) && !/\.test\.(js|jsx)$/.test(file));
+    .filter(
+      (file) =>
+        /\.(js|jsx)$/.test(file) && !/\.test\.(js|jsx)$/.test(file) && !file.startsWith(testSupport)
+    );
 
 describe('chat module boundary', () => {
   it('imports only the documented inputs from outside its folder', () => {

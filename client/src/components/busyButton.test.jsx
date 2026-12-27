@@ -8,12 +8,11 @@
 //              worker module's handle()), so the busy moment is held open on purpose.
 // ============================================================
 
-import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { handle } from '../session/passwordHashing.worker.js';
 import { GUEST, PRELOGIN, mockApi } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 // Derivations the stand-in worker holds: answer() lets them through.
 const held = [];
@@ -47,11 +46,7 @@ it('the login button reads "Checking…" while the password is derived', async (
       body: { ok: false, error: 'bad_login', message: 'Wrong username or password.' },
     },
   });
-  render(
-    <MemoryRouter initialEntries={['/login']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/login');
   type('Username', 'anna');
   type('Password', 'correct-horse-1');
   fireEvent.click(await screen.findByRole('button', { name: 'Log in' }));

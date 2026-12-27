@@ -24,7 +24,7 @@ import { api } from '../api/http.js';
 import { pushKey, turnPushOff, turnPushOn } from './push.js';
 import { pushFailureText } from './pushFailure.js';
 
-// { userId, at }: a turn-on started and not finished yet. { userId, text }: how the last one failed.
+// { userId }: a turn-on started and not finished yet. { userId, text }: how the last one failed.
 export const PENDING_KEY = 'se.pushPending';
 const FAILED_KEY = 'se.pushFailed';
 
@@ -46,8 +46,9 @@ const changed = () => {
 
 // key: the site's public key, when the switch has it (then the permission question is asked
 // within the member's click, as browsers require).
-function begin(userId, key) {
-  writeStored(PENDING_KEY, JSON.stringify({ userId, at: Date.now() }));
+// Resolves when the turn-on has finished, either way (pushProgress tells how).
+export function startPushOn(userId, key) {
+  writeStored(PENDING_KEY, JSON.stringify({ userId }));
   writeStored(FAILED_KEY, null);
   // Still this account in this browser (not logged out, nobody else signed in meanwhile).
   const stillWanted = async () => (await api('/auth/session')).user?.id === userId;
@@ -69,9 +70,6 @@ function begin(userId, key) {
   changed();
   return promise;
 }
-
-// The switch was turned on: resolves when it has finished, either way (pushProgress tells how).
-export const startPushOn = (userId, key) => begin(userId, key);
 
 // Before the logout itself, while the session still allows the server's part: this device's
 // push off on both sides, a turn-on left by a closed page forgotten. Never throws, and never
@@ -120,6 +118,6 @@ export function useResumePush(user) {
   const userId = user?.id ?? null;
   useEffect(() => {
     if (userId === null || job || !pushSupported()) return;
-    if (readJson(PENDING_KEY)?.userId === userId) begin(userId, null);
+    if (readJson(PENDING_KEY)?.userId === userId) startPushOn(userId, null);
   }, [userId]);
 }

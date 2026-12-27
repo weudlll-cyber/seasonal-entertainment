@@ -13,19 +13,21 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { callCalendar, escapeText } from '../src/calls/calendar.js';
 import { sendCallReminders } from '../src/calls/reminders.js';
-import { CHAT_SOCKET_PATH } from '../src/chat/socket.js';
-import { callApp, newCall, organiser } from './helpers/calls.js';
-import { connect, cookieOf, stopServer } from './helpers/chatSocket.js';
+import { callApp, fakeCallService, newCall, organiser } from './helpers/calls.js';
+import {
+  closeSockets,
+  cookieOf,
+  listeningChat,
+  liveSocket,
+  stopServer,
+} from './helpers/chatSocket.js';
 import { registerUser } from './helpers/testApp.js';
 
 let t;
 let server;
-let sockets = [];
 afterEach(async () => {
   // Closed before the database: the hub hears each close (the online count).
-  sockets.forEach((page) => page.ws.close());
-  await Promise.all(sockets.map((page) => page.closed));
-  sockets = [];
+  await closeSockets();
   await stopServer(server);
   server = null;
   t?.close();
@@ -106,17 +108,11 @@ describe('reminders', () => {
 
 describe('notices', () => {
   async function listening() {
-    ({ t } = callApp());
-    server = t.app.listen(0, '127.0.0.1');
-    await new Promise((resolve) => server.once('listening', resolve));
-    t.app.locals.chat.attach(server);
-    return `ws://127.0.0.1:${server.address().port}${CHAT_SOCKET_PATH}`;
+    let url;
+    ({ t, server, url } = await listeningChat({}, { callService: fakeCallService() }));
+    return url;
   }
-  const open = (url, agent) => {
-    const page = connect(url, { cookie: cookieOf(agent) });
-    sockets.push(page);
-    return page;
-  };
+  const open = (url, agent) => liveSocket(url, { cookie: cookieOf(agent) });
   const remindersOf = (page) => page.events.filter((e) => e.type === 'callReminder');
   const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
 

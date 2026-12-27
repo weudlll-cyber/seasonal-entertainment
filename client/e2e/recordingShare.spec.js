@@ -10,32 +10,20 @@
 // ============================================================
 
 import { expect, request as newRequest, test } from '@playwright/test';
-import Database from 'better-sqlite3';
-import { ADMIN_STATE } from './adminState.js';
-import { E2E_DATABASE } from './members.js';
+import { storeRecording } from './storedRecording.js';
 
 test('a shared recording link: preview tags, the page, the Share button', async ({
   browser,
   baseURL,
 }) => {
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
   const title = `Share check ${Date.now()}`;
-  const call = (await (await api.post('/api/calls', { data: { title } })).json()).call;
-  await api.dispose();
-  const db = new Database(E2E_DATABASE);
-  const id = Number(
-    db
-      .prepare(
-        `INSERT INTO call_recordings (call_id, egress_id, file, started_at, stopped_at,
-           started_by, seconds) VALUES (?, 'e2e', 'none.mp4', ?, ?, 'e2eadmin', 754)`
-      )
-      .run(call.id, '2026-11-10T18:00:00.000Z', '2026-11-10T18:12:34.000Z').lastInsertRowid
-  );
-  db.close();
+  const { call, id } = await storeRecording(baseURL, {
+    title,
+    file: 'none.mp4',
+    seconds: 754,
+    startedAt: '2026-11-10T18:00:00.000Z',
+    stoppedAt: '2026-11-10T18:12:34.000Z',
+  });
 
   // What a chat app's preview reads: the tags in the page's HTML.
   const crawler = await newRequest.newContext({ baseURL });

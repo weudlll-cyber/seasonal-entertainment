@@ -11,12 +11,10 @@
 //              with its call for everyone.
 // ============================================================
 
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
+import { rmSync } from 'node:fs';
 import { afterEach, expect, it } from 'vitest';
-import { liveCall, mp4Lasting, organiser, recordingApp } from './helpers/calls.js';
-import { ORIGIN } from './helpers/testApp.js';
+import { liveCall, organiser, recordedCall, recordingApp } from './helpers/calls.js';
+import { builtClient, ORIGIN } from './helpers/testApp.js';
 
 const INDEX = `<!doctype html>
 <html lang="en">
@@ -37,21 +35,11 @@ afterEach(() => {
 
 // The app with a built client of one index.html; overrides: config, e.g. rate limits.
 function app(overrides = {}) {
-  client = mkdtempSync(path.join(tmpdir(), 'se-client-'));
-  writeFileSync(path.join(client, 'index.html'), INDEX);
+  client = builtClient(INDEX);
   ({ t, dir } = recordingApp({ clientDist: client, ...overrides }));
 }
 
-async function recorded(olga, title, seconds) {
-  const call = await liveCall(olga, title);
-  await olga.post(`/api/calls/${call.id}/recording/start`);
-  await olga.post(`/api/calls/${call.id}/recording/stop`);
-  const { id, file } = t.db
-    .prepare('SELECT id, file FROM call_recordings WHERE call_id = ?')
-    .get(call.id);
-  writeFileSync(path.join(dir, file), mp4Lasting(seconds));
-  return { call, id };
-}
+const recorded = (olga, title, seconds) => recordedCall(t, dir, olga, title, seconds);
 
 const meta = (html, key) =>
   html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)" />`))?.[1];

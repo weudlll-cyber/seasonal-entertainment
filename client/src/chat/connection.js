@@ -8,17 +8,12 @@
 //              after a drop and subscribes again; closes once the last panel has left. The
 //              server knows the reader from the session cookie at connect time only, so a new
 //              account (login, logout, switch) opens a fresh connection (connectAs). Events
-//              for the account itself need no subscription — new direct messages, activity in a
-//              readable room, the member's own reads and mutes (the unread counters), someone's
-//              changed online visibility ("presence"), a call reminder of the site's
-//              ("callReminder", calls/CallNotices.jsx), a new device asking for the key
-//              ("keyRequest", keys/DeviceRequestPrompt.jsx), a mention of the member ("mention",
-//              for a browser notification, notify/) — and
+//              for the account itself need no subscription (the types in PERSONAL below);
 //              joinPersonal() hands them on. The chat embedded on an approved foreign site has
 //              no cookie there: it offers its embed token as a subprotocol (api/http.js), and when
 //              that socket closes, asks whether the token still works (if not, it is dropped).
 //              Too many open connections of the account (or, for guests, the address): the
-//              server closes the new one with TOO_MANY_CONNECTIONS (server/src/chat/socket.js).
+//              server closes the new one with TOO_MANY_CONNECTIONS (shared/chatRules.js).
 //              Then no retry loop: the page says so (ConnectionLimitNotice.jsx) and tries again
 //              when the reader asks (retryConnection) or another tab of this browser closes
 //              its connection (a BroadcastChannel message). Open again after a drop, it tells
@@ -26,13 +21,10 @@
 //              (app/UpdateNotice.jsx).
 // ============================================================
 
+import { TOO_MANY_CONNECTIONS } from '@seasonal-entertainment/shared/chatRules.js';
 import { api, socketProtocols } from '../api/http.js';
 
 const RECONNECT_MS = 3000;
-// The server's close code for one connection too many (server/src/chat/socket.js).
-export const TOO_MANY_CONNECTIONS = 4008;
-// An unused socket is closed after the current render, not during it: a panel that leaves and
-// comes straight back (React's StrictMode remounts every effect in development) reuses it.
 const listeners = new Map(); // room slug -> Set of event handlers
 // Events for the account itself.
 const PERSONAL = new Set([
@@ -107,6 +99,8 @@ function open() {
   };
 }
 
+// An unused socket is closed after the current render, not during it: a panel that leaves and
+// comes straight back (React's StrictMode remounts every effect in development) reuses it.
 function closeWhenUnused() {
   idle = null;
   if (inUse()) return;

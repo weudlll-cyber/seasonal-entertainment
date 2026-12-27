@@ -49,11 +49,24 @@ export function gapsIn(points, maxGap) {
   return breaks;
 }
 
-// The index of the point whose x lies closest to `x` (points sorted by x).
+// The first index whose x is at least `x` (points.length when none is): points ascending in x.
+function lowerBound(points, x) {
+  let [lo, hi] = [0, points.length];
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (points[mid][0] < x) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+// The index of the point whose x lies closest to `x`, the first one on a tie (also among points
+// of equal x). `points` ascend in x, so the nearest is the last point before `x`, the first of
+// its equal ones, or the first at or after it.
 export function nearestIndex(points, x) {
-  let best = 0;
-  points.forEach(([px], i) => {
-    if (Math.abs(px - x) < Math.abs(points[best][0] - x)) best = i;
-  });
-  return best;
+  const after = lowerBound(points, x);
+  if (after === 0) return 0;
+  const before = lowerBound(points, points[after - 1][0]);
+  if (after === points.length) return before;
+  return Math.abs(points[after][0] - x) < Math.abs(points[before][0] - x) ? after : before;
 }

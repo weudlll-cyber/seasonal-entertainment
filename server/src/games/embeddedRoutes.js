@@ -86,15 +86,12 @@ export function embeddedGameRoutes(db, config, urlOf) {
     next();
   };
 
-  router.all('/:game/authorize', allow('public'), gameOn, (req, res, next) => {
-    if (req.method !== 'GET') return sendError(res, 405, 'method_not_allowed', 'GET only.');
-    next();
-  });
-
   // allow('public'): guests are let in to watch. req.user is the site's own answer: no
   // session, a locked account's ended session (http/session.js) and a member who must still
   // set up 2FA (twofa/gate.js) all come as null; staff without their 2FA carry staffRefusal.
-  router.get('/:game/authorize', allow('public'), (req, res) => {
+  // router.all, so every other method (HEAD too) gets the 405 from the handler.
+  router.all('/:game/authorize', allow('public'), gameOn, (req, res) => {
+    if (req.method !== 'GET') return sendError(res, 405, 'method_not_allowed', 'GET only.');
     // The browser's own Origin, carried by nginx: a foreign page cannot act as the visitor.
     const { refusal } = forwardedRequest(req, config);
     if (refusal) return sendError(res, 403, refusal.code, refusal.message);
@@ -108,6 +105,8 @@ export function embeddedGameRoutes(db, config, urlOf) {
   });
 
   // Public as far as the site's sessions go: the sync token is the game's whole proof.
+  // Runs after gameOn, so the slug is one of the switched-on ones and has a limiter; the type
+  // check stays because CodeQL flags a call on a lookup by a request value without it.
   const feedLimit = (req, res, next) => {
     const limit = feedLimits.get(req.params.game);
     return typeof limit === 'function' ? limit(req, res, next) : next();

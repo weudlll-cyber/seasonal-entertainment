@@ -14,6 +14,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/http.js';
+import { roomPath } from './roomPath.js';
 
 // messages, setMessages, setError: the room's list state (useChatRoom).
 export function useMessageJump(room, messages, setMessages, setError) {
@@ -34,7 +35,7 @@ export function useMessageJump(room, messages, setMessages, setError) {
     setError(null);
     if (messages.some((m) => m.id === id)) return setFocus({ id });
     try {
-      const data = await api(`/chat/rooms/${room}/messages?around=${id}`);
+      const data = await api(`${roomPath(room)}/messages?around=${id}`);
       if (roomNow.current !== room) return;
       setMessages(data.messages);
       setAway(!data.newest);
@@ -47,7 +48,7 @@ export function useMessageJump(room, messages, setMessages, setError) {
   async function showLatest() {
     setFocus(null);
     try {
-      const data = await api(`/chat/rooms/${room}/messages`);
+      const data = await api(`${roomPath(room)}/messages`);
       if (roomNow.current !== room) return;
       setMessages(data.messages);
       setAway(false);

@@ -62,24 +62,42 @@ export function parseSummary(body) {
 }
 
 // One game's answer for one member: a card's data, null (no data), or throws.
-async function askGame(origin, slug, userId, token, fetchImpl) {
+async function askGame(origin, slug, userId, token, { fetchImpl, timeoutMs }) {
   const url = `${origin}${SUMMARY_PATH(slug)}?user=${encodeURIComponent(userId)}`;
   const res = await fetchImpl(url, {
     headers: { 'X-Games-Sync-Token': token, Accept: 'application/json' },
     redirect: 'manual',
-    signal: AbortSignal.timeout(LIMITS.timeoutMs),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (res.status === 404) return null; // the game knows no such player: "no data" too
   if (res.status !== 200) throw new Error(`status ${res.status}`);
-  const raw = await res.text();
-  if (Buffer.byteLength(raw) > LIMITS.bytes) throw new Error('answer too large');
-  return parseSummary(JSON.parse(raw));
+  return parseSummary(JSON.parse(await readCapped(res)));
 }
 
-// games: config.games ({ embedded, syncToken, localOrigins }); fetchImpl and now for tests.
-// cardsFor(userId) resolves to the cards in the allowlist's order:
+// The answer's text, read only up to LIMITS.bytes: a declared or actual excess stops the
+// transfer (nothing larger is ever held in memory) and throws.
+async function readCapped(res) {
+  if (Number(res.headers.get('content-length')) > LIMITS.bytes) {
+    await res.body?.cancel();
+    throw new Error('answer too large');
+  }
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of res.body ?? []) {
+    size += chunk.length;
+    if (size > LIMITS.bytes) throw new Error('answer too large'); // leaving the loop cancels the stream
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+// games: config.games ({ embedded, syncToken, localOrigins }); fetchImpl, now and timeoutMs for
+// tests. cardsFor(userId) resolves to the cards in the allowlist's order:
 // [{ slug, name, path, values, lastPlayedAt }]; it never rejects.
-export function createGameResults(games, { fetchImpl = fetch, now = Date.now } = {}) {
+export function createGameResults(
+  games,
+  { fetchImpl = fetch, now = Date.now, timeoutMs = LIMITS.timeoutMs } = {}
+) {
   const cache = new Map(); // `${slug}:${userId}` -> { until, card }
   const asked = games.syncToken
     ? games.embedded.filter((slug) => Object.hasOwn(games.localOrigins ?? {}, slug))
@@ -92,13 +110,10 @@ export function createGameResults(games, { fetchImpl = fetch, now = Date.now } =
     let card = null;
     let keepFor = CACHE_MS.answer;
     try {
-      const summary = await askGame(
-        games.localOrigins[slug],
-        slug,
-        userId,
-        games.syncToken,
-        fetchImpl
-      );
+      const summary = await askGame(games.localOrigins[slug], slug, userId, games.syncToken, {
+        fetchImpl,
+        timeoutMs,
+      });
       if (summary)
         card = { slug, name: EMBEDDED_GAMES[slug].name, path: `/games/${slug}`, ...summary };
     } catch {

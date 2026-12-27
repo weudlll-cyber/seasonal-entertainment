@@ -13,6 +13,7 @@
 
 import sharp from 'sharp';
 import { expect, test } from '@playwright/test';
+import { PHONES } from './layoutShared.js';
 import { memberPage } from './members.js';
 
 const ABOUT = `Racing since season one ${Date.now()}. Notes: https://example.org/me`;
@@ -81,10 +82,7 @@ test('a guest gets the sign-in page', async ({ page }) => {
 });
 
 // On a phone (decided 2026-11-11): nothing sideways, every button a 44px target.
-for (const [width, height] of [
-  [360, 740],
-  [390, 844],
-]) {
+for (const [width, height] of PHONES) {
   test(`${width} x ${height}: the profile page fits a phone`, async ({ browser }) => {
     const { page } = await memberPage(browser, 'profiletwo');
     await page.setViewportSize({ width, height });

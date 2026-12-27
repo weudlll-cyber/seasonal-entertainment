@@ -4,8 +4,7 @@
    Project:     Seasonal Entertainment
    Description: The chat drawer's room picker (RoomPicker.jsx): its button, the listbox and
                 its options — one row of fixed columns each (mark, name, favourite star,
-                count) — and the rooms' season colour marks. Moved out of ChatDrawer.css
-                (2026-10-18) to keep both files short.
+                count) — and the rooms' season colour marks.
    ============================================================ */
 
 .room-picker {

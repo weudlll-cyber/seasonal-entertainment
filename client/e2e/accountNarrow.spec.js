@@ -12,12 +12,9 @@
 
 import { expect, test } from '@playwright/test';
 import { openSection } from './accountSections.js';
+import { PHONES } from './layoutShared.js';
 import { memberPage } from './members.js';
 
-const SIZES = [
-  [360, 740],
-  [390, 844],
-];
 const SCHEMES = ['light', 'dark'];
 const SECTIONS = [
   'Profile',
@@ -50,7 +47,7 @@ test('the account page fits a phone, closed and open, light and dark', async ({ 
   test.setTimeout(120_000);
   const { page } = await memberPage(browser, 'accountphone');
   await page.goto('/account');
-  for (const [width, height] of SIZES) {
+  for (const [width, height] of PHONES) {
     for (const colorScheme of SCHEMES) {
       await page.setViewportSize({ width, height });
       // Reduced motion: the chevron turns at once, so no box is measured mid-turn (a turning
@@ -64,7 +61,7 @@ test('the account page fits a phone, closed and open, light and dark', async ({ 
         ).toBeVisible();
         expect(await measure(page), `${at}, all ${state}`).toEqual({
           sideways: 0,
-          count: 6,
+          count: SECTIONS.length,
           short: [],
           outside: [],
           spilling: [],

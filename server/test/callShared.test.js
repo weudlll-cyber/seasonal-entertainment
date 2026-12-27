@@ -5,16 +5,14 @@
 // Description: Sharing a call with the games (docs/CALLS.md): organisers and admins may, others
 //              not; only one call is shared (409 shared_elsewhere, replaced only when asked,
 //              also on create; the index refuses a second flag); a scheduled or live call only;
-//              ending a call clears it; the public read's two shapes and its cache header; an
-//              older database gets the column; every change is audited.
+//              ending a call clears it; the public read's two shapes and its cache header; every
+//              change is audited (an older database: callSpotlightResilience.test.js).
 // ============================================================
 
-import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CALLS_SCHEMA, migrateCalls } from '../src/calls/schema.js';
 import { callApp, liveCall, newCall, organiser } from './helpers/calls.js';
-import { auditActions } from './helpers/chat.js';
-import { makeStaff, registerUser } from './helpers/testApp.js';
+import { chatApp } from './helpers/chat.js';
+import { makeStaff, registerUser, auditActions, auditRows } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());
@@ -23,13 +21,9 @@ const share = (agent, call, body = { shared: true }) =>
   agent.put(`/api/calls/${call.id}/shared`).send(body);
 const read = () => t.client().get('/api/public/shared-call');
 const shareAudits = () =>
-  t.db
-    .prepare(
-      `SELECT action, target_id AS id, after FROM audit_log
-       WHERE action IN ('call.share', 'call.unshare') ORDER BY id`
-    )
-    .all()
-    .map((row) => ({ action: row.action, id: Number(row.id), ...JSON.parse(row.after) }));
+  auditRows(t, 'action, target_id AS id, after', "action IN ('call.share', 'call.unshare')").map(
+    (row) => ({ action: row.action, id: Number(row.id), ...JSON.parse(row.after) })
+  );
 
 describe('who may share a call', () => {
   it('guests and members are refused, organisers and admins are not', async () => {
@@ -154,33 +148,7 @@ describe('the end of a shared call, and the public read', () => {
   });
 
   it('shares nothing while calls are not set up', async () => {
-    ({ t } = callApp());
-    t.close();
-    const { chatApp } = await import('./helpers/chat.js');
     t = chatApp();
     expect((await read()).body).toEqual({ v: 1, call: null });
-  });
-});
-
-describe('an older database', () => {
-  it('gets the column and the one-shared-call index', () => {
-    const db = new Database(':memory:');
-    // Both of the last two columns go: team_only came after shared_with_games (calls/schema.js).
-    db.exec(CALLS_SCHEMA.replace(/,\s*shared_with_games[^\n]*\n\s*team_only[^\n]*/, ''));
-    const columns = () =>
-      db
-        .prepare('PRAGMA table_info(calls)')
-        .all()
-        .map((c) => c.name);
-    expect(columns()).not.toContain('shared_with_games');
-    migrateCalls(db);
-    migrateCalls(db); // a second start changes nothing
-    expect(columns()).toContain('shared_with_games');
-    const indexes = db
-      .prepare('PRAGMA index_list(calls)')
-      .all()
-      .map((i) => i.name);
-    expect(indexes).toContain('calls_one_shared');
-    db.close();
   });
 });

@@ -13,14 +13,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { discordApi } from '../src/discord/api.js';
 import { sweepSignups } from '../src/discord/droppedGrants.js';
 import { setSetting } from '../src/settings/store.js';
-import { proveForLink } from './helpers/accountKeys.js';
+import { DISCORD_ID as ANNA, discordFlow } from './helpers/discordFlow.js';
 import { DISCORD_TEST, fakeDiscord } from './helpers/fakeDiscord.js';
 import { makeTestApp, registerUser } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());
 
-const ANNA = '906644507628535809';
 const BOB = '200000000000000002';
 
 function setup() {
@@ -29,12 +28,6 @@ function setup() {
   discord.addUser(BOB, 'bob', []);
   t = makeTestApp({ discord: DISCORD_TEST }, { discordFetch: discord.fetch });
   return discord;
-}
-
-async function discordFlow(agent, discord, discordId, query = 'intent=login') {
-  if (query.includes('intent=link')) await proveForLink(agent);
-  const start = await agent.get(`/api/auth/discord/start?${query}`);
-  return agent.get(discord.approve(start.headers.location, discordId));
 }
 
 // A held sign-up made older than its 15 minutes.

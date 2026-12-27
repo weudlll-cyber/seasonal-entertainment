@@ -10,15 +10,12 @@
 //              its recording and with its call; setting and removing are audited.
 // ============================================================
 
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
+import { rmSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { setSetting } from '../src/settings/store.js';
-import { liveCall, mp4Lasting, organiser, recordingApp } from './helpers/calls.js';
-import { largePng, makeImage } from './helpers/media.js';
-import { makeStaff, ORIGIN, registerUser } from './helpers/testApp.js';
-import { PDF, uploadedFiles } from './helpers/uploads.js';
+import { organiser, recordedCall, recordingApp } from './helpers/calls.js';
+import { makeImage } from './helpers/media.js';
+import { builtClient, makeStaff, ORIGIN, registerUser } from './helpers/testApp.js';
+import { expectChatImageRules, uploadedFiles } from './helpers/uploads.js';
 
 let t;
 let dir;
@@ -31,24 +28,13 @@ afterEach(() => {
 
 // The app with a built client of one index.html, for the share page.
 function app() {
-  client = mkdtempSync(path.join(tmpdir(), 'se-client-'));
-  writeFileSync(
-    path.join(client, 'index.html'),
+  client = builtClient(
     '<!doctype html><html><head><title>Seasonal Entertainment</title></head><body></body></html>'
   );
   ({ t, dir } = recordingApp({ clientDist: client }));
 }
 
-async function recorded(olga) {
-  const call = await liveCall(olga, 'Preview call');
-  await olga.post(`/api/calls/${call.id}/recording/start`);
-  await olga.post(`/api/calls/${call.id}/recording/stop`);
-  const { id, file } = t.db
-    .prepare('SELECT id, file FROM call_recordings WHERE call_id = ?')
-    .get(call.id);
-  writeFileSync(path.join(dir, file), mp4Lasting(60));
-  return { call, id };
-}
+const recorded = (olga) => recordedCall(t, dir, olga, 'Preview call', 60);
 
 const address = ({ call, id }) => `/api/calls/${call.id}/recordings/${id}/preview`;
 const send = (agent, rec, buffer) =>
@@ -88,13 +74,7 @@ describe('the image', () => {
     app();
     const olga = await organiser(t);
     const rec = await recorded(olga);
-    expect((await send(olga, rec, PDF)).body.message).toBe(
-      'Allowed pictures: JPG, PNG, WebP and GIF.'
-    );
-    setSetting(t.db, 'chat.imageMaxMegapixels', 12);
-    expect((await send(olga, rec, await largePng(5000, 3000))).status).toBe(400);
-    setSetting(t.db, 'chat.uploadMaxMb', 1);
-    expect((await send(olga, rec, Buffer.alloc(1.2 * 1024 * 1024))).status).toBe(413);
+    await expectChatImageRules(t, (buffer) => send(olga, rec, buffer));
     expect(uploadedFiles(t.config)).toEqual([]);
   });
 

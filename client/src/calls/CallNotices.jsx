@@ -4,12 +4,12 @@
 // Project:     Seasonal Entertainment
 // Description: The notices of "Remind me on this site" (docs/CALLS.md, "Reminders"): "<title>
 //              starts in N minutes" (counted to its planned start; the lead time is a site
-//              setting) and "<title> is live now", each with "Listen" and
-//              "Dismiss", on every open page of the member. The server pushes each kind once
-//              per member and call over the chat's live connection (usePersonalEvents; members
-//              only, so guests never get one). Dismissing it in one tab dismisses it in all of
-//              them (browser storage, whose change the other tabs hear); none shows on that
-//              call's own page. Shown at the top of the main column, like the shell's banners.
+//              setting) and "<title> is live now", each with "Listen" and "Dismiss", on every open
+//              page of the member. The server pushes each kind once per member and call over the
+//              chat's live connection (usePersonalEvents; members only, so guests never get one).
+//              Dismissing it in one tab dismisses it in all of them (browser storage, whose change
+//              the other tabs hear); none shows on that call's own page. Where it sits is the
+//              caller's choice (Layout.jsx).
 // ============================================================
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -17,9 +17,8 @@ import { Link, useLocation } from 'react-router';
 import { readStored, writeStored } from '../app/storage.js';
 import { usePersonalEvents } from '../chat/events.js';
 import './calls.css';
+import { NOTICE_PREFIX, noticeKey as keyOf } from './noticeKey.js';
 
-const PREFIX = 'se.callNotice.';
-const keyOf = (notice) => `${PREFIX}${notice.call.id}.${notice.kind}`;
 // The minutes up to the planned start, rounded up: the server sends "soon" as early as the
 // "Reminder before a call" setting says, so the text cannot be a fixed number.
 function startsIn(scheduledFor) {
@@ -49,7 +48,7 @@ export default function CallNotices() {
   // Another tab dismissed one: here too.
   useEffect(() => {
     const onStorage = (event) => {
-      if (event.key?.startsWith(PREFIX))
+      if (event.key?.startsWith(NOTICE_PREFIX))
         setNotices((now) => now.filter((n) => keyOf(n) !== event.key));
     };
     window.addEventListener('storage', onStorage);

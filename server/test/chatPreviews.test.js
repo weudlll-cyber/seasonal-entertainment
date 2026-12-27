@@ -4,9 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: Guards link previews in the chat on a pretend internet: a member's first https
 //              link gets a card (Open Graph) with its image re-served from this site (none over 50
-//              megapixels); plain
-//              http links are refused; one fetch per URL (cache); the switch and the fetch
-//              limit; a moderator removes a card (audited); a reported message shows its card
+//              megapixels); plain http links are refused; one fetch per URL (cache); the switch
+//              and the fetch limit; a moderator removes a card (audited); a reported message shows its card
 //              to moderators only until reviewed; unused previews are cleaned up.
 // ============================================================
 
@@ -15,10 +14,10 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deleteUnusedPreviewFiles } from '../src/chat/retention.js';
-import { auditActions, chatApp } from './helpers/chat.js';
+import { chatApp } from './helpers/chat.js';
 import { addLibraryItem, largePng, makeImage } from './helpers/media.js';
 import { PUBLIC_IP, html, previewInternet } from './helpers/previewNet.js';
-import { makeStaff, registerUser } from './helpers/testApp.js';
+import { makeStaff, registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
 let internet;
@@ -80,9 +79,7 @@ describe('previews', () => {
 
   it(
     'an image over 50 megapixels is left out of the card; one of 48 is kept',
-    {
-      timeout: 60_000,
-    },
+    { timeout: 60_000 },
     async () => {
       // A page per image; 8500 x 6000 is 51 megapixels, 8000 x 6000 is 48, both under 60 KB.
       const extra = {};

@@ -20,7 +20,6 @@
 
 import { sendError } from '../http/errors.js';
 import { EMBED_GUEST_HEADER, guestTokens } from './guestTokens.js';
-import { normaliseOrigin } from './origins.js';
 import { findActiveToken } from './tokens.js';
 
 const EMBED_TOKEN_HEADER = 'X-Embed-Token';
@@ -85,8 +84,8 @@ const allows = (list, method, path) =>
 // site's rules allowing it. Sets req.embedSite, req.embedGuest (from a valid token, else null)
 // and req.signEmbedGuest (for a new guest name, chat/guestIdentity.js); the request then
 // acts as a guest, whatever cookie came along.
-function embeddedGuest(req, res, next, { origins, tokens, local }) {
-  const { origin } = normaliseOrigin(req.get(EMBED_SITE_HEADER), local);
+function embeddedGuest(req, res, next, { origins, tokens }) {
+  const { origin } = origins.normalise(req.get(EMBED_SITE_HEADER));
   if (!origin || !origins.allows(origin)) {
     return sendError(res, 403, 'origin_not_allowed', 'This site may not embed the chat.');
   }
@@ -112,8 +111,6 @@ export function embedTokenAuth(db, origins, config) {
   const guests = {
     origins,
     tokens: guestTokens(config.sessionSecret),
-    // Plain http on this machine's own names is fine for trying it out, never in production.
-    local: { allowLocalHttp: !config.isProduction },
   };
   return (req, res, next) => {
     const token = req.get(EMBED_TOKEN_HEADER);

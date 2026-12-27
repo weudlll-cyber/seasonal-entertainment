@@ -13,7 +13,7 @@
 import { pollsChanged } from '../polls/changes.js';
 import { endCallPolls } from '../polls/store.js';
 import { recordAudit } from '../audit/auditLog.js';
-import { stopCallRecording } from './recordingRoutes.js';
+import { stopCallRecording } from './recordingStart.js';
 import { removeCallReminders } from './reminders.js';
 import { markEnded } from './store.js';
 

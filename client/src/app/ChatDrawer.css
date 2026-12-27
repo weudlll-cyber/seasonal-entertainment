@@ -2,10 +2,10 @@
    File:        ChatDrawer.css
    Path:        client/src/app/ChatDrawer.css
    Project:     Seasonal Entertainment
-   Description: The chat button (from 760px 56px at the bottom of its own strip at the window's
-                right, below that in the top bar; Layout.css keeps the room) and
-                the chat drawer over the page (400px wide, 16px from the window's top, right and
-                bottom; the full width below 760px), and the row holding the room picker
+   Description: The chat button (from 760px a round button at the bottom of the window's right
+                edge, below that in the top bar; Layout.css keeps the room for it) and the chat
+                drawer over the page (400px wide, never wider than the window less its margins, a
+                gap from the window's top, right and bottom), and the row holding the room picker
                 (RoomPicker.css) with its star and bell. The page underneath is never resized.
    ============================================================ */
 
