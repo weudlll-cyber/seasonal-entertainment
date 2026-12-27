@@ -10,7 +10,7 @@
 //              Call recording (docs/CALLS.md, "Recording") is on only when calls are and
 //              CALLS_RECORDINGS_DIR names the folder the recordings land in; LiveKit's egress
 //              service writes them there, seeing the same folder as CALLS_EGRESS_OUTPUT_DIR
-//              (its own mount; the same path when unset).
+//              (its own mount, taken as given; when unset, the recordings folder's resolved path).
 // ============================================================
 
 import path from 'node:path';

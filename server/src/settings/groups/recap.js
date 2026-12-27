@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: The "Weekly recap" group of site settings (definitions.js): whether the site
 //              posts it, on which weekday, at which hour (Europe/Vienna, RECAP_SCHEDULE_ZONE;
-//              the recap's text itself writes its times in UTC) and in which room. The room is a choice from the public rooms as they are now.
+//              the recap's text itself writes its times in UTC) and in which room. The room is a
+//              choice from the public rooms as they are now.
 // ============================================================
 
 // The zone of the weekday and hour above (decided 2026-11-11: it stays Vienna).

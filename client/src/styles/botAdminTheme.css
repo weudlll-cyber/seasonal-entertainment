@@ -9,8 +9,8 @@
                 tokens.css and fonts.css into the one file the bots load, so the tokens, both
                 themes and the font come from the site's own sources. Every value is a token or
                 the value the site uses for the same element (forms.css, base.css, admin.css and
-                the status pills of GamesPage.css, the lists of admin.css); where the site has no token for one, the
-                comment says which value was taken. The scrollbar follows the theme through
+                the status pills of GamesPage.css, the lists of admin.css); where the site has no
+                token for one, the comment says which value was taken. The scrollbar follows the theme through
                 color-scheme (tokens.css), as on the site.
    ============================================================ */
 

@@ -4,9 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: The account page's "Privacy" section: "Show when I'm online" and "Link previews
 //              in direct messages" are switches, on by default; turning one off sends only that
-//              setting and shows the stored state; a
-//              "presence" event (someone changed theirs) reloads the online marks of the
-//              Direct list and the favourites.
+//              setting and shows the stored state; a "presence" event (someone changed theirs)
+//              reloads the online marks of the Direct list and the favourites.
 // ============================================================
 
 import { act, fireEvent, render, screen } from '@testing-library/react';

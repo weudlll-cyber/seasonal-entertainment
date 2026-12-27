@@ -5,8 +5,9 @@
    Description: A member's profile page (MemberProfilePage.jsx; docs/DESIGN.md, "Member
                 profile") and the account page's profile section (ProfileSettings.jsx): the
                 round picture beside the name with the player figure's bust beside it (in its
-                place without a picture), the figure heading's scroll margin, the role and "Member since", About me keeping
-                its line breaks and wrapping long words, the buttons in one wrapping row. Picture
+                place without a picture), the figure heading's scroll margin, the role and
+                "Member since", About me keeping its line breaks and wrapping long words, the
+                buttons in one wrapping row. Picture
                 and name wrap onto two lines where the width is too narrow for both. A name in
                 a call that links to the profile keeps its colour (ProfileName.jsx). The games'
                 result cards (GameResults.jsx).

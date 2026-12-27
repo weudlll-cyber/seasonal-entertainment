@@ -8,13 +8,13 @@
 //              service), end (endCall.js: closes that room, which disconnects everyone, and
 //              makes the chat read-only); for admins alone, delete an ended call completely
 //              (deleteCall.js: the call, its chat and recordings). Every management action is
-//              audited and rate-limited per account. The listing names a member's reminded calls (reminders.js); a call
-//              going live starts a reminder round and the "has started" web push at once
-//              (wentLive). A new call may be linked
-//              to an upcoming event bot occurrence (botOccurrenceId; eventLink.js), and one
-//              call's answer names that occurrence while it still exists (event). Calls say
-//              whether a recording runs (recording) and how far it is (recordingState: starting
-//              or active); one call also when its last recording failed to start
+//              audited and rate-limited per account. The listing names a member's reminded calls
+//              (reminders.js); a call going live starts a reminder round and the "has started"
+//              web push at once (wentLive). A new call may be linked to an upcoming event bot
+//              occurrence (botOccurrenceId; eventLink.js), and one call's answer names that
+//              occurrence while it still exists (event). Calls say whether a recording runs
+//              (recording) and how far it is (recordingState: starting, waiting or active;
+//              recordings.js); one call also when its last recording failed to start
 //              (recordingFailedAt; recordingRoutes.js, recordingStart.js). A call may be recorded
 //              from its start (recordFromStart, offered while recording is set up and allowed:
 //              recordingEnabled): starting it starts the recording too (recordingStart.js); a

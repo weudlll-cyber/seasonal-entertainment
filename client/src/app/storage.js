@@ -4,12 +4,9 @@
 // Project:     Seasonal Entertainment
 // Description: Per-browser memory that never throws: storage can be blocked (privacy
 //              settings, some embedded views) or full. Then nothing is remembered and the site
-//              works as on a first visit. Used for the theme and the chat drawer
-//              (localStorage), whether this browser was last signed in
-//              (session/SessionContext.jsx, localStorage), a push turn-on still finishing and its failure
-//              (notify/pushPending.js, localStorage), the account page's open sections
-//              (components/useOpenSections.js, localStorage), and for the one reload after an
-//              update (sessionStorage, this tab only; staleChunks.js).
+//              works as on a first visit. Used by the features that remember a choice in this
+//              browser (localStorage) and for the one reload after an update (sessionStorage,
+//              this tab only; staleChunks.js).
 // ============================================================
 
 // `area` is 'localStorage' or 'sessionStorage'; reading window[area] can itself throw.

@@ -4,9 +4,9 @@
 // Project:     Seasonal Entertainment
 // Description: A restore must not bring back an account deleted after its backup was taken
 //              (accounts/deletionJournal.js and deletionReplay.js, docs/DEPLOYMENT.md
-//              "Restoring"): both ways of
-//              deleting note the account's id, name and time, nothing else, in the journal
-//              beside the database, which no backup contains; lines older than 30 days go;
+//              "Restoring"): both ways of deleting note the account's id, name and time,
+//              nothing else, in the journal beside the database, which no backup contains;
+//              lines older than 30 days go;
 //              after a restore the accounts deleted since the backup go again with their chat
 //              uploads and files and are reported, while an account deleted before the
 //              backup, another account under the same id and the last admin are left alone.

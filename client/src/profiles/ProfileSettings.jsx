@@ -6,10 +6,10 @@
 //              2026-11-11): About me (at most 300 characters, counted as shown, the same rule as
 //              the server's: shared/profileRules.js) and the profile picture (JPG, PNG, WebP or
 //              GIF by the chat images' rules; a new one replaces the old; Remove takes it away),
-//              the player figure (FigureEditor.jsx),
-//              and "Show my game results" (on by default; off hides the games' cards on the
-//              profile, GameResults.jsx, decided 2026-11-14; the switch is disabled until the
-//              section's first load, whose answer would otherwise undo a fast click).
+//              the player figure (FigureEditor.jsx), and "Show my game results" (on by default;
+//              off hides the games' cards on the profile, GameResults.jsx, decided 2026-11-14;
+//              the switch is disabled until the section's first load, whose answer would
+//              otherwise undo a fast click).
 //              What other members see is one link away (MemberProfilePage.jsx). The heading
 //              is the account page's (Disclosure.jsx); onStatus(hasPicture) tells it whether a
 //              picture is set, from this section's own load.

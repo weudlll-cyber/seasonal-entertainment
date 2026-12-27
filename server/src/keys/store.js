@@ -45,7 +45,6 @@ export function storeNewKey(db, userId, publicKey, sealedPrivateKey) {
   })();
 }
 
-// The same private key, sealed again with a new wrapping key. false without a key.
 // The id of the member's current key, or null without one.
 export function currentKeyId(db, userId) {
   return (
@@ -65,6 +64,7 @@ export function publicKeysById(db, ids) {
   return Object.fromEntries(rows.map((r) => [r.id, r.publicKey]));
 }
 
+// The same private key, sealed again with a new wrapping key. false without a key.
 export function resealKey(db, userId, sealedPrivateKey) {
   return (
     db

@@ -4,8 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: /api/auth: current session (with the public site settings and which optional
 //              features the server has), registration (while the "Registration open" setting is
-//              on), logout, own password change (login:
-//              loginRoutes.js). No password ever arrives here: registration and password change
+//              on), logout, own password change (login is in loginRoutes.js). No password ever
+//              arrives here: registration and password change
 //              carry the auth key the browser derived and its salt (docs/AUTH.md, "Login key
 //              split"); the server stores bcrypt of the auth key. The password rules are checked in
 //              the browser (shared/accountRules.js). A password change also carries the private key
@@ -205,9 +205,6 @@ export function accountRoutes(
     res.json({ ok: true });
   });
 
-  // The member's own privacy switches, any of them per request (the account comes from the
-  // session): "Show when I'm online" takes effect at once (open chat lists hear "presence"
-  // and reload); "Link previews in direct messages" is read by the member's browser.
   // Validates switches named in `names` (any of them, at least one): the input, or null after
   // answering.
   function switchInput(req, res, names) {
@@ -222,6 +219,9 @@ export function accountRoutes(
     return input;
   }
 
+  // The member's own privacy switches, any of them per request (the account comes from the
+  // session): "Show when I'm online" takes effect at once (open chat lists hear "presence"
+  // and reload); "Link previews in direct messages" is read by the member's browser.
   router.put('/privacy', allow('member'), (req, res) => {
     const input = switchInput(req, res, ['showOnline', 'dmLinkPreviews']);
     if (!input) return;

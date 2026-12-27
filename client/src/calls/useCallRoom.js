@@ -8,19 +8,20 @@
 //              controls. The server decides who may do what (docs/CALLS.md); this hook only
 //              asks it (hands, stage, spotlight, end) and uses what the token allows.
 //              Listeners never publish; adaptive stream, dynacast and simulcast let each
-//              listener receive the video layer that fits. While a recording runs (docs/CALLS.md,
-//              "Recording"), joining — and, for someone who joined before it started, turning
-//              on the microphone, camera or a screen share — waits for "I understand this call
-//              is being recorded" (consent); a recording that starts during the call shows its
-//              banner once (recordingNotice). How far it is (recordingState: starting until the
-//              egress records, then active) and when its last start failed (recordingFailedAt)
-//              come from the room's metadata too. listenOnly (the call view inside a game,
-//              embed/EmbedCallPage.jsx): the server gives a listener's token, organisers too;
-//              shared (the view of the call shared with the games) is refused while the member
-//              is in the call elsewhere, or dropped when they join there: status 'elsewhere',
-//              kept while it asks again. Sound the
-//              browser holds back does not fail a join (controls.startAudio asks again on a
-//              click). Leaving the call page is announced to this browser's other pages
+//              listener receive the video layer that fits.
+//              Recording (docs/CALLS.md, "Recording"): while one runs, joining — and, for someone
+//              who joined before it started, turning on the microphone, camera or a screen
+//              share — waits for "I understand this call is being recorded" (consent); a
+//              recording that starts during the call shows its banner once (recordingNotice).
+//              How far it is (recordingState: starting or waiting, until the egress records,
+//              then active; see stageModel.js) and when its last start failed
+//              (recordingFailedAt) come from the room's metadata too.
+//              listenOnly (the call view inside a game, embed/EmbedCallPage.jsx): the server
+//              gives a listener's token, organisers too. shared (the view of the call shared
+//              with the games) is refused while the member is in the call elsewhere, or dropped
+//              when they join there: status 'elsewhere', kept while it asks again.
+//              Sound the browser holds back does not fail a join (controls.startAudio asks again
+//              on a click). Leaving the call page is announced to this browser's other pages
 //              (leftCall.js). errorCode: the server's code of a failed join (call_full, ...).
 // ============================================================
 

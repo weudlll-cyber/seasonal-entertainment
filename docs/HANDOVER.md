@@ -1,7 +1,7 @@
 # Handover
 
-The page a new session reads first (after [CLAUDE.md](../CLAUDE.md)). Written 2026-12-24 and checked against
-the repository and GitHub that day; anything dated later is not here. English everywhere.
+The page a new session reads first (after [CLAUDE.md](../CLAUDE.md)). Written 2026-12-24, section 2
+brought up to date 2026-12-26; anything dated later is not here. English everywhere.
 
 ## 1. What this is and who decides
 
@@ -10,15 +10,14 @@ games). The owner decides. Planning comes from Plan-Claude as copyable English b
 works them and reports back in a short report the owner can read. Decisions are dated facts in
 [DECISIONS.md](DECISIONS.md), never quotes.
 
-## 2. State on 2026-12-24
+## 2. State
 
-- `master` is `985e8d3` (the merge of PR #167, docs only). CI on it: run 51671680691, success; CodeQL
-  run 51671680742, success.
-- The kit is pinned at `@seasonal/kit` v0.67.6 (`client/package.json`, `server/package.json`; adopted by
-  PR #166, merge `54d7593`, CI run 51657160261, success).
-- Open pull requests: none. Branches on origin: `master` only. Renovate had no branch or pull request
-  open that day (a TypeScript 7 update, if Renovate opens one again, stays open: blocked upstream because
-  typescript-eslint does not support TypeScript 7 yet).
+This section holds only what stays true between merges; `git log origin/master`, `gh pr list` and
+`gh run list` answer the rest.
+
+- The kit is pinned at `@seasonal/kit` v0.67.6 (`client/package.json`, `server/package.json`).
+- A TypeScript 7 update, if Renovate opens one, stays open: blocked upstream because typescript-eslint
+  does not support TypeScript 7 yet.
 - The working folder holds an untracked `reports/` (files of other sessions): never commit it.
 
 ## 3. The plan
@@ -67,24 +66,23 @@ released version.
 [BACKLOG.md](BACKLOG.md) part one has no numbers; here they are in file order. Each entry's own text has
 the detail.
 
-1. "For the next order", `better-sqlite3-session-store` is GPL-3.0-only: noted only, compatible with
-   AGPL-3.0-or-later.
-2. `renovate.json` and Semgrep's `renovate-missing-minimum-release-age`: a false positive, noted only.
-3. The `composerNarrow` flake (`client/e2e/composerNarrow.spec.js`, once on 2026-12-23): watched in the
-   nightly runs, fixed at its cause if it recurs.
-4. The nightly cross-browser suite is red on some nights, one spec each time (Firefox and WebKit; the
+1. "For the next order": the `composerNarrow` flake (`client/e2e/composerNarrow.spec.js`, once on
+   2026-12-23), watched in the nightly runs and fixed at its cause if it recurs.
+2. The nightly cross-browser suite is red on some nights, one spec each time (Firefox and WebKit; the
    Chromium run in CI passes): waits that are too short in a slower browser. Fixed at their cause by the
    kit's test-tool step (step 2 above), not as single patches, and the slow waits of
-   `callDelete.spec.js` with them. Not now.
-5. "Needs the owner's decision": the kit's "and N more" line for Up next and Community (not added for
+   `callDelete.spec.js` with them. Not now. The same section holds three slow whole-app client tests and
+   the `devProxy.spec.js` failure that was never reproduced.
+3. "Needs the owner's decision": the kit's "and N more" line for Up next and Community (not added for
    now), and which real game sites to approve for the chat embed.
-6. "Waiting for a dependency's release": the kit finding about `useWholeItems` in a box filled from its
+4. "Waiting for a dependency's release": the kit finding about `useWholeItems` in a box filled from its
    bottom; its temporary mark goes when the kit's rebuild brings a proper setting (it is step 1).
-7. "Waiting for the games": the player figure header, the way back to the website, Cases' results and
-   installer, the call view and the shared call in the games' slots: each game does its part in its own
-   repository.
-8. "Proposals not decided", "Planned" (nightly mutation testing, three slow whole-app client tests) and
-   "Known limits": no action without an order.
+5. "Waiting for the games": the player figure header, the way back to the website, Cases' results and
+   installer, the call view and the shared call in the games' slots, the pin bar: each game does its part
+   in its own repository.
+6. "Proposals not decided", "Planned" (nightly mutation testing) and "Known limits" (among them the
+   licence note on `better-sqlite3-session-store` and Semgrep's Renovate false positive): no action
+   without an order.
 
 A full code review of this repository (Copilot) is running. Its findings come through the planner; do
 not start on them before they arrive.
@@ -126,6 +124,6 @@ The full rules are [CLAUDE.md](../CLAUDE.md), the kit's HANDBOOK and [HOW-TO-CHE
 1. Read [CLAUDE.md](../CLAUDE.md) and this page; then `git status`, `gh pr list` and the last runs on
    `master` and the nightly ones ([HOW-TO-CHECK.md](HOW-TO-CHECK.md), "CI and the nightly runs"); anything
    red goes on the BACKLOG fault list.
-2. Check that this page's section 2 still matches (master, kit pin, open branches); correct it in the
+2. Check that this page's section 2 still matches (kit pin, Renovate's open updates); correct it in the
    same change as the next order if not.
 3. Wait for the next order. Do not start anything in section 5 or any layout work in section 4.

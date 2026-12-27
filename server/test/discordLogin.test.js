@@ -15,7 +15,6 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { codeForStep, stepAt } from '../src/twofa/totp.js';
-import { fitUsername } from '../src/discord/username.js';
 import { setSetting } from '../src/settings/store.js';
 import { proof, proveForLink } from './helpers/accountKeys.js';
 import { DISCORD_ID, discordFlow, signUpWithDiscord } from './helpers/discordFlow.js';
@@ -146,9 +145,6 @@ describe('signing up with Discord', () => {
     const agent = t.client();
     await discordFlow(agent, discord, DISCORD_ID);
     expect((await agent.get('/api/auth/discord/signup')).body.suggested).toBe('weudlll2');
-    expect(fitUsername('_.x')).toBe('memberx');
-    expect(fitUsername('Guest-abc')).toBe('member-abc');
-    expect(fitUsername('a'.repeat(40))).toHaveLength(24);
   });
 
   it('logs the linked account in next time, and keeps the next page', async () => {

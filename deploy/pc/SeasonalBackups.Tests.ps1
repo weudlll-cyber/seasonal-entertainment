@@ -37,8 +37,7 @@ function Stamp([int] $Day) { '2026-10-{0:d2}T03-30-00Z.tar.age' -f $Day }
 
 # A stand-in for sftp over $ServerDir: "ls -l" lists its recordings folder with sizes (fails
 # without one), "ls -1" lists it as sftp does (its own command echoed first, folders too), "get"
-# copies a file; a name in
-# $FailOn makes get fail. Returns @{ Run = the stand-in; Calls = every call's arguments }.
+# copies a file; a name in $FailOn makes get fail. Returns @{ Run = the stand-in; Calls = every call's arguments }.
 function New-FakeSftp([string] $ServerDir, [string[]] $FailOn = @()) {
     $calls = [System.Collections.ArrayList]::new()
     $run = {

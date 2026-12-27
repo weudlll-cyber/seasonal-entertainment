@@ -76,9 +76,7 @@ export function listDirectReports(db) {
 }
 
 export function findDirectReport(db, id) {
-  return db
-    .prepare('SELECT id, reviewed_at AS reviewedAt FROM direct_reports WHERE id = ?')
-    .get(id);
+  return db.prepare('SELECT id FROM direct_reports WHERE id = ?').get(id);
 }
 
 export function reportCopies(db, reportId) {

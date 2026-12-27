@@ -2,17 +2,16 @@
 // File:        UserRow.jsx
 // Path:        client/src/admin/UserRow.jsx
 // Project:     Seasonal Entertainment
-// Description: One row of the admin users list. Every control calls its own admin route; one
-//              box per embedded game says whether this account may host it (decided 2026-11-09)
-//              and one whether it may test it (2026-12-03; an admin may do both for every game,
-//              so theirs are ticked and fixed);
-//              a refusal (e.g. "the last admin cannot be removed") is shown in the row. A
-//              password reset checks the shared password rules and the repeated password
-//              (RepeatPasswordField.jsx) here and sends only a new salt and auth key derived from
-//              the password (session/credentials.js). Deleting the
-//              account asks for a confirmation first (docs/AUTH.md, "Deleting an account"); so
-//              do a change of role, a lock or unlock and a change of a game right, whose
-//              controls are off while the change runs.
+// Description: One row of the admin users list. Each control calls its own admin route. One box
+//              per embedded game says whether this account may host it (decided 2026-11-09) and
+//              one whether it may test it (2026-12-03); an admin may do both for every game, so
+//              theirs are ticked and fixed. A refusal (e.g. "the last admin cannot be removed")
+//              is shown in the row. A password reset checks the shared password rules and the
+//              repeated password (RepeatPasswordField.jsx) here and sends only a new salt and
+//              auth key derived from the password (session/credentials.js). Deleting the account
+//              asks for a confirmation first (docs/AUTH.md, "Deleting an account"); so do a
+//              change of role, a lock or unlock and a change of a game right, whose controls are
+//              off while the change runs.
 // ============================================================
 
 import { useState } from 'react';

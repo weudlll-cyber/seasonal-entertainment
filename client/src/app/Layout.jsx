@@ -6,10 +6,9 @@
 //              top bar below 760px) and the main column with the routed page. The window
 //              never scrolls; only the main column does, when its page is taller. Staff
 //              accounts without 2FA, and members while the site requires 2FA for everyone, see
-//              a banner leading them to set it up. Every page except /chat, a call page, /admin,
-//              /manage-events, /manage-price-bot and the login or registration page inside the chat's login popup
-//              (?next=/embed-login…) gets the chat button and drawer (ChatDrawer), and room for the
-//              button (Layout.css).
+//              a banner leading them to set it up. Every page gets the chat button and drawer
+//              (ChatDrawer), and room for the button (Layout.css), except the ones that have the
+//              chat or need the screen to themselves (the `chatButton` rule below).
 //              On a call page the sidebar is an icon rail (more room for the stage). Right
 //              after a member's key pair was made, the recovery-code offer opens over the page.
 //              A newer version of the site than this page's comes first (UpdateNotice), then
