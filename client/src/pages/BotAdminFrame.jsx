@@ -2,8 +2,8 @@
 // File:        BotAdminFrame.jsx
 // Path:        client/src/pages/BotAdminFrame.jsx
 // Project:     Seasonal Entertainment
-// Description: A bot's own admin page inside the site, for both bots (Manage events,
-//              ManageEventsPage.jsx; Manage price bot, ManagePriceBotPage.jsx; docs/BOTS.md): the
+// Description: A bot's own admin page inside the site, for both bots (Manage events and Manage
+//              price bot, each a bot of botAdminBots.js that App.jsx routes; docs/BOTS.md): the
 //              page <base>/admin (same origin, behind the host's nginx and the site's
 //              authorize route) in a frame filling the content area. It asks <base>/health first
 //              (and again on Retry); without an OK it says so instead of showing a broken frame.

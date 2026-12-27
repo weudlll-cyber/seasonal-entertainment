@@ -2,8 +2,8 @@
 // File:        manageBotPages.test.jsx
 // Path:        client/src/pages/manageBotPages.test.jsx
 // Project:     Seasonal Entertainment
-// Description: The two bot admin pages, Manage events (/manage-events, ManageEventsPage.jsx) and
-//              Manage price bot (/manage-price-bot, ManagePriceBotPage.jsx), and their sidebar
+// Description: The two bot admin pages, Manage events (/manage-events) and Manage price bot
+//              (/manage-price-bot), both BotAdminFrame with a bot of botAdminBots.js, and their sidebar
 //              items (staffNavFor). Items: Manage events for organisers and admins, Manage price
 //              bot for admins only (organisers do not get it, decided 2026-12-06); each only while
 //              the server is set up for its bot (features.botAdmin, features.priceBotAdmin),

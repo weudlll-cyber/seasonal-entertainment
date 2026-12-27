@@ -509,7 +509,7 @@ client/                    React + Vite client
                            (development only)
   src/main.jsx             entry point
   src/pages/               one folder entry per page (component, CSS, test side by side);
-                           ManageEventsPage: the event bot's admin page in a frame (docs/BOTS.md)
+                           BotAdminFrame: a bot's admin page in a frame, for both bots (docs/BOTS.md)
   src/styles/              tokens.css (all design tokens, light and dark), fonts.css, base.css
   src/calls/               community calls: /calls list, call form and card, LIVE badge,
                            the sidebar's calls summary, a planned call's actions (calendar

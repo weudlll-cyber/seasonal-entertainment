@@ -237,8 +237,8 @@ docs/DEPLOYMENT.md).
 - The sidebar's **Manage events** (organisers and admins, `client/src/app/navigation.js`) shows
   only while the session answer says the page is set up: `features.botAdmin` in
   `GET /api/auth/session`, from `BOT_ADMIN_EMBEDDED`; no domain is built into the client.
-- It opens `/manage-events` (`client/src/pages/ManageEventsPage.jsx`, loaded on first use like the
-  other staff pages): it asks `GET /bot-admin/health` (same origin) first and on "Retry"; with an
+- It opens `/manage-events` (`BotAdminFrame` in `client/src/pages/` with the event bot of
+  `botAdminBots.js`, loaded on first use like the other staff pages): it asks `GET /bot-admin/health` (same origin) first and on "Retry"; with an
   OK it shows the bot's page `/bot-admin/admin` (its `/admin` under the base path) in a frame filling the content area (title "Event bot admin"), without
   one "The event bot's admin page does not answer right now." and a Retry button. The frame has no
   `sandbox`: the bot's page is same-origin and needs scripts, its own requests and forms, and a
@@ -284,7 +284,7 @@ role and the bot's contract differ.
 
 - The sidebar's **Manage price bot** (admins only) shows while the session answer says the page is
   set up: `features.priceBotAdmin`, from `PRICE_BOT_ADMIN_EMBEDDED`. It opens `/manage-price-bot`
-  (`ManagePriceBotPage.jsx`): `GET /price-bot-admin/health` first (and on "Retry"), then the bot's
+  (`BotAdminFrame` with the price bot of `botAdminBots.js`): `GET /price-bot-admin/health` first (and on "Retry"), then the bot's
   page `/price-bot-admin/admin?theme=light|dark` in a frame (title "Price bot admin"), else "The price bot's admin
   page does not answer right now." and a Retry button; an admin without 2FA is led to set it up.
 - Request path: the host's nginx serves `location /price-bot-admin/`, first asks the site

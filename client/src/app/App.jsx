@@ -2,7 +2,9 @@
 // File:        App.jsx
 // Path:        client/src/app/App.jsx
 // Project:     Seasonal Entertainment
-// Description: The client's route table inside the session provider. Every page renders
+// Description: The client's route table inside the session provider (the two bots' admin pages,
+//              /manage-events and /manage-price-bot, are BotAdminFrame with a bot from
+//              pages/botAdminBots.js). Every page renders
 //              inside Layout, except the embedded chat (/embed/chat, no site shell, for an
 //              iframe), its login popup (/embed-login; docs/EMBED.md) and the call view inside
 //              a game (/embed/call/:id, and /embed/call/shared for the call shared with the games;
@@ -25,6 +27,7 @@ import GamesPage from '../pages/GamesPage.jsx';
 import InfoIndexPage from '../pages/InfoIndexPage.jsx';
 import LandingPage from '../pages/LandingPage.jsx';
 import LoginPage from '../pages/LoginPage.jsx';
+import { EVENT_BOT, PRICE_BOT } from '../pages/botAdminBots.js';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 import RegisterPage from '../pages/RegisterPage.jsx';
 import RequireUser from '../session/RequireUser.jsx';
@@ -50,6 +53,7 @@ const AdminLayout = lazyPage(() => import('../admin/AdminLayout.jsx'));
 const AdminSettingsPage = lazyPage(() => import('../admin/AdminSettingsPage.jsx'));
 const AdminUsersPage = lazyPage(() => import('../admin/AdminUsersPage.jsx'));
 const BannerPage = lazyPage(() => import('../pages/BannerPage.jsx'));
+const BotAdminFrame = lazyPage(() => import('../pages/BotAdminFrame.jsx'));
 const CallPage = lazyPage(() => import('../pages/CallPage.jsx'));
 const DiscordSignupPage = lazyPage(() => import('../pages/DiscordSignupPage.jsx'));
 const EmbedCallPage = lazyPage(() => import('../embed/EmbedCallPage.jsx'));
@@ -58,8 +62,6 @@ const EmbedLoginPage = lazyPage(() => import('../embed/EmbedLoginPage.jsx'));
 const EmbedSharedCallPage = lazyPage(() => import('../embed/EmbedSharedCallPage.jsx'));
 const InfoEditorPage = lazyPage(() => import('../admin/InfoEditorPage.jsx'));
 const InfoPage = lazyPage(() => import('../pages/InfoPage.jsx'));
-const ManageEventsPage = lazyPage(() => import('../pages/ManageEventsPage.jsx'));
-const ManagePriceBotPage = lazyPage(() => import('../pages/ManagePriceBotPage.jsx'));
 const MemberProfilePage = lazyPage(() => import('../profiles/MemberProfilePage.jsx'));
 const PollsPage = lazyPage(() => import('../pages/PollsPage.jsx'));
 const PricesPage = lazyPage(() => import('../prices/PricesPage.jsx'));
@@ -172,7 +174,7 @@ export default function App() {
               path="manage-events"
               element={
                 <RequireUser role="organiser">
-                  <ManageEventsPage />
+                  <BotAdminFrame bot={EVENT_BOT} />
                 </RequireUser>
               }
             />
@@ -180,7 +182,7 @@ export default function App() {
               path="manage-price-bot"
               element={
                 <RequireUser role="admin">
-                  <ManagePriceBotPage />
+                  <BotAdminFrame bot={PRICE_BOT} />
                 </RequireUser>
               }
             />
