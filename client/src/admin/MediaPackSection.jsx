@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { api } from '../api/http.js';
 import MediaItemRow from './MediaItemRow.jsx';
 import MediaUploadForm from './MediaUploadForm.jsx';
+import { savedKey } from './savedKey.js';
 
 // refused, onUploaded: the last upload's refused files, kept by the page (MediaUploadForm).
 export default function MediaPackSection({
@@ -75,11 +76,7 @@ export default function MediaPackSection({
           </thead>
           <tbody>
             {pack.items.map((item) => (
-              <MediaItemRow
-                key={`${item.id}-${item.name}-${item.active}`}
-                item={item}
-                onRun={onRun}
-              />
+              <MediaItemRow key={savedKey(item)} item={item} onRun={onRun} />
             ))}
           </tbody>
         </table>

@@ -13,8 +13,8 @@
 
 import { useState } from 'react';
 
-// { error, setError, version, reload, run, busy, runConfirmed }: version also keys rows that must
-// be built anew after every change. runConfirmed(question, call) is run(call) for a change that
+// { error, setError, version, reload, run, busy, runConfirmed }: rows that hold a draft are keyed
+// by savedKey, not by version, so a change to one row leaves the others' drafts alone. runConfirmed(question, call) is run(call) for a change that
 // is hard to take back: it asks first (window.confirm, as the admin area does elsewhere) and
 // takes no second click while the first one is still running; busy tells the buttons.
 export function useRunAndReload() {

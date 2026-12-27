@@ -92,6 +92,19 @@ describe('admin chat media page', () => {
     );
   });
 
+  it('saving one pack leaves the unsaved name typed in another pack alone', async () => {
+    const calls = adminPage({ 'PUT /admin/chat/media/packs/1': { body: { ok: true } } });
+    await screen.findByRole('region', { name: 'GIFs: Spins' });
+    fireEvent.change(screen.getByLabelText('Name of pack Spins'), { target: { value: 'Spun' } });
+    fireEvent.change(screen.getByLabelText('Name of pack Seasons'), { target: { value: 'Year' } });
+    const section = screen.getByRole('region', { name: 'Stickers: Seasons' });
+    fireEvent.click(within(section).getByRole('button', { name: 'Save pack' }));
+    await vi.waitFor(() =>
+      expect(calls.filter((c) => c.key === 'GET /admin/chat/media')).toHaveLength(2)
+    );
+    expect(screen.getByLabelText('Name of pack Spins')).toHaveValue('Spun');
+  });
+
   it('uploads several files one after another, each named after its file', async () => {
     const items = 'POST /admin/chat/media/packs/1/items';
     const created = { status: 201, body: { ok: true } };

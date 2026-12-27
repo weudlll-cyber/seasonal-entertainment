@@ -19,6 +19,7 @@ import AdminDirectReports from './AdminDirectReports.jsx';
 import AdminRecap from './AdminRecap.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import RoomStepRule from './RoomStepRule.jsx';
+import { savedKey } from './savedKey.js';
 import { useRunAndReload } from './useRunAndReload.js';
 
 const NEW_ROOM = {
@@ -156,9 +157,15 @@ export default function AdminChatPage() {
           </thead>
           <tbody>
             {data.rooms.map((room) => (
-              <RoomRow key={`${room.id}-${version}`} room={room} steps={steps} onSave={saveRoom} />
+              <RoomRow key={savedKey(room)} room={room} steps={steps} onSave={saveRoom} />
             ))}
-            <RoomRow key={`new-${version}`} room={NEW_ROOM} steps={steps} onSave={saveRoom} />
+            {/* Empty again once a room was added. */}
+            <RoomRow
+              key={`new-${data.rooms.length}`}
+              room={NEW_ROOM}
+              steps={steps}
+              onSave={saveRoom}
+            />
           </tbody>
         </table>
       </div>
