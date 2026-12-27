@@ -5,9 +5,8 @@
 // Description: Favourites in the chat module: a member's favourite rooms come first under
 //              "Favourites" in the full chat's room list and the star adds and removes them;
 //              a member's name opens a keyboard-operable menu ("View profile" first, opening
-//              their profile) to add or remove them as a
-//              favourite; guests see no stars and no menus; guests' names and one's own name
-//              are never menus. The star is the outline icon when off, the filled one when on;
+//              their profile) to add or remove them as a favourite; guests see no stars and no
+//              menus; guests' names and one's own name are never menus. The star is the outline icon when off, the filled one when on;
 //              its tooltip says what a click does (add to or remove from favourites).
 // ============================================================
 

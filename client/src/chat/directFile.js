@@ -54,6 +54,12 @@ export async function uploadDirectFile(partnerId, file, seconds = null) {
   };
 }
 
+// What an uploaded file carries inside the encrypted message: its key, name and type travel only
+// there; the composer's own extras (kind, thumbUrl) do not.
+export function messageFile({ id, key, name, type, bytes, seconds }) {
+  return { id, key, name, type, bytes, ...(seconds && { seconds }) };
+}
+
 // A received file's bytes, decrypted with the key from the message; null when it does not
 // open (changed or cut short on the way, or its id is not a stored id). The id comes from the
 // sender's message: the server stores a whole number (1, 2, ...), so anything else, say

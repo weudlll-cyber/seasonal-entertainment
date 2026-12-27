@@ -16,10 +16,9 @@
 import { mediaUrl } from '../media/files.js';
 import { attachUpload } from '../uploads/store.js';
 import { fileView } from '../uploads/view.js';
+import { isoNow } from '../db/isoNow.js';
 import { withAuthorSteps } from './authorSteps.js';
 import { withMentions } from './mentions.js';
-
-const now = () => new Date().toISOString();
 
 // authorId: the author's account id (null for guests), for the name menu (favourites).
 // authorRole: 'admin' or 'organiser' when the author's account has that role now (the staff
@@ -130,7 +129,7 @@ export function addMessage(
         kind,
         body,
         itemId,
-        now(),
+        isoNow(),
         pollId
       );
     const id = Number(lastInsertRowid);
@@ -153,7 +152,7 @@ export function addSystemMessage(db, room, body) {
       `INSERT INTO chat_messages (room_id, author_name, author_system, kind, body, created_at)
        VALUES (?, ?, 1, 'text', ?, ?)`
     )
-    .run(room.id, SYSTEM_SENDER, body, now());
+    .run(room.id, SYSTEM_SENDER, body, isoNow());
   return findMessage(db, Number(lastInsertRowid));
 }
 
@@ -245,7 +244,7 @@ export function listPinned(db, room, { moderator = false } = {}) {
 export function hideMessage(db, id, moderator) {
   return db.transaction(() => {
     db.prepare('UPDATE chat_messages SET hidden_at = ?, hidden_by = ? WHERE id = ?').run(
-      now(),
+      isoNow(),
       moderator,
       id
     );

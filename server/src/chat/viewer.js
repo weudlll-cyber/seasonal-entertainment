@@ -44,12 +44,13 @@ export const chatViewer = (req) =>
     stepsOfUser(req.app.locals.db, user.id)
   );
 
+// The steps of an account, read from this database.
+const stepsIn = (db) => (user) => stepsOfUser(db, user.id);
+
 // Any account, not the one asking (who may read a room, for @mentions and the member search):
 // the same rule as for that account's own requests.
 export function accountViewer(db, config, user) {
-  return makeViewer(user, null, needsTwoFactorSetup(db, config, user), (u) =>
-    stepsOfUser(db, u.id)
-  );
+  return makeViewer(user, null, needsTwoFactorSetup(db, config, user), stepsIn(db));
 }
 
 // WebSocket: the same rule from the account as it is in the database right now. null when
@@ -58,9 +59,7 @@ export function sessionViewer(db, config, session) {
   const user = sessionUser(db, session);
   if (!user && session?.userId !== undefined) return null;
   const twoFactorMissing = Boolean(user) && needsTwoFactorSetup(db, config, user);
-  return makeViewer(user, session?.chatGuest ?? null, twoFactorMissing, (u) =>
-    stepsOfUser(db, u.id)
-  );
+  return makeViewer(user, session?.chatGuest ?? null, twoFactorMissing, stepsIn(db));
 }
 
 function passes(level, viewer) {

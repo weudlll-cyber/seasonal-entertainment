@@ -10,7 +10,8 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
-import { clientIp, TOO_MANY_CONNECTIONS } from '../src/chat/socket.js';
+import { TOO_MANY_CONNECTIONS } from '@seasonal-entertainment/shared/chatRules.js';
+import { clientIp } from '../src/chat/socket.js';
 import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
 import { registerUser } from './helpers/testApp.js';
 

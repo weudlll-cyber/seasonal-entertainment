@@ -28,14 +28,8 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { DisconnectReason, Room, RoomEvent, Track } from 'livekit-client';
 import { ApiError, api, isPassingFailure } from '../api/http.js';
 import { announceLeft } from './leftCall.js';
-import {
-  isChromium,
-  personOf,
-  recordingOf,
-  recordingStateOf,
-  shareAudioNotice,
-  spotlightOf,
-} from './stageModel.js';
+import { isChromium, personOf, roomStateOf, shareAudioNotice } from './stageModel.js';
+import { useRecordingConsent, useRecordingNotice } from './useRecordingConsent.js';
 
 // Every event that changes what the page shows.
 const REDRAW = [
@@ -84,10 +78,7 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
   const [errorCode, setErrorCode] = useState(null);
   const [notice, setNotice] = useState(null);
   const [kind, setKind] = useState(null);
-  // A step waiting for "I understand this call is being recorded": { run } or null.
-  const [consent, setConsent] = useState(null);
-  const consented = useRef(false); // this member confirmed it in this call already
-  const [recordingNotice, setRecordingNotice] = useState(false);
+  const consent = useRecordingConsent(() => roomStateOf(room.current?.metadata).recording);
   const [, redraw] = useReducer((n) => n + 1, 0);
   const post = useCallback(
     (path, body) => api(`/calls/${callId}/${path}`, { method: 'POST', body }),
@@ -124,7 +115,7 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
     };
     try {
       const joined = await post('join', Object.keys(body).length ? body : undefined);
-      if (confirmed) consented.current = true;
+      if (confirmed) consent.confirmed();
       const next = new Room({
         adaptiveStream: true,
         dynacast: true,
@@ -155,7 +146,7 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
       // Being recorded: ask first; no connection without the member's yes.
       if (err instanceof ApiError && err.code === 'recording_consent') {
         setStatus('idle');
-        setConsent({ run: () => join(true) });
+        consent.ask(() => join(true));
         return;
       }
       if (err instanceof ApiError && err.code === 'in_call_elsewhere') {
@@ -182,27 +173,21 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
       }
     };
   const local = () => room.current.localParticipant;
-  // Turning something on that is sent (microphone, camera, screen) while a recording runs,
-  // for someone who has not confirmed it yet: asked first.
-  const sending = (turningOn, work) => {
-    if (turningOn && recordingOf(room.current?.metadata) && !consented.current) {
-      setConsent({
-        run: async () => {
-          consented.current = true;
-          await work();
-        },
-      });
-      return undefined;
-    }
-    return work();
-  };
-
   // Starts a screen share; then says whether it carries sound (stageModel.shareAudioNotice).
   async function startShare() {
     await local().setScreenShareEnabled(true, SHARE_OPTIONS);
     const hasAudio = Boolean(local().getTrackPublication(Track.Source.ScreenShareAudio));
     setNotice(shareAudioNotice(hasAudio, isChromium(navigator)));
   }
+
+  const current = room.current;
+  const { spotlight, recording, recordingState, recordingFailedAt } = roomStateOf(
+    current?.metadata
+  );
+  const [recordingNotice, dismissRecordingNotice] = useRecordingNotice(
+    status === 'joined',
+    recording
+  );
 
   const controls = {
     join,
@@ -216,24 +201,20 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
     }),
     toggleMicrophone: act(() => {
       const on = !local().isMicrophoneEnabled;
-      return sending(on, () => local().setMicrophoneEnabled(on));
+      return consent.sending(on, () => local().setMicrophoneEnabled(on));
     }),
     toggleCamera: act(() => {
       const on = !local().isCameraEnabled;
-      return sending(on, () => local().setCameraEnabled(on));
+      return consent.sending(on, () => local().setCameraEnabled(on));
     }),
     toggleShare: act(async () => {
       if (local().isScreenShareEnabled) return local().setScreenShareEnabled(false);
-      await sending(true, startShare);
+      await consent.sending(true, startShare);
     }),
     // The member's answer to the recording question.
-    confirmRecording: act(async () => {
-      const pending = consent;
-      setConsent(null);
-      await pending?.run();
-    }),
-    declineRecording: () => setConsent(null),
-    dismissRecordingNotice: () => setRecordingNotice(false),
+    confirmRecording: act(consent.confirm),
+    declineRecording: consent.decline,
+    dismissRecordingNotice,
     // "Share again with sound": the browser asks once more, so the presenter can pick the
     // whole screen with system audio, or a tab with its audio.
     reshare: act(async () => {
@@ -253,22 +234,6 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
     endCall: act(() => post('end')),
   };
 
-  const current = room.current;
-  const recording = recordingOf(current?.metadata);
-  const { state: recordingState, failedAt: recordingFailedAt } = recordingStateOf(
-    current?.metadata
-  );
-  // A recording that starts while this member is in the call: its banner, once per start.
-  const wasRecording = useRef(null);
-  useEffect(() => {
-    if (status !== 'joined') {
-      wasRecording.current = null;
-      return;
-    }
-    if (wasRecording.current === false && recording) setRecordingNotice(true);
-    if (!recording) setRecordingNotice(false);
-    wasRecording.current = recording;
-  }, [status, recording]);
   const people = current
     ? [
         personOf(current.localParticipant, true),
@@ -283,12 +248,12 @@ export function useCallRoom(callId, { listenOnly = false, shared = false } = {})
     kind,
     room: current,
     people,
-    spotlight: spotlightOf(current?.metadata),
+    spotlight,
     recording,
     recordingState,
     recordingFailedAt,
     recordingNotice,
-    consent: Boolean(consent),
+    consent: consent.waiting,
     activeSpeakers: new Set((current?.activeSpeakers ?? []).map((p) => p.identity)),
     controls,
   };

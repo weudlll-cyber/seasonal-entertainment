@@ -12,6 +12,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/http.js';
+import { useLatest } from '../app/useLatest.js';
 import { useKeys } from '../keys/KeyContext.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import { dropEmbedToken, onEmbedTokenDropped, setEmbedToken } from './embedAuth.js';
@@ -21,8 +22,7 @@ import { LOGIN_SOURCE } from './embedProtocol.js';
 export function useEmbedLogin(host) {
   const { setUser } = useSession();
   const keys = useKeys();
-  const keysNow = useRef(keys);
-  keysNow.current = keys;
+  const keysNow = useLatest(keys);
   const popup = useRef(null);
   const expiry = useRef(null);
   const [error, setError] = useState(null);

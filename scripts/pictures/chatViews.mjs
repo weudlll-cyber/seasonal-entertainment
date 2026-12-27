@@ -8,6 +8,7 @@
 //              member search.
 // ============================================================
 
+import './env.mjs';
 import { send, signedInApi } from './api.mjs';
 import { MEMBERS, ORIGIN, VIEWER } from './settings.mjs';
 

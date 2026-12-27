@@ -22,6 +22,6 @@ const built = runNpm('npm run dev:bot-fixtures', { stdio: 'inherit', env });
 if (built.status !== 0) process.exit(built.status ?? 1);
 
 const children = [run('npm run dev:calls'), run('npm run dev')];
-// If either side ends, this script ends too; stop it with its whole process tree (the sheet).
+// If either side ends, this script ends too; stop it with its whole process tree.
 for (const child of children) child.on('exit', (code) => process.exit(code ?? 0));
 console.log(`[pictures] demo data in ${path.resolve(DEMO)}, site on ${ORIGIN}`);

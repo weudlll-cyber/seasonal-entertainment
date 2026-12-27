@@ -14,7 +14,8 @@ export const USERNAME_MAX = 24;
 const USERNAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 export const USERNAME_HINT = `${USERNAME_MIN}-${USERNAME_MAX} characters: letters, digits, "_", "-" or "."; starting with a letter or digit.`;
 
-// Same minimum as the race game (decided there 2026-10-12); bcrypt reads at most 72 bytes.
+// Same minimum as the race game (decided there 2026-10-12). The 72-byte maximum is kept from
+// when bcrypt read the password itself; the server now hashes only the auth key (docs/AUTH.md).
 export const PASSWORD_MIN = 10;
 const PASSWORD_MAX = 72;
 

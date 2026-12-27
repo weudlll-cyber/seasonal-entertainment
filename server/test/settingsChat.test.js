@@ -13,9 +13,9 @@
 
 import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TOO_MANY_CONNECTIONS } from '@seasonal-entertainment/shared/chatRules.js';
 import { MIB } from '@seasonal-entertainment/shared/sizes.js';
 import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
-import { TOO_MANY_CONNECTIONS } from '../src/chat/socket.js';
 import { runChatRetention } from '../src/chat/retention.js';
 import { setSetting } from '../src/settings/store.js';
 import { bodies, chatApp, post } from './helpers/chat.js';

@@ -37,8 +37,8 @@ export function readStepSeed(file = STEP_SEED_FILE) {
 // storeIcon (the chat handle's images.storeIcon: the upload pipeline); one it refuses is left
 // out, the step kept. Returns how many steps were added.
 /**
- * @param {any} db
- * @param {{ seed?: any, storeIcon?: (icon: Buffer) => Promise<any> }} [options]
+ * @param {import('./refresh.js').Db} db
+ * @param {{ seed?: ReturnType<typeof readStepSeed>, storeIcon?: (icon: Buffer) => Promise<{ ok: boolean, file?: string, message?: string }> }} [options]
  */
 export async function seedSteps(db, { seed = readStepSeed(), storeIcon } = {}) {
   const seeded = () =>

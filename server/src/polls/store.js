@@ -20,8 +20,7 @@
 // ============================================================
 
 import { ladderOrderSql, passesStepRule } from '../discord/steps.js';
-
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
 
 const COLUMNS = `p.id, p.question, p.kind, p.multiple, p.other_text AS otherText, p.results,
   p.anonymous, p.voters, p.ends_at AS endsAt, p.ended_at AS endedAt, p.created_at AS createdAt,
@@ -82,7 +81,7 @@ export function createPoll(db, input, user) {
           input.voters,
           input.endsAt === null ? null : new Date(input.endsAt).toISOString(),
           user.id,
-          now(),
+          isoNow(),
           input.callId ?? null,
           input.roomId ?? null
         ).lastInsertRowid
@@ -197,7 +196,7 @@ export function castVote(db, poll, userId, ballot) {
 
 export function endPoll(db, id) {
   const ended =
-    db.prepare('UPDATE polls SET ended_at = ? WHERE id = ? AND ended_at IS NULL').run(now(), id)
+    db.prepare('UPDATE polls SET ended_at = ? WHERE id = ? AND ended_at IS NULL').run(isoNow(), id)
       .changes === 1;
   dropEndedLinks(db);
   return ended;
@@ -208,7 +207,7 @@ export function endCallPolls(db, callId) {
   const ended =
     db
       .prepare('UPDATE polls SET ended_at = ? WHERE call_id = ? AND ended_at IS NULL')
-      .run(now(), callId).changes > 0;
+      .run(isoNow(), callId).changes > 0;
   dropEndedLinks(db);
   return ended;
 }
@@ -299,6 +298,7 @@ export function shownPoll(db, poll, viewer, at = Date.now()) {
   const voted = viewer.userId !== null && hasVoted(db, poll.id, viewer.userId);
   const seesResults = viewer.team || !open || (poll.results === 'after_vote' && voted);
   const { stepRule, ...rest } = poll;
+  const mayVote = mayVoteIn(poll, viewer);
   return {
     ...rest,
     // The rule ("after_vote" / "after_end"); `results` below are the results themselves.
@@ -308,8 +308,8 @@ export function shownPoll(db, poll, viewer, at = Date.now()) {
     open,
     votes: voteCount(db, poll.id),
     voted,
-    mayVote: mayVoteIn(poll, viewer),
-    canVote: mayVoteIn(poll, viewer) && open && (!voted || mayChange(poll, at)),
+    mayVote,
+    canVote: mayVote && open && (!voted || mayChange(poll, at)),
     myVote: voted && !poll.anonymous ? ownBallot(db, poll, viewer.userId) : null,
     results: seesResults ? resultsOf(db, poll, viewer) : null,
   };

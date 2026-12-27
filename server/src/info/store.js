@@ -6,11 +6,11 @@
 //              writes, and reordering.
 // ============================================================
 
+import { isoNow } from '../db/isoNow.js';
 import { setPositions } from '../db/positions.js';
 
 const COLUMNS = `id, slug, title, body, status, position, updated_by_name AS updatedBy,
   updated_at AS updatedAt`;
-const now = () => new Date().toISOString();
 
 export class DuplicateSlugError extends Error {}
 
@@ -57,7 +57,7 @@ export function createPage(db, { slug, title, body }, editor) {
         `INSERT INTO info_pages (slug, title, body, position, updated_by_name, updated_at)
          VALUES (?, ?, ?, (SELECT COALESCE(MAX(position), 0) + 1 FROM info_pages), ?, ?)`
       )
-      .run(slug, title, body, editor, now());
+      .run(slug, title, body, editor, isoNow());
     return findById(db, Number(lastInsertRowid));
   });
 }
@@ -68,7 +68,7 @@ export function updatePage(db, id, { slug, title, body }, editor) {
       .prepare(
         'UPDATE info_pages SET slug = ?, title = ?, body = ?, updated_by_name = ?, updated_at = ? WHERE id = ?'
       )
-      .run(slug, title, body, editor, now(), id)
+      .run(slug, title, body, editor, isoNow(), id)
   );
   return findById(db, id);
 }
@@ -76,7 +76,7 @@ export function updatePage(db, id, { slug, title, body }, editor) {
 export function setStatus(db, id, status, editor) {
   db.prepare(
     'UPDATE info_pages SET status = ?, updated_by_name = ?, updated_at = ? WHERE id = ?'
-  ).run(status, editor, now(), id);
+  ).run(status, editor, isoNow(), id);
 }
 
 // ids: every page id in the new order (the caller checks it is complete).

@@ -19,8 +19,7 @@ import { sendError } from '../http/errors.js';
 import { findMessage, listPinned, readerMessages } from './messages.js';
 import { roomLoader } from './roomLoader.js';
 import { chatViewer, isModerator } from './viewer.js';
-
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
 
 // Pins as readers get them: each message with its author's steps and its mentions.
 function readable(db, pins) {
@@ -53,7 +52,7 @@ export function chatPinRoutes(db, hub) {
     if (req.message.hiddenAt) {
       return sendError(res, 409, 'hidden', 'A hidden message cannot be pinned.');
     }
-    const pinnedAt = now();
+    const pinnedAt = isoNow();
     const added = db
       .prepare(
         `INSERT OR IGNORE INTO chat_pins (message_id, room_id, pinned_by, pinned_at)

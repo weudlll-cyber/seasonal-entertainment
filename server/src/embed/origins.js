@@ -97,12 +97,9 @@ export function createEmbedOrigins(db, config) {
     },
     // value: one of RULE_VALUES; "inherit" drops the site's own value.
     setRule(origin, rule, value) {
-      const { [rule]: _old, ...others } = rulesOf(origin);
-      const own = Object.fromEntries(
-        Object.entries({ ...others, ...(value === 'inherit' ? {} : { [rule]: value }) }).filter(
-          ([, v]) => v !== 'inherit'
-        )
-      );
+      const own = { ...readRules()[origin] };
+      if (value === 'inherit') delete own[rule];
+      else own[rule] = value;
       writeRules({ ...readRules(), [origin]: own });
     },
   };

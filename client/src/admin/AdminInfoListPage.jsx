@@ -11,6 +11,7 @@ import { Link } from 'react-router';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
 import { FormMessage } from '../components/FormField.jsx';
+import { swapped } from './reorder.js';
 
 export default function AdminInfoListPage() {
   const [pages, setPages] = useState([]);
@@ -24,8 +25,11 @@ export default function AdminInfoListPage() {
   }, [version]);
 
   async function move(index, delta) {
-    const ids = pages.map((p) => p.id);
-    [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]];
+    const ids = swapped(
+      pages.map((p) => p.id),
+      index,
+      delta
+    );
     try {
       await api('/admin/info/reorder', { method: 'POST', body: { ids } });
       setVersion((v) => v + 1);

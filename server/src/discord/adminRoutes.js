@@ -16,6 +16,7 @@
 //              every open chat connection at once (chat handle's sessions.stepRulesChanged).
 // ============================================================
 
+import { STEP_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
 import express from 'express';
 import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
@@ -46,7 +47,7 @@ const roleIdField = (v) =>
   v === null || (typeof v === 'string' && SNOWFLAKE.test(v))
     ? null
     : 'The role id must be a Discord id (17-20 digits), or empty.';
-const STEP_FIELDS = { name: required('Name', 40), roleId: roleIdField };
+const STEP_FIELDS = { name: required('Name', STEP_NAME_MAX), roleId: roleIdField };
 
 // images: the chat handle's images (chat/mount.js): storeIcon, download, remove, url, iconLimit.
 // network: how "Icon from link" reaches the internet (safeFetch's; tests pass a pretend one).

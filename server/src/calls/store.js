@@ -14,9 +14,9 @@
 // ============================================================
 
 import { randomBytes } from 'node:crypto';
+import { isoNow } from '../db/isoNow.js';
 import { publicCallsOnly } from './team.js';
 
-const now = () => new Date().toISOString();
 const RECENT = 10;
 
 const COLUMNS = `c.id, c.title, c.description, c.status, c.scheduled_for AS scheduledFor,
@@ -46,7 +46,7 @@ export function createCall(db, call, createdBy) {
       call.description ?? '',
       call.scheduledFor ?? null,
       createdBy,
-      now(),
+      isoNow(),
       `call-${randomBytes(8).toString('hex')}`,
       call.recordFromStart ? 1 : 0,
       call.teamOnly ? 1 : 0
@@ -141,7 +141,7 @@ export function markLive(db, id) {
       .prepare(
         "UPDATE calls SET status = 'live', started_at = ? WHERE id = ? AND status = 'scheduled'"
       )
-      .run(now(), id).changes === 1
+      .run(isoNow(), id).changes === 1
   );
 }
 
@@ -154,6 +154,6 @@ export function markEnded(db, id) {
         `UPDATE calls SET status = 'ended', ended_at = ?, shared_with_games = 0
          WHERE id = ? AND status != 'ended'`
       )
-      .run(now(), id).changes === 1
+      .run(isoNow(), id).changes === 1
   );
 }

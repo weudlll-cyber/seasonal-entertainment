@@ -9,8 +9,8 @@
 // ============================================================
 
 import { randomBytes } from 'node:crypto';
+import { isoNow } from '../db/isoNow.js';
 
-const now = () => new Date().toISOString();
 const COLUMNS = `call_id AS callId, identity, user_id AS userId, guest_id AS guestId,
   hand_raised_at AS handRaisedAt, on_stage AS onStage`;
 const toParticipant = (row) => row && { ...row, onStage: row.onStage === 1 };
@@ -52,7 +52,7 @@ export function participantFor(db, callId, { userId = null, guestId = null }) {
 
 // Returns the stored time (null when lowered), which the clients see as well.
 export function setHand(db, callId, identity, raised) {
-  const at = raised ? now() : null;
+  const at = raised ? isoNow() : null;
   db.prepare(
     'UPDATE call_participants SET hand_raised_at = ? WHERE call_id = ? AND identity = ?'
   ).run(at, callId, identity);

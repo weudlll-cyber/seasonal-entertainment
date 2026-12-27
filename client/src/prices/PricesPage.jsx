@@ -12,9 +12,9 @@
 //              converter with mining times, as the price bot's /value and /swap
 //              (FairPriceTable.jsx, Converter.jsx; docs/BOTS.md), under the notice
 //              "Information only — not financial advice." (NotAdvice.jsx). A source that is not
-//              connected says so plainly. timeZone is a prop so tests can pin it. SE style: the
-//              title on a small night-blue banner with the season pattern and the four marks;
-//              the page uses the wide column, and from 1100px the fair price and the converter
+//              connected says so plainly. timeZone is a prop so tests can pin it. The title sits
+//              on a small night-blue banner with the season pattern and the four marks; the
+//              page uses the wide column, and from 1100px the fair price and the converter
 //              stand side by side (prices.css).
 // ============================================================
 

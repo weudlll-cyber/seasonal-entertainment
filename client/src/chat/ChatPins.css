@@ -4,9 +4,8 @@
    Project:     Seasonal Entertainment
    Description: Pinned messages (docs/CHAT.md, "Pinned messages"): the slim pin bar under an
                 opened room's header (PinBar.jsx), at most two lines of the message
-                beside its arrows; the small pin
-                mark beside a pinned message's time (inline, no extra height); and the message
-                a jump landed on, outlined for a moment. Colours from the chat's tokens
+                beside its arrows; the small pin mark beside a pinned message's time (inline,
+                no extra height); and the message a jump landed on, outlined for a moment. Colours from the chat's tokens
                 (ChatPanel.css), so light and dark follow the site.
    ============================================================ */
 

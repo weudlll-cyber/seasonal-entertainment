@@ -7,7 +7,7 @@
 //              or removing what is not there changes nothing.
 // ============================================================
 
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
 
 // Slugs of the member's favourite rooms, in the rooms' own order.
 export function favouriteRoomSlugs(db, userId) {
@@ -33,7 +33,7 @@ export function favouriteUsers(db, userId) {
 export function addFavouriteRoom(db, userId, roomId) {
   db.prepare(
     'INSERT OR IGNORE INTO chat_favourite_rooms (user_id, room_id, created_at) VALUES (?, ?, ?)'
-  ).run(userId, roomId, now());
+  ).run(userId, roomId, isoNow());
 }
 
 export function removeFavouriteRoom(db, userId, roomId) {
@@ -46,7 +46,7 @@ export function removeFavouriteRoom(db, userId, roomId) {
 export function addFavouriteUser(db, userId, favouriteId) {
   db.prepare(
     'INSERT OR IGNORE INTO chat_favourite_users (user_id, favourite_id, created_at) VALUES (?, ?, ?)'
-  ).run(userId, favouriteId, now());
+  ).run(userId, favouriteId, isoNow());
 }
 
 export function removeFavouriteUser(db, userId, favouriteId) {

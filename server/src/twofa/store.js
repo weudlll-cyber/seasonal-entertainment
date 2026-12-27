@@ -12,9 +12,9 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { openSecret } from './secretBox.js';
 import { base32Encode, matchStep } from './totp.js';
+import { isoNow } from '../db/isoNow.js';
 
 const RECOVERY_CODE_COUNT = 10;
-const now = () => new Date().toISOString();
 
 // Recovery codes are random (40 bits each), shown as "abcd-efgh" and hashed in a cleaned form
 // (spaces and dashes out, lower case). The scheme and its names are seasonal-kit's
@@ -56,7 +56,7 @@ export function enableTwoFactor(db, recoveryCodeKey, userId, step) {
   });
   db.transaction(() => {
     db.prepare('UPDATE two_factor SET enabled_at = ?, last_step = ? WHERE user_id = ?').run(
-      now(),
+      isoNow(),
       step,
       userId
     );
@@ -96,7 +96,7 @@ function useRecoveryCode(db, recoveryCodeKey, userId, code) {
   if (!match) return false;
   const { changes } = db
     .prepare('UPDATE recovery_codes SET used_at = ? WHERE id = ? AND used_at IS NULL')
-    .run(now(), match.id);
+    .run(isoNow(), match.id);
   return changes === 1;
 }
 

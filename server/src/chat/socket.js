@@ -16,11 +16,12 @@
 //              and embed together), at most `chat.maxGuestConnectionsPerIp` per address for
 //              guests; one more is accepted and
 //              closed at once with TOO_MANY_CONNECTIONS, which the client shows and does not
-//              retry in a loop (client/src/chat/connection.js). A frame above 4096 bytes or any
+//              retry in a loop (client/src/chat/connection.js). A frame above MAX_FRAME_BYTES (4096) or any
 //              other socket error closes that socket only (it is logged, without the frame); so
 //              does a socket that sends more than 30 messages in a minute.
 // ============================================================
 
+import { TOO_MANY_CONNECTIONS } from '@seasonal-entertainment/shared/chatRules.js';
 import { WebSocketServer } from 'ws';
 import { findActiveToken } from '../embed/tokens.js';
 import { selfOrigin } from '../http/csrf.js';
@@ -32,8 +33,7 @@ import { MINUTE_MS } from '@seasonal-entertainment/shared/time.js';
 export const CHAT_SOCKET_PATH = '/ws/chat';
 const CHAT_PROTOCOL = 'se-chat';
 const EMBED_PROTOCOL_PREFIX = 'se-embed.';
-// Close code from the private range: too many open connections (the client knows it).
-export const TOO_MANY_CONNECTIONS = 4008;
+const MAX_FRAME_BYTES = 4096;
 
 // The client's address as Express's req.ip sees it with "trust proxy" set to a hop count: the
 // last `trustProxy` X-Forwarded-For entries were added by our own proxies.
@@ -101,7 +101,7 @@ function serve(ws, { hub, db }) {
 export function attachChatSocket(server, { hub, sessionParser, db, config, embedOrigins }) {
   const wss = new WebSocketServer({
     noServer: true,
-    maxPayload: 4096,
+    maxPayload: MAX_FRAME_BYTES,
     // A client that names protocols (the embed) gets "se-chat" back; others name none.
     handleProtocols: (protocols) => (protocols.has(CHAT_PROTOCOL) ? CHAT_PROTOCOL : false),
   });

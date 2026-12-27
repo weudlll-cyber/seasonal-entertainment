@@ -18,9 +18,9 @@ import path from 'node:path';
 import { chaptersOf } from './chapters.js';
 import { mp4Duration } from './mp4Duration.js';
 import { previewView } from './recordingPreview.js';
+import { isoNow } from '../db/isoNow.js';
 import { publicCallsOnly } from './team.js';
 
-const now = () => new Date().toISOString();
 const COLUMNS = `id, call_id AS callId, egress_id AS egressId, file, started_at AS startedAt,
   stopped_at AS stoppedAt, started_by AS startedBy, seconds, active_at AS activeAt,
   from_start AS fromStart, preview_file AS previewFile, preview_thumb AS previewThumb,
@@ -71,13 +71,13 @@ export function addRecording(db, { callId, egressId, file, startedBy, fromStart 
         `INSERT INTO call_recordings (call_id, egress_id, file, started_at, started_by, from_start)
          VALUES (?, ?, ?, ?, ?, ?)`
       )
-      .run(callId, egressId, file, now(), startedBy, fromStart ? 1 : 0).lastInsertRowid
+      .run(callId, egressId, file, isoNow(), startedBy, fromStart ? 1 : 0).lastInsertRowid
   );
 }
 
 // A start that did not come, for the organisers' "did not start" message.
 export function noteFailedStart(db, callId) {
-  db.prepare('UPDATE calls SET recording_failed_at = ? WHERE id = ?').run(now(), callId);
+  db.prepare('UPDATE calls SET recording_failed_at = ? WHERE id = ?').run(isoNow(), callId);
 }
 
 // The egress reported it active; true when this did it (the row still starting).
@@ -87,7 +87,7 @@ export function markRecordingActive(db, id) {
       .prepare(
         'UPDATE call_recordings SET active_at = ? WHERE id = ? AND active_at IS NULL AND stopped_at IS NULL'
       )
-      .run(now(), id).changes === 1
+      .run(isoNow(), id).changes === 1
   );
 }
 
@@ -103,12 +103,24 @@ export function dropStartingRecording(db, recording, { notice }) {
 export const recordingFailedAt = (db, callId) =>
   db.prepare('SELECT recording_failed_at AS at FROM calls WHERE id = ?').get(callId)?.at ?? null;
 
+// What a call's clients read of its recording: whether one runs (also while it starts), how far
+// it is, and when the last start failed. The room's metadata (roomState.js) and the call's
+// answer (routes.js) both take it from here.
+export function recordingView(db, callId) {
+  const running = activeRecording(db, callId);
+  return {
+    recording: Boolean(running),
+    recordingState: running ? stateOf(running) : null,
+    recordingFailedAt: recordingFailedAt(db, callId),
+  };
+}
+
 // true when this stopped it (a second stop at the same time does nothing).
 export function markRecordingStopped(db, id) {
   return (
     db
       .prepare('UPDATE call_recordings SET stopped_at = ? WHERE id = ? AND stopped_at IS NULL')
-      .run(now(), id).changes === 1
+      .run(isoNow(), id).changes === 1
   );
 }
 

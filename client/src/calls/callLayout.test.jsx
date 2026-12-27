@@ -14,7 +14,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { FakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
-import { COLLAPSED_KEY } from './CallChat.jsx';
+import { COLLAPSED_KEY } from './useChatCollapsed.js';
 
 const CALL = {
   id: 7,

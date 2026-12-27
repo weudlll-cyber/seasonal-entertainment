@@ -13,7 +13,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-export const KINDS = ['overlap', 'cut', 'scroll', 'other'];
+export const KINDS = ['overlap', 'cut', 'scroll'];
 
 export const scopeOf = ({ screen, state, window }) => `${screen} | ${state} | ${window}`;
 
