@@ -17,6 +17,7 @@ import { Fragment, useEffect } from 'react';
 import Breakable from '../components/Breakable.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import AuthorFigure from './AuthorFigure.jsx';
+import { messageSummary } from './messageSummary.js';
 import { STAFF_BADGES } from './staffBadges.js';
 import VoicePlayer from './VoicePlayer.jsx';
 import { useFileLinks } from './useFileLinks.js';
@@ -24,15 +25,6 @@ import './ChatLow.css';
 import './ChatLowVoice.css';
 
 const SHOWN = 3;
-const KINDS = { sticker: 'Sticker', gif: 'GIF' };
-
-// What stands for a message without text.
-function stands(message) {
-  if (message.pollId) return 'Poll';
-  if (message.file?.kind === 'voice') return '[voice message]';
-  if (message.file) return message.file.removed ? 'File removed' : `File: ${message.file.name}`;
-  return KINDS[message.kind] ?? '';
-}
 
 // A voice message can be played here, never recorded: the play button only, beside its words.
 function LowVoice({ file }) {
@@ -62,7 +54,7 @@ function parts(message) {
 // is how the newest message stays even where the strip is lower than it. Temporary: remove the
 // mark when the kit has a "keep at least one" setting (docs/BACKLOG.md, the useWholeItems finding).
 function LowMessage({ message, mentionsMe, newest }) {
-  const text = message.body || stands(message);
+  const text = messageSummary(message);
   return (
     <li
       className={`chat-low-message${message.hiddenAt ? ' chat-message--hidden' : ''}${mentionsMe ? ' chat-message--mention' : ''}`}
