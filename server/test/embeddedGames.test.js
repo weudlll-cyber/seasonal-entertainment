@@ -116,9 +116,9 @@ describe.each(GAMES)('GET /api/games/%s/authorize', (game) => {
     expect(await flag(t.client())).toBe('false');
     t.db.prepare("UPDATE games SET status = 'available'").run();
     expect(await flag(mia)).toBe('false');
-    // One trailing slash is the same card.
+    // A card path never ends in "/" (the admin form refuses it): such a row is not the card.
     t.db.prepare("UPDATE games SET status = 'coming_soon', path = ?").run(`/games/${slug}/`);
-    expect(await flag(t.client())).toBe('true');
+    expect(await flag(t.client())).toBe('false');
   });
 
   it('organiser and admin carry their role; admins, and members granted this game, may host', async () => {
