@@ -7,8 +7,7 @@
 //              fixed allowlist, Seasonal Bingo Royale (bingo), Seasonal Mini Games (mini-games),
 //              Seasonal Race (race; decided 2026-11-11) and Seasonal Cases (cases; decided
 //              2026-11-21). Which of them are switched on is
-//              GAMES_EMBEDDED, a comma list of slugs; GAMES_BINGO_EMBEDDED=1, the switch of the
-//              Bingo-only installer, still puts bingo in the list. Each game has the chat room
+//              GAMES_EMBEDDED, a comma list of slugs. Each game has the chat room
 //              of its slug (chat/seed.js, ensureGameRooms; decided 2026-11-04); the race's is
 //              the seeded "Seasonal Race" room, so it is there before the race is switched on;
 //              Cases' is added like Bingo's and Mini Games'.
@@ -27,8 +26,8 @@ export const EMBEDDED_GAMES = {
 };
 
 // The switched-on slugs, in the allowlist's order. Unknown slugs stop the start, as every
-// other wrong value does (config.js). bingoOn: GAMES_BINGO_EMBEDDED, read as on/off there.
-export function readEmbeddedGames(list, bingoOn) {
+// other wrong value does (config.js).
+export function readEmbeddedGames(list) {
   const named = new Set(
     (list ?? '')
       .split(',')
@@ -42,7 +41,6 @@ export function readEmbeddedGames(list, bingoOn) {
       );
     }
   }
-  if (bingoOn) named.add('bingo');
   return Object.keys(EMBEDDED_GAMES).filter((slug) => named.has(slug));
 }
 

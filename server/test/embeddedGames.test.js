@@ -11,8 +11,8 @@
 //              locked, required 2FA missing); X-Game-Testers-Only on every answer, true while the
 //              game's card is "Coming soon" (games/testers.js); a state-changing original method needs this site's Origin,
 //              an unknown one is refused, other methods on the route itself 405. Each game only
-//              while switched on, an unknown slug never; GAMES_EMBEDDED and the Bingo-only
-//              GAMES_BINGO_EMBEDDED=1 read as the list of switched-on games.
+//              while switched on, an unknown slug never; GAMES_EMBEDDED read as the list of
+//              switched-on games.
 // ============================================================
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -231,30 +231,16 @@ describe('the list of embedded games', () => {
     }
   });
 
-  it('GAMES_EMBEDDED names the games; GAMES_BINGO_EMBEDDED=1 alone still means bingo', () => {
+  it('GAMES_EMBEDDED names the games; the old GAMES_BINGO_EMBEDDED is no longer read', () => {
     const games = (env) => readConfig(env).games.embedded;
     expect(games({})).toEqual([]);
-    expect(games({ GAMES_BINGO_EMBEDDED: '1' })).toEqual(['bingo']);
-    expect(games({ GAMES_BINGO_EMBEDDED: '0' })).toEqual([]);
+    expect(games({ GAMES_BINGO_EMBEDDED: '1' })).toEqual([]);
     expect(games({ GAMES_EMBEDDED: 'mini-games' })).toEqual(['mini-games']);
     expect(games({ GAMES_EMBEDDED: ' mini-games , bingo ' })).toEqual(['bingo', 'mini-games']);
-    expect(games({ GAMES_EMBEDDED: 'mini-games', GAMES_BINGO_EMBEDDED: '1' })).toEqual([
-      'bingo',
-      'mini-games',
-    ]);
     expect(games({ GAMES_EMBEDDED: 'race' })).toEqual(['race']);
     expect(games({ GAMES_EMBEDDED: 'cases' })).toEqual(['cases']);
     expect(games({ GAMES_EMBEDDED: 'cases,race,mini-games,bingo' })).toEqual(GAMES);
     expect(GAMES).toEqual(['bingo', 'mini-games', 'race', 'cases']);
     expect(() => games({ GAMES_EMBEDDED: 'bingo,chess' })).toThrow(/GAMES_EMBEDDED.*chess/);
-  });
-
-  it('a Bingo-only install (GAMES_BINGO_EMBEDDED=1) answers for Bingo as before, not Mini Games', async () => {
-    const { games } = readConfig({ GAMES_BINGO_EMBEDDED: '1', GAMES_SYNC_TOKEN: TOKEN });
-    withGames(games);
-    const { agent } = await registerUser(t, 'mia');
-    const bingo = await authorize(agent, 'GET', undefined, 'bingo');
-    expect([bingo.status, bingo.headers['x-acting-user']]).toEqual([204, 'mia']);
-    expect((await authorize(agent, 'GET', undefined, 'mini-games')).status).toBe(404);
   });
 });

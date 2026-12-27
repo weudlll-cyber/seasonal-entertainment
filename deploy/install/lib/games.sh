@@ -96,12 +96,10 @@ ensure_games_sync_token() {
   say "the games' sync token: in $GAMES_SYNC_TOKEN_FILE (root only, never shown)"
 }
 
-# write_site_env: the list and the token, or neither. GAMES_BINGO_EMBEDDED, the switch the
-# Bingo-only step wrote, goes: the list carries bingo now (the site reads both, config.js).
+# write_site_env: the list and the token, or neither.
 games_site_env() {
   local file="$1" on
   on="$(games_on)"
-  kv_unset "$file" GAMES_BINGO_EMBEDDED
   if [[ -n "$on" ]]; then
     ensure_games_sync_token
     kv_set "$file" GAMES_EMBEDDED "$on"

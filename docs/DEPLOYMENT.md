@@ -468,8 +468,7 @@ game's installer writes its own route file and never edits this site's files.
   `/etc/seasonal/games-sync-token` (root, mode 600, never printed or logged; kept on every later
   run; one token for all games), and `site.env` gets `GAMES_EMBEDDED` (the games answered yes,
   e.g. `bingo,mini-games`) and `GAMES_SYNC_TOKEN` (its value). With every game no, neither; the games'
-  routes then answer 404. `GAMES_BINGO_EMBEDDED`, written by installs from before the list, is
-  removed (the site still reads it as "bingo is in the list"). Each game's installer reads the
+  routes then answer 404. Each game's installer reads the
   token from that file and sends it as `X-Games-Sync-Token` to the account-changes feed.
 - **A member's results on their profile** (optional, decided 2026-11-14): the site asks
   each game at `GAMES_LOCAL_ORIGINS` in `site.env` (e.g. `bingo=http://host.docker.internal:4310`)

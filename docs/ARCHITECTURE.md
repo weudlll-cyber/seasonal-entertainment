@@ -118,7 +118,6 @@ commit, which the client build carries for the update notice):
 | `BOT_ADMIN_EMBEDDED`                | (unset: off; `1` on)                          | embeds the event bot's admin page at `/bot-admin/` (docs/BOTS.md)                         |
 | `PRICE_BOT_ADMIN_EMBEDDED`          | (unset: off; `1` on)                          | embeds the price bot's admin page at `/price-bot-admin/`, admins only (docs/BOTS.md)      |
 | `GAMES_EMBEDDED`                    | (unset: none)                                 | the embedded games, slugs `bingo`, `mini-games`, `race`, `cases` (docs/AUTH.md)           |
-| `GAMES_BINGO_EMBEDDED`              | (unset: off; `1` on)                          | also puts `bingo` in that list (installs from before it)                                  |
 | `GAMES_SYNC_TOKEN`                  | (unset: the feed refuses everyone)            | the embedded games' token for their account-changes feed                                  |
 | `GAMES_LOCAL_ORIGINS`               | (unset: no member results)                    | where the server asks a game for a member's results, `slug=origin,...` (GAME-INTEGRATION) |
 | `VAPID_PUBLIC_KEY`                  | (unset: no web push)                          | with `VAPID_PRIVATE_KEY`: the web push key pair (docs/CALLS.md)                           |

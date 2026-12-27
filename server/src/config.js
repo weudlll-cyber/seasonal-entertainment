@@ -197,15 +197,11 @@ export function readConfig(env = process.env) {
     // the account-changes feed (deleted, locked, unlocked, rights; accounts/accountChanges.js)
     // over the local port with syncToken, one for all games (the installer's root-only
     // /etc/seasonal/games-sync-token, passed in site.env; null: the feed refuses everyone).
-    // embedded: the switched-on slugs (GAMES_EMBEDDED; GAMES_BINGO_EMBEDDED=1 still adds bingo,
-    // so a Bingo-only install keeps working); a game not in it: both routes answer 404.
+    // embedded: the switched-on slugs (GAMES_EMBEDDED); a game not in it: both routes answer 404.
     // localOrigins: where the site asks a game for a member's results, with the same token
     // (GAMES_LOCAL_ORIGINS; games/memberSummary.js); a game without one shows none.
     games: {
-      embedded: readEmbeddedGames(
-        env.GAMES_EMBEDDED,
-        readOnOff(env.GAMES_BINGO_EMBEDDED, 'GAMES_BINGO_EMBEDDED')
-      ),
+      embedded: readEmbeddedGames(env.GAMES_EMBEDDED),
       syncToken: readSyncToken(env.GAMES_SYNC_TOKEN),
       localOrigins: readLocalOrigins(env.GAMES_LOCAL_ORIGINS),
     },

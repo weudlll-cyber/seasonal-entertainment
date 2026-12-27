@@ -174,6 +174,7 @@ One commit per id; the decisions are in `docs/DECISIONS.md`.
 - **23-6:** `migratePolls` is gone: the polls arrived on `master` with all their columns (2026-11-11); the two indexes sit in `POLLS_SCHEMA` and `chat_messages.poll_id` in the chat's own table definition.
 - **20-9:** the column list of `migrateAccounts` (all of October) is gone with its two old-database tests; the rebuild of 2026-11-02 and the host-flag split of 2026-11-09 stay. The five member switches are one table in `userStore.js` (`SWITCH_COLUMNS`): the select, `toUser`, `setSwitches` and `publicUser` read it.
 - **22-2:** a game card's path and its slug are two functions in `shared/gameRules.js` (`gameCardPath`, `gameSlugOfPath`, next to `GAME_PATH_PATTERN`), used by `testers.js` and `openRounds.js`; the trailing-slash spelling is gone (the admin form never accepted it).
+- **01-13:** `GAMES_BINGO_EMBEDDED` is no longer read (`config.js`, `readEmbeddedGames(list)`), no longer removed by the installer (`games_site_env`) and gone from `.env.example` and the docs; a settings file that still has it is ignored.
 - **Noticed, left:** `addMissingColumns` still carries the November-and-later steps of the games, profiles, push, two-factor and upload tables; their cut-off is the same rule (steps of November on stay until the live database has passed them).
 
 ## Closed work

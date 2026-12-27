@@ -898,8 +898,7 @@ session of this site (decided 2026-11-02 for Bingo, 2026-11-04 for Mini Games, 2
 the race, 2026-11-21 for Cases). One mechanism
 serves every game, the same for each: `server/src/games/embeddedRoutes.js`. A game's routes
 exist only while it is switched on: `GAMES_EMBEDDED`, a comma list of slugs (the installer's
-`--bingo`, `--mini-games`, `--race` and `--cases`, docs/DEPLOYMENT.md, "Embedded games"); `GAMES_BINGO_EMBEDDED=1`,
-the switch of installs from before the list, still puts `bingo` in it. A game switched off,
+`--bingo`, `--mini-games`, `--race` and `--cases`, docs/DEPLOYMENT.md, "Embedded games"). A game switched off,
 and any slug not in the list, answers 404. Every answer carries `Cache-Control: no-store`.
 Each game shows this site's chat in its own room (docs/EMBED.md, "The embedded games' rooms").
 Decisions, the same for every game (taken for Bingo on the dates given, for Mini Games on
