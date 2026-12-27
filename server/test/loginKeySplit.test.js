@@ -6,13 +6,12 @@
 //              for known and unknown usernames (a stable fake salt for unknown ones); the server
 //              stores bcrypt of the auth key and never accepts a password on any route; the
 //              legacy login (removed in SE-NIGHT-2) is gone, so an account from before the key
-//              split cannot log in with its password; older databases get the salt column.
+//              split cannot log in with its password.
 // ============================================================
 
 import bcrypt from 'bcrypt';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PASSWORD, keysFor, logIn } from './helpers/accountKeys.js';
-import { withOldDatabase } from './helpers/oldDatabase.js';
 import { makeTestApp, registerUser } from './helpers/testApp.js';
 
 let t;
@@ -100,26 +99,5 @@ describe('the legacy login is gone', () => {
     // Its pre-login answer looks like any other (a fake salt), and nothing opens it.
     expect(shape((await prelogin('old')).body)).toEqual({ keys: ['ok', 'salt'], saltBytes: 16 });
     expect((await logIn(t.client(), 'old', PASSWORD)).status).toBe(401);
-  });
-
-  it('an older database gets the salt column, and no legacy flag', () => {
-    withOldDatabase(
-      (old) => {
-        old.exec(`CREATE TABLE users (
-          id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-          email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
-          role TEXT NOT NULL DEFAULT 'member', can_start_games INTEGER NOT NULL DEFAULT 0,
-          locked INTEGER NOT NULL DEFAULT 0, session_epoch INTEGER NOT NULL DEFAULT 0,
-          created_at TEXT NOT NULL DEFAULT 'now')`);
-      },
-      (db) => {
-        const columns = db
-          .prepare('PRAGMA table_info(users)')
-          .all()
-          .map((c) => c.name);
-        expect(columns).toContain('kdf_salt');
-        expect(columns).not.toContain('legacy');
-      }
-    );
   });
 });

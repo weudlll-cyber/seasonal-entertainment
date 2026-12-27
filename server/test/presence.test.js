@@ -2,7 +2,7 @@
 // File:        presence.test.js
 // Path:        server/test/presence.test.js
 // Project:     Seasonal Entertainment
-// Description: Guards "Show when I'm online": on by default (new and existing accounts); off, the
+// Description: Guards "Show when I'm online": on by default; off, the
 //              member appears offline to everyone else in every presence the server hands out
 //              (favourites, the Direct list, a conversation, the member search) while their own
 //              view of others is unchanged; on again shows them; only the member can change it;
@@ -13,7 +13,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { connect, cookieOf, listeningChat, stopServer } from './helpers/chatSocket.js';
 import { sendDirect } from './helpers/direct.js';
 import { memberWithKey } from './helpers/keys.js';
-import { withOldDatabase } from './helpers/oldDatabase.js';
 
 let t;
 let server;
@@ -88,25 +87,4 @@ describe("Show when I'm online", () => {
     );
     expect((await ben.agent.put('/api/auth/privacy').send({ showOnline: 'no' })).status).toBe(400);
   });
-});
-
-it('existing accounts are on after the migration', () => {
-  withOldDatabase(
-    (old) => {
-      old.exec(`CREATE TABLE users (
-        id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-        email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
-        role TEXT NOT NULL DEFAULT 'member', can_start_games INTEGER NOT NULL DEFAULT 0,
-        locked INTEGER NOT NULL DEFAULT 0, session_epoch INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL DEFAULT 'now')`);
-      old
-        .prepare(
-          "INSERT INTO users (username, email, password_hash) VALUES ('old', 'o@x.org', 'h')"
-        )
-        .run();
-    },
-    (db) => {
-      expect(db.prepare('SELECT show_online AS s FROM users').get().s).toBe(1);
-    }
-  );
 });

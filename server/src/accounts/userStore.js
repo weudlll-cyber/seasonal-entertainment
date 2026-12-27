@@ -10,9 +10,22 @@
 
 import { nextAccountId, noteIssuedId } from './accountIds.js';
 
-const COLUMNS = `id, username, email, role, locked,
-  session_epoch AS sessionEpoch, show_online AS showOnline, dm_link_previews AS dmLinkPreviews,
-  notify_mentions AS notifyMentions, notify_direct AS notifyDirect, notify_recap AS notifyRecap,
+// The member's own switches (privacy, notifications): key in the API and in a user object, and
+// its column. This table is the one place that lists them here (the column definitions are in
+// ACCOUNTS_SCHEMA, the two routes that set them in accounts/routes.js).
+const SWITCH_COLUMNS = {
+  showOnline: 'show_online',
+  dmLinkPreviews: 'dm_link_previews',
+  notifyMentions: 'notify_mentions',
+  notifyDirect: 'notify_direct',
+  notifyRecap: 'notify_recap',
+};
+const SWITCH_KEYS = Object.keys(SWITCH_COLUMNS);
+
+const COLUMNS = `id, username, email, role, locked, session_epoch AS sessionEpoch,
+  ${Object.entries(SWITCH_COLUMNS)
+    .map(([key, column]) => `${column} AS ${key}`)
+    .join(', ')},
   (password_hash IS NOT NULL) AS hasPassword, created_at AS createdAt`;
 
 function toUser(row) {
@@ -20,11 +33,7 @@ function toUser(row) {
   return {
     ...row,
     locked: row.locked === 1,
-    showOnline: row.showOnline === 1,
-    dmLinkPreviews: row.dmLinkPreviews === 1,
-    notifyMentions: row.notifyMentions === 1,
-    notifyDirect: row.notifyDirect === 1,
-    notifyRecap: row.notifyRecap === 1,
+    ...Object.fromEntries(SWITCH_KEYS.map((key) => [key, row[key] === 1])),
     hasPassword: row.hasPassword === 1,
   };
 }
@@ -106,15 +115,7 @@ export function bumpSessionEpoch(db, id) {
     .get(id).e;
 }
 
-// The member's own switches (privacy, notifications); each given one is stored (true/false),
-// the others stay.
-const SWITCH_COLUMNS = {
-  showOnline: 'show_online',
-  dmLinkPreviews: 'dm_link_previews',
-  notifyMentions: 'notify_mentions',
-  notifyDirect: 'notify_direct',
-  notifyRecap: 'notify_recap',
-};
+// Each given switch is stored (true/false), the others stay.
 export function setSwitches(db, id, settings) {
   for (const [key, column] of Object.entries(SWITCH_COLUMNS)) {
     if (settings[key] === undefined) continue;
@@ -154,11 +155,7 @@ export function publicUser(user) {
     username: user.username,
     email: user.email,
     role: user.role,
-    showOnline: user.showOnline,
-    dmLinkPreviews: user.dmLinkPreviews,
-    notifyMentions: user.notifyMentions,
-    notifyDirect: user.notifyDirect,
-    notifyRecap: user.notifyRecap,
+    ...Object.fromEntries(SWITCH_KEYS.map((key) => [key, user[key]])),
     hasPassword: user.hasPassword,
   };
 }
