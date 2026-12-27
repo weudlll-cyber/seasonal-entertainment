@@ -410,7 +410,6 @@ move the sample week to the current one.
 - `client/src/prices/comparisonChart.test.jsx`: two coins as % change with a 0 % line, heading
   and legend; the read-out per coin; one coin in US dollars; picking writes the address; "All
   coins"; a coin without price disabled; a data gap leaves a gap in the line.
-- `server/test/droppedTables.test.js`: the old `events` table is dropped on start.
 - `client/e2e/events.spec.js`: the real server reading a fixture event bot; no events editor in
   the admin area.
 - `server/test/info.test.js`: the info slug `prices` is reserved (`/info/prices` is this page).

@@ -62,9 +62,6 @@ export function openDatabase(databasePath) {
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   for (const schema of SCHEMAS) db.exec(schema);
-  // The site's own events calendar, dropped 2026-10-20: events come only from the event bot
-  // (docs/BOTS.md). Nothing was online yet, so the table simply goes.
-  db.exec('DROP TABLE IF EXISTS events');
   // Columns added after a table was first created (CREATE IF NOT EXISTS skips them).
   migrateAccounts(db);
   migrateChat(db);

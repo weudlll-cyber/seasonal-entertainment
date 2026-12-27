@@ -165,6 +165,12 @@ The whole repository was read once (1198 files, 127804 lines, ledger and 317 fin
 - **`.claude/settings.json` and `command-guard.mjs` (01-1, 01-2 and the findings around them)** are collected by the kit planner for one owner decision across all repositories; not changed here.
 - **24-2 (TOTP and recovery codes written again on the website) and the other 2FA items (29-1, 24-9, 17-7)** belong to the shared account module, not to a change on its own here.
 
+### Owner decisions of 2026-12-27 (`feat/owner-decisions-2026-12-27`)
+
+One commit per id; the decisions are in `docs/DECISIONS.md`.
+
+- **22-15:** the `DROP TABLE IF EXISTS events` at every start and its test are gone (one live installation, started long since).
+
 ## Closed work
 
 Closed entries are not kept here (decided 2026-12-22). They are in the git history of this file: `git log -p -- docs/BACKLOG.md`.

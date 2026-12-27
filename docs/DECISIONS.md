@@ -3,6 +3,12 @@
 One file for the website's decisions: a fact with its date. Settled ones move to `docs/archive/`.
 Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, `docs/AUTH.md` and so on).
 
+## 2026-12-27
+
+- There is one live installation, plus the development machine. The installer, the server's schema code and
+  the settings carry no upgrade steps for states from before November 2026 and no `GAMES_BINGO_EMBEDDED`
+  setting; `GAMES_EMBEDDED` is the only switch for embedded games.
+
 ## 2026-12-24
 
 - Locking an account bumps its session epoch in the same transaction, so every session issued before the

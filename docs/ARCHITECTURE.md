@@ -211,8 +211,7 @@ list.
 ## Events
 
 Events come **only from the owner's event bot** (decided 2026-10-20; docs/BOTS.md): the site
-reads its occurrences read-only and has no events table or editor of its own (the old `events`
-table is dropped on start, `server/src/db/database.js`). `/events` shows one week, Monday to
+reads its occurrences read-only and has no events table or editor of its own. `/events` shows one week, Monday to
 Sunday **in the viewer's time zone**, and the home page's "Up next" the next two occurrences;
 both list the site's live and planned calls beside them by time (docs/CALLS.md, "In the event
 lists").
