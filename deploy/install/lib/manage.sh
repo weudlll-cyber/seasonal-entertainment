@@ -8,8 +8,8 @@
 #              ufw rules, the installer's state and the commit; never the bots' tokens)
 #              and --rollback to it (the bots' token includes following the nginx files);
 #              --status (also: a reboot pending, the 04:30 automatic reboot; auto-updates.sh);
-#              --uninstall, which removes only what the installer added (its nginx files, also
-#              under their names before 2026-11-01, the bots' token includes, the containers,
+#              --uninstall, which removes only what the installer added (its nginx files, the
+#              bots' token includes, the containers,
 #              its ufw rules, timers, the certbot hook) and keeps data, secrets and
 #              certificates; --purge-data, which also deletes the site's data after a typed
 #              confirmation.
@@ -33,7 +33,6 @@ rollback() {
   [[ -f "$snap/commit" ]] || die "$snap is not an installer snapshot"
   say "rolling back to $snap"
   if [[ -f "$snap/nginx.tar.gz" ]] && command -v nginx >/dev/null; then
-    # Today's and the old file names: a snapshot from before the rename brings the old ones back.
     for path in $(nginx_own_paths); do
       rm -f "$path"
       tar -C /etc -xzf "$snap/nginx.tar.gz" "${path#/etc/}" 2>/dev/null || true

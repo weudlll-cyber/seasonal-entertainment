@@ -15,9 +15,8 @@
 #              the run; when it changed, nginx.sh puts its files back and the run stops.
 # ============================================================
 
-# The installer's nginx files, by their full path: today's names and the names before
-# 2026-11-01 (seasonal-site.conf, seasonal-calls.conf), which loaded before other sites' files.
-NGINX_OWN_FILE_RE='/(zz-)?seasonal-(site|calls)[.]conf$'
+# The installer's nginx files, by their full path.
+NGINX_OWN_FILE_RE='/zz-seasonal-(site|calls)[.]conf$'
 
 # The listen directives nginx has loaded, in load order (nginx -T prints the files in the
 # order it reads them): "<file> <ipv4|ipv6>:<port> <default|->". Only listens on all addresses

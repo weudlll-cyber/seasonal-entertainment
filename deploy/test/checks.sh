@@ -90,14 +90,12 @@ case "$check" in
     pass "the checkout moved to $(cut -c1-12 <<<"$1") on master and the site serves it ($served)"
     ;;
   nginx-files)
-    # Today's names (they load after the other sites' files); the old names are gone.
+    # The names that load after the other sites' files.
     for name in site calls; do
       [[ -f "/etc/nginx/sites-available/zz-seasonal-$name.conf" && -L "/etc/nginx/sites-enabled/zz-seasonal-$name.conf" ]] ||
         fail nginx-files "zz-seasonal-$name.conf is missing"
-      [[ ! -e "/etc/nginx/sites-available/seasonal-$name.conf" && ! -L "/etc/nginx/sites-enabled/seasonal-$name.conf" ]] ||
-        fail nginx-files "the old seasonal-$name.conf is still there"
     done
-    pass "nginx files: zz-seasonal-site.conf and zz-seasonal-calls.conf, no old names"
+    pass "nginx files: zz-seasonal-site.conf and zz-seasonal-calls.conf"
     ;;
   wss)
     # A LiveKit token signed with the installer's key pair, then a WebSocket upgrade over TLS.
@@ -166,7 +164,7 @@ case "$check" in
     ;;
   uninstalled)
     [[ -z "$(docker ps -q --filter 'name=^seasonal-')" ]] || fail uninstalled "containers still run"
-    # Today's and the old names; no /etc/nginx at all in Caddy mode.
+    # No /etc/nginx at all in Caddy mode.
     left="$({ find /etc/nginx -name '*seasonal-*.conf' 2>/dev/null || true; } | paste -sd ' ')"
     [[ -z "$left" ]] || fail uninstalled "the installer's nginx files are still there: $left"
     [[ ! -e /etc/letsencrypt/renewal-hooks/deploy/seasonal.sh ]] || fail uninstalled "the certbot hook is still there"
@@ -181,7 +179,7 @@ case "$check" in
     ;;
   ufw)
     # The rules the server had before are all still there, and the installer added exactly
-    # the ones given (<4|6|46>:<proto>:<port>), nothing redundant beside an existing rule.
+    # the ones given (<4|6|46>:<proto>:<port>), nothing beside an existing rule that covers it.
     expected="$({
       cat "$TEST_DIR/ufw-before"
       for rule in "$@"; do

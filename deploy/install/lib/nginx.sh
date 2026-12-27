@@ -4,9 +4,8 @@
 # Path:        deploy/install/lib/nginx.sh
 # Project:     Seasonal Entertainment
 # Description: nginx mode (docs/DEPLOYMENT.md, "The two modes"): the installer's own server
-#              files zz-seasonal-site.conf and zz-seasonal-calls.conf (never an existing file;
-#              the names before 2026-11-01, seasonal-site.conf and seasonal-calls.conf, are
-#              moved to these), always checked with nginx -t and the load order before a reload
+#              files zz-seasonal-site.conf and zz-seasonal-calls.conf (never an existing file),
+#              always checked with nginx -t and the load order before a reload
 #              (never a restart), and the answer for unknown names compared after it
 #              (nginx-default.sh); a failed check puts the previous files back. Before a
 #              certificate exists, first only port 80 (redirect, and the folder certbot proves
@@ -51,13 +50,12 @@ nginx_conf_path() {
   fi
 }
 
-# Every path the installer's files may have, in every folder, under today's and the old names.
+# Every path the installer's files may have, in every folder.
 nginx_own_paths() {
   local dir name
   for dir in sites-available sites-enabled conf.d; do
     for name in site calls; do
       echo "/etc/nginx/$dir/zz-seasonal-$name.conf"
-      echo "/etc/nginx/$dir/seasonal-$name.conf"
     done
   done
 }
@@ -111,37 +109,13 @@ nginx_commit() {
   rm -f "$saved"
 }
 
-# nginx_place NAME FILE: FILE becomes the installer's file for NAME under today's name; the old
-# name and its link go.
+# nginx_place NAME FILE: FILE becomes the installer's file for NAME.
 nginx_place() {
   local name="$1" file="$2" path
   path="$(nginx_conf_path "$name")"
   chmod 644 "$file"
-  rm -f "/etc/nginx/sites-enabled/seasonal-$name.conf" "/etc/nginx/sites-available/seasonal-$name.conf" \
-    "/etc/nginx/conf.d/seasonal-$name.conf"
   mv "$file" "$path"
   [[ "$NGINX_CONF_STYLE" != sites ]] || ln -sfn "$path" "/etc/nginx/sites-enabled/zz-seasonal-$name.conf"
-}
-
-# Files from before 2026-11-01 (seasonal-*.conf) get today's names, all in one step: with only
-# one of them moved, the other would still load before the other sites' files.
-nginx_migrate_names() {
-  local name old saved moved=""
-  saved="$(nginx_save_own)"
-  for name in site calls; do
-    for old in "/etc/nginx/sites-available/seasonal-$name.conf" "/etc/nginx/conf.d/seasonal-$name.conf"; do
-      [[ -f "$old" ]] || continue
-      mv "$old" "$old.move"
-      nginx_place "$name" "$old.move"
-      moved+=" seasonal-$name.conf"
-    done
-  done
-  if [[ -z "$moved" ]]; then
-    rm -f "$saved"
-    return 0
-  fi
-  nginx_commit "the new file names" "$saved"
-  say "nginx:$moved renamed to zz-seasonal-*.conf (they now load after the other sites' files)"
 }
 
 # nginx_install_conf NAME: puts the server file from stdin in place, checked by nginx_commit.
@@ -322,7 +296,6 @@ setup_nginx() {
   # reject them (nginx-default.sh).
   nginx_record_default
   nginx_plan_default
-  nginx_migrate_names
   # The token include before a file of ours names it (nginx -t would fail without it).
   bot_admin_before_nginx
   price_bot_admin_before_nginx

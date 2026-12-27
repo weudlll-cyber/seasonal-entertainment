@@ -13,14 +13,11 @@
 #              once more (the data must still be there). Scenarios: "caddy" = an empty 24.04
 #              server, calls with recording, www redirect, backups; "nginx" = a 24.04 server
 #              whose nginx already serves another site with its own certificate and no
-#              default_server (requests by IP address must keep its answer; before the re-run
-#              the installer's files get their old names, which the re-run must move), and ufw
+#              default_server (requests by IP address must keep its answer), and ufw
 #              active with combined, range and IPv4-only rules, calls, a bot's file, backups,
 #              and --update from a bare "origin" in the server that gets a newer commit (refused
 #              first while a tracked file is modified), every run on a terminal without --yes:
-#              the CoinGecko key asked once and answered empty, then never again; before the
-#              re-run 80/tcp and 443/tcp are added and recorded as the installer's beside the
-#              server's 80,443/tcp (as an earlier installer did), which the re-run must remove;
+#              the CoinGecko key asked once and answered empty, then never again;
 #              the KEEP SAFE note only when a run creates a 2FA key, one backup per run; the event
 #              bot's admin page asked once and answered empty (remembered "none", not asked
 #              again), then configured with an answers file naming a stub bot's env file (its
@@ -164,19 +161,6 @@ password_hidden() {
   [[ "$out" != *"$TEST_ADMIN_PASSWORD"* && "$out" == *'**********'* ]]
 }
 
-# The installer's nginx files under the names an earlier version gave them (before 2026-11-01),
-# as a server installed with it has them: requests by IP address then reach the calls file.
-old_nginx_names() {
-  # shellcheck disable=SC2016 # $n is the server shell's own variable
-  on_server sh -ec 'for n in site calls; do
-      mv /etc/nginx/sites-available/zz-seasonal-$n.conf /etc/nginx/sites-available/seasonal-$n.conf
-      rm /etc/nginx/sites-enabled/zz-seasonal-$n.conf
-      ln -s /etc/nginx/sites-available/seasonal-$n.conf /etc/nginx/sites-enabled/seasonal-$n.conf
-    done
-    nginx -t 2>/dev/null
-    systemctl reload nginx'
-}
-
 # An "origin" for --update inside the server: a bare repository whose default branch (master)
 # holds the commit about to be installed; the checkout tracks it, as a clone from GitHub does.
 make_origin() {
@@ -284,14 +268,6 @@ output_lacks() { ! output_has "$@"; }
 backup_count() { on_server sh -c "find /var/backups/seasonal -maxdepth 1 -name '*.tar.age' 2>/dev/null | wc -l"; }
 backups_added() { [[ "$(backup_count)" == $(($1 + $2)) ]]; }
 
-# As the first deployment's installer (2026-11-01) left a server whose ufw had 80,443/tcp: its
-# own 80/tcp and 443/tcp beside it (IPv4 and IPv6), recorded as the installer's.
-redundant_ufw_rules() {
-  on_server sh -ec 'ufw allow 80/tcp >/dev/null
-    ufw allow 443/tcp >/dev/null
-    printf "80/tcp\n443/tcp\n" >> /etc/seasonal/ufw-added'
-}
-
 # The answers file: the same keys a person would fill in (deploy/install/answers.example).
 answers() {
   local calls="$1" recording="$2" www="$3" backups="$4" price_bot="$5" recipient=""
@@ -369,16 +345,7 @@ scenario() {
   before="$(check secrets-hash)"
   [[ -z "$calls" ]] || livekit_started="$(livekit_started_at)"
 
-  if [[ "$mode" == nginx ]]; then
-    say "--- the nginx files under the old names, as an earlier installer left them"
-    old_nginx_names
-    ok "with the old names requests by IP address reach the installer's file (the check sees it)" fails unknown-name
-    say "--- 80/tcp and 443/tcp added and recorded beside 80,443/tcp, as an earlier installer left them"
-    redundant_ufw_rules
-    ok "with them ufw differs from the expected rules (the check sees it)" fails ufw "${ufw_added[@]}"
-  fi
-
-  say "--- second install (idempotent$([[ "$mode" == nginx ]] && echo '; moves the old nginx file names, removes the redundant ufw rules'))"
+  say "--- second install (idempotent)"
   local backups_before
   backups_before="$(backup_count)"
   # Answered (empty) by the first install: from now on it must not be asked.
@@ -392,10 +359,6 @@ scenario() {
     ok "the re-run takes one backup" backups_added "$backups_before" 1
     ok "the re-run's backup is not called the first one" output_lacks "$from" 'the first one is'
     ok "the re-run's backup is called a new one" output_has "$from" 'a new one now is'
-  fi
-  if [[ "$mode" == nginx ]]; then
-    ok "the re-run says it removed 80/tcp" output_has "$from" 'firewall: removed 80/tcp'
-    ok "the re-run says it removed 443/tcp" output_has "$from" 'firewall: removed 443/tcp'
   fi
   # An update must not cut running calls: LiveKit keeps running when nothing of it changed.
   [[ -z "$calls" ]] || ok "LiveKit not restarted by the re-run" same_livekit "$livekit_started"

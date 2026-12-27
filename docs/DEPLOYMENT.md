@@ -152,10 +152,7 @@ price bot's admin page").
    and IPv6 are checked separately (ufw keeps them in `user.rules` and `user6.rules`): when only
    one of them is missing, only that one is added (e.g. `ufw allow to ::/0 port 5349 proto tcp`).
    A rule ufw already had is never counted as the installer's, and `--uninstall` removes exactly
-   the ones listed. A rule in that list that other rules now cover is removed and taken off the
-   list, with a line `firewall: removed …` (the installer of the first deployment, 2026-11-01,
-   added `80/tcp` and `443/tcp` beside the server's own `80,443/tcp`; the next run removes those
-   two, for IPv4 and IPv6). Only rules in the list are ever removed. If ufw is inactive, it enables nothing and
+   the ones listed. If ufw is inactive, it enables nothing and
    prints the ports that must be open. It never changes SSH, users or rules it did not add.
 6. Builds the site image with the commit, starts the site, and waits for
    `https://<site>/api/health` over HTTPS.
@@ -171,11 +168,11 @@ price bot's admin page").
 
 ### The two modes
 
-| On ports 80/443 | Mode      | What the installer does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| --------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| nothing         | **Caddy** | The site's own Caddy (`deploy/site/docker-compose.yml`) gets and renews the certificates and forwards both names. The calls certificate goes to LiveKit's TURN through `seasonal-calls-cert.timer`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| nginx           | **nginx** | Adds **only its own** files (`zz-seasonal-site.conf`, `zz-seasonal-calls.conf` in `sites-available`, linked into `sites-enabled`, or in `conf.d`; the names before 2026-11-01, `seasonal-site.conf` and `seasonal-calls.conf`, are moved to these on the next run). It never edits existing files, and it stops if another server block already claims one of its names. Certificates come from certbot by webroot (`seasonal-site`, `seasonal-calls`); an existing certbot setup and its renewal timer are reused. A deploy hook (`/etc/letsencrypt/renewal-hooks/deploy/seasonal.sh`) hands the renewed calls certificate to LiveKit and reloads nginx. The site listens on `127.0.0.1:3800` only, and Caddy is never started. |
-| anything else   | —         | Stops with a message and changes nothing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| On ports 80/443 | Mode      | What the installer does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| --------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nothing         | **Caddy** | The site's own Caddy (`deploy/site/docker-compose.yml`) gets and renews the certificates and forwards both names. The calls certificate goes to LiveKit's TURN through `seasonal-calls-cert.timer`.                                                                                                                                                                                                                                                                                                                                                                                                             |
+| nginx           | **nginx** | Adds **only its own** files (`zz-seasonal-site.conf`, `zz-seasonal-calls.conf` in `sites-available`, linked into `sites-enabled`, or in `conf.d`). It never edits existing files, and it stops if another server block already claims one of its names. Certificates come from certbot by webroot (`seasonal-site`, `seasonal-calls`); an existing certbot setup and its renewal timer are reused. A deploy hook (`/etc/letsencrypt/renewal-hooks/deploy/seasonal.sh`) hands the renewed calls certificate to LiveKit and reloads nginx. The site listens on `127.0.0.1:3800` only, and Caddy is never started. |
+| anything else   | —         | Stops with a message and changes nothing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 In nginx mode every change runs `nginx -t` before `systemctl reload nginx` (never a restart), and
 a file that fails the test is put back as it was. Only the first run starts with port 80 alone
@@ -189,9 +186,7 @@ The other sites keep answering for their own names, with their own certificates.
 Requests on 443 for **no known name** (by IP address, or without SNI) get the same answer after a
 run as before it (`deploy/install/lib/nginx-default.sh`). nginx gives them to the
 `default_server` of the address or, if no server is marked so, to the first server it loaded that
-listens there; it reads a folder in name order. On the first deployment (2026-11-01) the old
-`seasonal-calls.conf` sorted before the existing site's file and took those requests over. Now,
-for IPv4 and IPv6 separately:
+listens there; it reads a folder in name order. For IPv4 and IPv6 separately:
 
 - **Another site has a `default_server` for 443**: it stays the answer; the installer's files
   never carry `default_server` then.
@@ -213,9 +208,7 @@ for IPv4 and IPv6 separately:
 After every reload the installer compares the certificate nginx shows without SNI
 (`openssl s_client -connect 127.0.0.1:443 -noservername`, and `[::1]:443` with IPv6) with the
 one before the run. If it changed, the previous files come back, nginx reloads, and the run stops
-with both fingerprints. On a re-run of a server installed before 2026-11-01, where the old calls
-file was the answer, any other answer is the fix and passes (the load-order check has made sure
-it is no longer one of the installer's files where other sites listen).
+with both fingerprints.
 
 #### Unknown names: a catch-all
 
@@ -742,10 +735,6 @@ trustworthy is the GitHub account and the transport; no signature of a commit or
 A checkout other people can write to is refused (`refuse_unsafe_checkout`). Requiring a signed
 tag for `--update` would need the owner to sign releases first.
 
-An older installer, such as the first deployment's (2026-11-01), does not tell the new one that
-it took the backup, so the first `--update` from it still ends with a second backup; later ones
-take one.
-
 For a specific version instead, `sudo ./deploy/install.sh --commit <tag or commit>` checks out
 the ref and runs that commit's installer the same way (take a backup first:
 `sudo systemctl start seasonal-backup.service`). `--update` and `--commit` do not go together.
@@ -862,8 +851,7 @@ sudo ./deploy/install.sh --rollback /var/backups/seasonal-install/<time>
 - `--rollback` puts the installer's nginx files, its ufw rules, its state and the commit back as
   they were in that snapshot (the bot's token include and `BOT_ADMIN_EMBEDDED` follow the nginx
   files: removed when they have no bot locations, written from the bot's env file named in the
-  snapshot's answers when they have and it is missing) (a redundant rule the run removed is not added again: the other
-  rule still opens the port). Then run the installer again to rebuild at that commit. Older code
+  snapshot's answers when they have and it is missing). Then run the installer again to rebuild at that commit. Older code
   runs on a newer database (changes are additive); if an update ever changed data in a way the
   old code cannot read, restore the backup taken before it ("Restoring").
 

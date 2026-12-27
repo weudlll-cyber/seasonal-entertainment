@@ -7,9 +7,8 @@
 #              scenario of the installer tests, deploy/test/run.sh): nginx with "other.example"
 #              on 80 and 443 under its own certificate and without a default_server for 443, so
 #              nginx answers requests by IP address or without SNI with the first 443 server it
-#              loads. As on the first real deployment (2026-11-01), the other site's file name
-#              sorts after the installer's old file names (seasonal-*.conf), so an installer
-#              whose files load first would take those requests over. Records the other site's
+#              loads. The other site's file name sorts before the installer's (zz-seasonal-*.conf),
+#              so an installer whose files loaded first would take those requests over. Records the other site's
 #              certificate fingerprint and the answer for unknown names, which checks.sh
 #              compares after every installer step.
 # ============================================================
