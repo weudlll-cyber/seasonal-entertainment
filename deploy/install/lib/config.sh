@@ -167,7 +167,7 @@ write_caddy_sites() {
 }
 
 write_calls_env() {
-  local file secret
+  local file secret redis_password
   file="$(calls_env)"
   secret="$(kv_get "$(site_env)" CALLS_API_SECRET)"
   say "writing $CALLS_DIR_REL/.env (mode 600)"
@@ -176,6 +176,10 @@ write_calls_env() {
     kv_set "$file" RECORDINGS_DIR "$(recordings_host_dir)"
     kv_set "$file" LIVEKIT_API_KEY "$CALLS_API_KEY_NAME"
     kv_set "$file" LIVEKIT_API_SECRET "$secret"
+    # The Redis of the recording: its password stays the same across runs (the running Redis,
+    # LiveKit and egress all read it from this file).
+    redis_password="$(kv_get "$file" REDIS_PASSWORD)"
+    kv_set "$file" REDIS_PASSWORD "${redis_password:-$(new_secret)}"
   else
     kv_set "$file" COMPOSE_FILE docker-compose.yml
   fi

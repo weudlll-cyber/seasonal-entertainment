@@ -107,6 +107,22 @@ for case in nginx:127.0.0.1 caddy:0.0.0.0; do
 done
 MODE=nginx
 
+# --- The recording's Redis has a password: made once, read by Redis, LiveKit and egress ---
+recording="$REPO/deploy/calls/docker-compose.recording.yml"
+recordings_host_dir() { echo "$work/recordings"; }
+rm -f "$work/calls.env"
+RECORDING=yes write_calls_env >/dev/null
+first="$(kv_get "$work/calls.env" REDIS_PASSWORD)"
+RECORDING=yes write_calls_env >/dev/null
+if [[ "$first" =~ ^[0-9a-f]{64}$ && "$(kv_get "$work/calls.env" REDIS_PASSWORD)" == "$first" ]]; then ok 'REDIS_PASSWORD is made once and kept by the next run'; else bad 'REDIS_PASSWORD made or kept'; fi
+rm -f "$work/calls.env"
+RECORDING=no write_calls_env >/dev/null
+if [[ -z "$(kv_get "$work/calls.env" REDIS_PASSWORD)" ]]; then ok 'no REDIS_PASSWORD without recording'; else bad 'REDIS_PASSWORD without recording'; fi
+if [[ "$(grep -cF 'REDIS_PASSWORD: ${REDIS_PASSWORD:?' "$recording")" == 2 ]] &&
+  grep -qF 'password: ${REDIS_PASSWORD:?' "$recording" &&
+  grep -qF -- '--requirepass "$$REDIS_PASSWORD"' "$recording"; then ok 'Redis requires the password; LiveKit and egress give it'; else bad 'the compose file does not use REDIS_PASSWORD everywhere'; fi
+if grep -qF -- "'--requirepass'" "$recording" || grep -qE -- '--requirepass [^"$]' "$recording"; then bad 'the password is spelled on a command line'; else ok 'the password is read from the environment, not written on a command line'; fi
+
 # --- A checkout anyone but root could change ---
 # stat pretended: "<uid> <mode>" per folder from $work/folders ("path uid mode" lines).
 stat() { awk -v p="${*: -1}" '$1 == p { print $2, $3 }' "$work/folders"; }
