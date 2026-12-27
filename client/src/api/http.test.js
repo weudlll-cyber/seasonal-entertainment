@@ -11,7 +11,6 @@
 // ============================================================
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { markForeignEmbed } from '../embed/embedAuth.js';
 import { ApiError, api, NO_ANSWER, onSessionEnded } from './http.js';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -91,12 +90,16 @@ describe('a sign-in the server no longer knows', () => {
   });
 
   it('is not told in the chat embedded on a foreign site', async () => {
+    // The page's parent is read when the client loads: load it afresh with another site as parent.
+    vi.resetModules();
+    vi.doMock('../embed/embedParent.js', () => ({ FOREIGN_EMBED: true }));
+    const foreign = await import('./http.js');
     const heard = vi.fn();
-    const stop = onSessionEnded(heard);
-    markForeignEmbed();
+    const stop = foreign.onSessionEnded(heard);
     reply(401, NOT_AUTHENTICATED);
-    await failure();
+    await foreign.api('/thing').catch((err) => err);
     expect(heard).not.toHaveBeenCalled();
     stop();
+    vi.doUnmock('../embed/embedParent.js');
   });
 });

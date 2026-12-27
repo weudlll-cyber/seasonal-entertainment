@@ -17,16 +17,13 @@
 // ============================================================
 
 import { readStored, writeStored } from '../app/storage.js';
+import { FOREIGN_EMBED } from './embedParent.js';
 
 let token = null;
-let foreign = false;
 const listeners = new Set();
 
-// The page is the chat on another site's page (decided once, before anything loads).
-export function markForeignEmbed() {
-  foreign = true;
-}
-export const isForeignEmbed = () => foreign;
+// The page is framed by another site (decided once, when the page loads: embedParent.js).
+export const isForeignEmbed = () => FOREIGN_EMBED;
 
 export const embedToken = () => token;
 export function setEmbedToken(next) {

@@ -40,28 +40,15 @@ import ChannelPicker, { DIRECT } from './ChannelPicker.jsx';
 import ChatPageLink from './ChatPageLink.jsx';
 import EmbedAccount, { LogInToRead, LogInToWrite } from './EmbedAccount.jsx';
 import EmbedDirect from './EmbedDirect.jsx';
-import {
-  embedUploads,
-  guestsMayRead,
-  guestsMayWrite,
-  isForeignEmbed,
-  markForeignEmbed,
-} from './embedAuth.js';
-import { onHostMessage, parentOrigin, toHost, verifyHost } from './embedProtocol.js';
+import { embedUploads, guestsMayRead, guestsMayWrite, isForeignEmbed } from './embedAuth.js';
+import { parentOrigin } from './embedParent.js';
+import { onHostMessage, toHost, verifyHost } from './embedProtocol.js';
 import { useEmbedLogin } from './useEmbedLogin.js';
 import { useLowFrame } from './useLowFrame.js';
 import './EmbedChat.css';
 
 const THEMES = ['light', 'dark', 'auto'];
 const themeOf = (value) => (THEMES.includes(value) ? value : 'auto');
-
-// The parent as the browser reports it, decided before anything loads: another site's page
-// makes this a foreign embed (no cookie, memory-only key).
-function reportedParent() {
-  const origin = parentOrigin();
-  if (origin && origin !== window.location.origin) markForeignEmbed();
-  return origin;
-}
 
 export default function EmbedChatPage() {
   const [params] = useSearchParams();
@@ -70,7 +57,7 @@ export default function EmbedChatPage() {
   const [shownRoom, setShownRoom] = useState(undefined);
   // What unread counts: the room shown, else the one asked for.
   const room = shownRoom ?? asked;
-  const [reported] = useState(reportedParent);
+  const [reported] = useState(parentOrigin);
   const [host, setHost] = useState(null); // the verified origin; null: talk to nobody
   const [theme, setTheme] = useState(() => themeOf(params.get('theme')));
   const [visible, setVisible] = useState(true); // the host says whether its chat is in sight

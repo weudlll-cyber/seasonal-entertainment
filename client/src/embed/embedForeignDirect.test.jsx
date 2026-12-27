@@ -115,11 +115,10 @@ it('a refused token takes the account and the key at once', async () => {
 
 it('the dropped key is gone from memory: the same account coming back finds it locked', async () => {
   mockApi(GUEST);
-  const { markForeignEmbed, setEmbedToken, dropEmbedToken } = await import('./embedAuth.js');
+  const { setEmbedToken, dropEmbedToken } = await import('./embedAuth.js');
   const { SessionProvider, useSession } = await import('../session/SessionContext.jsx');
   const { KeyProvider, useKeys } = await import('../keys/KeyContext.jsx');
   const { useEmbedLogin } = await import('./useEmbedLogin.js');
-  markForeignEmbed();
   // The embed's own hook, and buttons standing in for the hand-over and a returning session.
   function Probe() {
     useEmbedLogin(SITE);
