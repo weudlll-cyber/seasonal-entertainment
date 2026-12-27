@@ -12,26 +12,19 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { request } from '@playwright/test';
+import { send, signedInApi } from './api.mjs';
 import { BOT_DIR, MEMBERS, ORIGIN, VIEWER, demoEnv } from './settings.mjs';
 
 // Before the e2e helpers load: they read SE_E2E_DIR when imported.
 Object.assign(process.env, demoEnv());
 const { default: globalSetup } = await import('../../client/e2e/globalSetup.js');
 const { ADMIN_STATE } = await import('../../client/e2e/adminState.js');
-const { MEMBER_PASSWORD, addMember } = await import('../../client/e2e/members.js');
-const { authKeyFor } = await import('../../client/e2e/accountKeys.js');
+const { addMember } = await import('../../client/e2e/members.js');
 
 const HOUR = 60 * 60_000;
 const headers = { Origin: ORIGIN };
 const context = (options = {}) =>
   request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: headers, ...options });
-
-// A request that must succeed: a wrong field name in this script should stop it, not leave a gap.
-async function send(api, method, url, data) {
-  const res = await api[method](url, data === undefined ? {} : { data });
-  if (!res.ok()) throw new Error(`${method} ${url}: ${res.status()} ${await res.text()}`);
-  return res.json();
-}
 
 const LINES = [
   'Good morning everyone!',
@@ -152,12 +145,7 @@ export async function seed() {
   for (const name of MEMBERS) await addMember(name);
   const admin = await context({ storageState: ADMIN_STATE });
   const people = [];
-  for (const name of MEMBERS) {
-    const api = await context();
-    const authKey = await authKeyFor(api, name, MEMBER_PASSWORD);
-    await send(api, 'post', '/api/auth/login', { username: name, authKey });
-    people.push(api);
-  }
+  for (const name of MEMBERS) people.push(await signedInApi(name));
   await send(people[MEMBERS.indexOf(VIEWER)], 'put', '/api/profile/about', {
     about: long('I play on Fridays and I am usually the last to leave the call,', 300),
   });

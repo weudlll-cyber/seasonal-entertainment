@@ -10,6 +10,7 @@
 // ============================================================
 
 import { request } from '@playwright/test';
+import { send } from './api.mjs';
 import { ORIGIN } from './settings.mjs';
 
 const { ADMIN_STATE } = await import('../../client/e2e/adminState.js');
@@ -39,27 +40,21 @@ export async function joinCall(browser, callId, signIn, members) {
   for (const name of members.slice(1, 4)) {
     const person = await join(await signIn(name));
     await person.page.waitForTimeout(1500);
-    const res = await admin.post(`/api/calls/${callId}/stage/${person.identity}`);
-    if (!res.ok()) throw new Error(`stage ${name}: ${res.status()} ${await res.text()}`);
+    await send(admin, 'post', `/api/calls/${callId}/stage/${person.identity}`);
     await person.page.getByRole('button', { name: 'Unmute microphone' }).click();
   }
   for (const name of members.slice(4, 7)) {
     const person = await join(await signIn(name));
     await person.page.getByRole('button', { name: 'Raise hand' }).click();
   }
-  const succeed = async (request_) => {
-    const res = await request_;
-    if (!res.ok()) throw new Error(`${res.url()}: ${res.status()} ${await res.text()}`);
-    return res.json();
-  };
-  const endCall = (id) => succeed(admin.post(`/api/calls/${id}/end`));
+  const endCall = (id) => send(admin, 'post', `/api/calls/${id}/end`);
   return {
     endCall,
     // Starts and ends the planned call that is next, so the one after it takes its place.
     async endNext() {
-      const { calls } = await succeed(admin.get('/api/calls'));
+      const { calls } = await send(admin, 'get', '/api/calls');
       const [next] = calls.upcoming; // soonest first
-      await succeed(admin.post(`/api/calls/${next.id}/start`));
+      await send(admin, 'post', `/api/calls/${next.id}/start`);
       await endCall(next.id);
     },
     async close() {

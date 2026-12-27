@@ -24,14 +24,16 @@ ROUTES_DIR="$STATE_DIR/routes"
 SITE_PORT_FILE="$STATE_DIR/site-local-port"
 GAMES_SYNC_TOKEN_FILE="$STATE_DIR/games-sync-token"
 
-# Each game: its slug, the key of its answer (state, answers file; ASK_<key> is set by --<slug>)
-# and its name. The same slugs as the site's list (server/src/games/embedded.js); the own-Caddy
-# site denies the same feeds (deploy/site/Caddyfile).
+# Each game: its slug, the key of its answer (state, answers file; ASK_<key> is set by --<slug>),
+# the address on the site the outage watchdog asks to know the game is up (docs/GAME-INTEGRATION.md,
+# "A game's health address": the game's own public listing or health address, else its start
+# page) and its name. The same slugs as the site's list (server/src/games/embedded.js); the
+# own-Caddy site denies the same feeds (deploy/site/Caddyfile).
 EMBEDDED_GAMES=(
-  "bingo BINGO Seasonal Bingo Royale"
-  "mini-games MINI_GAMES Seasonal Mini Games"
-  "race RACE Seasonal Race"
-  "cases CASES Seasonal Cases"
+  "bingo BINGO /games/bingo/api/public/open-rounds Seasonal Bingo Royale"
+  "mini-games MINI_GAMES /games/mini-games/readyz Seasonal Mini Games"
+  "race RACE /games/race/api/health Seasonal Race"
+  "cases CASES /games/cases/ Seasonal Cases"
 )
 
 game_explanation() {
@@ -48,7 +50,7 @@ EOF
 ask_games() {
   local entry slug key name flag
   for entry in "${EMBEDDED_GAMES[@]}"; do
-    read -r slug key name <<<"$entry"
+    read -r slug key _ name <<<"$entry"
     flag="ASK_$key"
     [[ "${!flag:-no}" == no ]] || printf -v "$key" '%s' ''
     if [[ -z "${!key:-}" && "$UNATTENDED" == no ]] && have_tty; then
@@ -60,27 +62,20 @@ ask_games() {
   done
 }
 
-# The address on the site the outage watchdog asks to know a game is up (docs/GAME-INTEGRATION.md,
-# "A game's health address"; decided 2026-11-25): where the game documents a public listing of
-# its own server, that (Bingo's open-rounds; Mini Games' readyz, decided 2026-12-04: public, 200
-# while its database answers and 503 otherwise, where open-rounds is cached for 30 s and could
-# answer 200 during an outage; Seasonal Race's api/health, decided 2026-12-07: public, 200 while
-# up and 503 when its account store cannot be read); otherwise its start page, which the route
-# proxies to the game's server too.
+# The health address of a game (the third field of its EMBEDDED_GAMES entry), by slug.
 game_health_path() {
-  case "$1" in
-    bingo) echo /games/bingo/api/public/open-rounds ;;
-    mini-games) echo /games/mini-games/readyz ;;
-    race) echo /games/race/api/health ;;
-    *) echo "/games/$1/" ;;
-  esac
+  local entry slug path
+  for entry in "${EMBEDDED_GAMES[@]}"; do
+    read -r slug _ path _ <<<"$entry"
+    if [[ "$slug" == "$1" ]]; then echo "$path"; fi
+  done
 }
 
 # The slugs of the games answered yes, comma-separated (empty: none).
 games_on() {
-  local entry slug key name on=()
+  local entry slug key on=()
   for entry in "${EMBEDDED_GAMES[@]}"; do
-    read -r slug key name <<<"$entry"
+    read -r slug key _ <<<"$entry"
     if [[ "${!key:-no}" == yes ]]; then on+=("$slug"); fi
   done
   # nosemgrep: bash.lang.security.ifs-tampering.ifs-tampering -- IFS is set inside the subshell, so it is gone after the line
@@ -129,14 +124,14 @@ games_before_nginx() {
 # Inside the site's server block (nginx_site_conf). Every game's feed is denied, switched on or
 # not: a game switched on later needs no new site file.
 nginx_routes_lines() {
-  local entry slug key name
+  local entry slug
   echo "    # Routes of other projects on this server: each embedded game's installer writes its"
   echo "    # own file here (docs/DEPLOYMENT.md); this installer never reads or changes them."
   echo "    include $ROUTES_DIR/*.conf;"
   echo "    # The games' account feeds are for the games over the local port only (docs/AUTH.md)."
   echo "    # In any letter case: the site's router ignores it, nginx's prefixes do not."
   for entry in "${EMBEDDED_GAMES[@]}"; do
-    read -r slug key name <<<"$entry"
+    read -r slug _ <<<"$entry"
     echo "    location ~* ^/api/games/$slug/account-changes {"
     echo "        deny all;"
     echo "    }"

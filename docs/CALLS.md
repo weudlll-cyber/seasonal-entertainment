@@ -394,7 +394,7 @@ page's order — the game's name, the round's line and **Join** (`OpenRoundLine`
 - **Join opens the game in the same tab** (no `target`): the shared call keeps playing in the
   game's call slot (Bingo has it, with "Back to the call": `apps/web/src/shell/DockedChat.tsx:13`
   and `sharedCall.test.tsx:87` of seasonal-bingo-royale).
-- **Fresh**: loaded when the call becomes eligible, again every 60 s (`useOpenGames.js:17`) while
+- **Fresh**: loaded when the call becomes eligible, again every 60 s (`GAMES_REFRESH_MS`, `api/pollGames.js`) while
   it stays so, and at once when the share switch on this page changes; the timer stops when the
   call is not eligible or the page is left. A failed load keeps the last list.
 - **Room** (`client/src/calls/callOpenGames.css`): on every window 1000px wide or more, however
