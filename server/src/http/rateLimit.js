@@ -12,13 +12,6 @@
 import { rateLimit } from 'express-rate-limit';
 import { sendError } from './errors.js';
 
-// options.keyGenerator: per user instead of per IP (authenticated routes, as in the race
-//                       game: colleagues behind one address must not lock each other out)
-// options.failedOnly:   only failed attempts count (login, password change)
-// options.succeeded:    (req, res) => whether the request succeeded, for failedOnly routes that
-//                       answer failures with a redirect (the Discord callback), not a 4xx
-// options.onLimit:      (req, res) => the answer when limited, instead of the JSON 429 (a
-//                       browser navigation is better answered with a redirect)
 // One sliding window: allow(key) is true (and counts) while key has fewer than max events in
 // the last windowMs. max is a number or a function read at each call (a site setting).
 export function makeWindowLimit({ max, windowMs }) {
@@ -46,6 +39,14 @@ export function makePreviewLimit({ perUser, overall }) {
   return (userId) => forUser(`user:${userId}`) && forSite('all');
 }
 
+// The middleware limiter (express-rate-limit), counted per IP by default.
+// options.keyGenerator: per user instead of per IP (authenticated routes, as in the race
+//                       game: colleagues behind one address must not lock each other out)
+// options.failedOnly:   only failed attempts count (login, password change)
+// options.succeeded:    (req, res) => whether the request succeeded, for failedOnly routes that
+//                       answer failures with a redirect (the Discord callback), not a 4xx
+// options.onLimit:      (req, res) => the answer when limited, instead of the JSON 429 (a
+//                       browser navigation is better answered with a redirect)
 export function makeLimiter({ windowMs, max }, options = {}) {
   return rateLimit({
     windowMs,
