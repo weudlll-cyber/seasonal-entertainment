@@ -200,7 +200,7 @@ if [[ "$(mails)" == $((before + 2)) ]]; then ok 'nothing more once the game is u
 rm "$site" "$bingo" "$cases"
 run >/dev/null
 run >/dev/null
-if [[ "$(mails)" == $((before + 3)) ]] && newest | grep -q 'the site, Bingo and Cases did not answer 2 checks'; then
+if [[ "$(mails)" == $((before + 3)) ]] && newest | grep -q 'the site, Seasonal Bingo Royale and Seasonal Cases did not answer 2 checks'; then
   ok 'the e-mail names every part that failed'
 else
   bad "names: $(newest | grep -i 'did not answer')"

@@ -11,7 +11,6 @@
 //              (rateLimits.safetyMarks); the embedded chat's token reaches no /keys path.
 // ============================================================
 
-import express from 'express';
 import { SAFETY_MARKS_MAX, boundedBase64 } from '@seasonal-entertainment/shared/cryptoFormat.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
@@ -19,18 +18,17 @@ import { makeLimiter } from '../http/rateLimit.js';
 import { validBody } from '../http/validate.js';
 import { currentKeyId, sealedMarks, storeSealedMarks } from './store.js';
 
-export function safetyMarkRoutes(db, config) {
-  const router = express.Router();
+export function addSafetyMarkRoutes(router, db, config) {
   const perUser = makeLimiter(config.rateLimits.safetyMarks, {
     keyGenerator: (req) => `user:${req.user.id}`,
   });
 
   // sealed: the blob, or null when the member has none (a new member, or a new key pair).
-  router.get('/', allow('member'), perUser, (req, res) => {
+  router.get('/safety-marks', allow('member'), perUser, (req, res) => {
     res.json({ ok: true, sealed: sealedMarks(db, req.user.id) });
   });
 
-  router.put('/', allow('member'), perUser, (req, res) => {
+  router.put('/safety-marks', allow('member'), perUser, (req, res) => {
     const input = validBody(req, res, {
       sealed: boundedBase64('Sealed marks', SAFETY_MARKS_MAX),
     });
@@ -41,6 +39,4 @@ export function safetyMarkRoutes(db, config) {
     storeSealedMarks(db, req.user.id, input.sealed);
     res.json({ ok: true });
   });
-
-  return router;
 }
