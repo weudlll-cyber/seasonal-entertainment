@@ -17,7 +17,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { api } from '../api/http.js';
 import OpenGamesBox from './OpenGamesBox.jsx';
 import { NARROW_WINDOW_QUERY } from './useNarrowWindow.js';
-import { REFRESH_MS } from './useOpenGames.js';
+import { GAMES_REFRESH_MS as REFRESH_MS } from '../api/pollGames.js';
 
 vi.mock('../api/http.js', () => ({ api: vi.fn() }));
 

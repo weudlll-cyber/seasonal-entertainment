@@ -42,7 +42,7 @@ const GAP_MS = 3000; // between two reads
 const sameRoles = (a, b) => a.length === b.length && a.every((id) => b.includes(id));
 
 // The member record read with a fresh access token: { status, roleIds }.
-async function readMember(api, accessToken) {
+export async function readMember(api, accessToken) {
   try {
     return { status: 'member', roleIds: await api.memberRoles(accessToken) };
   } catch (err) {
@@ -79,12 +79,15 @@ export async function storeRead(db, discord, userId, discordUser, tokens) {
 
 // The daily read for one account. Returns 'done', 'busy' (claimed elsewhere or no token),
 // 'needs_login', 'later' or 'gone' (the link was removed while Discord answered; the new token
-// is revoked).
+// is revoked). The options of this and the two functions below are a RefreshOptions.
+/** @typedef {{ prepare: (sql: string) => any, transaction: (run: () => any) => () => any }} Db */
+/** @typedef {{ api: ReturnType<typeof import('./api.js').discordApi>, key: ReturnType<typeof import('../secretKey.js').readSecretKey> }} Discord */
+/** @typedef {{ onChange?: (userId: number) => void, gapMs?: number, isStopped?: () => boolean, log?: (message: string) => void }} RefreshOptions */
 /**
- * @param {any} db
- * @param {any} discord
- * @param {any} userId
- * @param {{ onChange?: (userId: any) => void }} [options]
+ * @param {Db} db
+ * @param {Discord} discord
+ * @param {number} userId
+ * @param {RefreshOptions} [options]
  */
 export async function refreshLink(db, discord, userId, { onChange = () => {} } = {}) {
   const sealed = claimRefresh(db, userId);
@@ -135,9 +138,9 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // One round of the daily job: up to PER_TICK due links, one after another, gapMs apart.
 // isStopped(): the job was stopped meanwhile. Returns how many were read.
 /**
- * @param {any} db
- * @param {any} discord
- * @param {{ onChange?: (userId: any) => void, gapMs?: number, isStopped?: () => boolean }} [options]
+ * @param {Db} db
+ * @param {Discord} discord
+ * @param {RefreshOptions} [options]
  */
 export async function refreshDue(
   db,
@@ -156,9 +159,9 @@ export async function refreshDue(
 
 // The daily job: a round every minute (never two at once). Returns stop().
 /**
- * @param {any} db
- * @param {any} discord
- * @param {{ onChange?: (userId: any) => void, log?: (message: string) => void }} [options]
+ * @param {Db} db
+ * @param {Discord} discord
+ * @param {RefreshOptions} [options]
  */
 export function startDailyRefresh(db, discord, { onChange, log = console.warn } = {}) {
   let running = false;

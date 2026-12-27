@@ -22,11 +22,12 @@ import {
 } from '@seasonal-entertainment/shared/crypto.js';
 import RequireUser from '../session/RequireUser.jsx';
 import { SessionProvider } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { browserKey, keyServer } from '../test/keyServer.js';
 import { deviceEntry, resetDevice } from '../test/memoryDeviceKey.js';
 import { PRELOGIN, PRELOGIN_SALT, mockApi, signedIn } from '../test/mockApi.js';
 import DeviceRequestPrompt from './DeviceRequestPrompt.jsx';
+import { POLL_MS } from './DeviceUnlock.jsx';
 import { KeyProvider } from './KeyContext.jsx';
 import PrivateMessagesSection from './PrivateMessagesSection.jsx';
 
@@ -36,13 +37,10 @@ const anna = { id: 1, username: 'anna', email: 'anna@example.org', role: 'member
 // Derived once, outside any test's clock: Argon2id takes seconds on a loaded machine, and the
 // first call also loads libsodium.
 const { wrapKey: WRAP_KEY } = await deriveAccountKeys('correct-horse-1', PRELOGIN_SALT);
-// How often the new device asks for the answer (DeviceUnlock.jsx).
-const POLL_MS = 2000;
 
+installFakeSocket();
 beforeEach(() => {
   resetDevice();
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -81,13 +79,13 @@ async function newDevice(answer) {
     },
     'GET /keys/handover/h1': async () => answer(sentPublicKey, privateKey),
   });
-  renderKeys();
+  const { unmount } = renderKeys();
   fireEvent.click(await screen.findByRole('button', { name: 'Confirm on another device' }));
   // The test moves the clock of the 2 s polls itself (answerPolls) instead of waiting it out.
   vi.useFakeTimers({ shouldAdvanceTime: true });
   fireEvent.click(screen.getByRole('button', { name: 'Ask my other device' }));
   const code = await screen.findByText(/^\d{3} \d{3}$/);
-  return { key, privateKey, calls, code, sentPublicKey: () => sentPublicKey };
+  return { key, privateKey, calls, code, unmount, sentPublicKey: () => sentPublicKey };
 }
 
 // Time for the new device's next two polls (no case here needs more).
@@ -123,6 +121,16 @@ describe('the new device', () => {
     },
     15_000
   );
+
+  it('leaving the screen stops the asking: no request goes out afterwards', async () => {
+    const device = await newDevice(async () => ({ body: { ok: true, status: 'pending' } }));
+    const asked = () => device.calls.filter((call) => call.key === 'GET /keys/handover/h1').length;
+    await act(() => vi.advanceTimersByTimeAsync(POLL_MS + 100));
+    expect(asked()).toBe(1);
+    device.unmount();
+    await act(() => vi.advanceTimersByTimeAsync(3 * POLL_MS));
+    expect(asked()).toBe(1);
+  }, 15_000);
 
   it("a key that is not the account's is refused", async () => {
     const stranger = await newKeyPair();

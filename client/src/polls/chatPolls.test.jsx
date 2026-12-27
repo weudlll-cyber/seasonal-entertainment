@@ -10,15 +10,12 @@
 // ============================================================
 
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { expect, it } from 'vitest';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 
 const POLL = {
   id: 4,

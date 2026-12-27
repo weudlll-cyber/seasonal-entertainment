@@ -10,20 +10,11 @@
 //              (link and unlink, each with the password, or the hint to set one first).
 // ============================================================
 
-import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { GUEST, NO_KEY, PRELOGIN, mockApi, signedIn, withFeatures } from '../test/mockApi.js';
 import { needsDiscordConfirm } from './discordLinks.js';
-
-function renderAt(path) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
-}
+import { renderApp } from '../test/renderApp.jsx';
 
 const DISCORD = { discord: true };
 const linked = {
@@ -39,25 +30,25 @@ const linked = {
 describe('the login page', () => {
   it('offers Discord only while the server has it set up', async () => {
     mockApi(GUEST);
-    const { unmount } = renderAt('/login');
+    const { unmount } = renderApp('/login');
     await screen.findByRole('button', { name: 'Log in' });
     expect(screen.queryByRole('link', { name: 'Log in with Discord' })).toBeNull();
     unmount();
     mockApi(withFeatures(GUEST, DISCORD));
-    renderAt('/login?next=%2Fchat');
+    renderApp('/login?next=%2Fchat');
     const link = await screen.findByRole('link', { name: 'Log in with Discord' });
     expect(link).toHaveAttribute('href', '/api/auth/discord/start?intent=login&next=%2Fchat');
   });
 
   it('says why a Discord login came back', async () => {
     mockApi(withFeatures(GUEST, DISCORD));
-    renderAt('/login?discord=denied');
+    renderApp('/login?discord=denied');
     expect(await screen.findByRole('alert')).toHaveTextContent('did not allow the login');
   });
 
   it('asks for the 2FA code at once after a Discord login of an account with 2FA', async () => {
     mockApi(withFeatures(GUEST, DISCORD));
-    renderAt('/login?discord=2fa');
+    renderApp('/login?discord=2fa');
     expect(await screen.findByText('This account uses two-factor authentication.')).toBeTruthy();
   });
 });
@@ -65,13 +56,13 @@ describe('the login page', () => {
 describe('the password sign-up page', () => {
   it('shows the Discord hint only while the server has Discord set up', async () => {
     mockApi(GUEST);
-    const { unmount } = renderAt('/register');
+    const { unmount } = renderApp('/register');
     await screen.findByRole('button', { name: 'Create account' });
     expect(screen.queryByText(/Have a Discord account\?/)).toBeNull();
     expect(screen.queryByRole('link', { name: 'Sign up with Discord' })).toBeNull();
     unmount();
     mockApi(withFeatures(GUEST, DISCORD));
-    renderAt('/register?next=%2Fchat');
+    renderApp('/register?next=%2Fchat');
     expect(await screen.findByText(/your Seasonal Tokens roles then show/)).toBeTruthy();
     const link = screen.getByRole('link', { name: 'Sign up with Discord' });
     expect(link).toHaveAttribute('href', '/api/auth/discord/start?intent=login&next=%2Fchat');
@@ -87,7 +78,7 @@ describe('the Discord sign-up page', () => {
       },
       'POST /auth/discord/register': { status: 201, body: { ok: true, userId: 9 } },
     });
-    renderAt('/register/discord?next=%2Fchat');
+    renderApp('/register/discord?next=%2Fchat');
     expect(await screen.findByLabelText('Username')).toHaveValue('weudlll2');
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('at least 14');
@@ -103,7 +94,7 @@ describe('the Discord sign-up page', () => {
       ...withFeatures(GUEST, DISCORD),
       'GET /auth/discord/signup': { status: 404, body: { error: 'not_found' } },
     });
-    renderAt('/register/discord');
+    renderApp('/register/discord');
     expect(await screen.findByText(/This sign-up has expired/)).toBeTruthy();
   });
 });
@@ -119,7 +110,7 @@ describe('the account page', () => {
         ...PRELOGIN,
         'POST /auth/discord/link': { body: { ok: true } },
       });
-      renderAt('/account#discord');
+      renderApp('/account#discord');
       fireEvent.change(await screen.findByLabelText('Password to link Discord'), {
         target: { value: 'correct-horse-1' },
       });
@@ -143,7 +134,7 @@ describe('the account page', () => {
       ...PRELOGIN,
       'DELETE /auth/discord': { body: { ok: true } },
     });
-    renderAt('/account#discord');
+    renderApp('/account#discord');
     expect(await screen.findByText('Ultimate-Dragon Whale')).toBeTruthy();
     expect(screen.getByText('Level 4')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Password to unlink Discord'), {
@@ -170,7 +161,7 @@ describe('the account page', () => {
       ),
       ...NO_KEY,
     });
-    renderAt('/account');
+    renderApp('/account');
     const again = await screen.findByRole('link', { name: 'Log in with Discord again' });
     expect(again).toHaveAttribute(
       'href',
@@ -186,7 +177,7 @@ describe('the account page', () => {
       ),
       ...NO_KEY,
     });
-    renderAt('/account#discord');
+    renderApp('/account#discord');
     expect(await screen.findByText(/To unlink Discord, set a password first/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Unlink Discord' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Set a password' })).toBeTruthy();

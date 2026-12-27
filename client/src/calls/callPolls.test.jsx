@@ -13,7 +13,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { rooms } from '../test/fakeLiveKit.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 // The page is loaded on first use (App.jsx): loaded here, so no test's wait pays for it.
@@ -25,12 +25,11 @@ vi.mock('livekit-client', () => import('../test/fakeLiveKit.js'));
 // the end a new poll sends are then exact, however long the page takes to show.
 const NOW = Date.parse('2026-10-19T18:05:00Z');
 
+installFakeSocket();
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
   rooms.length = 0;
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
 });
 afterEach(() => {
   vi.useRealTimers();

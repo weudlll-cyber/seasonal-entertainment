@@ -12,6 +12,7 @@ import { makeTestApp } from './testApp.js';
 export const GAMES = Object.keys(EMBEDDED_GAMES);
 export const TOKEN = 'a-test-games-sync-token-of-32-characters-at-least';
 
-// games: overrides of config.games, e.g. { embedded: ['bingo'] } or { syncToken: null }.
-export const gamesApp = (games = {}, options) =>
-  makeTestApp({ games: { embedded: GAMES, syncToken: TOKEN, ...games } }, options);
+// games: overrides of config.games, e.g. { embedded: ['bingo'] } or { syncToken: null };
+// options: makeTestApp's second argument; overrides: more of the app's config (e.g. clientDist).
+export const gamesApp = (games = {}, options, overrides = {}) =>
+  makeTestApp({ games: { embedded: GAMES, syncToken: TOKEN, ...games }, ...overrides }, options);

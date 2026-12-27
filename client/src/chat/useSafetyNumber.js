@@ -12,7 +12,7 @@
 import { useEffect, useState } from 'react';
 import { isVerified, partnerKeyChanged, setVerified } from './safetyStore.js';
 
-const crypto = () => import('@seasonal-entertainment/shared/crypto.js');
+import { loadCrypto } from '../api/loadCrypto.js';
 
 // meId: undefined while the session loads; partnerKey: { keyId, publicKey } or null (the
 // partner has no key yet).
@@ -33,7 +33,7 @@ export function useSafetyNumber(meId, partnerId, partnerKey, privateKey) {
   useEffect(() => {
     if (!partnerPublicKey || !privateKey) return undefined;
     let current = true;
-    crypto().then(async ({ publicKeyOf, safetyNumber }) => {
+    loadCrypto().then(async ({ publicKeyOf, safetyNumber }) => {
       const number = await safetyNumber(await publicKeyOf(privateKey), partnerPublicKey);
       if (current) setMade({ publicKey: partnerPublicKey, number });
     });

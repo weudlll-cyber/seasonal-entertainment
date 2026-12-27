@@ -12,9 +12,10 @@
 
 import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
+import { noticeKey } from './noticeKey.js';
 
 const MIA = { id: 4, username: 'mia', role: 'member' };
 // Ten minutes ahead, less a moment: the text counts up to the start.
@@ -22,13 +23,11 @@ const ahead = (minutes) => new Date(Date.now() + minutes * 60_000 - 5_000).toISO
 const CALL = { id: 3, title: 'Town hall', scheduledFor: ahead(10) };
 const reminder = (kind) => ({ type: 'callReminder', kind, call: CALL });
 const DATA = {
-  'GET /games': { body: { ok: true, games: [] } },
   'GET /calls/summary': { body: { ok: true, configured: true, live: false } },
 };
 
+installFakeSocket();
 beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   localStorage.clear();
 });
 
@@ -74,9 +73,11 @@ describe('call notices', () => {
     // Another tab dismissed "soon": this tab hears the storage change.
     live.push(reminder('soon'));
     expect(screen.getByText('Town hall starts in 10 minutes')).toBeInTheDocument();
+    const key = noticeKey(reminder('soon'));
+    expect(key).toBe('se.callNotice.3.soon'); // the stored name docs/CALLS.md gives
     act(() => {
-      localStorage.setItem('se.callNotice.3.soon', '1');
-      window.dispatchEvent(new StorageEvent('storage', { key: 'se.callNotice.3.soon' }));
+      localStorage.setItem(key, '1');
+      window.dispatchEvent(new StorageEvent('storage', { key }));
     });
     expect(screen.queryByText('Town hall starts in 10 minutes')).toBeNull();
   });

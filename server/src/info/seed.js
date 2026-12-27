@@ -16,6 +16,7 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { isoNow } from '../db/isoNow.js';
 
 export const SEED_ORDER = [
   'what-are-seasonal-tokens',
@@ -78,7 +79,7 @@ export function refreshSeedPages(db, earlier = earlierSeeds()) {
   for (const [slug, hashes] of Object.entries(earlier)) {
     const stored = db.prepare('SELECT id, body FROM info_pages WHERE slug = ?').get(slug);
     if (!stored || !hashes.includes(sha256(stored.body))) continue;
-    update.run(readSeedPage(slug).body, new Date().toISOString(), stored.id);
+    update.run(readSeedPage(slug).body, isoNow(), stored.id);
     refreshed += 1;
   }
   return refreshed;

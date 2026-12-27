@@ -11,9 +11,7 @@
 
 import { expect, test } from '@playwright/test';
 import { frameOf, refused } from './frames.js';
-import { DEV_PROXY_URL, SERVER_PORT } from './ports.js';
-
-const SERVER = `http://127.0.0.1:${SERVER_PORT}`;
+import { DEV_PROXY_URL, SERVER_URL } from './ports.js';
 
 test('a page of this site frames the chat; other pages cannot be framed', async ({ page }) => {
   await page.goto('/events');
@@ -30,7 +28,7 @@ test('a page of this site frames the chat; other pages cannot be framed', async 
 test('a page on another origin cannot frame the chat', async ({ page }) => {
   // The dev server's port is another origin than the site's.
   await page.goto(`${DEV_PROXY_URL}/events`);
-  const chat = await frameOf(page, `${SERVER}/embed/chat?room=general`);
+  const chat = await frameOf(page, `${SERVER_URL}/embed/chat?room=general`);
   expect(await refused(chat)).toBe(true);
 });
 

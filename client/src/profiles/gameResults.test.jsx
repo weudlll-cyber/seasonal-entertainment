@@ -10,13 +10,12 @@
 //              game results" switch, on by default, saves its new state.
 // ============================================================
 
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatDate } from '../app/dates.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const ZOE = {
   id: 8,
@@ -41,19 +40,8 @@ const BINGO = {
   lastPlayedAt: '2026-11-13T19:00:00.000Z',
 };
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 afterEach(() => vi.unstubAllGlobals());
-
-function renderAt(path) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
-}
 
 const zoeWith = (gamesAnswer) =>
   mockApi({
@@ -65,7 +53,7 @@ const zoeWith = (gamesAnswer) =>
 describe('the cards', () => {
   it('one per game: its values, "Last played" and a link into the game', async () => {
     zoeWith({ body: { ok: true, games: [BINGO] } });
-    renderAt('/members/zoe');
+    renderApp('/members/zoe');
     const section = await screen.findByRole('region', { name: 'Games' });
     const card = within(section).getByRole('listitem');
     expect(within(card).getByRole('heading', { name: 'Seasonal Bingo Royale' })).toBeVisible();
@@ -88,7 +76,7 @@ describe('the cards', () => {
     ['the request failed', { status: 500, body: { ok: false, message: 'Server error.' } }],
   ])('%s: no "Games", the profile as always', async (_name, answer) => {
     const calls = zoeWith(answer);
-    renderAt('/members/zoe');
+    renderApp('/members/zoe');
     await screen.findByRole('heading', { name: 'zoe', level: 1 });
     await waitFor(() => expect(calls.some((c) => c.key === 'GET /members/zoe/games')).toBe(true));
     expect(screen.queryByRole('region', { name: 'Games' })).toBeNull();
@@ -102,7 +90,7 @@ describe('"Show my game results"', () => {
       ...signedIn({ id: 1, username: 'mia', role: 'member' }),
       'PUT /profile/game-results': { body: { ok: true } },
     });
-    renderAt('/account#profile');
+    renderApp('/account#profile');
     const toggle = await screen.findByRole('switch', { name: 'Show my game results' });
     expect(toggle).toBeChecked();
     // Off until the profile has loaded (its answer would undo an earlier click).
@@ -122,7 +110,7 @@ describe('"Show my game results"', () => {
         },
       },
     });
-    renderAt('/account#profile');
+    renderApp('/account#profile');
     const toggle = await screen.findByRole('switch', { name: 'Show my game results' });
     // On until the saved state has arrived.
     await waitFor(() => expect(toggle).not.toBeChecked());

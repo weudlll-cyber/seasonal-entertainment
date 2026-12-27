@@ -8,10 +8,15 @@
 //              disagree about what counts as a link. Links are https only (members' plain
 //              http:// links are refused); the first https link gets a preview. @mentions:
 //              "@" and a username-shaped name, not inside a word or an email address; the
-//              server notifies with the same rule the client draws chips with.
+//              server notifies with the same rule the client draws chips with. The live
+//              connection's close code for one connection too many.
 // ============================================================
 
 export const MESSAGE_MAX = 500;
+
+// The chat socket's close code (private range) for one connection too many: the server closes
+// the new one with it, the client shows the limit and does not retry in a loop.
+export const TOO_MANY_CONNECTIONS = 4008;
 
 // Who may read / write a room. "everyone" includes guests (not signed in) for reading; guests
 // write only in rooms that are also marked guest-writable (server/src/chat/viewer.js).

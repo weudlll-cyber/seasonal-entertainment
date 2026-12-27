@@ -9,7 +9,7 @@
 //              recordings.js; decided 2026-11-11), into <backupRoot>/<UTC time>/ with a manifest
 //              (database checksum, media file count). A backup counts only once complete: it
 //              is written under a ".partial" name and renamed at the end. Backups older than
-//              14 days are deleted (encrypted ones too, encrypted.js). scripts/backup.mjs runs
+//              KEEP_DAYS are deleted (encrypted ones too, encrypted.js). scripts/backup.mjs runs
 //              it; restore.js reads it back.
 // ============================================================
 
@@ -26,9 +26,9 @@ import {
   sha256Of,
   writeJson,
 } from './files.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 export const KEEP_DAYS = 14;
-const DAY_MS = 24 * 60 * 60 * 1000;
 // A backup's folder name: its UTC time, sortable and safe in file names (no colons); an
 // encrypted backup (encrypted.js) is that name plus ".tar.age".
 const STAMP = /^(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z)(\.tar\.age)?$/;

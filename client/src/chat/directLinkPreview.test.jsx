@@ -10,17 +10,15 @@
 //              data), and a card whose image is anything else shows no image.
 // ============================================================
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { decryptDirect, newKeyPair } from '@seasonal-entertainment/shared/crypto.js';
-import { SessionProvider } from '../session/SessionContext.jsx';
 import { storedDirect } from '../test/directFixtures.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
-import { DirectPanel } from './index.js';
+import { ZOE, directPage, openDirect } from '../test/openDirect.jsx';
 import { showDirect } from './directView.js';
 
-const ZOE = { id: 8, username: 'zoe' };
 const LINK = 'https://site.example/page';
 // A 1 x 1 WebP, as the server would send it.
 const IMAGE = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
@@ -34,9 +32,8 @@ const CARD = {
 let mia;
 let zoe;
 
+installFakeSocket();
 beforeEach(async () => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   act(() => showDirect(null));
   [mia, zoe] = [await newKeyPair(), await newKeyPair()];
 });
@@ -45,25 +42,12 @@ beforeEach(async () => {
 async function open({ messages = [], me = {} } = {}) {
   const calls = mockApi({
     ...signedIn({ id: 1, username: 'mia', role: 'member', ...me }),
-    'GET /chat/direct/8': {
-      body: {
-        ok: true,
-        partner: { ...ZOE, online: false },
-        partnerKey: { keyId: 9, publicKey: zoe.publicKey },
-        keys: { 9: zoe.publicKey },
-        messages,
-      },
-    },
+    'GET /chat/direct/8': directPage(ZOE, { keyId: 9, publicKey: zoe.publicKey }, messages),
     'POST /chat/direct/8/read': { body: { ok: true } },
     'POST /chat/direct/preview': { body: { ok: true, preview: CARD } },
     'POST /chat/direct/8': { status: 201, body: { ok: true } },
   });
-  act(() => showDirect(ZOE));
-  render(
-    <SessionProvider>
-      <DirectPanel keyId={1} privateKey={mia.privateKey} />
-    </SessionProvider>
-  );
+  openDirect(ZOE, mia.privateKey);
   await screen.findByRole('list', { name: 'Private messages with zoe' });
   return calls;
 }

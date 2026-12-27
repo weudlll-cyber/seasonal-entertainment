@@ -12,6 +12,7 @@
 // ============================================================
 
 import express from 'express';
+import { USERNAME_MAX } from '@seasonal-entertainment/shared/accountRules.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { makeLimiter } from '../http/rateLimit.js';
@@ -22,7 +23,7 @@ import { stepsOf } from './authorSteps.js';
 import { accountViewer, canRead, chatViewer } from './viewer.js';
 
 const QUERY_MIN = 2;
-const QUERY_MAX = 24; // the longest username
+const QUERY_MAX = USERNAME_MAX;
 const RESULTS = 10;
 // Room filtering happens after the name match: look at a few more names than are shown.
 const CANDIDATES = 50;

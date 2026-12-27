@@ -45,6 +45,6 @@ export function deleteCall(db, { chat, recordingsDir }, call, user) {
       rmSync(path.join(recordingsDir, file), { force: true });
     }
   }
-  for (const file of removed.previewFiles) chat.images.remove(file);
+  chat.images.removeAll(removed.previewFiles);
   chat.rooms.afterRemove(removed.room);
 }

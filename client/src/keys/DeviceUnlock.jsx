@@ -12,13 +12,15 @@
 //              changes, and the member may try again.
 // ============================================================
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLatest } from '../app/useLatest.js';
 import { ApiError, api } from '../api/http.js';
+import { loadCrypto } from '../api/loadCrypto.js';
 import { FormMessage } from '../components/FormField.jsx';
 import { useKeys } from './KeyContext.jsx';
 
-const crypto = () => import('@seasonal-entertainment/shared/crypto.js');
-const POLL_MS = 2000;
+// How often the new device asks for the answer; the handover test waits in these steps.
+export const POLL_MS = 2000;
 
 // onCancel(): back to the other ways of unlocking.
 export default function DeviceUnlock({ onCancel }) {
@@ -26,16 +28,13 @@ export default function DeviceUnlock({ onCancel }) {
   // { id, code, deviceKeys } while waiting; the outcome's text when it ended.
   const [waiting, setWaiting] = useState(null);
   const [error, setError] = useState(null);
-  // The latest way to keep the key, without restarting the waiting when the context changes.
-  const adopt = useRef(keys.fromOtherDevice);
-  useEffect(() => {
-    adopt.current = keys.fromOtherDevice;
-  });
+  // The latest context, without restarting the waiting when it changes.
+  const keysNow = useLatest(keys);
 
   async function start() {
     setError(null);
     try {
-      const { newKeyPair, handoverCode } = await crypto();
+      const { newKeyPair, handoverCode } = await loadCrypto();
       const deviceKeys = await newKeyPair();
       const { id } = await api('/keys/handover', {
         method: 'POST',
@@ -50,21 +49,22 @@ export default function DeviceUnlock({ onCancel }) {
   useEffect(() => {
     if (!waiting) return undefined;
     let active = true;
+    let timer;
     const ask = async () => {
       try {
         const answer = await api(`/keys/handover/${waiting.id}`);
         if (!active) return;
-        if (answer.status === 'pending') return void setTimeout(ask, POLL_MS);
+        if (answer.status === 'pending') return void (timer = setTimeout(ask, POLL_MS));
         setWaiting(null);
         if (answer.status === 'rejected') return setError('Rejected on your other device.');
-        const { openFromDevice, publicKeyOf } = await crypto();
+        const { openFromDevice, publicKeyOf } = await loadCrypto();
         const privateKey = await openFromDevice(answer.sealed, waiting.deviceKeys);
         const key = await api('/keys/me');
         // Only the account's own key is kept: anything else is refused.
         if (!privateKey || (await publicKeyOf(privateKey)) !== key.key?.publicKey) {
           return setError('The key from your other device did not fit. Please try again.');
         }
-        await adopt.current({ keyId: key.key.keyId, privateKey });
+        await keysNow.current.fromOtherDevice({ keyId: key.key.keyId, privateKey });
       } catch (err) {
         if (!active) return;
         setWaiting(null);
@@ -75,12 +75,12 @@ export default function DeviceUnlock({ onCancel }) {
         );
       }
     };
-    const first = setTimeout(ask, POLL_MS);
+    timer = setTimeout(ask, POLL_MS);
     return () => {
       active = false;
-      clearTimeout(first);
+      clearTimeout(timer);
     };
-  }, [waiting]);
+  }, [waiting, keysNow]);
 
   if (waiting) {
     return (

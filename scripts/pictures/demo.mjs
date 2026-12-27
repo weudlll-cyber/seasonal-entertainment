@@ -9,19 +9,19 @@
 //              is read by the site for everything not set here, never changed.
 // ============================================================
 
-import { spawn, spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import path from 'node:path';
+import { runNpm, startNpm } from '../run.mjs';
 import { DEMO, ORIGIN, demoEnv } from './settings.mjs';
 
 rmSync(DEMO, { recursive: true, force: true });
 const env = demoEnv();
-const run = (command) => spawn(command, { stdio: 'inherit', shell: true, env });
+const run = (command) => startNpm(command, { stdio: 'inherit', env });
 
-const built = spawnSync('npm run dev:bot-fixtures', { stdio: 'inherit', shell: true, env });
+const built = runNpm('npm run dev:bot-fixtures', { stdio: 'inherit', env });
 if (built.status !== 0) process.exit(built.status ?? 1);
 
 const children = [run('npm run dev:calls'), run('npm run dev')];
-// If either side ends, this script ends too; stop it with its whole process tree (the sheet).
+// If either side ends, this script ends too; stop it with its whole process tree.
 for (const child of children) child.on('exit', (code) => process.exit(code ?? 0));
 console.log(`[pictures] demo data in ${path.resolve(DEMO)}, site on ${ORIGIN}`);

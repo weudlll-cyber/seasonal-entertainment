@@ -17,9 +17,8 @@ import { Link, useLocation } from 'react-router';
 import { readStored, writeStored } from '../app/storage.js';
 import { usePersonalEvents } from '../chat/events.js';
 import './calls.css';
+import { NOTICE_PREFIX, noticeKey as keyOf } from './noticeKey.js';
 
-const PREFIX = 'se.callNotice.';
-const keyOf = (notice) => `${PREFIX}${notice.call.id}.${notice.kind}`;
 // The minutes up to the planned start, rounded up: the server sends "soon" as early as the
 // "Reminder before a call" setting says, so the text cannot be a fixed number.
 function startsIn(scheduledFor) {
@@ -49,7 +48,7 @@ export default function CallNotices() {
   // Another tab dismissed one: here too.
   useEffect(() => {
     const onStorage = (event) => {
-      if (event.key?.startsWith(PREFIX))
+      if (event.key?.startsWith(NOTICE_PREFIX))
         setNotices((now) => now.filter((n) => keyOf(n) !== event.key));
     };
     window.addEventListener('storage', onStorage);

@@ -14,10 +14,9 @@
 import express from 'express';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
-import { makeLimiter } from '../http/rateLimit.js';
 import { optionalYesNo, validBody } from '../http/validate.js';
 import { callSteps } from './middleware.js';
-import { shown } from './routes.js';
+import { shown } from './shown.js';
 import {
   answerSharedElsewhere,
   shareCall,
@@ -35,12 +34,9 @@ const SHARE_FIELDS = {
 
 export function callShareRoutes(db, config, service, chat) {
   const router = express.Router();
-  const { configured, loadCall } = callSteps(db, config, service);
-  const perUser = makeLimiter(config.rateLimits.callManage, {
-    keyGenerator: (req) => `user:${req.user.id}`,
-  });
+  const { configured, loadCall, perManager } = callSteps(db, config, service);
 
-  router.put('/:id/shared', allow('organiser'), configured, loadCall, perUser, (req, res) => {
+  router.put('/:id/shared', allow('organiser'), configured, loadCall, perManager, (req, res) => {
     const input = validBody(req, res, SHARE_FIELDS);
     if (!input) return;
     const call = req.call;

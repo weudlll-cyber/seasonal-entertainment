@@ -9,26 +9,23 @@
 //              the older page; with nothing older there is no button.
 // ============================================================
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { beforeEach, expect, it } from 'vitest';
 import { newKeyPair } from '@seasonal-entertainment/shared/crypto.js';
-import { SessionProvider } from '../session/SessionContext.jsx';
 import { storedDirect } from '../test/directFixtures.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { FakeSocket, installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
-import { DirectPanel } from './index.js';
+import { ZOE, directPage, openDirect } from '../test/openDirect.jsx';
 import { showDirect } from './directView.js';
 
 const MIA = { id: 1, username: 'mia', role: 'member' };
-const ZOE = { id: 8, username: 'zoe' };
 const ROW_PX = 100; // every row of the stand-in layout
 let mia;
 let zoe;
 let zoeOld;
 
+installFakeSocket();
 beforeEach(async () => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   act(() => showDirect(null));
   [mia, zoe, zoeOld] = [await newKeyPair(), await newKeyPair(), await newKeyPair()];
 });
@@ -43,17 +40,8 @@ const fromMia = (id, text) =>
     { text }
   );
 
-// A conversation page as the server sends it.
-const page = (messages, more, keys) => ({
-  body: {
-    ok: true,
-    partner: { ...ZOE, online: false },
-    partnerKey: { keyId: 9, publicKey: zoe.publicKey },
-    keys,
-    messages,
-    more,
-  },
-});
+const page = (messages, more, keys) =>
+  directPage(ZOE, { keyId: 9, publicKey: zoe.publicKey }, messages, { keys, more });
 
 // jsdom lays nothing out: a list whose height is its number of rows times ROW_PX, with a
 // scroll position of its own.
@@ -88,12 +76,7 @@ async function open({ olderMore = false } = {}) {
     'GET /chat/direct/8?before=201': page(older, olderMore, keys),
     'POST /chat/direct/8/read': { body: { ok: true } },
   });
-  act(() => showDirect(ZOE));
-  render(
-    <SessionProvider>
-      <DirectPanel keyId={1} privateKey={mia.privateKey} />
-    </SessionProvider>
-  );
+  openDirect(ZOE, mia.privateKey);
   const list = await screen.findByRole('list', { name: 'Private messages with zoe' });
   await within(list).findByText('newest from zoe');
   return { calls, list, newest };
@@ -151,12 +134,7 @@ it('offers nothing older when the conversation fits one page', async () => {
     'GET /chat/direct/8': page([await fromMia(5, 'only one')], false, { 9: zoe.publicKey }),
     'POST /chat/direct/8/read': { body: { ok: true } },
   });
-  act(() => showDirect(ZOE));
-  render(
-    <SessionProvider>
-      <DirectPanel keyId={1} privateKey={mia.privateKey} />
-    </SessionProvider>
-  );
+  openDirect(ZOE, mia.privateKey);
   const list = await screen.findByRole('list', { name: 'Private messages with zoe' });
   await within(list).findByText('only one');
   expect(within(list).queryByRole('button', { name: /older messages/ })).toBeNull();

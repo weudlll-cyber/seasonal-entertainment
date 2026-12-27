@@ -14,7 +14,10 @@ import { randomBytes } from 'node:crypto';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CIPHERTEXT_MAX } from '@seasonal-entertainment/shared/cryptoFormat.js';
+import { DIRECT_IMAGE } from '../src/previews/directPreview.js';
 import { chatApp } from './helpers/chat.js';
+import { readDirect, sendDirect } from './helpers/direct.js';
+import { memberWithKey } from './helpers/keys.js';
 import { PUBLIC_IP, html, previewInternet } from './helpers/previewNet.js';
 import { registerUser } from './helpers/testApp.js';
 
@@ -24,7 +27,11 @@ afterEach(async () => {
   vi.restoreAllMocks();
   t?.close();
   await internet?.close();
+  internet = undefined;
 });
+
+// The longest direct text assumed here: no limit but the ciphertext's is set on the server.
+const TEXT_CHARS = 2000;
 
 const LINK = 'https://site.test/secret-path?token=abc';
 const PAGE = `<html><head><meta property="og:title" content="Seasonal Tokens">
@@ -109,10 +116,19 @@ describe('link previews for direct messages', () => {
     expect(res.status).toBe(400);
   });
 
-  it('a message carrying the largest card fits the ciphertext limit', () => {
-    // 50 KB of image as base64, a 2000-character text, and room for the card's words.
-    const plaintext = Math.ceil((50 * 1024) / 3) * 4 + 2000 * 4 + 1000;
-    const ciphertext = Math.ceil((plaintext + 16) / 3) * 4;
-    expect(ciphertext).toBeLessThanOrEqual(CIPHERTEXT_MAX);
+  it('a message carrying the largest card is accepted within the ciphertext limit', async () => {
+    t = chatApp();
+    const mia = await memberWithKey(t, 'mia');
+    const ben = await memberWithKey(t, 'ben');
+    // The biggest card the server hands out: its image at the byte limit as base64 in a data
+    // URL, long words, and the longest text of four-byte characters.
+    const image = `data:image/webp;base64,${'A'.repeat(Math.ceil(DIRECT_IMAGE.maxBytes / 3) * 4)}`;
+    const card = { url: LINK, title: 't'.repeat(300), description: 'd'.repeat(600), image };
+    const res = await sendDirect(mia, ben.user, { text: '😀'.repeat(TEXT_CHARS), card });
+    expect(res.status).toBe(201);
+    // Stored whole, and close enough to the limit for a smaller limit to be noticed.
+    const [stored] = (await readDirect(ben, mia.user)).messages;
+    expect(stored.ciphertext.length).toBeLessThanOrEqual(CIPHERTEXT_MAX);
+    expect(stored.ciphertext.length).toBeGreaterThan(CIPHERTEXT_MAX * 0.8);
   });
 });

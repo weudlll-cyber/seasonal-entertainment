@@ -10,8 +10,7 @@
 //              a new recovery code or lose it, each only with the current password.
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   deriveAccountKeys,
@@ -21,10 +20,10 @@ import {
   openSealed,
   sealBytes,
 } from '@seasonal-entertainment/shared/crypto.js';
-import App from '../app/App.jsx';
 import { browserKey, keyServer } from '../test/keyServer.js';
 import { deviceEntry, resetDevice } from '../test/memoryDeviceKey.js';
 import { PRELOGIN, PRELOGIN_SALT, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 vi.mock('./deviceKey.js', () => import('../test/memoryDeviceKey.js'));
 
@@ -40,11 +39,7 @@ async function accountPage(key) {
   const current = await deriveAccountKeys(PASSWORD, PRELOGIN_SALT);
   const server = keyServer(current.authKey, key);
   const calls = mockApi({ ...signedIn(anna), ...PRELOGIN, ...server.answers });
-  render(
-    <MemoryRouter initialEntries={['/account#private-messages']}>
-      <App />
-    </MemoryRouter>
-  );
+  renderApp('/account#private-messages');
   return { server, calls, current };
 }
 

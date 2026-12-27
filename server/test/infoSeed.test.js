@@ -2,25 +2,15 @@
 // File:        infoSeed.test.js
 // Path:        server/test/infoSeed.test.js
 // Project:     Seasonal Entertainment
-// Description: Guards the first-start info pages: inserted only into an empty table, the ten
-//              content pages and the Disclaimer published and the two legal pages as drafts
-//              (invisible to the public), and the content rules: every source-based page ends with
-//              a Sources list, no contract address is retyped, no raw HTML or local file links,
-//              Risks says "not financial advice", legal pages say "Fill in before going live" and
-//              carry placeholders, the privacy draft
-//              describes the Discord login (what it stores and for how long), the privacy draft
-//              says when calls are recorded (only after an organiser starts it, always announced)
-//              and what the call server processes, and its recording section is a proposal for the
-//              owner (consent as legal basis, no automatic deletion, the rights and where to
-//              complain) with only the contact left to fill; it describes account deletion
-//              (what goes, what stays, how long backups keep it) and what web push stores per
-//              device, for what, and how it is removed, and who sees what in polls (names to
-//              signed-in members only, written answers to staff, the anonymous links and the
-//              backups, what a deletion keeps). A stored page still holding an earlier seed text
-//              gets the current one on start (Imprint and Privacy from before "Fill in before
-//              going live", Privacy from before member profiles, from before web push, from
-//              before polls and from before the cap of 10 push devices too); an edited one is
-//              left alone.
+// Description: Guards the first-start info pages (info/seed.js): inserted once into an empty
+//              table, the ten content pages and the Disclaimer published, the two legal pages as
+//              drafts (invisible to the public). Content rules: a Sources list on every
+//              source-based page, no retyped contract address, no raw HTML or local file links,
+//              "not financial advice" on Risks, "Fill in before going live" and placeholders on the
+//              legal pages. What the privacy draft says: the Discord login, call recordings,
+//              account deletion, web push, polls. Refresh rules: a stored page still holding an
+//              earlier seed text gets the current one on start (each layer the seed gained is one
+//              row of LAYERS), an edited one is left alone.
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -268,73 +258,44 @@ describe('refreshing unedited seed pages', () => {
       '**Draft — needs legal review before publishing.**'
     );
 
-  it('gives a never-edited privacy from before member profiles the current text', () => {
-    t = makeTestApp();
-    seedInfoPages(t.db);
-    t.db
-      .prepare("UPDATE info_pages SET body = ? WHERE slug = 'privacy'")
-      .run(withoutLater('privacy'));
-    expect(profileEntry()).toMatch(/only to signed-in members/);
-    expect(refreshSeedPages(t.db)).toBe(1);
-    expect(t.db.prepare("SELECT body FROM info_pages WHERE slug = 'privacy'").get().body).toBe(
-      readSeedPage('privacy').body
-    );
-  });
+  // Each layer a seed text gained: its name, the text as it was before it, and what must hold of
+  // the part it added (so a stripped part that matches nothing cannot pass for the old text).
+  const LAYERS = [
+    [
+      'member profiles',
+      () => withoutLater('privacy'),
+      () => expect(profileEntry()).toMatch(/only to signed-in members/),
+    ],
+    ['web push', withoutPush, () => expect(readSeedPage('privacy').body).toContain(PUSH_DELETED)],
+    [
+      'the cap of 10 push devices',
+      withoutCap,
+      () => expect(PUSH_CAP).toMatch(/an 11th removes the one used least recently/),
+    ],
+    [
+      'the player figure',
+      withoutFigure,
+      () => expect(FIGURE_ENTRY).toMatch(/No gender is asked or stored/),
+    ],
+    [
+      'pinned messages',
+      withoutPins,
+      () => expect(PINS_KEPT).toMatch(/for as long as it stays pinned/),
+    ],
+    ['polls', withoutPolls, () => expect(POLLS_DELETED).toMatch(/^- that you voted in a poll/)],
+  ];
 
-  it('gives a never-edited privacy from before web push the current text', () => {
-    t = makeTestApp();
-    seedInfoPages(t.db);
-    expect(readSeedPage('privacy').body).toContain(PUSH_DELETED);
-    t.db.prepare("UPDATE info_pages SET body = ? WHERE slug = 'privacy'").run(withoutPush());
-    expect(refreshSeedPages(t.db)).toBe(1);
-    expect(t.db.prepare("SELECT body FROM info_pages WHERE slug = 'privacy'").get().body).toBe(
-      readSeedPage('privacy').body
-    );
-  });
-
-  it('gives a never-edited privacy from before the cap of 10 push devices the current text', () => {
-    t = makeTestApp();
-    seedInfoPages(t.db);
-    expect(PUSH_CAP).toMatch(/an 11th removes the one used least recently/);
-    t.db.prepare("UPDATE info_pages SET body = ? WHERE slug = 'privacy'").run(withoutCap());
-    expect(refreshSeedPages(t.db)).toBe(1);
-    expect(t.db.prepare("SELECT body FROM info_pages WHERE slug = 'privacy'").get().body).toBe(
-      readSeedPage('privacy').body
-    );
-  });
-
-  it('gives a never-edited privacy from before the player figure the current text', () => {
-    t = makeTestApp();
-    seedInfoPages(t.db);
-    expect(FIGURE_ENTRY).toMatch(/No gender is asked or stored/);
-    t.db.prepare("UPDATE info_pages SET body = ? WHERE slug = 'privacy'").run(withoutFigure());
-    expect(refreshSeedPages(t.db)).toBe(1);
-    expect(t.db.prepare("SELECT body FROM info_pages WHERE slug = 'privacy'").get().body).toBe(
-      readSeedPage('privacy').body
-    );
-  });
-
-  it('gives a never-edited privacy from before pinned messages the current text', () => {
-    t = makeTestApp();
-    seedInfoPages(t.db);
-    expect(PINS_KEPT).toMatch(/for as long as it stays pinned/);
-    t.db.prepare("UPDATE info_pages SET body = ? WHERE slug = 'privacy'").run(withoutPins());
-    expect(refreshSeedPages(t.db)).toBe(1);
-    expect(t.db.prepare("SELECT body FROM info_pages WHERE slug = 'privacy'").get().body).toBe(
-      readSeedPage('privacy').body
-    );
-  });
-
-  it('gives a never-edited privacy from before polls the current text', () => {
-    t = makeTestApp();
-    seedInfoPages(t.db);
-    expect(POLLS_DELETED).toMatch(/^- that you voted in a poll/);
-    t.db.prepare("UPDATE info_pages SET body = ? WHERE slug = 'privacy'").run(withoutPolls());
-    expect(refreshSeedPages(t.db)).toBe(1);
-    expect(t.db.prepare("SELECT body FROM info_pages WHERE slug = 'privacy'").get().body).toBe(
-      readSeedPage('privacy').body
-    );
-  });
+  it.each(LAYERS)(
+    'gives a never-edited privacy from before %s the current text',
+    (_layer, before, holds) => {
+      t = makeTestApp();
+      seedInfoPages(t.db);
+      holds();
+      setPrivacyBody(before());
+      expect(refreshSeedPages(t.db)).toBe(1);
+      expect(privacyRow().body).toBe(readSeedPage('privacy').body);
+    }
+  );
 
   it.each(['imprint', 'privacy'])(
     'gives a never-edited %s the "Fill in before going live" text; an edited one stays',

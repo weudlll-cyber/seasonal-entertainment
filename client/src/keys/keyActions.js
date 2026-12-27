@@ -18,13 +18,13 @@ import { api } from '../api/http.js';
 import { keysForNewPassword } from '../session/credentials.js';
 import { deriveRecoveryKey } from '../session/passwordHashing.js';
 
-const crypto = () => import('@seasonal-entertainment/shared/crypto.js');
+import { loadCrypto } from '../api/loadCrypto.js';
 
 export const fetchKey = async () => (await api('/keys/me')).key;
 
 // A new key pair, sealed for this password. kind 'first' creates it, 'replace' starts over.
 async function newPair(kind, { authKey, wrapKey }) {
-  const { newKeyPair, sealBytes } = await crypto();
+  const { newKeyPair, sealBytes } = await loadCrypto();
   const { publicKey, privateKey } = await newKeyPair();
   const sealedPrivateKey = await sealBytes(privateKey, wrapKey);
   const { keyId } = await api(kind === 'first' ? '/keys' : '/keys/replace', {
@@ -49,7 +49,7 @@ export async function openWithPassword(passwordKeys) {
     return { status: 'unlocked', created: true, hasRecovery: false, ...pair };
   }
   const hasRecovery = Boolean(key.recovery);
-  const { openSealed } = await crypto();
+  const { openSealed } = await loadCrypto();
   const privateKey = await openSealed(key.sealedPrivateKey, passwordKeys.wrapKey);
   if (!privateKey) {
     // A wrong password opens nothing either: only a right one that fails means "broken".
@@ -64,7 +64,7 @@ export async function openWithPassword(passwordKeys) {
 // current password (passwordKeys; none for an account without a password, whose stored key
 // is the recovery seal itself). null when the code is wrong.
 export async function recoverWithCode(code, passwordKeys) {
-  const { openSealed, sealBytes } = await crypto();
+  const { openSealed, sealBytes } = await loadCrypto();
   const key = await fetchKey();
   if (!key?.recovery) return null;
   const recoveryKey = await deriveRecoveryKey(code, key.recovery.salt);
@@ -82,7 +82,7 @@ export async function recoverWithCode(code, passwordKeys) {
 
 // A new code and the private key sealed with it: { code, salt, sealed }.
 async function sealWithNewCode(privateKey) {
-  const { newRecoveryCode, newSalt, sealBytes } = await crypto();
+  const { newRecoveryCode, newSalt, sealBytes } = await loadCrypto();
   const code = await newRecoveryCode();
   const salt = await newSalt();
   return { code, salt, sealed: await sealBytes(privateKey, await deriveRecoveryKey(code, salt)) };
@@ -92,7 +92,7 @@ async function sealWithNewCode(privateKey) {
 // sealed key is the recovery seal). kind 'first' or 'replace' (start over). The server asks for
 // a fresh Discord login instead of a password. Returns { keyId, privateKey, code }.
 export async function newPairWithRecoveryCode(kind = 'first') {
-  const { newKeyPair } = await crypto();
+  const { newKeyPair } = await loadCrypto();
   const { publicKey, privateKey } = await newKeyPair();
   const { code, salt, sealed } = await sealWithNewCode(privateKey);
   if (kind === 'first') {
@@ -114,7 +114,7 @@ export async function newPairWithRecoveryCode(kind = 'first') {
 // { authKey, wrapKey }.
 export async function setFirstPassword(password, privateKey) {
   const { salt, authKey, wrapKey } = await keysForNewPassword(password);
-  const { sealBytes } = await crypto();
+  const { sealBytes } = await loadCrypto();
   const sealedPrivateKey = privateKey ? await sealBytes(privateKey, wrapKey) : undefined;
   await api('/auth/password/first', { method: 'POST', body: { salt, authKey, sealedPrivateKey } });
   return { authKey, wrapKey };
@@ -139,7 +139,7 @@ export const removeRecoveryCode = (authKey) =>
 export async function resealForNewPassword(currentWrapKey, newWrapKey) {
   const key = await fetchKey();
   if (!key) return undefined;
-  const { openSealed, sealBytes } = await crypto();
+  const { openSealed, sealBytes } = await loadCrypto();
   const privateKey = await openSealed(key.sealedPrivateKey, currentWrapKey);
   return privateKey ? sealBytes(privateKey, newWrapKey) : undefined;
 }

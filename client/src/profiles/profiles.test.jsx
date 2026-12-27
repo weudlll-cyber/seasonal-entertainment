@@ -14,15 +14,14 @@
 //              chatFavourites.test.jsx.)
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { figureCode, figureSvg, randomFigure } from '@seasonal/kit';
-import { MemoryRouter } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatDate } from '../app/dates.js';
 import { onDirectRequest } from '../chat/index.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const ZOE_FIGURE = randomFigure('zoe chose this');
 const drawn = (spec) =>
@@ -44,19 +43,8 @@ const ZOE = {
   own: false,
 };
 
-beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
-});
+installFakeSocket();
 afterEach(() => vi.unstubAllGlobals());
-
-function renderAt(path) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
-}
 
 // mia (role) looking at a profile; answers: more API answers.
 function asMember(profile, { role = 'member', answers = {} } = {}) {
@@ -70,13 +58,13 @@ function asMember(profile, { role = 'member', answers = {} } = {}) {
 describe('the profile page', () => {
   it('a guest gets the sign-in page', async () => {
     mockApi(GUEST);
-    renderAt('/members/zoe');
+    renderApp('/members/zoe');
     expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument();
   });
 
   it('shows name, role, member since in the viewer zone and About me as plain text', async () => {
     asMember(ZOE);
-    renderAt('/members/zoe');
+    renderApp('/members/zoe');
     expect(await screen.findByRole('heading', { name: 'zoe', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('Organiser')).toBeInTheDocument();
     expect(screen.getByText(`Member since ${formatDate(ZOE.memberSince)}`)).toBeInTheDocument();
@@ -93,7 +81,7 @@ describe('the profile page', () => {
 
   it('the player figure: a smaller bust beside the picture, decorative', async () => {
     asMember(ZOE);
-    renderAt('/members/zoe');
+    renderApp('/members/zoe');
     await screen.findByRole('heading', { name: 'zoe', level: 1 });
     // The picture as before, the figure beside it.
     expect(screen.getByRole('img', { name: 'Profile picture of zoe' })).toHaveClass(
@@ -108,7 +96,7 @@ describe('the profile page', () => {
 
   it('without a picture the figure in its place, the size of the old letter circle', async () => {
     asMember({ ...ZOE, picture: null });
-    renderAt('/members/zoe');
+    renderApp('/members/zoe');
     await screen.findByRole('heading', { name: 'zoe', level: 1 });
     expect(screen.queryByRole('img', { name: 'Profile picture of zoe' })).toBeNull();
     const head = document.querySelector('.member-profile__head');
@@ -123,7 +111,7 @@ describe('the profile page', () => {
     const requested = [];
     const stop = onDirectRequest((partner) => requested.push(partner));
     asMember(ZOE);
-    renderAt('/members/zoe');
+    renderApp('/members/zoe');
     fireEvent.click(await screen.findByRole('button', { name: 'Send message' }));
     expect(requested).toEqual([{ id: 8, username: 'zoe' }]);
     stop();
@@ -131,14 +119,14 @@ describe('the profile page', () => {
 
   it('no "Send message" on one own profile or where none can be received', async () => {
     asMember({ ...ZOE, canReceive: false });
-    renderAt('/members/zoe');
+    renderApp('/members/zoe');
     await screen.findByRole('heading', { name: 'zoe', level: 1 });
     expect(screen.queryByRole('button', { name: 'Send message' })).toBeNull();
   });
 
   it('on one own profile: a link to edit it, no "Send message"', async () => {
     asMember({ ...ZOE, username: 'mia', id: 1, own: true });
-    renderAt('/members/mia');
+    renderApp('/members/mia');
     expect(await screen.findByRole('link', { name: 'Edit my profile' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Send message' })).toBeNull();
   });
@@ -151,7 +139,7 @@ describe('the profile page', () => {
         body: { ok: false, error: 'not_found', message: 'No such member.' },
       },
     });
-    renderAt('/members/nobody');
+    renderApp('/members/nobody');
     expect(await screen.findByRole('heading', { name: 'Member not found' })).toBeInTheDocument();
   });
 
@@ -167,7 +155,7 @@ describe('the profile page', () => {
         'DELETE /admin/users/8/picture': { body: { ok: true } },
       },
     });
-    renderAt('/members/zoe');
+    renderApp('/members/zoe');
     fireEvent.click(await screen.findByRole('button', { name: 'Clear About me' }));
     await vi.waitFor(() =>
       expect(calls.some((c) => c.key === 'DELETE /admin/users/8/about')).toBe(true)
@@ -186,7 +174,7 @@ describe("the account page's Profile section", () => {
       ...signedIn({ username: 'mia', role: 'member' }),
       'PUT /profile/about': { body: { ok: true } },
     });
-    renderAt('/account#profile');
+    renderApp('/account#profile');
     const field = await screen.findByRole('textbox', { name: /About me/ });
     fireEvent.change(field, { target: { value: 'a'.repeat(301) } });
     expect(screen.getByText(/301 \/ 300 characters/)).toBeInTheDocument();
@@ -208,7 +196,7 @@ describe("the account page's Profile section", () => {
       ...signedIn({ username: 'mia', role: 'member' }),
       'POST /profile/picture?': { status: 201, body: { ok: true } },
     });
-    renderAt('/account#profile');
+    renderApp('/account#profile');
     const input = await screen.findByLabelText('Profile picture file');
     const file = new File(['png'], 'me.png', { type: 'image/png' });
     fireEvent.change(input, { target: { files: [file] } });

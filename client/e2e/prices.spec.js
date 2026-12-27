@@ -10,20 +10,14 @@
 // ============================================================
 
 import { expect, test } from '@playwright/test';
+import { priceCard, pricesAnswer } from './apiStubs.js';
 
-const card = (token, price) => ({ token, price, at: 1, change24h: 0, spark: [price, price] });
-const SEASONS = {
-  ok: true,
-  connected: true,
-  miningRates: { spring: 42, summer: 35, autumn: 60, winter: 52.5 },
-  prices: [
-    card('spring', 0.004),
-    card('summer', 0.003),
-    card('autumn', 0.005),
-    card('winter', 0.004),
-  ],
-};
-const REFERENCE = { ok: true, connected: true, prices: [card('eth', 2000), card('pol', 0.2)] };
+const card = (token, price) => priceCard(token, price, { spark: [price, price] });
+const SEASONS = pricesAnswer(
+  [card('spring', 0.004), card('summer', 0.003), card('autumn', 0.005), card('winter', 0.004)],
+  { spring: 42, summer: 35, autumn: 60, winter: 52.5 }
+);
+const REFERENCE = pricesAnswer([card('eth', 2000), card('pol', 0.2)]);
 const HISTORY = {
   ok: true,
   connected: true,

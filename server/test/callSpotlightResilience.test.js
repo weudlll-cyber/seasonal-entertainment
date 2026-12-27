@@ -16,6 +16,7 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ACCOUNTS_SCHEMA } from '../src/accounts/schema.js';
+import { CALLS_SCHEMA, migrateCalls } from '../src/calls/schema.js';
 import { openDatabase } from '../src/db/database.js';
 import { callApp, join, liveCall, organiser } from './helpers/calls.js';
 
@@ -29,7 +30,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// The calls table as the first version of the calls area created it (SE-CALLS-1 piece 2).
+// The calls table as the first version of the calls area created it (SE-CALLS-1 piece 2); every
+// test of an older database starts from this one frozen table.
 const FIRST_CALLS_TABLE = `
 CREATE TABLE calls (
   id INTEGER PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
@@ -57,6 +59,42 @@ describe('an older calls table', () => {
       .map((c) => c.name);
     db.close();
     expect(columns).toEqual(expect.arrayContaining(['spotlight_identity', 'spotlight_by']));
+  });
+
+  // The one test of an older calls table: every column added since the first version, the
+  // one-shared-call index, existing calls public (team_only 0) and a second start changing nothing.
+  it('gains every later column and the one-shared-call index', () => {
+    const db = new Database(':memory:');
+    db.exec(ACCOUNTS_SCHEMA + FIRST_CALLS_TABLE + CALLS_SCHEMA);
+    db.prepare(
+      "INSERT INTO calls (title, created_at, room_name) VALUES ('Old', 'now', 'call-old')"
+    ).run();
+    migrateCalls(db);
+    migrateCalls(db);
+    const names = (pragma) =>
+      db
+        .prepare(pragma)
+        .all()
+        .map((row) => row.name);
+    expect(names('PRAGMA table_info(calls)')).toEqual(
+      expect.arrayContaining([
+        'spotlight_identity',
+        'spotlight_by',
+        'room_missing_since',
+        'bot_occurrence_id',
+        'bot_occurrence_start',
+        'recording_failed_at',
+        'record_from_start',
+        'shared_with_games',
+        'team_only',
+      ])
+    );
+    expect(names('PRAGMA index_list(calls)')).toContain('calls_one_shared');
+    expect(db.prepare('SELECT team_only, shared_with_games FROM calls').get()).toEqual({
+      team_only: 0,
+      shared_with_games: 0,
+    });
+    db.close();
   });
 
   it('serves a screen share report, as in the eye test', async () => {

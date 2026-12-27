@@ -7,10 +7,10 @@
 //              Farmer, Investor; the highest step of each) in one outlined badge after the name,
 //              set apart from the Admin / Organiser badge, with one tooltip naming the steps; a
 //              button, so a tap (touch screens) or Enter shows the tooltip too, and a full 44 px
-//              touch target around the small frame. StepList, the
-//              full step names with their icons (name menu, account page). StepIcon, the icon an
-//              admin uploaded, or a neutral placeholder (the ladder's shape and the step's
-//              initials, never a token colour) until there is one. StepMarks, the badge's look
+//              touch target around the small frame. StepList, the full step names with their
+//              icons (name menu, account page). StepIcon, the icon an admin uploaded, or a
+//              neutral placeholder (the ladder's shape and the step's initials, never a token
+//              colour) until there is one. StepMarks, the badge's look
 //              inside another control (the member search). Steps come from the server
 //              (computed there, never from what a browser sent).
 // ============================================================

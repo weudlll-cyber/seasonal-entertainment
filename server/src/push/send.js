@@ -14,7 +14,12 @@
 // ============================================================
 
 import webpush from 'web-push';
-import { dropEndpoint, markDelivered, subscriptionsToSend } from './store.js';
+import {
+  dropEndpoint,
+  dropStaleKeySubscriptions,
+  markDelivered,
+  subscriptionsToSend,
+} from './store.js';
 
 // Answers that mean the subscription no longer exists (expired, or the member revoked it).
 const GONE = new Set([404, 410]);
@@ -75,7 +80,8 @@ export function pushSender(db, push, log = console.error) {
       });
       try {
         const teamOnly = Boolean(call.teamOnly);
-        return await deliverAll(subscriptionsToSend(db, push.publicKey, { teamOnly }), payload);
+        dropStaleKeySubscriptions(db, push.publicKey);
+        return await deliverAll(subscriptionsToSend(db, { teamOnly }), payload);
       } catch (error) {
         // Not awaited by anyone (app.js wentLive): a database gone meanwhile is only logged.
         log(`[push] sending failed: ${error}`);

@@ -16,7 +16,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, api } from '../api/http.js';
 import { CallInFrame, POLL_MS, useEmbedFrame } from './EmbedCallPage.jsx';
-import { RefusedView } from './EmbedCallView.jsx';
+import { EmptyView, RefusedView } from './EmbedCallView.jsx';
 import './EmbedCall.css';
 
 // Why `id` is no longer the shared call, from the call itself; throws without an answer.
@@ -85,12 +85,6 @@ export default function EmbedSharedCallPage() {
   }, [game, sayOnce]);
 
   if (!game) return <RefusedView href="/calls" />;
-  if (!id) {
-    return (
-      <main className="embed-call embed-call--refused">
-        {id === null && <p role="status">No call is shared right now.</p>}
-      </main>
-    );
-  }
+  if (!id) return <EmptyView text={id === null ? 'No call is shared right now.' : null} />;
   return <CallInFrame key={id} id={String(id)} frame={{ ...frame, say: sayOnce }} shared />;
 }

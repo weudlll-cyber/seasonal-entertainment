@@ -7,7 +7,8 @@
                 site's checkbox lines (form-check) and its fields outside a form card
                 (search-input), the results as bars in the accent colour, the organisers'
                 actions in a wrapping row; the create form as the site's form; a call's polls
-                under its stage (at most a third of the height) with their countdown.
+                under its stage (at most a third of the height) with their countdown; and the
+                poll card and the create form inside a chat room.
    ============================================================ */
 
 .poll-list {

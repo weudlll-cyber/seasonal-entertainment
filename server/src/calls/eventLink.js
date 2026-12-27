@@ -15,9 +15,9 @@
 
 import { readBotDb } from '../bots/botDb.js';
 import { botOccurrences } from '../bots/events.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 const PICK_DAYS = 30;
-const DAY_MS = 24 * 60 * 60_000;
 
 // The bot's occurrences in [from, to), or [] when the bot is not set up or cannot be read.
 function occurrencesBetween(config, from, to) {

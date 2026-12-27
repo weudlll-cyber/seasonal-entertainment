@@ -11,7 +11,7 @@
 
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 import { deleteCallQuestion } from './deleteCall.js';
@@ -46,9 +46,8 @@ const listAnswers = (who, canDelete) => ({
 
 let confirmed; // the questions asked
 let answer; // what the admin answers
+installFakeSocket();
 beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   confirmed = [];
   answer = true;
   vi.stubGlobal('confirm', (question) => {

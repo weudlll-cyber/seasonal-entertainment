@@ -11,15 +11,12 @@
 //              a full page load, session/nextPage.js goToNext).
 // ============================================================
 
-import {
-  MINIMUM_AGE,
-  USERNAME_HINT,
-  validateUsername,
-} from '@seasonal-entertainment/shared/accountRules.js';
+import { USERNAME_HINT, validateUsername } from '@seasonal-entertainment/shared/accountRules.js';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api/http.js';
 import FormLogo from '../brand/FormLogo.jsx';
+import AgeConfirmation, { ageProblem } from '../components/AgeConfirmation.jsx';
 import { BusyButton } from '../components/BusyButton.jsx';
 import { FormField, FormMessage } from '../components/FormField.jsx';
 import { goToNext } from '../session/nextPage.js';
@@ -47,9 +44,7 @@ export default function DiscordSignupPage() {
       username: form.get('username'),
       ageConfirmed: form.get('ageConfirmed') === 'on',
     };
-    const problem =
-      validateUsername(body.username) ??
-      (body.ageConfirmed ? null : `Please confirm that you are at least ${MINIMUM_AGE}.`);
+    const problem = validateUsername(body.username) ?? ageProblem(body.ageConfirmed);
     if (problem) return setError(problem);
     setBusy(true);
     setError(null);
@@ -93,10 +88,7 @@ export default function DiscordSignupPage() {
           defaultValue={signup.suggested ?? ''}
           hint={USERNAME_HINT}
         />
-        <label className="form-check">
-          <input type="checkbox" name="ageConfirmed" />
-          <span>I am at least {MINIMUM_AGE} years old.</span>
-        </label>
+        <AgeConfirmation />
         <FormMessage error={error} />
         <BusyButton busy={busy}>Create account</BusyButton>
       </form>

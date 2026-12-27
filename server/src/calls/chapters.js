@@ -7,7 +7,8 @@
 //              recording (ON DELETE CASCADE).
 // ============================================================
 
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
+
 const COLUMNS = 'id, recording_id AS recordingId, at_seconds AS at, title';
 
 // The chapters of these recordings: Map recording id -> [{ id, at, title }], in time order.
@@ -37,7 +38,7 @@ export function addChapter(db, recordingId, { at, title }, by) {
       `INSERT INTO call_recording_chapters (recording_id, at_seconds, title, created_by, created_at)
        VALUES (?, ?, ?, ?, ?)`
     )
-    .run(recordingId, at, title, by, now());
+    .run(recordingId, at, title, by, isoNow());
   return findChapter(db, recordingId, Number(lastInsertRowid));
 }
 

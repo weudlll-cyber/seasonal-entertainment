@@ -32,7 +32,6 @@ import { callRoomSlug } from '@seasonal-entertainment/shared/callRoom.js';
 import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
-import { makeLimiter } from '../http/rateLimit.js';
 import { optionalYesNo, required, validBody } from '../http/validate.js';
 import { getSetting } from '../settings/store.js';
 import { reminderCallIds } from './reminders.js';
@@ -40,16 +39,11 @@ import { deleteCall } from './deleteCall.js';
 import { endCall } from './endCall.js';
 import { callSteps } from './middleware.js';
 import { linkedOccurrence, occurrenceIdField, pickedOccurrence } from './eventLink.js';
-import {
-  activeRecording,
-  noteFailedStart,
-  recordingFailedAt,
-  recordingStates,
-  stateOf,
-} from './recordings.js';
+import { activeRecording, noteFailedStart, recordingStates, recordingView } from './recordings.js';
 import { startCallRecording } from './recordingStart.js';
 import { publishRoomState } from './roomState.js';
 import { answerSharedElsewhere, shareCall, sharedElsewhere } from './shared.js';
+import { shown } from './shown.js';
 import {
   createCall,
   findCall,
@@ -83,22 +77,6 @@ const CALL_FIELDS = {
   teamOnly: optionalYesNo('Team only'),
 };
 
-// What the browser sees of a call: never the call service's room name.
-export const shown = (call, chat) => {
-  const { roomName, chatRoomId, recordFromStart, sharedWithGames, teamOnly, ...rest } = call;
-  return {
-    ...rest,
-    recordFromStart: Boolean(recordFromStart),
-    sharedWithGames: Boolean(sharedWithGames),
-    teamOnly: Boolean(teamOnly),
-    chatRoom: chatRoomId ? (chat.rooms.find(chatRoomId)?.slug ?? null) : null,
-  };
-};
-
-// Organisers and admins with 2FA in order (the gate's mark), as allow('organiser') decides;
-// also the recordings archive's (recordingRoutes.js).
-export const canManage = isTeam;
-
 // Admins with 2FA in order: they alone may delete a call (decided 2026-11-04).
 export const canDelete = (req) => req.user?.role === 'admin' && !req.staffRefusal;
 
@@ -114,10 +92,7 @@ const NOT_ENDED = {
 // web push "has started" (push/send.js).
 export function callRoutes(db, config, service, chat, wentLive) {
   const router = express.Router();
-  const perUser = makeLimiter(config.rateLimits.callManage, {
-    keyGenerator: (req) => `user:${req.user.id}`,
-  });
-  const { configured, loadCall } = callSteps(db, config, service);
+  const { configured, loadCall, perManager } = callSteps(db, config, service);
   const audit = (req, action, call) =>
     recordAudit(db, req.user, {
       action,
@@ -125,9 +100,10 @@ export function callRoutes(db, config, service, chat, wentLive) {
       targetId: call.id,
       after: { title: call.title },
     });
-  // Recording set up and the "Recording allowed" setting on (as the button needs).
-  const recordingAllowed = () =>
-    Boolean(config.calls?.recording) && getSetting(db, 'calls.recording');
+  // Recording set up and the "Recording allowed" setting on (as the button needs), or one
+  // running (running: so it can always be stopped).
+  const recordingAllowed = (running = false) =>
+    Boolean(config.calls?.recording) && (running || getSetting(db, 'calls.recording'));
   // A call recorded from its start, as the organiser who starts it. Whatever goes wrong, the
   // call runs on: the organisers see the "did not start" notice instead (docs/CALLS.md).
   async function recordFromStart(req) {
@@ -145,13 +121,13 @@ export function callRoutes(db, config, service, chat, wentLive) {
   // Public: whether calls exist at all and whether one is live (the sidebar's badge).
   // A team-only call (team.js) lights the badge for the team alone.
   router.get('/summary', allow('public'), (req, res) => {
-    const live = Boolean(service) && anyCallLive(db, { team: canManage(req) });
+    const live = Boolean(service) && anyCallLive(db, { team: isTeam(req) });
     res.json({ ok: true, configured: Boolean(service), live });
   });
 
   router.get('/', allow('public'), (req, res) => {
     const empty = { live: [], upcoming: [], recent: [] };
-    const lists = service ? listCalls(db, { team: canManage(req) }) : empty;
+    const lists = service ? listCalls(db, { team: isTeam(req) }) : empty;
     // "Being recorded" (or "Recording starts…") on a call whose recording runs (docs/CALLS.md,
     // "Recording").
     const recorded = recordingStates(db);
@@ -170,7 +146,7 @@ export function callRoutes(db, config, service, chat, wentLive) {
     res.json({
       ok: true,
       configured: Boolean(service),
-      canManage: canManage(req),
+      canManage: isTeam(req),
       canDelete: canDelete(req),
       // The form's "Record from the start": recording set up and allowed.
       recordingEnabled: recordingAllowed(),
@@ -184,25 +160,17 @@ export function callRoutes(db, config, service, chat, wentLive) {
     const event = linkedOccurrence(config, req.call);
     // Whether a recording runs, and whether the button shows: recording set up and allowed (a
     // site setting), or one running (so it can always be stopped).
-    const running = activeRecording(db, req.call.id);
-    const recording = Boolean(running);
+    const view = recordingView(db, req.call.id);
     res.json({
       ok: true,
-      call: {
-        ...shown(req.call, chat),
-        event,
-        recording,
-        recordingState: running ? stateOf(running) : null,
-        recordingFailedAt: recordingFailedAt(db, req.call.id),
-      },
-      canManage: canManage(req),
+      call: { ...shown(req.call, chat), event, ...view },
+      canManage: isTeam(req),
       canDelete: canDelete(req),
-      recordingEnabled:
-        Boolean(config.calls?.recording) && (recording || getSetting(db, 'calls.recording')),
+      recordingEnabled: recordingAllowed(view.recording),
     });
   });
 
-  router.post('/', allow('organiser'), configured, perUser, (req, res) => {
+  router.post('/', allow('organiser'), configured, perManager, (req, res) => {
     const input = validBody(req, res, CALL_FIELDS);
     if (!input) return;
     const occurrence = pickedOccurrence(config, input.botOccurrenceId);
@@ -236,25 +204,32 @@ export function callRoutes(db, config, service, chat, wentLive) {
     res.status(201).json({ ok: true, call: shown(call, chat) });
   });
 
-  router.post('/:id/start', allow('organiser'), configured, loadCall, perUser, async (req, res) => {
-    if (req.call.status !== 'scheduled') {
-      return sendError(res, 409, 'wrong_status', 'Only a scheduled call can be started.');
+  router.post(
+    '/:id/start',
+    allow('organiser'),
+    configured,
+    loadCall,
+    perManager,
+    async (req, res) => {
+      if (req.call.status !== 'scheduled') {
+        return sendError(res, 409, 'wrong_status', 'Only a scheduled call can be started.');
+      }
+      await service.openRoom(req.call.roomName, getSetting(db, 'calls.maxParticipants'));
+      if (!markLive(db, req.call.id)) {
+        return sendError(res, 409, 'wrong_status', 'Only a scheduled call can be started.');
+      }
+      audit(req, 'call.start', req.call);
+      wentLive(req.call);
+      if (req.call.recordFromStart && recordingAllowed()) await recordFromStart(req);
+      res.json({ ok: true, call: shown(findCall(db, req.call.id), chat) });
     }
-    await service.openRoom(req.call.roomName, getSetting(db, 'calls.maxParticipants'));
-    if (!markLive(db, req.call.id)) {
-      return sendError(res, 409, 'wrong_status', 'Only a scheduled call can be started.');
-    }
-    audit(req, 'call.start', req.call);
-    wentLive(req.call);
-    if (req.call.recordFromStart && recordingAllowed()) await recordFromStart(req);
-    res.json({ ok: true, call: shown(findCall(db, req.call.id), chat) });
-  });
+  );
 
   // The one-way "Open to everyone" (decided 2026-12-04): the call, its recordings, chapters, polls
   // and chat are public from now on, and cannot be made team-only again; an ended call too (its
   // recording can be shown that way). A call that is not team-only answers 409, so nothing is
   // audited twice.
-  router.post('/:id/open', allow('organiser'), configured, loadCall, perUser, (req, res) => {
+  router.post('/:id/open', allow('organiser'), configured, loadCall, perManager, (req, res) => {
     const opened = db.transaction(() => {
       if (!openToEveryone(db, req.call.id)) return false;
       const general = chat.rooms.findBySlug('general');
@@ -268,14 +243,21 @@ export function callRoutes(db, config, service, chat, wentLive) {
     res.json({ ok: true, call: shown(findCall(db, req.call.id), chat) });
   });
 
-  router.post('/:id/end', allow('organiser'), configured, loadCall, perUser, async (req, res) => {
-    if (!(await endCall(db, service, chat, req.call, req.user))) {
-      return sendError(res, 409, 'wrong_status', 'This call has ended already.');
+  router.post(
+    '/:id/end',
+    allow('organiser'),
+    configured,
+    loadCall,
+    perManager,
+    async (req, res) => {
+      if (!(await endCall(db, service, chat, req.call, req.user))) {
+        return sendError(res, 409, 'wrong_status', 'This call has ended already.');
+      }
+      res.json({ ok: true, call: shown(findCall(db, req.call.id), chat) });
     }
-    res.json({ ok: true, call: shown(findCall(db, req.call.id), chat) });
-  });
+  );
 
-  router.delete('/:id', allow('admin'), configured, loadCall, perUser, (req, res) => {
+  router.delete('/:id', allow('admin'), configured, loadCall, perManager, (req, res) => {
     if (req.call.status !== 'ended') {
       return sendError(res, 409, 'not_ended', NOT_ENDED[req.call.status]);
     }

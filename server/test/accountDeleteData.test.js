@@ -21,10 +21,10 @@ import { recordAudit } from '../src/audit/auditLog.js';
 import { issueToken } from '../src/embed/tokens.js';
 import { sealSecret } from '../src/twofa/secretBox.js';
 import { codeForStep, stepAt } from '../src/twofa/totp.js';
-import { logIn, proof } from './helpers/accountKeys.js';
-import { chatApp, post } from './helpers/chat.js';
+import { PASSWORD, logIn, proof } from './helpers/accountKeys.js';
+import { chatApp, post, sanction } from './helpers/chat.js';
 import { sendDirect } from './helpers/direct.js';
-import { PASSWORD, memberWithKey } from './helpers/keys.js';
+import { memberWithKey } from './helpers/keys.js';
 import { STAFF_TOTP_SECRET } from './helpers/testApp.js';
 import { gpsJpeg, sendFile, upload, uploadedFiles } from './helpers/uploads.js';
 
@@ -94,12 +94,7 @@ async function world() {
     .prepare("INSERT INTO two_factor (user_id, secret, enabled_at) VALUES (?, ?, 'now')")
     .run(a, await sealSecret(STAFF_TOTP_SECRET, t.config.secretKey));
   t.db.prepare("INSERT INTO recovery_codes (user_id, code_hash) VALUES (?, 'h')").run(a);
-  t.db
-    .prepare(
-      `INSERT INTO chat_sanctions (kind, user_id, target, created_by, created_at)
-       VALUES ('mute', ?, 'anna', 'mona', 'now')`
-    )
-    .run(a);
+  sanction(t, { kind: 'mute', userId: a, target: 'anna' });
   issueToken(t.db, { id: a, sessionEpoch: 0 }, 'https://game.example');
   t.db
     .prepare(

@@ -105,9 +105,12 @@ done
 rec_dir="$local_dir/recordings"
 mkdir -p "$rec_dir" || exit 1
 if rec_listing="$(run_sftp "ls -l $remote_dir/recordings")"; then
-  # "ls -l" lines: the size is the 5th field, the path the last; only encrypted backups.
+  # "ls -l" lines: the size is the 5th field, the path the last; only encrypted backups under
+  # the name the server gives a recording (recordingStart.js: call-<id>-<ms>-<hex>.mp4, plus
+  # .age), so no other name reaches an sftp command.
   printf '%s\n' "$rec_listing" |
-    awk '$NF ~ /\.age$/ { name = $NF; sub(/.*\//, "", name); print $5, name }' >"$rec_dir/.listing"
+    awk '{ name = $NF; sub(/.*\//, "", name) }
+      name ~ /^call-[0-9]+-[0-9]+-[0-9a-f]+\.mp4\.age$/ { print $5, name }' >"$rec_dir/.listing"
   fetched=0
   while read -r size name; do
     have=""

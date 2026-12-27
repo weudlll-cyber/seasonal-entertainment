@@ -11,14 +11,13 @@
 //              measured in a real browser (client/e2e/embedLow.spec.js).
 // ============================================================
 
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { installFakeRecorder } from '../test/fakeRecorder.js';
 import { GUEST, NO_KEY, mockApi, signedIn } from '../test/mockApi.js';
 import { LOW_CHAT_QUERY } from './useLowFrame.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 const MIA = { id: 7, username: 'mia', role: 'member' };
 const ROOMS = [
@@ -67,6 +66,7 @@ const setLow = (value) =>
   });
 
 let host;
+installFakeSocket();
 beforeEach(() => {
   low = true;
   listeners = new Set();
@@ -77,8 +77,6 @@ beforeEach(() => {
     addEventListener: (type, changed) => listeners.add(changed),
     removeEventListener: (type, changed) => listeners.delete(changed),
   }));
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   const frame = document.createElement('iframe');
   document.body.append(frame);
   host = frame.contentWindow;
@@ -95,12 +93,7 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-const renderEmbed = () =>
-  render(
-    <MemoryRouter initialEntries={['/embed/chat?room=general']}>
-      <App />
-    </MemoryRouter>
-  );
+const renderEmbed = () => renderApp('/embed/chat?room=general');
 const rows = (name = 'General') =>
   within(screen.getByRole('list', { name: `Messages in ${name}` })).queryAllByRole('listitem');
 const picker = () => screen.findByRole('combobox', { name: 'Channel' });

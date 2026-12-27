@@ -12,10 +12,9 @@
 
 import { expect, test } from '@playwright/test';
 import { MEMBER_PASSWORD, addMember, memberPage, postInChat, stored } from './members.js';
+import { DESKTOP_VIEWPORT } from './layoutShared.js';
 
-// These walk the desktop shell (header links, the menu always open): in the iPhone project they
-// get a desktop-wide window, the touch and WebKit engine stay.
-test.use({ viewport: { width: 1280, height: 720 } });
+test.use({ viewport: DESKTOP_VIEWPORT });
 
 test('a member deletes their own account with the password', async ({ browser }) => {
   const name = `del${Date.now().toString(36)}`;

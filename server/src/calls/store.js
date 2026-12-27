@@ -14,8 +14,9 @@
 // ============================================================
 
 import { randomBytes } from 'node:crypto';
+import { isoNow } from '../db/isoNow.js';
+import { publicCallsOnly } from './team.js';
 
-const now = () => new Date().toISOString();
 const RECENT = 10;
 
 const COLUMNS = `c.id, c.title, c.description, c.status, c.scheduled_for AS scheduledFor,
@@ -45,7 +46,7 @@ export function createCall(db, call, createdBy) {
       call.description ?? '',
       call.scheduledFor ?? null,
       createdBy,
-      now(),
+      isoNow(),
       `call-${randomBytes(8).toString('hex')}`,
       call.recordFromStart ? 1 : 0,
       call.teamOnly ? 1 : 0
@@ -78,7 +79,7 @@ export function setChatRoom(db, id, chatRoomId) {
 // team-only calls (team.js) only when `team`: every caller that is not the team's own view
 // (the weekly recap's "Up next") gets the public calls.
 export function listCalls(db, { team = false } = {}) {
-  const visible = team ? '' : ' AND c.team_only = 0';
+  const visible = publicCallsOnly(team);
   const all = (where, order, limit = -1) =>
     db
       .prepare(`SELECT ${COLUMNS} FROM ${FROM} WHERE ${where}${visible} ORDER BY ${order} LIMIT ?`)
@@ -140,7 +141,7 @@ export function markLive(db, id) {
       .prepare(
         "UPDATE calls SET status = 'live', started_at = ? WHERE id = ? AND status = 'scheduled'"
       )
-      .run(now(), id).changes === 1
+      .run(isoNow(), id).changes === 1
   );
 }
 
@@ -153,6 +154,6 @@ export function markEnded(db, id) {
         `UPDATE calls SET status = 'ended', ended_at = ?, shared_with_games = 0
          WHERE id = ? AND status != 'ended'`
       )
-      .run(now(), id).changes === 1
+      .run(isoNow(), id).changes === 1
   );
 }

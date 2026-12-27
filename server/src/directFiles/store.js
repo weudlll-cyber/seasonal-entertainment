@@ -12,8 +12,8 @@
 
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
+import { isoNow } from '../db/isoNow.js';
 
-const now = () => new Date().toISOString();
 export const DIRECT_FOLDER = 'direct';
 export const REPORT_FOLDER = 'direct-reports';
 
@@ -23,7 +23,7 @@ export function createDirectFile(db, { uploaderId, partnerId, file, bytes }) {
       `INSERT INTO direct_files (uploader_id, partner_id, file, bytes, created_at)
        VALUES (?, ?, ?, ?, ?)`
     )
-    .run(uploaderId, partnerId, file, bytes, now());
+    .run(uploaderId, partnerId, file, bytes, isoNow());
   return Number(lastInsertRowid);
 }
 
@@ -53,7 +53,7 @@ export function attachDirectFile(db, fileId, { senderId, recipientId, messageId 
         `UPDATE direct_files SET message_id = ?, attached_at = ?
          WHERE id = ? AND uploader_id = ? AND partner_id = ? AND attached_at IS NULL`
       )
-      .run(messageId, now(), fileId, senderId, recipientId).changes === 1
+      .run(messageId, isoNow(), fileId, senderId, recipientId).changes === 1
   );
 }
 
@@ -98,7 +98,7 @@ export function createReportFile(db, { reportId, messageId, name, file, bytes })
   db.prepare(
     `INSERT INTO direct_report_files (report_id, message_id, name, file, bytes, created_at)
      VALUES (?, ?, ?, ?, ?, ?)`
-  ).run(reportId, messageId, name, file, bytes, now());
+  ).run(reportId, messageId, name, file, bytes, isoNow());
 }
 
 export function findReportFile(db, reportId, messageId) {

@@ -19,7 +19,8 @@ export const CALL_HOST_SOURCE = 'seasonal-call-host'; // required on every messa
 const SMALLEST = { width: 267, height: 150 };
 // The collapsed form's width on a desktop, and the phone strip's height.
 const BAR = 48;
-// Below the site's own breakpoint (min-width: 760px) the game is laid out for a phone.
+// Below the site's own breakpoint (min-width: 760px; styles/tokens.css) the game is laid out for
+// a phone.
 const PHONE_MAX_WIDTH = 759;
 
 // The game whose page frames the view: its slug when the parent is this site's own page under

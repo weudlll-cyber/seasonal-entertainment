@@ -11,8 +11,7 @@
 //              recovery-code offer); on a device without the key, the recovery code opens it.
 // ============================================================
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   deriveAccountKeys,
@@ -22,11 +21,11 @@ import {
   openSealed,
   sealBytes,
 } from '@seasonal-entertainment/shared/crypto.js';
-import App from '../app/App.jsx';
 import { PASSWORDS_DIFFER } from '../components/RepeatPasswordField.jsx';
 import { openSection } from '../test/accountSections.js';
 import { deviceEntry, resetDevice } from '../test/memoryDeviceKey.js';
 import { mockApi, signedIn, withFeatures } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 
 vi.mock('./deviceKey.js', () => import('../test/memoryDeviceKey.js'));
 
@@ -47,12 +46,6 @@ const weudlll = (fields = {}) =>
     { discord: true }
   );
 
-const renderAt = (path) =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>
-  );
 // The account page's "Private messages" section (the page has another "Set a password").
 // Opened as a member does where the test came by another section's link.
 const privateMessages = async () => {
@@ -86,7 +79,7 @@ describe('before the first private message', () => {
   it('asks to confirm with Discord first when the proof is missing', async () => {
     const server = keys();
     mockApi({ ...weudlll({ discordProofUntil: null }), ...server.answers });
-    renderAt('/account#private-messages');
+    renderApp('/account#private-messages');
     const confirm = await screen.findAllByRole('link', { name: 'Confirm with Discord' });
     expect(confirm[0]).toHaveAttribute(
       'href',
@@ -97,7 +90,7 @@ describe('before the first private message', () => {
 
   it('on the chat page, the confirmation comes back to the Direct tab', async () => {
     mockApi({ ...weudlll({ discordProofUntil: null }), ...keys().answers });
-    const { unmount } = renderAt('/chat');
+    const { unmount } = renderApp('/chat');
     // Rooms by default; the Direct tab goes into the address and so into the way back.
     expect(await screen.findByRole('tab', { name: /Rooms/ })).toHaveAttribute(
       'aria-selected',
@@ -109,7 +102,7 @@ describe('before the first private message', () => {
     expect(next).toBe('/chat?tab=direct');
     unmount();
     // Back from Discord: the same address opens the Direct tab again.
-    renderAt(next);
+    renderApp(next);
     expect(await screen.findByRole('tab', { name: /Direct/ })).toHaveAttribute(
       'aria-selected',
       'true'
@@ -119,7 +112,7 @@ describe('before the first private message', () => {
   it('"Save a recovery code": the key sealed by the code alone, the code shown once', async () => {
     const server = keys();
     mockApi({ ...weudlll(), ...server.answers });
-    renderAt('/account#private-messages');
+    renderApp('/account#private-messages');
     const section = await privateMessages();
     fireEvent.click(await within(section).findByRole('button', { name: 'Save a recovery code' }));
     const dialog = await screen.findByRole(
@@ -151,7 +144,7 @@ describe('before the first private message', () => {
         return { body: { ok: true } };
       },
     });
-    renderAt('/account#password');
+    renderApp('/account#password');
     const section = await privateMessages();
     const button = await within(section).findByRole('button', { name: 'Set a password' });
     const form = button.closest('form');
@@ -197,7 +190,7 @@ describe('the first password, typed twice', () => {
     '%s: a typo in the repeat sends nothing and says so at the field',
     async (where) => {
       const calls = mockApi({ ...weudlll(), ...keys().answers });
-      renderAt(where === 'account page' ? '/account#password' : '/account#private-messages');
+      renderApp(where === 'account page' ? '/account#password' : '/account#private-messages');
       const form = await firstPasswordForm(where);
       fill(form, 'a-new-password-1', 'a-new-password-2');
       expect(await within(form).findByText(PASSWORDS_DIFFER)).toBeInTheDocument();
@@ -220,7 +213,7 @@ describe('the first password, typed twice', () => {
         return { body: { ok: true } };
       },
     });
-    renderAt('/account#password');
+    renderApp('/account#password');
     fill(await firstPasswordForm('account page'), 'a-new-password-1', 'a-new-password-1');
     await vi.waitFor(() => expect(first).toBeDefined(), { timeout: 20_000 });
     expect(Object.keys(first).sort()).toEqual(['authKey', 'salt']);
@@ -240,7 +233,7 @@ describe('on a device without the key', () => {
       recovery: { salt, sealed },
     });
     const calls = mockApi({ ...weudlll(), ...server.answers });
-    renderAt('/account#private-messages');
+    renderApp('/account#private-messages');
     const section = await privateMessages();
     fireEvent.change(await within(section).findByLabelText('Recovery code'), {
       target: { value: code },

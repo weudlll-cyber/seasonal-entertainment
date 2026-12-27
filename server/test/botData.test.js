@@ -21,9 +21,13 @@ import request from 'supertest';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readBotDb } from '../src/bots/botDb.js';
 import { buildEventFixture, buildPriceFixture } from '../src/bots/fixtures.js';
+import {
+  FIXTURE_MONDAY as MONDAY,
+  FIXTURE_NOW as NOW,
+  weekUrl as week,
+} from './helpers/botFixtures.js';
 import { makeTestApp } from './helpers/testApp.js';
 
-const NOW = Date.parse('2026-10-21T12:34:00Z'); // a Wednesday
 const HOUR = 60 * 60_000;
 const DAY = 24 * HOUR;
 let dir;
@@ -51,8 +55,6 @@ const appWith = (bots = {}, rateLimits = {}) => {
   return request(t.app);
 };
 const hash = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-const week = (from) => `/api/bot-events?from=${from}&to=${from + 7 * DAY}`;
-const MONDAY = Date.parse('2026-10-19T00:00:00Z');
 
 it('unset keys: every read says the data source is not connected', async () => {
   const api = appWith({ priceDb: null, eventDb: null });

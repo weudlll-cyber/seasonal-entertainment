@@ -21,6 +21,7 @@ import path from 'node:path';
 import { formatDuration } from '@seasonal-entertainment/shared/chapterRules.js';
 import { UTC_ZONE, formatDateTime } from '@seasonal-entertainment/shared/localWeek.js';
 import { selfOrigin } from '../http/csrf.js';
+import { queryId } from '../http/validate.js';
 import { findListedRecording } from './recordings.js';
 import { RECORDING_ENCODING } from './service.js';
 import { isTeam } from './team.js';
@@ -78,10 +79,13 @@ export function recordingSharePage(db, config, service) {
     // Read per request: a new deployment's index.html is used at once (it is small).
     const html = readFileSync(indexFile, 'utf8');
     const dir = service && config.calls?.recording?.dir;
-    const id = /^\d+$/.test(req.params.id) ? Number(req.params.id) : 0;
+    const id = queryId(req.params.id) ?? 0;
     // A team-only call's recording is 404 here too: no preview card that names it (team.js).
-    const found = dir ? findListedRecording(db, id, dir, { team: isTeam(req) }) : null;
-    res.set('Cache-Control', 'no-cache');
+    const team = isTeam(req);
+    const found = dir ? findListedRecording(db, id, dir, { team }) : null;
+    // A team member's page names a team-only call: no shared cache may keep it (as the preview
+    // image, recordingPreviewRoutes.js).
+    res.set('Cache-Control', team ? 'private, no-cache' : 'no-cache');
     if (!found) return res.status(404).type('html').send(html);
     // The page's own <title> gives way to the recording's. A function as the replacement, so
     // a "$'" or "$&" in a title is text, never a replacement pattern.

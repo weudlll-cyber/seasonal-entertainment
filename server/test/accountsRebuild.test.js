@@ -10,15 +10,9 @@
 //              broken reference) does not stop it.
 // ============================================================
 
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
-import Database from 'better-sqlite3';
-import { afterEach, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { openDatabase } from '../src/db/database.js';
-
-let dir;
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+import { withOldDatabase } from './helpers/oldDatabase.js';
 
 // The users table as it was before 2026-11-02, and one table that references it.
 const OLD = `
@@ -45,50 +39,47 @@ const notNull = (db, column) =>
     .find((c) => c.name === column).notnull;
 
 it('makes email and password optional, keeping accounts and references', () => {
-  dir = mkdtempSync(path.join(tmpdir(), 'se-rebuild-'));
-  const file = path.join(dir, 'old.db');
-  const old = new Database(file);
-  old.exec(OLD);
-  old.close();
+  withOldDatabase(
+    (old) => old.exec(OLD),
+    (db, { file }) => {
+      expect(notNull(db, 'email')).toBe(0);
+      expect(notNull(db, 'password_hash')).toBe(0);
+      expect(db.prepare('SELECT id, username, email FROM users').all()).toEqual([
+        { id: 7, username: 'anna', email: 'a@x.test' },
+      ]);
+      // An account without email or password now fits.
+      db.prepare("INSERT INTO users (username) VALUES ('fromdiscord')").run();
+      db.prepare("INSERT INTO users (username) VALUES ('another')").run();
+      // The reference still cascades: the key goes with its account.
+      db.prepare('DELETE FROM users WHERE id = 7').run();
+      expect(db.prepare('SELECT COUNT(*) AS n FROM user_keys').get().n).toBe(0);
+      expect(db.pragma('foreign_keys', { simple: true })).toBe(1);
+      db.close();
 
-  const db = openDatabase(file);
-  expect(notNull(db, 'email')).toBe(0);
-  expect(notNull(db, 'password_hash')).toBe(0);
-  expect(db.prepare('SELECT id, username, email FROM users').all()).toEqual([
-    { id: 7, username: 'anna', email: 'a@x.test' },
-  ]);
-  // An account without email or password now fits.
-  db.prepare("INSERT INTO users (username) VALUES ('fromdiscord')").run();
-  db.prepare("INSERT INTO users (username) VALUES ('another')").run();
-  // The reference still cascades: the key goes with its account.
-  db.prepare('DELETE FROM users WHERE id = 7').run();
-  expect(db.prepare('SELECT COUNT(*) AS n FROM user_keys').get().n).toBe(0);
-  expect(db.pragma('foreign_keys', { simple: true })).toBe(1);
-  db.close();
-
-  // A second start finds nothing to do.
-  const again = openDatabase(file);
-  expect(again.prepare('SELECT COUNT(*) AS n FROM users').get().n).toBe(2);
-  again.close();
+      // A second start finds nothing to do.
+      const again = openDatabase(file);
+      expect(again.prepare('SELECT COUNT(*) AS n FROM users').get().n).toBe(2);
+      again.close();
+    }
+  );
 });
 
 it('is not stopped by a broken reference the database already had', () => {
-  dir = mkdtempSync(path.join(tmpdir(), 'se-rebuild-'));
-  const file = path.join(dir, 'old.db');
-  const old = new Database(file);
-  old.exec(OLD);
-  // An orphan from some earlier bug, in a table that has nothing to do with accounts.
-  old.pragma('foreign_keys = OFF');
-  old.exec(`
-    CREATE TABLE shelves (id INTEGER PRIMARY KEY);
-    CREATE TABLE books (id INTEGER PRIMARY KEY, shelf_id INTEGER REFERENCES shelves(id));
-    INSERT INTO books (shelf_id) VALUES (99);
-  `);
-  old.close();
-
-  const db = openDatabase(file);
-  expect(notNull(db, 'email')).toBe(0);
-  expect(db.prepare('SELECT COUNT(*) AS n FROM users').get().n).toBe(1);
-  expect(db.prepare('SELECT COUNT(*) AS n FROM user_keys').get().n).toBe(1);
-  db.close();
+  withOldDatabase(
+    (old) => {
+      old.exec(OLD);
+      // An orphan from some earlier bug, in a table that has nothing to do with accounts.
+      old.pragma('foreign_keys = OFF');
+      old.exec(`
+        CREATE TABLE shelves (id INTEGER PRIMARY KEY);
+        CREATE TABLE books (id INTEGER PRIMARY KEY, shelf_id INTEGER REFERENCES shelves(id));
+        INSERT INTO books (shelf_id) VALUES (99);
+      `);
+    },
+    (db) => {
+      expect(notNull(db, 'email')).toBe(0);
+      expect(db.prepare('SELECT COUNT(*) AS n FROM users').get().n).toBe(1);
+      expect(db.prepare('SELECT COUNT(*) AS n FROM user_keys').get().n).toBe(1);
+    }
+  );
 });

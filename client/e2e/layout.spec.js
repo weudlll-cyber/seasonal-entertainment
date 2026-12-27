@@ -19,6 +19,7 @@
 
 import { expect, test } from '@playwright/test';
 import { ADMIN_STATE } from './adminState.js';
+import { glimpseMessage, priceCard, stubHome } from './apiStubs.js';
 import { PAGES, SHORT, sidebarScrolls, windowFits } from './layoutShared.js';
 
 // Signed in as the run's admin, so Account and Admin are reachable too. Scrollbars stay
@@ -99,8 +100,9 @@ const homeState = (page) =>
 // The fullest home, whatever other specs do meanwhile (they start their own calls): a planned
 // call with a 58-character title and the longest date (with the year), first in "Up next" and
 // in the Next call box with both of its buttons (as the run's admin), 3 recent messages in
-// General and the widest prices (the price bot is off in this run) — answered here, as
-// prices.spec.js does. withCall false: no live or planned call.
+// General and the widest prices (the price bot is off in this run) — answered here (the shapes
+// are in apiStubs.js, as speed.spec.js and prices.spec.js use them). withCall false: no live or
+// planned call.
 const CALL = {
   id: 999,
   title: 'Seasonal Tokens community call: the four seasons explained',
@@ -114,7 +116,7 @@ const PRICES = [
   ['summer', 0.0002117, 0.0135],
   ['autumn', 0.002117, -0.0083],
   ['winter', 1234.5678, -0.1257],
-].map(([token, price, change24h]) => ({ token, price, change24h, at: 0, spark: [] }));
+].map(([token, price, change24h]) => priceCard(token, price, { at: 0, change24h }));
 // The tallest Featured game box (docs/OPEN-ROUNDS.md): two games, so it rotates with its
 // controls; the first with the longest name the admin form takes (80 characters), a description
 // of 80 characters (wraps whole, never clamped; a longer one, up to the form's 300, makes the
@@ -182,52 +184,24 @@ const POLL = {
   ],
 };
 
+// Made when the home is stubbed: a message's time is "now" then.
+const fullestMessages = () => [
+  glimpseMessage(1, 'e2eadmin', 'Battles start soon — who is in?'),
+  glimpseMessage(2, 'e2eadmin', 'Spring looks cheap again today.'),
+  glimpseMessage(3, 'e2eadmin', 'See you at the community call!'),
+];
+
 // withPoll: the poll box shown (the newest open poll); otherwise none, whatever polls the
 // run's other specs leave open.
-async function fullestHome(page, withCall, withPoll = false) {
-  await page.route('**/api/polls/summary', (route) =>
-    route.fulfill({ json: { ok: true, unvoted: withPoll ? 1 : 0, newest: withPoll ? POLL : null } })
-  );
-  await page.route('**/api/games', (route) =>
-    route.fulfill({ json: { ok: true, games: FULL_GAMES } })
-  );
-  await page.route('**/api/prices', (route) =>
-    route.fulfill({ json: { ok: true, connected: true, prices: PRICES } })
-  );
-  await page.route('**/api/calls', (route) =>
-    route.fulfill({
-      json: {
-        ok: true,
-        configured: true,
-        canManage: true,
-        calls: { live: [], upcoming: withCall ? [CALL] : [], recent: [] },
-        reminders: [],
-      },
-    })
-  );
-  const message = (id, body) => ({
-    id,
-    author: 'e2eadmin',
-    body,
-    kind: 'text',
-    file: null,
-    createdAt: new Date().toISOString(),
+const fullestHome = (page, withCall, withPoll = false) =>
+  stubHome(page, {
+    prices: PRICES,
+    games: FULL_GAMES,
+    upcoming: withCall ? [CALL] : [],
+    poll: withPoll ? POLL : null,
+    messages: fullestMessages(),
+    online: 3,
   });
-  await page.route('**/api/chat/glimpse', (route) =>
-    route.fulfill({
-      json: {
-        ok: true,
-        online: 3,
-        room: 'general',
-        messages: [
-          message(1, 'Battles start soon — who is in?'),
-          message(2, 'Spring looks cheap again today.'),
-          message(3, 'See you at the community call!'),
-        ],
-      },
-    })
-  );
-}
 
 const HOME_OK = { scrolls: false, cut: [], underMark: [], underLauncher: [] };
 // Everything at its limit at once (a call with an 80-character title, two rounds, long names,
@@ -323,28 +297,17 @@ const FILLED_POLL = {
   options: POLL.options.slice(0, 2),
 };
 
-async function longNamedHome(page, filled) {
-  await fullestHome(page, true, true);
-  if (filled) {
-    await page.route('**/api/games', (route) =>
-      route.fulfill({ json: { ok: true, games: [FILLED_GAME, FULL_GAMES[1]] } })
-    );
-    await page.route('**/api/polls/summary', (route) =>
-      route.fulfill({ json: { ok: true, unvoted: 1, newest: FILLED_POLL } })
-    );
-  }
-  const messages = LONG_NAMES.map((author, id) => ({
-    id,
-    author,
-    body: longest('Two things about the plans for the season, ', 120),
-    kind: 'text',
-    file: null,
-    createdAt: new Date().toISOString(),
-  }));
-  await page.route('**/api/chat/glimpse', (route) =>
-    route.fulfill({ json: { ok: true, online: 8, room: 'general', messages } })
-  );
-}
+const longNamedHome = (page, filled) =>
+  stubHome(page, {
+    prices: PRICES,
+    games: filled ? [FILLED_GAME, FULL_GAMES[1]] : FULL_GAMES,
+    upcoming: [CALL],
+    poll: filled ? FILLED_POLL : POLL,
+    messages: LONG_NAMES.map((author, id) =>
+      glimpseMessage(id, author, longest('Two things about the plans for the season, ', 120))
+    ),
+    online: 8,
+  });
 
 const filledOrNot = (state) => (state === 'fullest' ? POLL : FILLED_POLL);
 

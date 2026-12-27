@@ -10,6 +10,7 @@
 // ============================================================
 
 export const SERVER_PORT = 3810;
+export const SERVER_URL = `http://127.0.0.1:${SERVER_PORT}`;
 // SE_E2E_DEV_PROXY_PORT moves it when another project's dev server already holds 5390.
 export const DEV_PROXY_PORT = Number(process.env.SE_E2E_DEV_PROXY_PORT) || 5390;
 // Vite listens on "localhost" only, as in development; the browser opens it by that name.

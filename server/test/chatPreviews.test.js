@@ -14,10 +14,10 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deleteUnusedPreviewFiles } from '../src/chat/retention.js';
-import { auditActions, chatApp } from './helpers/chat.js';
+import { chatApp } from './helpers/chat.js';
 import { addLibraryItem, largePng, makeImage } from './helpers/media.js';
 import { PUBLIC_IP, html, previewInternet } from './helpers/previewNet.js';
-import { makeStaff, registerUser } from './helpers/testApp.js';
+import { makeStaff, registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
 let internet;

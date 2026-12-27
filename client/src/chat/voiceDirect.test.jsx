@@ -22,7 +22,7 @@ import {
 } from '@seasonal-entertainment/shared/crypto.js';
 import { SessionProvider } from '../session/SessionContext.jsx';
 import { storedDirect } from '../test/directFixtures.js';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { installFakeRecorder, recorders } from '../test/fakeRecorder.js';
 import { mockApi, signedIn, withSettings } from '../test/mockApi.js';
 import { DirectPanel } from './index.js';
@@ -36,9 +36,8 @@ const HTML = Uint8Array.from(new TextEncoder().encode('<!doctype html><script>al
 let mia;
 let zoe;
 
+installFakeSocket();
 beforeEach(async () => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   installFakeRecorder();
   Object.defineProperty(HTMLMediaElement.prototype, 'play', {
     value: vi.fn(() => Promise.resolve()),

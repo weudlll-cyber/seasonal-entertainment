@@ -14,11 +14,11 @@
 import { api } from '../api/http.js';
 import { deriveAccountKeys } from './passwordHashing.js';
 
-const crypto = () => import('@seasonal-entertainment/shared/crypto.js');
+import { loadCrypto } from '../api/loadCrypto.js';
 
 // A new password: a fresh random salt and the keys derived with it.
 export async function keysForNewPassword(password) {
-  const salt = await (await crypto()).newSalt();
+  const salt = await (await loadCrypto()).newSalt();
   return { salt, ...(await deriveAccountKeys(password, salt)) };
 }
 

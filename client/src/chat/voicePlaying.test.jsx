@@ -14,7 +14,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { glimpseText } from '../pages/CommunityCard.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { GUEST, mockApi } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
@@ -42,9 +42,8 @@ const message = (id, file) => ({
 
 let play;
 let pause;
+installFakeSocket();
 beforeEach(() => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   // jsdom does not play media: the calls are what is checked.
   play = vi.fn(() => Promise.resolve());
   pause = vi.fn();

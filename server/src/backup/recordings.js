@@ -37,8 +37,8 @@ import Database from 'better-sqlite3';
 import { KEEP_DAYS } from './backup.js';
 import { checkRecipient } from './encrypted.js';
 import { RECORDINGS } from './files.js';
+import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const AGE = '.age';
 const GONE = '.gone';
 const PARTIAL = '.partial';

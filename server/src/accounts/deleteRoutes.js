@@ -17,11 +17,10 @@ import { sendError } from '../http/errors.js';
 import { cookieName, endSession } from '../http/session.js';
 import { validBody } from '../http/validate.js';
 import { secondFactor } from '../twofa/routes.js';
-import { acceptSecondFactor, isTwoFactorEnabled } from '../twofa/store.js';
 import { authKeyField } from './credentials.js';
 import { deleteAccount } from './deletion.js';
 import { provesIdentity } from './identityProof.js';
-import { provesPassword } from './passwordProof.js';
+import { provesPasswordAndFactor } from './passwordProof.js';
 import { LastAdminError } from './userAdmin.js';
 
 // chatSessions, chatAccounts: the chat handle's sessions and accounts interfaces
@@ -42,15 +41,17 @@ export function accountDeleteRoutes(
     if (!user.hasPassword) return provesIdentity(db, config, req, res);
     const input = validBody(req, res, { authKey: authKeyField('Password') });
     if (!input) return false;
-    // The same proofs as turning 2FA off (twofa/routes.js); the code is checked only after
-    // the password, so a wrong password never uses up a code.
-    const passwordOk = await provesPassword(db, config, user.id, input.authKey);
-    const factorOk =
-      passwordOk &&
-      (!isTwoFactorEnabled(db, user.id) ||
-        (await acceptSecondFactor(db, config, user.id, secondFactor(req.body))));
-    if (!factorOk) sendError(res, 401, 'invalid_credentials', 'Password or code is wrong.');
-    return factorOk;
+    // The same proofs as turning 2FA off (twofa/routes.js), but no code when 2FA is off.
+    const proved = await provesPasswordAndFactor(
+      db,
+      config,
+      user.id,
+      input.authKey,
+      secondFactor(req.body),
+      { onlyIfOn: true }
+    );
+    if (!proved) sendError(res, 401, 'invalid_credentials', 'Password or code is wrong.');
+    return proved;
   }
 
   router.delete('/account', allow('member'), failedLimiter, async (req, res) => {

@@ -8,7 +8,7 @@
 //              recovered access), and the recovery seal itself. Only sealed values are stored.
 // ============================================================
 
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
 
 // { keyId, publicKey, sealedPrivateKey, recovery: { salt, sealed } | null } or null.
 export function currentKey(db, userId) {
@@ -34,7 +34,7 @@ export function storeNewKey(db, userId, publicKey, sealedPrivateKey) {
     const keyId = Number(
       db
         .prepare('INSERT INTO user_keys (user_id, public_key, created_at) VALUES (?, ?, ?)')
-        .run(userId, publicKey, now()).lastInsertRowid
+        .run(userId, publicKey, isoNow()).lastInsertRowid
     );
     db.prepare(
       `INSERT INTO user_secret_keys (user_id, key_id, sealed_private) VALUES (?, ?, ?)

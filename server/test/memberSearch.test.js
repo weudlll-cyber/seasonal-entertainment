@@ -11,7 +11,7 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { chatApp } from './helpers/chat.js';
+import { chatApp, sanction } from './helpers/chat.js';
 import { memberWithKey } from './helpers/keys.js';
 import { makeStaff, registerUser } from './helpers/testApp.js';
 
@@ -61,12 +61,12 @@ describe('who is found', () => {
     const banned = await registerUser(t, 'tom_banned');
     await registerUser(t, 'tom_fine');
     t.db.prepare('UPDATE users SET locked = 1 WHERE id = ?').run(locked.user.id);
-    t.db
-      .prepare(
-        `INSERT INTO chat_sanctions (kind, user_id, target, created_by, created_at)
-         VALUES ('ban', ?, 'tom_banned', 'mod', ?)`
-      )
-      .run(banned.user.id, new Date().toISOString());
+    sanction(t, {
+      kind: 'ban',
+      userId: banned.user.id,
+      target: 'tom_banned',
+      createdAt: new Date().toISOString(),
+    });
     expect(await names(agent, 'tom')).toEqual(['tom_fine']);
   });
 

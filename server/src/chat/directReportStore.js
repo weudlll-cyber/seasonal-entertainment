@@ -10,7 +10,7 @@
 //              a report reviewed; its copies are deleted 90 days later (retention.js).
 // ============================================================
 
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
 
 // The messages of the conversation between the two members among `ids`: { id, authorName,
 // sentAt } by id. An id outside the conversation is simply missing.
@@ -46,7 +46,7 @@ export function createDirectReport(db, { reporterId, partnerId, messageId, reaso
           `INSERT INTO direct_reports (reporter_id, partner_id, reported_message_id, reason, created_at)
            VALUES (?, ?, ?, ?, ?)`
         )
-        .run(reporterId, partnerId, messageId, reason, now()).lastInsertRowid
+        .run(reporterId, partnerId, messageId, reason, isoNow()).lastInsertRowid
     );
     const insert = db.prepare(
       `INSERT INTO direct_report_copies
@@ -100,5 +100,5 @@ export function reportCopies(db, reportId) {
 export function markDirectReportReviewed(db, id, moderator) {
   db.prepare(
     'UPDATE direct_reports SET reviewed_at = ?, reviewed_by = ? WHERE id = ? AND reviewed_at IS NULL'
-  ).run(now(), moderator, id);
+  ).run(isoNow(), moderator, id);
 }

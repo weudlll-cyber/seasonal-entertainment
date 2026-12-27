@@ -16,7 +16,6 @@ import { createAccountStore } from './accountStore.js';
 import { usePersonalEvents } from './usePersonalEvents.js';
 
 const EMPTY = { rooms: [], users: [] };
-let presenceTimer = null; // one reload per "presence" event, however many components listen
 const store = createAccountStore(EMPTY, async () => {
   const { rooms, users } = await api('/chat/favourites');
   return { rooms, users };
@@ -38,9 +37,7 @@ export function useFavourites() {
 
   const onEvent = useCallback(
     (event) => {
-      if (event.type !== 'presence') return;
-      clearTimeout(presenceTimer);
-      presenceTimer = setTimeout(() => store.reload(userId), 0);
+      if (event.type === 'presence') store.reloadSoon(userId, 0);
     },
     [userId]
   );

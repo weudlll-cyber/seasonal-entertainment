@@ -20,7 +20,7 @@ import { rmSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POLL_MS, START_LIMIT_MS, resumeRecordingStarts } from '../src/calls/recordingStart.js';
 import { setSetting } from '../src/settings/store.js';
-import { liveCall, organiser, recordingApp } from './helpers/calls.js';
+import { lastMetadata, liveCall, organiser, recordingApp } from './helpers/calls.js';
 
 let t;
 let dir;
@@ -38,7 +38,7 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-const metadata = () => service.log.filter(([kind]) => kind === 'metadata').at(-1)?.[1];
+const metadata = () => lastMetadata(service);
 const callOf = async (call) => (await t.client().get(`/api/calls/${call.id}`)).body.call;
 const kinds = (kind) => service.log.filter(([k]) => k === kind).length;
 

@@ -5,13 +5,7 @@
       "entry": ["scripts/**/*.mjs", "playwright.config.js"],
       "project": ["scripts/**/*.mjs"],
       "playwright": false,
-      "ignoreDependencies": [
-        "@vitest/coverage-v8",
-        "better-sqlite3",
-        "dependency-cruiser",
-        "livekit-server-sdk",
-        "sharp"
-      ]
+      "ignoreDependencies": ["@vitest/coverage-v8", "better-sqlite3", "livekit-server-sdk", "sharp"]
     },
     "client": {
       "entry": ["src/app/sw.js", "e2e/**/*.spec.js", "e2e/fakeDiscordPreload.mjs"],

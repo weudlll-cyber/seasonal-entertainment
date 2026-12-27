@@ -12,9 +12,9 @@
 //              converter with mining times, as the price bot's /value and /swap
 //              (FairPriceTable.jsx, Converter.jsx; docs/BOTS.md), under the notice
 //              "Information only — not financial advice." (NotAdvice.jsx). A source that is not
-//              connected says so plainly. timeZone is a prop so tests can pin it. SE style: the
-//              title on a small night-blue banner with the season pattern and the four marks;
-//              the page uses the wide column, and from 1100px the fair price and the converter
+//              connected says so plainly. timeZone is a prop so tests can pin it. The title sits
+//              on a small night-blue banner with the season pattern and the four marks; the
+//              page uses the wide column, and from 1100px the fair price and the converter
 //              stand side by side (prices.css).
 // ============================================================
 
@@ -29,13 +29,12 @@ import { ALL_COINS, parseCoins, shownCoins, toggleAll, toggleCoin } from './coin
 import Converter from './Converter.jsx';
 import FairPriceTable from './FairPriceTable.jsx';
 import PriceChart from './PriceChart.jsx';
-import { RANGES, RANGE_LABELS, REFERENCE, TOKENS } from './priceFormat.js';
+import { NAME_OF, RANGES, RANGE_LABELS, REFERENCE, TOKENS } from './priceFormat.js';
 import TokenPicker from './TokenPicker.jsx';
 import '../brand/seasonPattern.css';
 import './prices.css';
 
 const isReference = (id) => REFERENCE.some((t) => t.id === id);
-const nameOf = Object.fromEntries([...TOKENS, ...REFERENCE].map((t) => [t.id, t.name]));
 const byId = (answer) => Object.fromEntries((answer?.prices ?? []).map((p) => [p.token, p]));
 
 export default function PricesPage({ timeZone = deviceZone() }) {
@@ -98,7 +97,7 @@ export default function PricesPage({ timeZone = deviceZone() }) {
   // The chart once every chosen coin's prices for this range are in.
   const series = selected.map((id) => ({
     token: id,
-    name: nameOf[id],
+    name: NAME_OF[id],
     points: histories[`${id}:${range}`],
   }));
   const ready = series.length > 0 && series.every((s) => s.points);

@@ -7,6 +7,7 @@
   "type": "module",
   "exports": {
     "./accountRules.js": "./accountRules.js",
+    "./adminLimits.js": "./adminLimits.js",
     "./localWeek.js": "./localWeek.js",
     "./gameRules.js": "./gameRules.js",
     "./chatRules.js": "./chatRules.js",
@@ -23,7 +24,9 @@
     "./siteSettings.js": "./siteSettings.js",
     "./localPath.js": "./localPath.js",
     "./pollRules.js": "./pollRules.js",
-    "./profileRules.js": "./profileRules.js"
+    "./profileRules.js": "./profileRules.js",
+    "./time.js": "./time.js",
+    "./sizes.js": "./sizes.js"
   },
   "scripts": {
     "test": "vitest run"

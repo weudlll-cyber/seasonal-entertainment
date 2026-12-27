@@ -10,13 +10,12 @@
 //              device (another browser's storage knows nothing of it).
 // ============================================================
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { newKeyPair, safetyNumber } from '@seasonal-entertainment/shared/crypto.js';
-import { SessionProvider } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
-import { DirectPanel } from './index.js';
+import { directPage, openDirect } from '../test/openDirect.jsx';
 import { showDirect } from './directView.js';
 
 const MIA = { id: 1, username: 'mia', role: 'member' };
@@ -25,9 +24,8 @@ const NOTICE = "zoe's security key changed — verify the safety number again";
 let mia;
 let zoe;
 
+installFakeSocket();
 beforeEach(async () => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   localStorage.clear();
   act(() => showDirect(null));
   [mia, zoe] = [await newKeyPair(), await newKeyPair()];
@@ -37,23 +35,10 @@ beforeEach(async () => {
 async function openAs(me, myPair, partner, partnerKey) {
   mockApi({
     ...signedIn(me),
-    [`GET /chat/direct/${partner.id}`]: {
-      body: {
-        ok: true,
-        partner: { ...partner, online: false },
-        partnerKey,
-        keys: { [partnerKey.keyId]: partnerKey.publicKey },
-        messages: [],
-      },
-    },
+    [`GET /chat/direct/${partner.id}`]: directPage(partner, partnerKey),
     [`POST /chat/direct/${partner.id}/read`]: { body: { ok: true } },
   });
-  act(() => showDirect(partner));
-  const view = render(
-    <SessionProvider>
-      <DirectPanel keyId={1} privateKey={myPair.privateKey} />
-    </SessionProvider>
-  );
+  const view = openDirect(partner, myPair.privateKey);
   await screen.findByRole('list', { name: `Private messages with ${partner.username}` });
   return view;
 }

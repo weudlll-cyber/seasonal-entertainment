@@ -14,7 +14,7 @@
 import { rmSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CHANGES_PAGE, noteAccountChange } from '../src/accounts/accountChanges.js';
-import { logIn, newPasswordBody, passwordChange, proof } from './helpers/accountKeys.js';
+import { PASSWORD, logIn, newPasswordBody, passwordChange, proof } from './helpers/accountKeys.js';
 import { GAMES, TOKEN, gamesApp } from './helpers/embeddedGames.js';
 import { makeStaff, registerUser } from './helpers/testApp.js';
 
@@ -45,15 +45,13 @@ describe.each(GAMES)('GET /api/games/%s/account-changes', (slug) => {
     await admin.post(`/api/admin/users/${id}/lock`).send({ locked: true });
     await admin.post(`/api/admin/users/${id}/lock`).send({ locked: false });
     // The lock ended her session for good: she signs in again.
-    await logIn(mia, 'mia', 'correct-horse-1');
+    await logIn(mia, 'mia', PASSWORD);
     await admin.post(`/api/admin/users/${id}/role`).send({ role: 'organiser' });
     await admin.post(`/api/admin/users/${id}/role`).send({ role: 'organiser' }); // no change
     await admin.post(`/api/admin/users/${id}/game-host`).send({ game: 'mini-games', value: true });
     // A password change and an admin's reset: whoever knew the old one is signed out (decided
     // 2026-11-09).
-    await mia
-      .post('/api/auth/password')
-      .send(await passwordChange('correct-horse-1', 'next-horse-2'));
+    await mia.post('/api/auth/password').send(await passwordChange(PASSWORD, 'next-horse-2'));
     await admin
       .post(`/api/admin/users/${id}/password`)
       .send(await newPasswordBody('third-horse-3'));
@@ -140,7 +138,7 @@ describe('account ids', () => {
   it('are never issued twice: not after deleting the newest, nor after a restore', async () => {
     withGames();
     const { agent: anna, user: first } = await registerUser(t, 'anna');
-    await anna.delete('/api/auth/account').send(await proof('correct-horse-1'));
+    await anna.delete('/api/auth/account').send(await proof(PASSWORD));
     const { user: second } = await registerUser(t, 'bert');
     expect(second.id).toBeGreaterThan(first.id);
     // A restored older database knows nothing of the ids issued since: the file beside it does.

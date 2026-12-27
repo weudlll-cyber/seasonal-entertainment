@@ -13,15 +13,13 @@
 
 import { expect, test } from '@playwright/test';
 import { expectOneRowComposer } from './composer.js';
-import { SERVER_PORT } from './ports.js';
-
-const SERVER = `http://127.0.0.1:${SERVER_PORT}`;
+import { SERVER_URL } from './ports.js';
 
 test('open, switch room, Escape, reload', async ({ page, playwright }) => {
   // A message only the General room has, from a guest of its own.
   const guest = await playwright.request.newContext({
-    baseURL: SERVER,
-    extraHTTPHeaders: { Origin: SERVER },
+    baseURL: SERVER_URL,
+    extraHTTPHeaders: { Origin: SERVER_URL },
   });
   const hello = `drawer hello ${Date.now()}`;
   expect(

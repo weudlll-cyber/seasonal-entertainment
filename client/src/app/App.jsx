@@ -52,99 +52,79 @@ const AdminUsersPage = lazyPage(() => import('../admin/AdminUsersPage.jsx'));
 const BannerPage = lazyPage(() => import('../pages/BannerPage.jsx'));
 const CallPage = lazyPage(() => import('../pages/CallPage.jsx'));
 const DiscordSignupPage = lazyPage(() => import('../pages/DiscordSignupPage.jsx'));
-const RecordingsPage = lazyPage(() => import('../pages/RecordingsPage.jsx'));
-const PollsPage = lazyPage(() => import('../pages/PollsPage.jsx'));
-const MemberProfilePage = lazyPage(() => import('../profiles/MemberProfilePage.jsx'));
-const RecordingPage = lazyPage(() => import('../pages/RecordingPage.jsx'));
-const StartPage = lazyPage(() => import('../pages/StartPage.jsx'));
+const EmbedCallPage = lazyPage(() => import('../embed/EmbedCallPage.jsx'));
 const EmbedChatPage = lazyPage(() => import('../embed/EmbedChatPage.jsx'));
 const EmbedLoginPage = lazyPage(() => import('../embed/EmbedLoginPage.jsx'));
-const EmbedCallPage = lazyPage(() => import('../embed/EmbedCallPage.jsx'));
 const EmbedSharedCallPage = lazyPage(() => import('../embed/EmbedSharedCallPage.jsx'));
 const InfoEditorPage = lazyPage(() => import('../admin/InfoEditorPage.jsx'));
 const InfoPage = lazyPage(() => import('../pages/InfoPage.jsx'));
 const ManageEventsPage = lazyPage(() => import('../pages/ManageEventsPage.jsx'));
 const ManagePriceBotPage = lazyPage(() => import('../pages/ManagePriceBotPage.jsx'));
+const MemberProfilePage = lazyPage(() => import('../profiles/MemberProfilePage.jsx'));
+const PollsPage = lazyPage(() => import('../pages/PollsPage.jsx'));
 const PricesPage = lazyPage(() => import('../prices/PricesPage.jsx'));
+const RecordingPage = lazyPage(() => import('../pages/RecordingPage.jsx'));
+const RecordingsPage = lazyPage(() => import('../pages/RecordingsPage.jsx'));
+const StartPage = lazyPage(() => import('../pages/StartPage.jsx'));
+
+// A route outside the shell: its own boundary; nothing shows for the moment it loads.
+function lazyRoute(path, Page) {
+  return (
+    <Route
+      key={path}
+      path={path}
+      element={
+        <LazyBoundary>
+          <Page />
+        </LazyBoundary>
+      }
+    />
+  );
+}
 
 // Test-only pages: routed by the Vite dev server only. In a production build DEV is false, so
-// these and the pages' code are left out entirely.
-const ChatPanelsTestPage = import.meta.env.DEV
-  ? lazyPage(() => import('../devPages/ChatPanelsTestPage.jsx'))
-  : null;
-const EmbedDemoPage = import.meta.env.DEV
-  ? lazyPage(() => import('../devPages/EmbedDemoPage.jsx'))
-  : null;
-const TestGamePage = import.meta.env.DEV
-  ? lazyPage(() => import('../devPages/TestGamePage.jsx'))
-  : null;
-const GameCallTestPage = import.meta.env.DEV
-  ? lazyPage(() => import('../devPages/GameCallTestPage.jsx'))
-  : null;
-const StripTestPage = import.meta.env.DEV
-  ? lazyPage(() => import('../devPages/StripTestPage.jsx'))
-  : null;
+// these and the pages' code are left out entirely. devGameRoutes sit outside the shell, as a
+// game does; devPageRoutes inside it.
+const devGameRoutes = import.meta.env.DEV
+  ? [
+      lazyRoute(
+        'games/call-test',
+        lazyPage(() => import('../devPages/GameCallTestPage.jsx'))
+      ),
+      lazyRoute(
+        'games/strip-test',
+        lazyPage(() => import('../devPages/StripTestPage.jsx'))
+      ),
+    ]
+  : [];
+const devPageRoutes = import.meta.env.DEV
+  ? [
+      lazyRoute(
+        'test/chat-panels',
+        lazyPage(() => import('../devPages/ChatPanelsTestPage.jsx'))
+      ),
+      lazyRoute(
+        'test/embed-chat',
+        lazyPage(() => import('../devPages/EmbedDemoPage.jsx'))
+      ),
+      lazyRoute(
+        DEV_TEST_GAME.path.slice(1),
+        lazyPage(() => import('../devPages/TestGamePage.jsx'))
+      ),
+    ]
+  : [];
 
 export default function App() {
   return (
     <SessionProvider>
       <KeyProvider>
         <Routes>
-          {/* Outside the shell: their own boundaries; nothing shows for the moment it loads. */}
-          <Route
-            path="embed/chat"
-            element={
-              <LazyBoundary>
-                <EmbedChatPage />
-              </LazyBoundary>
-            }
-          />
-          <Route
-            path="embed-login"
-            element={
-              <LazyBoundary>
-                <EmbedLoginPage />
-              </LazyBoundary>
-            }
-          />
+          {lazyRoute('embed/chat', EmbedChatPage)}
+          {lazyRoute('embed-login', EmbedLoginPage)}
           {/* Ahead of :id, which would take "shared" for a call number. */}
-          <Route
-            path="embed/call/shared"
-            element={
-              <LazyBoundary>
-                <EmbedSharedCallPage />
-              </LazyBoundary>
-            }
-          />
-          <Route
-            path="embed/call/:id"
-            element={
-              <LazyBoundary>
-                <EmbedCallPage />
-              </LazyBoundary>
-            }
-          />
-          {/* A pretend game, outside the shell as a game is. */}
-          {GameCallTestPage && (
-            <Route
-              path="games/call-test"
-              element={
-                <LazyBoundary>
-                  <GameCallTestPage />
-                </LazyBoundary>
-              }
-            />
-          )}
-          {StripTestPage && (
-            <Route
-              path="games/strip-test"
-              element={
-                <LazyBoundary>
-                  <StripTestPage />
-                </LazyBoundary>
-              }
-            />
-          )}
+          {lazyRoute('embed/call/shared', EmbedSharedCallPage)}
+          {lazyRoute('embed/call/:id', EmbedCallPage)}
+          {devGameRoutes}
           <Route element={<Layout />}>
             <Route index element={<LandingPage />} />
             <Route path="info" element={<InfoIndexPage />} />
@@ -224,36 +204,7 @@ export default function App() {
               <Route path="discord" element={<AdminDiscordPage />} />
               <Route path="audit" element={<AdminAuditPage />} />
             </Route>
-            {ChatPanelsTestPage && (
-              <Route
-                path="test/chat-panels"
-                element={
-                  <LazyBoundary>
-                    <ChatPanelsTestPage />
-                  </LazyBoundary>
-                }
-              />
-            )}
-            {EmbedDemoPage && (
-              <Route
-                path="test/embed-chat"
-                element={
-                  <LazyBoundary>
-                    <EmbedDemoPage />
-                  </LazyBoundary>
-                }
-              />
-            )}
-            {TestGamePage && (
-              <Route
-                path={DEV_TEST_GAME.path.slice(1)}
-                element={
-                  <LazyBoundary>
-                    <TestGamePage />
-                  </LazyBoundary>
-                }
-              />
-            )}
+            {devPageRoutes}
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

@@ -126,9 +126,9 @@ export function KeyProvider({ children }) {
         setOffer({ forUser: userId, authKey: passwordKeys.authKey });
       },
       // An account without a password: a key pair protected by a recovery code alone (kind
-      // 'first', or 'replace' to start over). Returns the code, to be shown once.
-      // The code is shown once in the recovery dialog (RecoveryOffer.jsx, newCode below): this
-      // panel is gone the moment the key is unlocked.
+      // 'first', or 'replace' to start over). The code goes into the offer and is shown once
+      // in the recovery dialog (RecoveryOffer.jsx, newCode above): this panel is gone the
+      // moment the key is unlocked.
       async setUpWithRecoveryCode(kind = 'first') {
         const result = await actions.newPairWithRecoveryCode(kind);
         await unlocked(userId, result, true);

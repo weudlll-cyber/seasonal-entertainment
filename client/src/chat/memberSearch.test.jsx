@@ -8,19 +8,17 @@
 //              Escape closes the list.
 // ============================================================
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { beforeEach, expect, it } from 'vitest';
 import { newKeyPair } from '@seasonal-entertainment/shared/crypto.js';
-import { SessionProvider } from '../session/SessionContext.jsx';
-import { FakeSocket } from '../test/fakeSocket.js';
+import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
+import { showPanel } from '../test/openDirect.jsx';
 import { showDirect } from './directView.js';
-import { DirectPanel } from './index.js';
 
 let calls;
+installFakeSocket();
 beforeEach(async () => {
-  FakeSocket.reset();
-  vi.stubGlobal('WebSocket', FakeSocket);
   act(() => showDirect(null));
   const { privateKey } = await newKeyPair();
   calls = mockApi({
@@ -45,11 +43,7 @@ beforeEach(async () => {
       },
     },
   });
-  render(
-    <SessionProvider>
-      <DirectPanel keyId={1} privateKey={privateKey} />
-    </SessionProvider>
-  );
+  showPanel(privateKey);
 });
 
 const field = () => screen.getByRole('combobox', { name: 'Find a member' });

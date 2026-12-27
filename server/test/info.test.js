@@ -7,16 +7,10 @@
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { makeStaff, makeTestApp, registerUser } from './helpers/testApp.js';
+import { makeStaff, makeTestApp, registerUser, auditActions } from './helpers/testApp.js';
 
 let t;
 afterEach(() => t?.close());
-
-const auditActions = () =>
-  t.db
-    .prepare('SELECT action FROM audit_log ORDER BY id')
-    .all()
-    .map((r) => r.action);
 
 async function adminWithPage(slug = 'faq', title = 'FAQ') {
   const { agent } = await makeStaff(t, 'ada', 'admin');
@@ -65,7 +59,7 @@ describe('editor', () => {
     expect(edit.status).toBe(200);
     expect(edit.body.page).toMatchObject({ title: 'Questions', updatedBy: 'ada' });
     await agent.post(`/api/admin/info/${page.id}/status`).send({ status: 'published' });
-    expect(auditActions()).toEqual(['info.create', 'info.edit', 'info.publish']);
+    expect(auditActions(t)).toEqual(['info.create', 'info.edit', 'info.publish']);
     const editEntry = t.db
       .prepare("SELECT before, after FROM audit_log WHERE action = 'info.edit'")
       .get();
@@ -85,7 +79,7 @@ describe('editor', () => {
       .post('/api/admin/info')
       .send({ slug: 'prices', title: 'P', body: '' });
     expect(reserved.status).toBe(400);
-    expect(auditActions()).toEqual(['info.create']);
+    expect(auditActions(t)).toEqual(['info.create']);
   });
 
   it('reorders the public list; an incomplete order is refused', async () => {
@@ -102,6 +96,6 @@ describe('editor', () => {
     );
     const slugs = (await t.client().get('/api/info')).body.pages.map((p) => p.slug);
     expect(slugs).toEqual(['second', 'first']);
-    expect(auditActions().at(-1)).toBe('info.reorder');
+    expect(auditActions(t).at(-1)).toBe('info.reorder');
   });
 });

@@ -12,7 +12,7 @@
 // ============================================================
 
 import request from 'supertest';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createReferenceSync } from '../src/reference/sync.js';
 import { makeTestApp } from './helpers/testApp.js';
 
@@ -20,7 +20,12 @@ const KEY = 'CG-demo-test-key';
 const HOUR = 60 * 60_000;
 const DAY = 24 * HOUR;
 const NOW = Date.parse('2026-10-21T12:00:00Z');
+// The pretend time every sync and the fake CoinGecko read; each test starts at NOW.
+const clock = { now: NOW };
 let t;
+beforeEach(() => {
+  clock.now = NOW;
+});
 afterEach(() => {
   vi.restoreAllMocks();
   t?.close();
@@ -46,10 +51,9 @@ function fakeCoinGecko({ fail = false } = {}) {
   });
   return { calls, fetchImpl };
 }
-const clock = { now: NOW };
-
-function setUp(options = {}) {
-  t = makeTestApp({ coingecko: { apiKey: KEY, timeoutMs: 1000, gapMs: 2500 } });
+// options.fail: every fetch answers 429; options.again: another sync on the app of the last setUp.
+function setUp({ again = false, ...options } = {}) {
+  if (!again) t = makeTestApp({ coingecko: { apiKey: KEY, timeoutMs: 1000, gapMs: 2500 } });
   const sleep = vi.fn(async () => {});
   const log = vi.fn();
   const cg = fakeCoinGecko(options);
@@ -81,7 +85,6 @@ it('without a key both routes say not connected', async () => {
 });
 
 it('the first run stores a year of daily and 90 days of hourly prices per coin, then serves them', async () => {
-  clock.now = NOW;
   const { sync, sleep, cg, api } = setUp();
   await sync.tick();
   expect(days(cg.calls)).toEqual([
@@ -116,7 +119,6 @@ it('the first run stores a year of daily and 90 days of hourly prices per coin, 
 });
 
 it('the next hour fetches the last two days only; the next day everything, without old data', async () => {
-  clock.now = NOW;
   const { sync, cg } = setUp();
   await sync.tick();
   cg.calls.length = 0;
@@ -148,18 +150,10 @@ it('the next hour fetches the last two days only; the next day everything, witho
 });
 
 it('a failed fetch keeps the stored prices, logs once, and that coin waits an hour', async () => {
-  clock.now = NOW;
   const ok = setUp();
   await ok.sync.tick();
   const stored = t.db.prepare('SELECT COUNT(*) AS n FROM reference_prices').get().n;
-  const failing = fakeCoinGecko({ fail: true });
-  const log = vi.fn();
-  const sync = createReferenceSync(t.db, t.config, {
-    fetchImpl: failing.fetchImpl,
-    now: () => clock.now,
-    log,
-    sleep: async () => {},
-  });
+  const { sync, log, cg: failing } = setUp({ again: true, fail: true });
   clock.now = NOW + HOUR;
   await sync.tick();
   expect(failing.calls).toHaveLength(3); // one try per coin

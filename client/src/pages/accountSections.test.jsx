@@ -11,12 +11,12 @@
 //              heading's status line, or none where it is not known.
 // ============================================================
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { Link, MemoryRouter } from 'react-router';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { Link } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../app/App.jsx';
 import { resetDevice } from '../test/memoryDeviceKey.js';
 import { NO_KEY, mockApi, signedIn, withFeatures } from '../test/mockApi.js';
+import { renderApp } from '../test/renderApp.jsx';
 import { OPEN_SECTIONS_KEY } from './AccountPage.jsx';
 
 vi.mock('../keys/deviceKey.js', () => import('../test/memoryDeviceKey.js'));
@@ -50,13 +50,8 @@ function answersFor({ user = {}, profile = NO_PICTURE, features, answers = {} } 
 
 function renderAt(path, options) {
   const calls = mockApi(answersFor(options));
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-      {/* A link followed while the account page is open (as the 2FA banner's is). */}
-      <Link to="/account#two-factor">to two-factor</Link>
-    </MemoryRouter>
-  );
+  // The link is one followed while the account page is open (as the 2FA banner's is).
+  renderApp(path, { beside: <Link to="/account#two-factor">to two-factor</Link> });
   return calls;
 }
 

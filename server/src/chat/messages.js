@@ -16,8 +16,9 @@
 import { mediaUrl } from '../media/files.js';
 import { attachUpload } from '../uploads/store.js';
 import { fileView } from '../uploads/view.js';
-
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
+import { withAuthorSteps } from './authorSteps.js';
+import { withMentions } from './mentions.js';
 
 // authorId: the author's account id (null for guests), for the name menu (favourites).
 // authorRole: 'admin' or 'organiser' when the author's account has that role now (the staff
@@ -128,7 +129,7 @@ export function addMessage(
         kind,
         body,
         itemId,
-        now(),
+        isoNow(),
         pollId
       );
     const id = Number(lastInsertRowid);
@@ -151,7 +152,7 @@ export function addSystemMessage(db, room, body) {
       `INSERT INTO chat_messages (room_id, author_name, author_system, kind, body, created_at)
        VALUES (?, ?, 1, 'text', ?, ?)`
     )
-    .run(room.id, SYSTEM_SENDER, body, now());
+    .run(room.id, SYSTEM_SENDER, body, isoNow());
   return findMessage(db, Number(lastInsertRowid));
 }
 
@@ -167,6 +168,14 @@ export function findMessage(db, id) {
       .get(id),
     false
   );
+}
+
+// Messages as readers get them: the internal ids (room, author account, guest session) stay on
+// the server, and each message gets its author's steps and its mentions. The one way a message
+// leaves for a reader, so no copy can forget to strip.
+export function readerMessages(db, messages) {
+  const stripped = messages.map(({ roomId, authorUserId, authorGuest, ...rest }) => rest);
+  return withAuthorSteps(db, withMentions(db, stripped));
 }
 
 // The room's newest `limit` messages, oldest first. afterId: only messages newer than that id,
@@ -235,7 +244,7 @@ export function listPinned(db, room, { moderator = false } = {}) {
 export function hideMessage(db, id, moderator) {
   return db.transaction(() => {
     db.prepare('UPDATE chat_messages SET hidden_at = ?, hidden_by = ? WHERE id = ?').run(
-      now(),
+      isoNow(),
       moderator,
       id
     );

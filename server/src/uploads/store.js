@@ -8,7 +8,8 @@
 //              files whose message is gone, and uploads never sent.
 // ============================================================
 
-const now = () => new Date().toISOString();
+import { isoNow } from '../db/isoNow.js';
+
 const COLUMNS = `id, user_id AS userId, message_id AS messageId, attached_at AS attachedAt, kind,
   name, mime, bytes, file, thumb_file AS thumbFile, width, height, duration_s AS seconds,
   created_at AS createdAt, removed_at AS removedAt`;
@@ -40,7 +41,7 @@ export function createUpload(db, userId, stored) {
       stored.width ?? null,
       stored.height ?? null,
       stored.seconds ?? null,
-      now()
+      isoNow()
     );
   return findUpload(db, Number(lastInsertRowid));
 }
@@ -67,7 +68,7 @@ export function attachUpload(db, uploadId, userId, messageId) {
         `UPDATE chat_uploads SET message_id = ?, attached_at = ?
          WHERE id = ? AND user_id = ? AND attached_at IS NULL AND file IS NOT NULL`
       )
-      .run(messageId, now(), uploadId, userId).changes === 1
+      .run(messageId, isoNow(), uploadId, userId).changes === 1
   );
 }
 
@@ -77,7 +78,7 @@ export function removeUploadFiles(db, uploadId, moderator) {
   db.prepare(
     `UPDATE chat_uploads SET file = NULL, thumb_file = NULL, removed_at = ?, removed_by = ?
      WHERE id = ?`
-  ).run(now(), moderator, uploadId);
+  ).run(isoNow(), moderator, uploadId);
   return [upload.file, upload.thumbFile].filter(Boolean);
 }
 
