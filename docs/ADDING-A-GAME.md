@@ -28,9 +28,8 @@ Agree these with the game's project before anything changes here.
 
 ## 2. What changes in this repository
 
-One change, with docs and tests in the same commit. Apart from the two places named under
-"Installer and proxies" (the health address and the watchdog's label), nothing else in the code
-names the games: the routes, the "May host" boxes, the hosting grants and the games list all
+One change, with docs and tests in the same commit. Apart from the place named under
+"Installer and proxies" (the health address), nothing else in the code names the games: the routes, the "May host" boxes, the hosting grants and the games list all
 follow from the allowlist.
 
 **Server**
@@ -55,8 +54,9 @@ follow from the allowlist.
   from it. The header comment names the games. `game_health_path` in the same file answers the
   address on the site the outage watchdog asks (GAME-INTEGRATION, "A game's health address"): a
   `case` line for a game that documents a public health route, otherwise its start page.
-- `deploy/site/watchdog/seasonal-watchdog.sh`: `game_label` has a `case` line for the name the
-  outage mail shows; without one the slug is shown.
+- The outage watchdog (`deploy/site/watchdog/seasonal-watchdog.sh`) needs no line: the installer
+  writes each game into `WATCH_GAMES` as `<Name>=<address>` from the same `EMBEDDED_GAMES` line,
+  and the outage mail shows that name.
 - `deploy/install.sh`: `<KEY>` in `ANSWER_KEYS`, the usage line `--<slug>`, `ASK_<KEY>=no`, the
   case `--<slug>) ASK_<KEY>=yes ;;`, the two checks (with an install or `--update`, not with
   `--yes`), and the `--update` list in its message. `deploy/test/games.test.sh` checks the
@@ -157,8 +157,7 @@ From DEPLOYMENT.md, "Embedded games"; this site's installer only prepares the se
 - [ ] Slug, name, room name, secret header and paths agreed with the game's project
 - [ ] `server/src/games/embedded.js` entry; header comments of `embedded.js`, `embeddedRoutes.js`,
       `app.js`, `chat/seed.js`
-- [ ] `deploy/install/lib/games.sh` line and `game_health_path`; `seasonal-watchdog.sh`
-      `game_label`; `install.sh`, `update.sh`, `common.sh`, `answers.example`
+- [ ] `deploy/install/lib/games.sh` line and `game_health_path`; `install.sh`, `update.sh`, `common.sh`, `answers.example`
 - [ ] `deploy/site/Caddyfile` feed matcher; `.env.example`
 - [ ] The tests of section 2 extended; each broken once on purpose and seen red
 - [ ] `deploy/test/games.test.sh` green, with Docker

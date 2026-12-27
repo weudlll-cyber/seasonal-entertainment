@@ -170,7 +170,7 @@ up
 run >/dev/null
 bingo="$work/health/bingo.json" cases="$work/health/cases.html"
 echo '{"rounds":[]}' >"$bingo" && echo OK >"$cases"
-games="bingo=$(file_url "$bingo") cases=$(file_url "$cases")"
+games="Seasonal Bingo Royale=$(file_url "$bingo"),Seasonal Cases=$(file_url "$cases")"
 before="$(mails)"
 run >/dev/null
 if [[ "$(mails)" == "$before" ]]; then ok 'games answering: nothing sent'; else bad 'a mail while the games answer'; fi
@@ -184,7 +184,7 @@ rm "$bingo"
 run >/dev/null
 run >/dev/null
 if [[ "$(mails)" == $((before + 1)) ]] && newest | grep -q '^Subject: Down: se.test' &&
-  newest | grep -q 'Bingo did not answer 2 checks' && ! newest | grep -q 'the site'; then
+  newest | grep -q 'Seasonal Bingo Royale did not answer 2 checks' && ! newest | grep -q 'the site'; then
   ok 'a game that stops answering: one down e-mail naming it after two runs'
 else
   bad "game down: $(mails) mails"
@@ -210,7 +210,7 @@ echo '{"rounds":[]}' >"$bingo" && echo OK >"$cases"
 run >/dev/null
 
 # A game turned to no is not asked, and nothing of it stays in the state.
-games="cases=$(file_url "$cases")"
+games="Seasonal Cases=$(file_url "$cases")"
 before="$(mails)"
 rm "$cases"
 run >/dev/null

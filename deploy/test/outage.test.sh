@@ -128,7 +128,7 @@ if grep -q '^OnUnitActiveSec=2min$' "$SYSTEMD_DIR/seasonal-watchdog.timer" 2>/de
 else
   bad 'timer not installed or not enabled'
 fi
-if [[ "$envs" == *'WATCH_GAMES=bingo=https://se.test/games/bingo/api/public/open-rounds mini-games=https://se.test/games/mini-games/readyz cases=https://se.test/games/cases/'* && "$envs" != *race* ]]; then
+if [[ "$envs" == *'WATCH_GAMES=Seasonal Bingo Royale=https://se.test/games/bingo/api/public/open-rounds,Seasonal Mini Games=https://se.test/games/mini-games/readyz,Seasonal Cases=https://se.test/games/cases/'* && "$envs" != *race* ]]; then
   ok 'the games answered yes are watched at their health addresses, the others are not'
 else
   bad "watched games: $envs"

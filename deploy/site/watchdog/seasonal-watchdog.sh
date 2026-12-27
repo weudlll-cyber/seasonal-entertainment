@@ -22,18 +22,19 @@
 #              a command line, and is never printed. Only bash and curl (its SMTP support).
 #              Settings, all from the environment (the service unit's EnvironmentFile, which the
 #              installer writes, outage.sh): WATCH_SITE_URL, WATCH_CALLS_URL (empty: no call
-#              service), WATCH_GAMES (slug=address pairs, empty: no game), WATCH_RESOLVE (curl
-#              --resolve entries, so the public names are asked on this host), WATCH_ALERT_DIR
-#              (the site's data folder), WATCH_STATE_DIR, WATCH_SMTP_FILE, WATCH_SITE_NAME,
-#              WATCH_TIMEOUT (seconds per check, 10 unless set).
+#              service), WATCH_GAMES (Name=address pairs, comma-separated, empty: no game),
+#              WATCH_RESOLVE (curl --resolve entries, so the public names are asked on this
+#              host), WATCH_ALERT_DIR (the site's data folder), WATCH_STATE_DIR,
+#              WATCH_SMTP_FILE, WATCH_SITE_NAME, WATCH_TIMEOUT (seconds per check, 10 unless set).
 # ============================================================
 
 set -u
 
 : "${WATCH_SITE_URL:?WATCH_SITE_URL is needed}" "${WATCH_ALERT_DIR:?WATCH_ALERT_DIR is needed}"
 WATCH_CALLS_URL="${WATCH_CALLS_URL:-}"
-# The embedded games switched on, as "slug=address" pairs. A game switched off is simply not in
-# the list: nothing about it is kept in the state, so there is nothing to clear.
+# The embedded games switched on, as "Name=address" pairs, comma-separated (the name as the mail
+# shows it). A game switched off is simply not in the list: nothing about it is kept in the state,
+# so there is nothing to clear.
 WATCH_GAMES="${WATCH_GAMES:-}"
 WATCH_STATE_DIR="${WATCH_STATE_DIR:-/var/lib/seasonal-watchdog}"
 WATCH_SMTP_FILE="${WATCH_SMTP_FILE:-/etc/seasonal/outage-smtp}"
@@ -126,16 +127,6 @@ check_site() {
 check_url() { curl -fsS --max-time "$WATCH_TIMEOUT" "${resolve[@]}" -o /dev/null "$1" 2>/dev/null; }
 check_calls() { [[ -z "$WATCH_CALLS_URL" ]] || check_url "$WATCH_CALLS_URL"; }
 
-game_label() {
-  case "$1" in
-    bingo) echo Bingo ;;
-    mini-games) echo "Mini Games" ;;
-    race) echo Race ;;
-    cases) echo Cases ;;
-    *) echo "$1" ;;
-  esac
-}
-
 # "a", "a and b", "a, b and c"
 join_names() {
   local out="$1" i
@@ -191,8 +182,9 @@ fails="${fails:-0}" down="${down:-0}"
 failed=()
 check_site || failed+=('the site')
 check_calls || failed+=('the call service')
-for entry in $WATCH_GAMES; do
-  check_url "${entry#*=}" || failed+=("$(game_label "${entry%%=*}")")
+IFS=',' read -ra games <<<"$WATCH_GAMES"
+for entry in "${games[@]}"; do
+  check_url "${entry#*=}" || failed+=("${entry%%=*}")
 done
 failing=''
 ((${#failed[@]} == 0)) || failing="$(join_names "${failed[@]}")"
