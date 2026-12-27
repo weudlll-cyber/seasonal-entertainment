@@ -8,7 +8,9 @@
 //              they listen as "A listener"); guests and members muted in the chat are refused,
 //              as are people not connected and invitations above the stage cap; removal
 //              revokes publishing; mute reaches microphone tracks only; speakers may leave;
-//              every organiser action is audited and rate-limited.
+//              the call service answers before the database flag changes (a failure leaves
+//              both as they were) and two invitations at once cannot both take the last
+//              place; every organiser action is audited and rate-limited.
 // ============================================================
 
 import { figureCode, randomFigure } from '@seasonal/kit';
@@ -97,6 +99,46 @@ describe('inviting to the stage', () => {
     const bobIn = await join(bob.agent, service, call);
     expect((await invite(olga, call, bobIn.identity)).body.error).toBe('stage_full');
     expect((await olga.post(`/api/calls/${call.id}/stage/p-nobody`)).status).toBe(404);
+  });
+});
+
+describe('the call service and the database stay together', () => {
+  const onStage = (call, identity) =>
+    Boolean(
+      t.db
+        .prepare('SELECT on_stage FROM call_participants WHERE call_id = ? AND identity = ?')
+        .get(call.id, identity)?.on_stage
+    );
+
+  it('two organisers inviting at once fill the last place only once', async () => {
+    const { olga, call, identity } = await stage();
+    // The organiser already speaks: one place is left.
+    setSetting(t.db, 'calls.maxSpeakers', 2);
+    const bobIn = await join((await registerUser(t, 'bob')).agent, service, call);
+    const answers = await Promise.all([
+      invite(olga, call, identity),
+      invite(olga, call, bobIn.identity),
+    ]);
+    expect(answers.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect([identity, bobIn.identity].filter((who) => onStage(call, who))).toHaveLength(1);
+  });
+
+  it('a call service that fails leaves the flag as it was, for invite and removal', async () => {
+    const { olga, call, identity } = await stage();
+    const update = service.updateParticipant;
+    service.updateParticipant = async () => {
+      throw new Error('call service down');
+    };
+    expect((await invite(olga, call, identity)).status).toBe(500);
+    expect(onStage(call, identity)).toBe(false);
+    // The failed invitation holds no place: the next one passes.
+    service.updateParticipant = update;
+    expect((await invite(olga, call, identity)).status).toBe(200);
+    service.updateParticipant = async () => {
+      throw new Error('call service down');
+    };
+    expect((await olga.delete(`/api/calls/${call.id}/stage/${identity}`)).status).toBe(500);
+    expect(onStage(call, identity)).toBe(true);
   });
 });
 

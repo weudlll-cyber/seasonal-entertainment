@@ -296,7 +296,10 @@ so every client sees one truth and organisers can sort raised hands first.
   member's real name, lowers the hand. Refused for guests (`guest_listener`), members muted or
   banned in the chat (`sanctioned`; they may still listen), people not connected right now
   (`not_connected`) and when the stage already has as many speakers as the setting allows
-  (`stage_full`; counted from who may publish right now on the call service).
+  (`stage_full`; counted from who may publish right now on the call service, plus the
+  invitations still on their way, so two invitations at once cannot both take the last place).
+  The call service is asked first and the database flag follows; if the service fails, the flag
+  stays as it was (the same for removal and leaving).
 - **Remove** (`DELETE /api/calls/:id/stage/:identity`): back to the listener permission; the call
   service unpublishes their tracks. A speaker may also leave by themselves
   (`POST /api/calls/:id/leave-stage`).

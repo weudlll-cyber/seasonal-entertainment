@@ -5,7 +5,8 @@
 // Description: Organisers' stage actions on a live call, through the call service (docs/
 //              CALLS.md, "The stage"): invite a listener to the stage (microphone, camera,
 //              screen share with its audio; refused for guests, members muted or banned in the
-//              chat, people not connected and above the stage cap), take someone off the
+//              chat, people not connected and above the stage cap; the call service answers
+//              first, the database flag follows), take someone off the
 //              stage (publishing revoked: the call service unpublishes their tracks), mute a
 //              speaker's microphone. A speaker may also leave the stage. Organiser actions are
 //              audited and rate-limited per account.
@@ -43,9 +44,15 @@ export function callStageRoutes(db, config, service, chat) {
       after: { participant: req.target.userId ? `user:${req.target.userId}` : 'guest' },
     });
 
-  // Back to listening: no publishing, named as a listener again, own spotlight released.
+  // Invitations on their way to the call service, by call: a slot is taken the moment the
+  // capacity check passes (no waiting between the two), so two organisers inviting at once
+  // cannot both fill the last place. The service answers first, the database flag follows.
+  const inviting = new Map();
+  const invitingIn = (callId) => inviting.get(callId) ?? new Set();
+
+  // Back to listening: no publishing, named as a listener again, own spotlight released. The
+  // flag changes only once the call service has; a failure there leaves both as they were.
   async function unstage(call, participant) {
-    setOnStage(db, call.id, participant.identity, false);
     const user = findUserById(db, participant.userId);
     await service.updateParticipant(call.roomName, participant.identity, {
       permission: stagePermission(false),
@@ -53,6 +60,7 @@ export function callStageRoutes(db, config, service, chat) {
       // Named again as "A listener": the figure goes with the name.
       attributes: figureAttribute(db, { user }, false),
     });
+    setOnStage(db, call.id, participant.identity, false);
     // A failed release is logged there; leaving the stage still counts.
     await applySpotlight(db, service, call, { type: 'left', identity: participant.identity });
   }
@@ -69,15 +77,25 @@ export function callStageRoutes(db, config, service, chat) {
     if (!inRoom.some((p) => p.identity === target.identity)) {
       return sendError(res, 409, 'not_connected', 'They are not in the call right now.');
     }
-    if (countSpeakers(inRoom) >= getSetting(db, 'calls.maxSpeakers')) {
+    const pending = invitingIn(call.id);
+    if (pending.has(target.identity)) {
+      return sendError(res, 409, 'on_stage', 'They are on the stage already.');
+    }
+    if (countSpeakers(inRoom) + pending.size >= getSetting(db, 'calls.maxSpeakers')) {
       return sendError(res, 409, 'stage_full', 'The stage is full.');
     }
-    setOnStage(db, call.id, target.identity, true);
-    await service.updateParticipant(call.roomName, target.identity, {
-      permission: stagePermission(true),
-      name: user.username,
-      attributes: { ...figureAttribute(db, { user }, true), ...handAttributes(null) },
-    });
+    inviting.set(call.id, pending.add(target.identity));
+    try {
+      await service.updateParticipant(call.roomName, target.identity, {
+        permission: stagePermission(true),
+        name: user.username,
+        attributes: { ...figureAttribute(db, { user }, true), ...handAttributes(null) },
+      });
+      setOnStage(db, call.id, target.identity, true);
+    } finally {
+      pending.delete(target.identity);
+      if (pending.size === 0) inviting.delete(call.id);
+    }
     audit(req, 'call.invite');
     res.json({ ok: true });
   });
