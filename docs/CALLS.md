@@ -228,7 +228,9 @@ Generate a production pair on the call server with
     (`chat.notify.member`, docs/CHAT.md); there is no polling.
   - **Once per kind**: each kind is marked in `call_reminders` (`soon_sent_at`, `live_sent_at`)
     only once it reached an open page, so a member who opens the site within the window still
-    gets it, and a restart never repeats one. Dismissing in one tab dismisses it in the others
+    gets it, and a restart never repeats one. A **team-only** call's notice goes only to a member
+    who is organiser or admin when it is due (`dueNotices`); one who lost the role meanwhile gets
+    nothing, and the notice stays unsent. Dismissing in one tab dismisses it in the others
     (browser storage `se.callNotice.<call>.<kind>`). Nothing shows on that call's own page.
   - **The job** (`server/src/calls/reminders.js`, like the stale-call job): at server start,
     every 30 seconds, and a round at once when a call is started. Off when `backgroundJobs` is

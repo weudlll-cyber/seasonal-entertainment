@@ -7,7 +7,8 @@
 //              reminder stored, listed, removed by the member and by the call's end, refused
 //              to guests; the notices "soon" (10 minutes before) and "live" reaching every open
 //              page of the member once per kind — not again in a later round, nor after a
-//              restart, and not to another member.
+//              restart, and not to another member; a team-only call's notice only to a member
+//              who is team when it is due.
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -21,7 +22,7 @@ import {
   liveSocket,
   stopServer,
 } from './helpers/chatSocket.js';
-import { registerUser } from './helpers/testApp.js';
+import { makeStaff, registerUser, setRole } from './helpers/testApp.js';
 
 let t;
 let server;
@@ -157,6 +158,27 @@ describe('notices', () => {
     expect(sendCallReminders(t.db, notify)).toBe(1);
     await settle();
     expect(remindersOf(page).map((e) => e.kind)).toEqual(['soon']);
+  });
+
+  it('a team-only call reaches only members who are team when the notice is due', async () => {
+    await listening();
+    const olga = await organiser(t);
+    const { agent: ben, user } = await makeStaff(t, 'ben', 'organiser');
+    const call = (
+      await olga
+        .post('/api/calls')
+        .send({ title: 'Staff', scheduledFor: IN_5_MIN(), teamOnly: true })
+    ).body.call;
+    expect((await ben.put(`/api/calls/${call.id}/reminder`)).status).toBe(200);
+    // ben loses the role after setting the reminder: the title of the hidden call stays unsent.
+    setRole(t, user.id, 'member');
+    const sent = [];
+    expect(sendCallReminders(t.db, (id, event) => sent.push([id, event.call.title]))).toBe(0);
+    expect(sent).toEqual([]);
+    // Team again: the notice, still due, goes.
+    setRole(t, user.id, 'organiser');
+    expect(sendCallReminders(t.db, (id, event) => (sent.push([id, event.call.title]), 1))).toBe(1);
+    expect(sent).toEqual([[user.id, 'Staff']]);
   });
 
   it('nothing before the last 10 minutes', async () => {
