@@ -15,7 +15,7 @@
 // ============================================================
 
 import sodiumModule from 'libsodium-wrappers-sumo';
-import { SALT_BYTES } from './cryptoFormat.js';
+import { FILE_CHUNK, SALT_BYTES } from './cryptoFormat.js';
 
 // The package is CommonJS: its types have no `default`, a bundler may add one.
 const sodium = /** @type {any} */ (sodiumModule).default ?? sodiumModule;
@@ -152,8 +152,8 @@ export async function decryptDirect({ nonce, ciphertext }, partnerPublicKey, own
 
 // A file of a direct message: crypto_secretstream_xchacha20poly1305 with a fresh random key,
 // in chunks of FILE_CHUNK bytes (the last one tagged FINAL). The result is the stream header
-// followed by the encrypted chunks; the key travels inside the encrypted message.
-export const FILE_CHUNK = 64 * 1024;
+// followed by the encrypted chunks; the key travels inside the encrypted message. FILE_CHUNK and
+// the sizes the server checks an upload against are in cryptoFormat.js.
 
 const joinBytes = (parts) => {
   const all = new Uint8Array(parts.reduce((n, part) => n + part.length, 0));

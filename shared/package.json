@@ -23,7 +23,9 @@
     "./siteSettings.js": "./siteSettings.js",
     "./localPath.js": "./localPath.js",
     "./pollRules.js": "./pollRules.js",
-    "./profileRules.js": "./profileRules.js"
+    "./profileRules.js": "./profileRules.js",
+    "./time.js": "./time.js",
+    "./sizes.js": "./sizes.js"
   },
   "scripts": {
     "test": "vitest run"

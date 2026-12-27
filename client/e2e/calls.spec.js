@@ -10,9 +10,9 @@
 //              who has no hand button; ending the call disconnects everyone.
 // ============================================================
 
-import { expect, request as newRequest, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { RoomServiceClient } from 'livekit-server-sdk';
-import { ADMIN_STATE } from './adminState.js';
+import { ADMIN_STATE, adminApi } from './adminState.js';
 import { openCall } from './callPage.js';
 import { memberPage } from './members.js';
 import { CALLS_PORT } from './ports.js';
@@ -32,11 +32,7 @@ const canPublish = async (username) => {
 
 test('organiser, member and guest through one call', async ({ browser, baseURL }) => {
   test.setTimeout(240_000);
-  const api = await newRequest.newContext({
-    baseURL,
-    storageState: ADMIN_STATE,
-    extraHTTPHeaders: { Origin: baseURL },
-  });
+  const api = await adminApi(baseURL);
   const created = await api.post('/api/calls', { data: { title: 'Town hall' } });
   expect(created.status()).toBe(201);
   const call = (await created.json()).call;

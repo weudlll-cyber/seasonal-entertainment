@@ -20,5 +20,9 @@ const isTeamUser = (user) => Boolean(user) && roleAtLeast(user.role, 'organiser'
 // The asking request: organisers and admins with 2FA in order.
 export const isTeam = (req) => isTeamUser(req.user) && !req.staffRefusal;
 
+// The SQL that leaves team-only calls out for everyone but the team: a fragment for a query
+// whose calls table is aliased c, the one place the rule is written for those queries.
+export const publicCallsOnly = (team) => (team ? '' : ' AND c.team_only = 0');
+
 // call: a call row (store.js, teamOnly). A public call is seen by everyone.
 export const canSeeCall = (req, call) => !call.teamOnly || isTeam(req);

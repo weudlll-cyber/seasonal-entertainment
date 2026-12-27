@@ -30,6 +30,7 @@ import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
 import { loadById } from '../http/loadById.js';
 import { makeLimiter } from '../http/rateLimit.js';
+import { queryId } from '../http/validate.js';
 import { listSteps, stepsOfUser } from '../discord/steps.js';
 import { pollsChanged } from './changes.js';
 import {
@@ -63,10 +64,6 @@ const pollInput = (body = {}) => ({
   // A chat room's slug: the poll is started there (its card in the timeline).
   room: typeof body.room === 'string' ? body.room : null,
 });
-
-// A whole-number query parameter (?call=<id>, ?from=<id>), else null.
-const queryId = (req, name) =>
-  /^\d+$/.test(req.query[name] ?? '') ? Number(req.query[name]) : null;
 
 // chat: mountChat's handle (notify.members: an event to every signed-in member's open pages).
 export function pollRoutes(db, config, chat) {
@@ -103,7 +100,7 @@ export function pollRoutes(db, config, chat) {
     isOpen(req.poll) ? next() : sendError(res, 409, 'poll_ended', 'This poll has ended.');
 
   router.get('/', allow('public'), (req, res) => {
-    const callId = queryId(req, 'call');
+    const callId = queryId(req.query.call);
     res.json({
       ok: true,
       // The server's clock, so a countdown to a poll's end does not trust the visitor's own.
@@ -112,8 +109,8 @@ export function pollRoutes(db, config, chat) {
       canDelete: canDelete(req),
       // ?call=<id>: that call's polls only (its page), all of them. Otherwise every open poll
       // and the ended ones from ?from=<id> up, or the newest page; next: the from for a page more.
-      ...(callId === null
-        ? pollsPage(db, viewerOf(req), Date.now(), queryId(req, 'from'))
+      ...(callId === undefined
+        ? pollsPage(db, viewerOf(req), Date.now(), queryId(req.query.from))
         : { polls: callPolls(db, viewerOf(req), callId) }),
       // The steps a poll can be limited to, for the create form.
       ...(canManage(req)

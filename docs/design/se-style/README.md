@@ -31,7 +31,6 @@ Image references (`/_blob/<id>`) map to these files:
 | a2400192…, 1ab8a0de…, 379c050c…, f9b2a633… | Luxora font weights 400/500/700/900 |
 
 Source of the logo: the owner's file `C:\Users\weudl\OneDrive\Seasonal Token\Seasonal Entertainment logo.png`
-(1254×1254, transparent background). Crop boxes in that file's pixels:
-emblem = (0, 0, 1254, 1000) trimmed to content; quarters: top-left (0, 0, 620, 537),
-top-right (632, 0, 1254, 537), bottom-left (0, 545, 620, 1000), bottom-right (632, 545, 1254, 1000),
-each trimmed to content.
+(1254×1254, transparent background). The crop boxes in that file's pixels (the emblem and the
+four quarters, each trimmed to content) are in `scripts/build-brand-images.mjs`, the one place that
+holds them.

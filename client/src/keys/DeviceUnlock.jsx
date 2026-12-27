@@ -17,7 +17,7 @@ import { ApiError, api } from '../api/http.js';
 import { FormMessage } from '../components/FormField.jsx';
 import { useKeys } from './KeyContext.jsx';
 
-const crypto = () => import('@seasonal-entertainment/shared/crypto.js');
+import { loadCrypto } from '../api/loadCrypto.js';
 const POLL_MS = 2000;
 
 // onCancel(): back to the other ways of unlocking.
@@ -35,7 +35,7 @@ export default function DeviceUnlock({ onCancel }) {
   async function start() {
     setError(null);
     try {
-      const { newKeyPair, handoverCode } = await crypto();
+      const { newKeyPair, handoverCode } = await loadCrypto();
       const deviceKeys = await newKeyPair();
       const { id } = await api('/keys/handover', {
         method: 'POST',
@@ -57,7 +57,7 @@ export default function DeviceUnlock({ onCancel }) {
         if (answer.status === 'pending') return void setTimeout(ask, POLL_MS);
         setWaiting(null);
         if (answer.status === 'rejected') return setError('Rejected on your other device.');
-        const { openFromDevice, publicKeyOf } = await crypto();
+        const { openFromDevice, publicKeyOf } = await loadCrypto();
         const privateKey = await openFromDevice(answer.sealed, waiting.deviceKeys);
         const key = await api('/keys/me');
         // Only the account's own key is kept: anything else is refused.

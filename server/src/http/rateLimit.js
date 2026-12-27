@@ -6,7 +6,7 @@
 //              and counts come from config.rateLimits, so tests can tighten them. Also the
 //              in-handler sliding window (makeWindowLimit) for limits a site setting changes
 //              and that are asked in code, not as middleware: chat messages (chat/senderLimit.js)
-//              and link-preview fetches (previews/).
+//              and link-preview fetches (previews/, through makePreviewLimit).
 // ============================================================
 
 import { rateLimit } from 'express-rate-limit';
@@ -35,6 +35,15 @@ export function makeWindowLimit({ max, windowMs }) {
     }
     return allowed;
   };
+}
+
+// The limit on link-preview fetches (config.linkPreviews): one window per account and one for
+// the whole site, both must allow. The function returned is true (and counts) when this account may
+// fetch now. Each call makes its own counters (the room previews and the direct previews keep theirs).
+export function makePreviewLimit({ perUser, overall }) {
+  const forUser = makeWindowLimit(perUser);
+  const forSite = makeWindowLimit(overall);
+  return (userId) => forUser(`user:${userId}`) && forSite('all');
 }
 
 export function makeLimiter({ windowMs, max }, options = {}) {

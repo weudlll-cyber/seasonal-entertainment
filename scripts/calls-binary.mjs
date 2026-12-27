@@ -13,7 +13,6 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const LIVEKIT_VERSION = '1.14.1';
 // From the release's checksums.txt (github.com/livekit/livekit/releases/tag/v1.14.1).
@@ -32,7 +31,7 @@ const ARCHIVES = {
   },
 };
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = path.resolve(import.meta.dirname, '..');
 const binDir = path.join(repoRoot, '.calls-bin', LIVEKIT_VERSION);
 const binary = path.join(
   binDir,
@@ -72,6 +71,6 @@ export async function ensureLiveKitBinary() {
   return binary;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   console.log(await ensureLiveKitBinary());
 }

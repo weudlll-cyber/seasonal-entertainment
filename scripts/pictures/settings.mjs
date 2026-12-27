@@ -9,9 +9,8 @@
 // ============================================================
 
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ROOT = path.join(import.meta.dirname, '..', '..');
 export const DEMO = process.env.SE_PICTURES_DEMO ?? path.join(ROOT, 'data', 'pictures-demo');
 export const OUTPUT = process.env.SE_PICTURES_OUT ?? path.join(ROOT, 'reports', 'pictures');
 // The runs' findings (findings.mjs): outside OUTPUT, which every run empties.

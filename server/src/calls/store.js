@@ -14,6 +14,7 @@
 // ============================================================
 
 import { randomBytes } from 'node:crypto';
+import { publicCallsOnly } from './team.js';
 
 const now = () => new Date().toISOString();
 const RECENT = 10;
@@ -78,7 +79,7 @@ export function setChatRoom(db, id, chatRoomId) {
 // team-only calls (team.js) only when `team`: every caller that is not the team's own view
 // (the weekly recap's "Up next") gets the public calls.
 export function listCalls(db, { team = false } = {}) {
-  const visible = team ? '' : ' AND c.team_only = 0';
+  const visible = publicCallsOnly(team);
   const all = (where, order, limit = -1) =>
     db
       .prepare(`SELECT ${COLUMNS} FROM ${FROM} WHERE ${where}${visible} ORDER BY ${order} LIMIT ?`)

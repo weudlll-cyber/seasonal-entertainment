@@ -7,6 +7,7 @@
 //              be sent (active, in an active pack of the right kind).
 // ============================================================
 
+import { setPositions } from '../db/positions.js';
 import { mediaUrl } from './files.js';
 
 const now = () => new Date().toISOString();
@@ -65,8 +66,7 @@ export function updatePack(db, id, { name, active }) {
 }
 
 export function reorderPacks(db, ids) {
-  const set = db.prepare('UPDATE media_packs SET position = ? WHERE id = ?');
-  db.transaction(() => ids.forEach((id, index) => set.run(index + 1, id)))();
+  setPositions(db, 'media_packs', ids);
 }
 
 // --- items ---------------------------------------------------------------------------

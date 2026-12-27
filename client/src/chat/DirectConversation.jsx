@@ -224,7 +224,7 @@ export default function DirectConversation({ partner, me, keyId, privateKey, voi
           above={
             card && (
               <div className="chat-attachment" role="group" aria-label="Link preview">
-                <PreviewCard preview={{ ...card, image: card.image && { url: card.image } }} />
+                <PreviewCard preview={card} />
                 <button
                   type="button"
                   className="chat-attachment__remove"

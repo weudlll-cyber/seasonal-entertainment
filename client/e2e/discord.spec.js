@@ -13,9 +13,8 @@
 //              not for one without the step.
 // ============================================================
 
-import Database from 'better-sqlite3';
 import { expect, test } from '@playwright/test';
-import { E2E_DATABASE, memberPage } from './members.js';
+import { memberPage, withDatabase } from './members.js';
 
 // Each member logs in once per worker (pages shared by the tests below), not once per test.
 test.describe.configure({ mode: 'serial' });
@@ -26,9 +25,8 @@ const GILDED_ROLE = '1110000000000000004';
 
 // A step Gilded with its role id (the run's own, beside the shipped seed), stepwhale a link
 // carrying it, and a room "Whales" opens from Gilded on. Safe to run twice (--repeat-each).
-test.beforeAll(() => {
-  const db = new Database(E2E_DATABASE);
-  try {
+test.beforeAll(() =>
+  withDatabase((db) => {
     db.prepare(
       `INSERT OR IGNORE INTO discord_steps (ladder, name, position, role_id)
        VALUES ('holder', 'Gilded', 99, ?)`
@@ -48,10 +46,8 @@ test.beforeAll(() => {
        SELECT r.id, s.id FROM chat_rooms r, discord_steps s
        WHERE r.slug = 'whales' AND s.role_id = ?`
     ).run(GILDED_ROLE);
-  } finally {
-    db.close();
-  }
-});
+  })
+);
 
 test.beforeAll(async ({ browser }) => {
   ({ page: whale } = await memberPage(browser, 'stepwhale'));

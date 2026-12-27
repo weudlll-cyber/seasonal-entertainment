@@ -59,7 +59,7 @@ function exportSteps({ dbPath, mediaDir, outDir }) {
   return counts;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   const { values } = parseArgs({
     options: { db: { type: 'string' }, media: { type: 'string' }, out: { type: 'string' } },
   });

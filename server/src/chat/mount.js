@@ -35,9 +35,7 @@ import { afterRoomDeleted, deleteRoomData } from './roomDeletion.js';
 import { directReportRoutes } from './directReportRoutes.js';
 import { directRoutes } from './directRoutes.js';
 import { favouriteRoutes } from './favouriteRoutes.js';
-import { withAuthorSteps } from './authorSteps.js';
-import { withMentions } from './mentions.js';
-import { addMessage, addSystemMessage } from './messages.js';
+import { addMessage, addSystemMessage, readerMessages } from './messages.js';
 import { memberRoutes } from './memberRoutes.js';
 import { ChatHub } from './hub.js';
 import { adminChatRoomRoutes, chatModerationRoutes } from './moderationRoutes.js';
@@ -136,10 +134,10 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
     // limit (a setting) added, and the public media address of a stored file.
     // storeIcon: an admin's icon upload (the Discord steps, discord/adminRoutes.js) drawn into
     // a 64 x 64 WebP in step-icons/: { ok, file } or { ok: false, message }; remove: a stored
-    // icon's file goes; iconLimit: its byte limit and the upload's answer beyond it. download:
-    // the same guarded fetch, raw, for code that checks the bytes itself (the steps' icon from a
-    // link, discord/iconLink.js): { ok, status, body } or { ok: false, reason } (safeFetch's
-    // reason; anything else on the way is "unreachable").
+    // icon's file goes (removeAll: a list of them); iconLimit: its byte limit and the upload's
+    // answer beyond it. download: the same guarded fetch, raw, for code that checks the bytes
+    // itself (the steps' icon from a link, discord/iconLink.js): { ok, status, body } or
+    // { ok: false, reason } (safeFetch's reason; anything else on the way is "unreachable").
     images: {
       fetch: (url, limits, options, network) =>
         fetchImage(url, { ...limits, maxPixels: imageMaxPixels(db) }, options, network),
@@ -163,6 +161,8 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
         }
       },
       remove: (file) => deleteMediaFile(config, file),
+      // The files a change took away, deleted once it is written.
+      removeAll: (files) => files.forEach((file) => deleteMediaFile(config, file)),
       iconLimit: { bytes: ICON_MAX_BYTES, message: ICON_TOO_LARGE },
       // A member's profile picture (profiles/routes.js) by the chat images' rules (image types,
       // the size and megapixel settings) and stored like them: { ok, stored } (processUpload's
@@ -230,9 +230,7 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
       post(slugs, body) {
         const room = slugs.map((slug) => findRoomBySlug(db, slug)).find(Boolean);
         if (!room) return null;
-        // Internal ids stay on the server, as in routes.js.
-        const { roomId, authorUserId, authorGuest, ...rest } = addSystemMessage(db, room, body);
-        const [message] = withAuthorSteps(db, withMentions(db, [rest]));
+        const [message] = readerMessages(db, [addSystemMessage(db, room, body)]);
         hub.broadcast(room.id, { type: 'message', message });
         hub.notifyReaders(room, { type: 'activity', room: room.slug });
         return { ...message, room: room.slug };
@@ -275,8 +273,7 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
       },
       post(room, user, pollId) {
         const created = addMessage(db, room, { user, guest: null }, { kind: 'text', pollId });
-        const { roomId, authorUserId, authorGuest, ...rest } = created;
-        const [message] = withAuthorSteps(db, withMentions(db, [rest]));
+        const [message] = readerMessages(db, [created]);
         hub.broadcast(room.id, { type: 'message', message });
         hub.notifyReaders(room, { type: 'activity', room: room.slug });
       },

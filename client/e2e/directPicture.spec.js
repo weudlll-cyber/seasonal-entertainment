@@ -8,23 +8,18 @@
 //              policy's img-src must allow. Without it the picture stayed empty on the live site.
 // ============================================================
 
-import Database from 'better-sqlite3';
 import { expect, test } from '@playwright/test';
-import { E2E_DATABASE, memberPage } from './members.js';
+import { memberPage, withDatabase } from './members.js';
 
 const DOT_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
   'base64'
 );
 
-const idOf = (username) => {
-  const db = new Database(E2E_DATABASE, { readonly: true });
-  try {
-    return db.prepare('SELECT id FROM users WHERE username = ?').get(username).id;
-  } finally {
-    db.close();
-  }
-};
+const idOf = (username) =>
+  withDatabase((db) => db.prepare('SELECT id FROM users WHERE username = ?').get(username).id, {
+    readonly: true,
+  });
 
 const loaded = (image) => image.evaluate((img) => img.complete && img.naturalWidth > 0);
 

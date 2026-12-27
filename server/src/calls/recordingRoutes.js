@@ -27,6 +27,8 @@ import express from 'express';
 import { recordAudit } from '../audit/auditLog.js';
 import { allow } from '../http/access.js';
 import { sendError } from '../http/errors.js';
+import { loadById } from '../http/loadById.js';
+import { queryId } from '../http/validate.js';
 import { getSetting } from '../settings/store.js';
 import { callSteps } from './middleware.js';
 import {
@@ -73,12 +75,16 @@ export function recordingSteps(db, config, service) {
   const audit = (req, action, call, after = { title: call.title }) =>
     recordAudit(db, req.user, { action, targetType: 'call', targetId: call.id, after });
   const manage = [allow('organiser'), steps.configured, enabled, steps.loadCall, steps.perUser];
-  const loadRecording = (req, res, next) => {
-    const found = findRecording(db, req.call.id, Number.parseInt(req.params.rid, 10));
-    if (!found?.stoppedAt) return sendError(res, 404, 'not_found', 'No such recording.');
-    req.recording = found;
-    next();
-  };
+  const loadRecording = (req, res, next) =>
+    loadById(
+      (id) => {
+        const found = findRecording(db, req.call.id, id);
+        return found?.stoppedAt ? found : null;
+      },
+      'recording',
+      'recording',
+      'rid'
+    )(req, res, next);
   return { steps, recording, enabled, audit, manage, loadRecording };
 }
 
@@ -104,7 +110,7 @@ export function callRecordingRoutes(db, config, service, chat) {
   router.get('/recordings/:rid', allow('public'), steps.configured, (req, res) => {
     const found =
       recording &&
-      findListedRecording(db, Number.parseInt(req.params.rid, 10) || 0, recording.dir, {
+      findListedRecording(db, queryId(req.params.rid) ?? 0, recording.dir, {
         team: canManage(req),
       });
     if (!found) return sendError(res, 404, 'not_found', 'No such recording.');
@@ -179,7 +185,7 @@ export function callRecordingRoutes(db, config, service, chat) {
     deleteRecordingRow(db, req.recording.id);
     // Its chosen preview image goes with it (the row named its files), through the chat
     // area's own removal: the media files are the chat's (chatBoundary.test.js).
-    for (const file of previewFiles(req.recording)) chat.images.remove(file);
+    chat.images.removeAll(previewFiles(req.recording));
     audit(req, 'call.recording_delete', req.call);
     res.json({ ok: true });
   });

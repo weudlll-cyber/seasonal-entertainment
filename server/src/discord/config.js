@@ -15,7 +15,7 @@
 import { readFileSync } from 'node:fs';
 
 export const CALLBACK_PATH = '/api/auth/discord/callback';
-const SNOWFLAKE = /^\d{17,20}$/;
+export const SNOWFLAKE = /^\d{17,20}$/;
 
 function readSecret(env) {
   if (env.DISCORD_CLIENT_SECRET) return env.DISCORD_CLIENT_SECRET.trim();

@@ -9,6 +9,8 @@
 //              microphone (voiceRules.test.js).
 // ============================================================
 
+import { MIB } from '@seasonal-entertainment/shared/sizes.js';
+
 // About 4 KB a second: speech needs no more, and a browser that ignores it (Safari) still stays
 // far from the file limit for the minutes the setting allows.
 export const VOICE_BITRATE = 32_000;
@@ -16,7 +18,6 @@ export const VOICE_BITRATE = 32_000;
 // Preferred first; the server takes exactly these two containers.
 const CONTAINERS = ['audio/webm;codecs=opus', 'audio/mp4'];
 
-const MIB = 1024 * 1024;
 // Before the file limit the recording stops with room to spare, so it is always accepted: this
 // much, and three of the recorder's pieces (the last one arrives after Stop), see stopBytes.
 const MARGIN_BYTES = 64 * 1024;

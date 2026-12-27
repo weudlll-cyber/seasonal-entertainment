@@ -18,6 +18,7 @@ import path from 'node:path';
 import { chaptersOf } from './chapters.js';
 import { mp4Duration } from './mp4Duration.js';
 import { previewView } from './recordingPreview.js';
+import { publicCallsOnly } from './team.js';
 
 const now = () => new Date().toISOString();
 const COLUMNS = `id, call_id AS callId, egress_id AS egressId, file, started_at AS startedAt,
@@ -122,6 +123,13 @@ export function recordingLength(db, recording, dir) {
   return seconds;
 }
 
+// A finished recording with its call, as the archive lists it; callers add the team filter, an
+// id or the order.
+const LISTED = `SELECT r.id, r.call_id AS callId, r.file, r.started_at AS startedAt, r.seconds, c.title,
+              r.preview_file AS previewFile, r.preview_at AS previewAt
+       FROM call_recordings r JOIN calls c ON c.id = r.call_id
+       WHERE r.stopped_at IS NOT NULL`;
+
 // Finished recordings as listed: with their length, their chapters and their preview image's
 // addresses (null: the site's logo).
 function asListed(db, rows, dir) {
@@ -155,10 +163,7 @@ export function listRecordings(db, callId, dir) {
 export function listAllRecordings(db, dir, { team = false } = {}) {
   const rows = db
     .prepare(
-      `SELECT r.id, r.call_id AS callId, r.file, r.started_at AS startedAt, r.seconds, c.title,
-              r.preview_file AS previewFile, r.preview_at AS previewAt
-       FROM call_recordings r JOIN calls c ON c.id = r.call_id
-       WHERE r.stopped_at IS NOT NULL${team ? '' : ' AND c.team_only = 0'}
+      `${LISTED}${publicCallsOnly(team)}
        ORDER BY r.started_at DESC, r.id DESC`
     )
     .all();
@@ -170,14 +175,7 @@ export function listAllRecordings(db, dir, { team = false } = {}) {
 // share page (/recordings/:id, recordingShare.js) and GET /api/calls/recordings/:rid. One of a
 // team-only call (team.js) is null unless `team`: "no such recording".
 export function findListedRecording(db, id, dir, { team = false } = {}) {
-  const row = db
-    .prepare(
-      `SELECT r.id, r.call_id AS callId, r.file, r.started_at AS startedAt, r.seconds, c.title,
-              r.preview_file AS previewFile, r.preview_at AS previewAt
-       FROM call_recordings r JOIN calls c ON c.id = r.call_id
-       WHERE r.id = ? AND r.stopped_at IS NOT NULL${team ? '' : ' AND c.team_only = 0'}`
-    )
-    .get(id);
+  const row = db.prepare(`${LISTED} AND r.id = ?${publicCallsOnly(team)}`).get(id);
   if (!row) return null;
   return { ...asListed(db, [row], dir)[0], callId: row.callId, title: row.title };
 }
