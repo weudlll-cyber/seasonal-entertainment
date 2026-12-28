@@ -26,7 +26,7 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in deploy/calls/.env}
 
   redis:
-    image: ${SE_IMAGE_REGISTRY:-docker.io}/library/redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    image: ${SE_IMAGE_REGISTRY:-docker.io}/library/redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     restart: unless-stopped
     network_mode: host
     # Only this machine, and only with the password: another process on the server cannot use it.
