@@ -3,15 +3,11 @@
 // Path:        server/src/twofa/schema.js
 // Project:     Seasonal Entertainment
 // Description: Tables of the two-factor area: each account's TOTP secret and its recovery
-//              codes (hashed; the hash's scheme per row, added 2026-11-22: migrateTwoFactor()
-//              adds it to an older table). Rows go with the account (ON DELETE CASCADE).
+//              codes (keyed hashes, each usable once). Rows go with the account (ON DELETE
+//              CASCADE). migrateTwoFactor() retires the plain SHA-256 codes of before
+//              2026-11-22 (decided by the owner 2026-12-25 for every project: the kit's
+//              recoveryMatches knows only the keyed hash) and the column that told them apart.
 // ============================================================
-
-import { addMissingColumns } from '../db/addColumns.js';
-
-// The recovery codes' hash, per row (twofa/store.js): 'hmac' keyed with RECOVERY_CODE_KEY for
-// codes issued since 2026-11-22, 'legacy' plain SHA-256 for those issued before.
-const SCHEME = "TEXT NOT NULL DEFAULT 'legacy' CHECK (scheme IN ('legacy', 'hmac'))";
 
 // enabled_at: NULL while setup is pending (secret shown, first code not yet confirmed).
 // last_step:  the last accepted 30-second step; codes for it or earlier are refused (replay).
@@ -26,13 +22,18 @@ CREATE TABLE IF NOT EXISTS recovery_codes (
   id        INTEGER PRIMARY KEY,
   user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   code_hash TEXT    NOT NULL,
-  scheme    ${SCHEME},
   used_at   TEXT
 );
 CREATE INDEX IF NOT EXISTS recovery_codes_by_user ON recovery_codes (user_id);
 `;
 
-// Codes stored before the scheme column are plain SHA-256: the default marks them 'legacy'.
+// A table made while codes had a `scheme` column ('legacy' plain SHA-256, 'hmac' keyed): the
+// legacy rows go (no code could be taken by them any more), then the column.
 export function migrateTwoFactor(db) {
-  addMissingColumns(db, [['recovery_codes', 'scheme', SCHEME]]);
+  const hasScheme = db.pragma('table_info(recovery_codes)').some(({ name }) => name === 'scheme');
+  if (!hasScheme) return;
+  db.transaction(() => {
+    db.prepare("DELETE FROM recovery_codes WHERE scheme = 'legacy'").run();
+    db.exec('ALTER TABLE recovery_codes DROP COLUMN scheme');
+  })();
 }
