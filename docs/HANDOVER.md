@@ -37,15 +37,12 @@ points, settings from one value list, one installer.
 The kit is rebuilt and tested against all games and the website first. The website adopts only the
 released version.
 
-## 4. Until the kit's rebuild is released
+## 4. The kit's rebuild
 
-- Only: red CI, security and dependency updates, real faults.
-- No layout work on signs, fades or "More below". No picture runs on the old state.
-- When the rebuild comes: adopt it (`docs/HOW-TO-CHECK.md`, "New kit version"), then search the website
-  for the removed names and replace them: `useScrollHint`, `useOwnPin`, `useWholeItems`, `data-sk-more`,
-  `data-sk-edge`, `data-sk-scrolls`, `data-sk-own-seen`, `data-sk-own-shown`, `--sk-own-pin-room`,
-  `--sk-fade-zone`, `--sk-scroll-fade-height`, `--sk-scroll-keep`. Set `--sk-list-ground` where a list
-  sits on a picture or gradient. Then one final picture run, every picture viewed.
+- The website adopts kit versions by `docs/HOW-TO-CHECK.md`, "New kit version"; v0.68.0 brought the
+  list and fit rebuild. The lists of Up next, Community and a game's chat strip scroll in their boxes and
+  rest at the newest; none of the kit's removed names is used (`useScrollHint`, `useOwnPin`,
+  `useWholeItems`, `data-sk-own`, the `--sk-fade-*` and `--sk-own-pin-*` properties).
 - The nightly run covers each game alone and embedded; for the website that means it includes the
   embedded games' screens. Other checks need not run in both modes.
 
@@ -72,14 +69,11 @@ the detail.
    kit's test-tool step (step 2 above), not as single patches, and the slow waits of
    `callDelete.spec.js` with them. Not now. The same section holds three slow whole-app client tests and
    the `devProxy.spec.js` failure that was never reproduced.
-3. "Needs the owner's decision": the kit's "and N more" line for Up next and Community (not added for
-   now), and which real game sites to approve for the chat embed.
-4. "Waiting for a dependency's release": the kit finding about `useWholeItems` in a box filled from its
-   bottom; its temporary mark goes when the kit's rebuild brings a proper setting (it is step 1).
-5. "Waiting for the games": the player figure header, the way back to the website, Cases' results and
+3. "Needs the owner's decision": which real game sites to approve for the chat embed.
+4. "Waiting for the games": the player figure header, the way back to the website, Cases' results and
    installer, the call view and the shared call in the games' slots, the pin bar: each game does its part
    in its own repository.
-6. "Proposals not decided", "Planned" (nightly mutation testing) and "Known limits" (among them the
+5. "Proposals not decided", "Planned" (nightly mutation testing) and "Known limits" (among them the
    licence note on `better-sqlite3-session-store` and Semgrep's Renovate false positive): no action
    without an order.
 

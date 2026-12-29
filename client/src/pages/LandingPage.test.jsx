@@ -10,8 +10,8 @@
 //              Calls page's answer, never an ended call; each linking to its page, a live one
 //              "Live now"), the Next call box only with a live or planned call, the four season
 //              tiles in calendar order with their marks (each price carrying its length, which
-//              sizes it beside the mark), only whole entries in "Up next" (the kit's
-//              useWholeItems hides one that would be cut), and the Community box leading to the chat. Prices
+//              sizes it beside the mark), every entry kept in "Up next" (the list scrolls where it is
+//              lower than they are), and the Community box leading to the chat. Prices
 //              themselves: prices.test.jsx.
 // ============================================================
 
@@ -231,31 +231,10 @@ describe('home', () => {
   });
 });
 
-describe('home: only whole entries in Up next', () => {
-  // The layout jsdom lacks: the list is 100px high, the entries end at 80px and 140px. The kit's
-  // useWholeItems measures the list's clientHeight and the entries' boxes.
-  beforeEach(() => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        disconnect() {}
-      }
-    );
-    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(100);
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function box() {
-      if (this.classList.contains('home__events')) return { top: 0, bottom: 100 };
-      const index = [...(this.parentElement?.children ?? [])].indexOf(this);
-      const bottom = this.tagName === 'LI' ? [80, 140][index] : 0;
-      return { top: bottom - 40, bottom };
-    });
-  });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-  });
-
-  it('an entry that would be cut is hidden and out of reach; the whole one stays', async () => {
+describe('home: Up next scrolls where it is lower than its entries', () => {
+  // No layout in jsdom: that the list scrolls, rests where it should and is a Tab stop while it
+  // does (the kit's useScrollTabStop) is shown by e2e/layout.spec.js. Here: no entry is hidden.
+  it('keeps every entry in the list, none hidden for want of room', async () => {
     home({
       bot: {
         connected: true,
@@ -263,11 +242,10 @@ describe('home: only whole entries in Up next', () => {
       },
     });
     const items = await within(screen.getByRole('region', { name: 'Up next' })).findAllByRole(
-      'listitem',
-      { hidden: true }
+      'listitem'
     );
-    await vi.waitFor(() => expect(items[1]).not.toBeVisible());
-    expect(items[0]).toBeVisible();
+    expect(items).toHaveLength(2);
+    for (const item of items) expect(item).toBeVisible();
   });
 });
 

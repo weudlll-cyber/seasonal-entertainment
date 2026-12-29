@@ -98,7 +98,7 @@ Where the website's parts stop shrinking or growing: the rules are in the CSS na
 | Left menu (`SidebarCompact.css`)            | 248px from 75rem; icons only (6rem) from 760px; a drawer below   |
 | Start page spacing (`LandingPage.css`)      | full from 1280 x 720; 6px / 6px / 4px, sides 12px at 1024 x 600  |
 | Start page banner (`homeBanner.css`)        | 96 to 160px high; title 2 to 4.75rem, subtitle 0.875 to 1.875rem |
-| Up next, Community (kit `useWholeItems`)    | whole entries only; Community at least 3rem                      |
+| Up next, Community (scrolling lists)        | every entry kept, scrolls in its box; Community at least 3rem    |
 | Names and titles (`.two-lines`, `base.css`) | two lines, then an ellipsis                                      |
 | Start page price (`priceTiles.css`)         | 1.25 to 1.75rem                                                  |
 | Chat drawer (`ChatDrawer.css`)              | 400px, full width under 760px; list with "New messages" 8rem     |
