@@ -167,6 +167,17 @@ describe('signing up with Discord', () => {
     }
   });
 
+  it.each(['//evil.example', '/\\evil.example', '/\t/evil.example', 'https://evil.example/'])(
+    'sends the visitor to the account page, not to %j',
+    async (next) => {
+      const discord = setup();
+      await signUpWithDiscord(t.client(), discord);
+      const query = `intent=login&next=${encodeURIComponent(next)}`;
+      const back = await discordFlow(t.client(), discord, DISCORD_ID, query);
+      expect(back.headers.location).toBe('/account');
+    }
+  );
+
   it('refuses a locked account', async () => {
     const discord = setup();
     const userId = await signUpWithDiscord(t.client(), discord);

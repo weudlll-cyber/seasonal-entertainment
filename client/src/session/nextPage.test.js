@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: Guards where the login and registration pages send a visitor (nextPage.js): a
 //              path on this site, else the account page; "/\evil.example", which browsers read
-//              as another host, too (the server's rule, shared/localPath.js). goToNext: an
+//              as another host, too, and a tab or newline the URL parser drops (the kit's
+//              isLocalPath, the server's rule as well). goToNext: an
 //              embedded game's page (/games/<slug>/...) with a full page load, "/games" itself and
 //              every other path inside the app, a foreign or protocol-relative next to the account
 //              page inside the app as before.
@@ -17,12 +18,23 @@ it('keeps a path on this site', () => {
   expect(safeNext('/chat?room=general')).toBe('/chat?room=general');
 });
 
-it.each(['//evil.example', '/\\evil.example', 'https://evil.example/', null])(
-  'sends %s to the account page instead',
-  (value) => {
-    expect(safeNext(value)).toBe('/account');
-  }
-);
+it.each([
+  '//evil.example',
+  '/\\evil.example',
+  '/a\\b',
+  '/\t/evil.example',
+  '/\n/evil.example',
+  '/\r/evil.example',
+  '/ /evil.example',
+  '/café',
+  'https://evil.example/',
+  'account',
+  '',
+  null,
+  undefined,
+])('sends %j to the account page instead', (value) => {
+  expect(safeNext(value)).toBe('/account');
+});
 
 it("knows the embedded chat's login popup only by a safe next", () => {
   expect(inEmbedLoginFlow('?next=%2Fembed-login%3Forigin%3Dx')).toBe(true);
