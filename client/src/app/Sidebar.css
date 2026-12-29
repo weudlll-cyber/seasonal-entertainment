@@ -23,6 +23,9 @@
   gap: var(--space-1);
   /* 8px above the logo (was 16px): part of fitting the full menu, see .sidebar__panel. */
   padding: var(--space-1) var(--space-2) var(--space-1);
+  /* The wordmark's letters ask how wide the bar is, in rem (below), so only a larger text size
+     tightens them. */
+  container-type: inline-size;
 }
 
 .sidebar__brand {
@@ -57,9 +60,27 @@
 .sidebar__wordmark :last-child {
   font-size: 0.75rem;
   font-weight: 500;
-  /* Tight enough that "ENTERTAINMENT" stays on one line beside the emblem (in the sidebar's 248px,
-     and beside the three buttons of the phone's bar) at a text size 30 % larger. */
-  letter-spacing: 0.1em;
+  letter-spacing: 0.18em;
+}
+
+/* At a larger text size "ENTERTAINMENT" ran under the bar's buttons (phone) and broke (sidebar):
+   tighter letters. In rem of the bar's width, so the default text size keeps its look: the
+   sidebar's bar is 13.5rem wide there (12rem at 112 %), the phone's 22rem and more (18rem at
+   120 %). */
+@media (min-width: 760px) {
+  @container (max-width: 12rem) {
+    .sidebar__wordmark :last-child {
+      letter-spacing: 0.1em;
+    }
+  }
+}
+
+@media (max-width: 759.98px) {
+  @container (max-width: 18rem) {
+    .sidebar__wordmark :last-child {
+      letter-spacing: 0.1em;
+    }
+  }
 }
 
 .sidebar__panel {
@@ -75,6 +96,8 @@
   gap: var(--space-1);
   padding: 0 var(--space-2) var(--space-1);
   overflow-y: auto;
+  /* The pills ask how wide the panel is, in rem (.nav-item, below). */
+  container-type: inline-size;
 }
 
 .sidebar__nav ul {
@@ -89,14 +112,23 @@
 .nav-item {
   display: flex;
   align-items: center;
-  /* Close enough that the Chat row (two badges and a dot) fits the 248px at a large text size. */
-  gap: 0.5rem;
+  gap: 0.75rem;
   min-height: var(--hit-target);
-  padding: 0 0.75rem;
+  padding: 0 0.875rem;
   border-radius: var(--radius-pill);
   color: var(--color-text);
   font-weight: 500;
   text-decoration: none;
+}
+
+/* A larger text size: the Chat row (two badges and a dot) no longer fits the 248px sidebar, so
+   the pills sit closer. The panel's content is 13.5rem wide at the default text size, 12rem at
+   112 %. */
+@container (max-width: 12rem) {
+  .nav-item {
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+  }
 }
 
 /* A short window (the owner's 1915 x 913 at 150 % zoom leaves 609px): the pills are 40px tall
