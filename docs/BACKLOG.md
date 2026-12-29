@@ -11,7 +11,7 @@ Grouped by what each entry waits for.
 
 Found by the audit of 2026-12-23 and not fixed in it (each is a change of behaviour or a decision):
 
-- **Watch the `composerNarrow` flake** (`client/e2e/composerNarrow.spec.js:115`, once on 2026-12-23): fix at its cause if it recurs in the nightly (decided 2026-12-23).
+- **Kit v0.68.0 adoption** (branch `chore/kit-0.68.0`, draft pull request, no merge until the owner's look): piece 1, the pin on the kit commit `23b3ec6b27dfa9ca303f23a8ee52ab3ac5f139fc` (the tag `v0.68.0` is set on it later and changes no byte; `package-lock.json` and the `Source: seasonal-kit ... (v0.68.0)` lines follow); then the kit's adoption list row by row, the pictures, the big runs.
 - **The nightly cross-browser suite (`browser.yml`, Firefox and WebKit) is red on some nights, one spec each time**: red on 2026-12-21 (not read), 2026-12-22 (Firefox, `profiles.spec.js`, on `02c1ab0`) and 2026-12-24 (WebKit, `callDelete.spec.js:34`, `page.goto('/calls')` interrupted by the page's own move to `/calls/2`, on `81eba27`); green on 2026-12-19, -20 and -23. The Chromium run in CI passes the same commits, so these look like waits that are too short in a slower browser, not faults of the site. Proposal: look at each spec's wait on a repeat (`--repeat-each 5` in the browser) and fix the wait at its cause; no retries. **Not now (decided 2026-12-24):** these waits, with the slow waits of `callDelete.spec.js` in CI, are fixed at their cause by the test-tool step (capture and compare, step 2 of the plan in `docs/DECISIONS.md`), not as single patches.
 - **Three whole-app client tests can pass 45 s under load** — seen 2026-12-12, once in ten runs of
   the whole client suite (the slowest run, 805 s): `unlock.test.jsx` ("create one, replace it,

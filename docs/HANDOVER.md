@@ -15,7 +15,7 @@ works them and reports back in a short report the owner can read. Decisions are 
 This section holds only what stays true between merges; `git log origin/master`, `gh pr list` and
 `gh run list` answer the rest.
 
-- The kit is pinned at `@seasonal/kit` v0.67.6 (`client/package.json`, `server/package.json`).
+- The kit is pinned at `@seasonal/kit` v0.68.0 (`client/package.json`, `server/package.json`).
 - A TypeScript 7 update, if Renovate opens one, stays open: blocked upstream because typescript-eslint
   does not support TypeScript 7 yet.
 - The working folder holds an untracked `reports/` (files of other sessions): never commit it.
@@ -66,8 +66,7 @@ released version.
 [BACKLOG.md](BACKLOG.md) part one has no numbers; here they are in file order. Each entry's own text has
 the detail.
 
-1. "For the next order": the `composerNarrow` flake (`client/e2e/composerNarrow.spec.js`, once on
-   2026-12-23), watched in the nightly runs and fixed at its cause if it recurs.
+1. "For the next order": the kit v0.68.0 adoption (branch `chore/kit-0.68.0`).
 2. The nightly cross-browser suite is red on some nights, one spec each time (Firefox and WebKit; the
    Chromium run in CI passes): waits that are too short in a slower browser. Fixed at their cause by the
    kit's test-tool step (step 2 above), not as single patches, and the slow waits of
