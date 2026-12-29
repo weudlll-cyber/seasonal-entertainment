@@ -91,11 +91,12 @@ check(
 // The nightly workflows follow the kit version master uses (decided 2026-12-15): every
 // "Source: seasonal-kit docs/templates/... (vX)" line is found, and all say the version of the
 // @seasonal/kit pin in client/package.json, so a bump cannot leave one behind. A pin on a release
-// candidate's commit (before the tag exists) says the version the installed kit reports instead.
+// candidate's commit (before the tag exists) says the version package-lock.json records for the kit
+// (this job installs no packages, so node_modules is not there).
 const pinned = JSON.parse(readFileSync('client/package.json', 'utf8')).dependencies['@seasonal/kit']
   .split('#')[1];
 const kitPin = /^[0-9a-f]{40}$/.test(pinned)
-  ? `v${JSON.parse(readFileSync('node_modules/@seasonal/kit/package.json', 'utf8')).version}`
+  ? `v${JSON.parse(readFileSync('package-lock.json', 'utf8')).packages['node_modules/@seasonal/kit'].version}`
   : pinned;
 const sources = matches(kit);
 check(sources.length >= 4, `the kit pins of the nightly workflows are found (${sources.length})`);
