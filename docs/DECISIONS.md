@@ -3,6 +3,22 @@
 One file for the website's decisions: a fact with its date. Settled ones move to `docs/archive/`.
 Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, `docs/AUTH.md` and so on).
 
+## 2026-12-29
+
+- The website follows kit v0.68.0. The lists of Up next, Community and a game's chat strip scroll inside
+  their boxes and rest at the newest, a half entry at the edge is normal, and each is a Tab stop while
+  it scrolls (the kit's `useScrollTabStop`). The kit has no "and N more" line any more and the website
+  adds none; the strip's `data-sk-own` mark is gone with `useWholeItems`.
+- Recovery codes are checked by the kit's `recoveryHash` and `recoveryMatches` (style `hex`). The plain
+  SHA-256 codes of before 2026-11-22 no longer work (owner decision of 2026-12-25, for every project): the
+  server deletes those rows and the `scheme` column when it starts. A member with 2FA on keeps their
+  authenticator and can make new codes.
+- Where a path may be followed (`?next=` after a login, the Discord sign-in), the kit's `isLocalPath`
+  decides. The service worker cannot import it and keeps a copy of the rule, which a test holds equal to
+  the kit's. A guest's chat connections are counted by the kit's `rateLimitKey` (an IPv6 visitor by their
+  /64). Web push is delivered through the kit's `guardedFetch` (https and public addresses only, no
+  redirect).
+
 ## 2026-12-27
 
 - There is one live installation, plus the development machine. The installer, the server's schema code and

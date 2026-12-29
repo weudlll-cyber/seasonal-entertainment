@@ -310,6 +310,29 @@ describe('sending when a call starts', () => {
     await busy.close();
   });
 
+  it('where plain http is not allowed, a stored endpoint at a local address is never called', async () => {
+    ({ t } = callApp({ push: { ...pushConfig(), allowHttp: false } }));
+    const { user } = await registerUser(t, 'mia');
+    t.db
+      .prepare(
+        `INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth, vapid_key, created_at, used_at)
+         VALUES (?, ?, ?, ?, ?, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')`
+      )
+      .run(
+        user.id,
+        `${base()}/stored`,
+        browserKeys.publicKey,
+        'c2l4dGVlbi1ieXRlcy1hdXRo',
+        keys.publicKey
+      );
+    await liveCall(await organiser(t), 'Call');
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(service.received).toEqual([]);
+    expect(t.db.prepare('SELECT used_at FROM push_subscriptions').get().used_at).toBe(
+      '2026-01-01T00:00:00.000Z'
+    );
+  });
+
   it('a subscription made for other keys is dropped, never sent to', async () => {
     ({ t } = callApp(pushApp()));
     const { agent } = await registerUser(t, 'mia');

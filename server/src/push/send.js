@@ -6,13 +6,16 @@
 //              decided 2026-11-10): "<call title> has started" to every subscribed device of an
 //              unlocked member (of a team-only call, calls/team.js: to each unlocked organiser and
 //              admin alone), a click opening the call's page. The web-push library (MPL-2.0)
-//              signs (VAPID) and encrypts each message (generateRequestDetails); Node's fetch
-//              delivers it, at most push.sendInFlight at once (decided 2026-11-13), all of it
+//              signs (VAPID) and encrypts each message (generateRequestDetails); the kit's
+//              guardedFetch delivers it (https and public addresses only, no redirect, the
+//              encrypted body as bytes since kit v0.68.0), at most push.sendInFlight at once
+//              (decided 2026-11-13), all of it
 //              after the start's own work. A delivered message marks its subscription used; one
 //              the push service answers 404 or 410 for is gone and is dropped. Never throws: a
 //              failed delivery is logged and the call is unaffected.
 // ============================================================
 
+import { guardedFetch } from '@seasonal/kit/server';
 import webpush from 'web-push';
 import {
   dropEndpoint,
@@ -27,6 +30,10 @@ const GONE = new Set([404, 410]);
 // push: config.push (push/config.js). Returns { callStarted(call) }, which resolves to the
 // number of deliveries once every device was tried.
 export function pushSender(db, push, log = console.error) {
+  // allowLocal: plain http and private addresses only where the config allows an http endpoint
+  // (development and tests); the push services of production are https at public addresses.
+  const post = guardedFetch({ timeoutMs: push.timeoutMs, allowLocal: push.allowHttp });
+
   async function deliver(subscription, payload) {
     const request = webpush.generateRequestDetails(subscription, payload, {
       vapidDetails: {
@@ -37,11 +44,10 @@ export function pushSender(db, push, log = console.error) {
       TTL: push.ttlSeconds,
       urgency: 'high',
     });
-    const answer = await fetch(request.endpoint, {
+    const answer = await post(request.endpoint, {
       method: request.method,
       headers: request.headers,
       body: request.body,
-      signal: AbortSignal.timeout(push.timeoutMs),
     });
     if (GONE.has(answer.status)) dropEndpoint(db, subscription.endpoint);
     if (answer.ok) markDelivered(db, subscription.endpoint);
