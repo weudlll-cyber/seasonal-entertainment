@@ -45,6 +45,9 @@
   position: absolute;
   top: -5px;
   right: -5px;
+  /* Side by side with a gap: at a larger text size the mention and the unread count overlapped. */
+  display: flex;
+  gap: 2px;
   transform: scale(0.875);
   transform-origin: top right;
 }
