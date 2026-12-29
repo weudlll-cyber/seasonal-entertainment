@@ -14,7 +14,7 @@
 //              Connection limits (security check 2026-10-22; site settings since 2026-10-23):
 //              at most `chat.maxConnectionsPerMember` open sockets per member account (cookie
 //              and embed together), at most `chat.maxGuestConnectionsPerIp` per address for
-//              guests; one more is accepted and
+//              guests (an IPv6 address by its /64, the kit's rateLimitKey); one more is accepted and
 //              closed at once with TOO_MANY_CONNECTIONS (the close reason is the limit), which
 //              the client shows and does not retry in a loop (client/src/chat/connection.js). A frame above MAX_FRAME_BYTES (4096) or any
 //              other socket error closes that socket only (it is logged, without the frame); so
@@ -22,6 +22,7 @@
 // ============================================================
 
 import { TOO_MANY_CONNECTIONS } from '@seasonal-entertainment/shared/chatRules.js';
+import { rateLimitKey } from '@seasonal/kit/server';
 import { WebSocketServer } from 'ws';
 import { findActiveToken } from '../embed/tokens.js';
 import { selfOrigin } from '../http/csrf.js';
@@ -143,7 +144,9 @@ export function attachChatSocket(server, { hub, sessionParser, db, config, embed
       };
       return accept(req, socket, head, { userId: found.user.id }, `embed:${found.tokenId}`, data);
     }
-    const ip = clientIp(req, config.trustProxy);
+    // Guests are counted by the kit's rateLimitKey: an IPv6 visitor by their /64, so one customer
+    // with millions of addresses is one; text that is no address shares one key.
+    const ip = rateLimitKey(clientIp(req, config.trustProxy)) ?? 'unknown';
     // The normal session middleware tells who is connecting; the hub judges their rights.
     sessionParser(req, {}, () => {
       // A session whose account no longer qualifies counts as a guest's.
