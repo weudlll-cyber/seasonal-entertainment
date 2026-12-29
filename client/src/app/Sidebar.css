@@ -27,6 +27,8 @@
 
 .sidebar__brand {
   display: flex;
+  /* May shrink beside the bar's buttons rather than run under them. */
+  min-width: 0;
   align-items: center;
   gap: var(--space-1);
   min-height: var(--hit-target);
@@ -42,6 +44,7 @@
 
 .sidebar__wordmark {
   display: grid;
+  min-width: 0;
   line-height: 1.05;
 }
 
@@ -54,7 +57,9 @@
 .sidebar__wordmark :last-child {
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  /* Tight enough that "ENTERTAINMENT" stays on one line beside the emblem (in the sidebar's 248px,
+     and beside the three buttons of the phone's bar) at a text size 30 % larger. */
+  letter-spacing: 0.1em;
 }
 
 .sidebar__panel {
@@ -84,9 +89,10 @@
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  /* Close enough that the Chat row (two badges and a dot) fits the 248px at a large text size. */
+  gap: 0.5rem;
   min-height: var(--hit-target);
-  padding: 0 0.875rem;
+  padding: 0 0.75rem;
   border-radius: var(--radius-pill);
   color: var(--color-text);
   font-weight: 500;
@@ -105,6 +111,7 @@
 /* The label takes the row's free width: badges, unread dots and the season dot sit at its end. */
 .nav-item__label {
   flex: 1;
+  min-width: 0;
 }
 
 .nav-item:hover {

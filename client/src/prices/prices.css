@@ -257,15 +257,21 @@
 }
 
 /* The fair price table and the converter (FairPriceTable.jsx, Converter.jsx): stacked, side by
-   side from 1100px — the table's column then at least as wide as the table (never sticking out),
-   the converter taking the rest (its fields wrap). Narrower, a section never pushes the page
-   wider: the table scrolls inside its section. */
+   side from 50rem of the page (about 1100px of window) — the table's column then at least as
+   wide as the table (never sticking out), the converter taking the rest (its fields wrap).
+   Narrower, a section never pushes the page wider: the table scrolls inside its section. */
 .prices__tools {
   display: grid;
   column-gap: var(--space-4);
 }
 
-@media (min-width: 1100px) {
+/* Asked of the page's own width, in rem (50rem: what 1100px of window leaves at the default text
+   size), so a larger text size goes back to stacked sooner instead of pushing the page wider. */
+.prices {
+  container-type: inline-size;
+}
+
+@container (min-width: 50rem) {
   .prices__tools {
     grid-template-columns: minmax(min-content, 1.3fr) minmax(12rem, 1fr);
     column-gap: var(--space-3);

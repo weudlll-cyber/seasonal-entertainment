@@ -14,8 +14,8 @@
 //              "Information only — not financial advice." (NotAdvice.jsx). A source that is not
 //              connected says so plainly. timeZone is a prop so tests can pin it. The title sits
 //              on a small night-blue banner with the season pattern and the four marks; the
-//              page uses the wide column, and from 1100px the fair price and the converter
-//              stand side by side (prices.css).
+//              page uses the wide column, and from 50rem of its own width the fair price and the
+//              converter stand side by side (prices.css).
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';

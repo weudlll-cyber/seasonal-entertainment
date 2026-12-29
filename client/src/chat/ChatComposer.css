@@ -213,8 +213,10 @@
 }
 
 .se-chat--compact .chat-composer textarea {
+  box-sizing: border-box;
   height: var(--hit-target);
-  padding: 0.6rem var(--chat-space-1);
+  /* Centred in the target's height whatever the text size, so an empty field never scrolls. */
+  padding: max(2px, calc((var(--hit-target) - 1lh) / 2 - 3px)) var(--chat-space-1);
   resize: none;
 }
 

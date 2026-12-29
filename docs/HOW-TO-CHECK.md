@@ -81,6 +81,11 @@ never stop another program.
 - The run is compared with the previous run of the same branch (`reports/pictures-data/findings-<branch>.json`):
   a NEW / GONE / STAYED table, counts by kind, exit non-zero on a NEW finding. A hint list, never a
   verdict. Look at every picture at full size.
+- Windows: a 1280x630@1.5, b 1279x663@1.5, c 390x844@1.5, d 412x915@2.625 (a phone).
+  `SE_PICTURES_WINDOWS=a,c` limits them; `SE_PICTURES_THEMES=light,dark` shoots each window in both
+  colour schemes (the folders get a `-light` / `-dark` suffix); `SE_PICTURES_FONT=1.3` makes the
+  text 30 % larger (an injected `html { font-size }`; the media queries do not follow it, as they
+  would a real browser setting). `SE_PICTURES_OUT` names the picture folder.
 - For the kit, in a fresh clone (no `.env`) after `npm ci --ignore-scripts`:
   `npm run review-pictures -- --kit <kit folder or tarball> --screens <names|all> --windows <a,b,c> --out <folder> --port <port>`
   Windows: a 1280x630@1.5, b 1279x663@1.5, c 390x844@1.5. Screen names are in `shoot.mjs`

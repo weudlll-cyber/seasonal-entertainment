@@ -22,11 +22,12 @@
 }
 
 /* The room column: wide enough for a name like "Announcements" next to its count, star and
-   bell (about 9rem of name); 28% of the panel between 15rem and 18rem, so the message list
-   keeps its room in the shell's narrow two-column range. Longer names take a second line. */
+   bell (about 9rem of name); 28% of the panel between 16rem and 18rem, so the message list
+   keeps its room in the shell's narrow two-column range (16rem, not 15: at a larger text size
+   "Announcements" broke in the middle of its word). Longer names take a second line. */
 .se-chat--full.se-chat--rooms {
   display: grid;
-  grid-template-columns: clamp(15rem, 28%, 18rem) minmax(0, 1fr);
+  grid-template-columns: clamp(16rem, 28%, 18rem) minmax(0, 1fr);
   gap: var(--chat-space-2);
 }
 
