@@ -63,7 +63,9 @@ released version.
 [BACKLOG.md](BACKLOG.md) part one has no numbers; here they are in file order. Each entry's own text has
 the detail.
 
-1. "For the next order": the kit v0.68.0 adoption (branch `chore/kit-0.68.0`).
+1. "For the next order": the kit v0.68.0 adoption (branch `chore/kit-0.68.0`, draft pull request, done and
+   checked, waiting for the owner's look and merge; once the kit sets the tag `v0.68.0`, the pin may
+   move from the commit to the tag, the same bytes).
 2. The nightly cross-browser suite is red on some nights, one spec each time (Firefox and WebKit; the
    Chromium run in CI passes): waits that are too short in a slower browser. Fixed at their cause by the
    kit's test-tool step (step 2 above), not as single patches, and the slow waits of
