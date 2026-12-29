@@ -88,7 +88,7 @@ never stop another program.
   would a real browser setting). `SE_PICTURES_OUT` names the picture folder.
 - For the kit, in a fresh clone (no `.env`) after `npm ci --ignore-scripts`:
   `npm run review-pictures -- --kit <kit folder or tarball> --screens <names|all> --windows <a,b,c> --out <folder> --port <port>`
-  Windows: a 1280x630@1.5, b 1279x663@1.5, c 390x844@1.5. Screen names are in `shoot.mjs`
+  Windows: a 1280x630@1.5, b 1279x663@1.5, c 390x844@1.5, d 412x915@2.625. Screen names are in `shoot.mjs`
   (`SCREENS`) and `embedViews.mjs`. It never touches `.env` or the dev database, deletes its
   `data/review-demo-<port>/`, and does no comparison. Never use 3800, 3810, 3811, 5380, 5390,
   5391, 7880, 7890.
