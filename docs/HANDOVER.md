@@ -64,8 +64,8 @@ released version.
 the detail.
 
 1. "For the next order": the kit v0.68.0 adoption (branch `chore/kit-0.68.0`, draft pull request, done and
-   checked, waiting for the owner's look and merge; once the kit sets the tag `v0.68.0`, the pin may
-   move from the commit to the tag, the same bytes).
+   checked, waiting for the owner's look and merge; the tag `v0.68.0` is set, the pin names the commit it names,
+   `994688dbe78404588ea7b9f5e21eb4cf84bfa80e`, the kit's last round, re-pinned 2026-12-30).
 2. The nightly cross-browser suite is red on some nights, one spec each time (Firefox and WebKit; the
    Chromium run in CI passes): waits that are too short in a slower browser. Fixed at their cause by the
    kit's test-tool step (step 2 above), not as single patches, and the slow waits of

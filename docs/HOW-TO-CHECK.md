@@ -32,6 +32,16 @@ in `.github/workflows/` and `.dependency-cruiser.cjs` in the same change. If npm
 specs, the kit entry's `version` and its `resolved` commit (`git ls-remote
 https://github.com/weudlll-cyber/seasonal-kit v<new>^{}`), then `npm install` again.
 
+A kit round or tag after an adoption (the kit changes bytes between the commit pinned and the tag)
+needs only the re-pin, CI and the checks of what the round touches (the kit's CHANGELOG and
+`docs/ADOPT-v<new>.md` name it; `git diff --stat <old> <new>` in a read-only kit clone shows the
+files); no big picture or browser run again. The re-pin names the commit the tag names
+(`git ls-remote --tags https://github.com/weudlll-cyber/seasonal-kit v<new>^{}`) in both
+`package.json` files and the lockfile's two `@seasonal/kit` specs and `resolved`. npm writes no
+`integrity` for a git pin; take it from `npm pack github:weudlll-cyber/seasonal-kit#<commit>
+--ignore-scripts --pack-destination <empty folder> --json` (the packed tarball's `integrity`, the
+same method that gave the old value) and put it under `resolved`.
+
 ## Browser tests (Playwright)
 
 They start their own servers and a temporary data folder (3810, 3811, 5391, 7890); never `data/` or
