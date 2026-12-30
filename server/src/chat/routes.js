@@ -144,8 +144,14 @@ export function chatRoutes(db, config, hub, previews, allowMessage) {
           text: (input.body ?? '').slice(0, MENTION_TEXT_MAX),
         });
       }
-      // Every member who may read the room recounts their unread messages (other tabs too).
-      hub.notifyReaders(req.room, { type: 'activity', room: req.room.slug });
+      // Every member who may read the room counts one more unread message, except its author
+      // (other tabs of the author too): the event says which message and whose.
+      hub.notifyReaders(req.room, {
+        type: 'activity',
+        room: req.room.slug,
+        id: message.id,
+        authorId: viewer.user?.id ?? null,
+      });
       res.status(201).json({ ok: true, message: visible });
       previews.attach(message, viewer); // in the background; pushed when ready
     }

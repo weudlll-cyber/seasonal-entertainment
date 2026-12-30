@@ -3,6 +3,12 @@
 One file for the website's decisions: a fact with its date. Settled ones move to `docs/archive/`.
 Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, `docs/AUTH.md` and so on).
 
+## 2026-12-30
+
+- The standing re-pin rule (a kit round or tag needs only the re-pin, CI and the checks of what the round
+  touches) goes into the kit's HANDBOOK, for every project; the kit does that. Until then it stands in
+  `docs/HOW-TO-CHECK.md`, "New kit version".
+
 ## 2026-12-29
 
 - The website follows kit v0.68.0. The lists of Up next, Community and a game's chat strip scroll inside
