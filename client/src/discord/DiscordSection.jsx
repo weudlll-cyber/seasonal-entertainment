@@ -15,10 +15,8 @@
 //              to it (/account#discord, which opens it).
 // ============================================================
 
-import { useState } from 'react';
 import { api } from '../api/http.js';
-import { BusyButton } from '../components/BusyButton.jsx';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import { formatWhen } from '../app/dates.js';
 import { keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';
@@ -26,6 +24,7 @@ import DiscordButton from './DiscordButton.jsx';
 import DiscordReason from './DiscordReason.jsx';
 import { discordStartUrl } from './discordLinks.js';
 import { StepList } from '../chat/index.js';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 import './Discord.css';
 
 const STATUS_TEXT = {
@@ -38,25 +37,19 @@ const STATUS_TEXT = {
 // Where Discord sends the member back: this section, opened (the account page's #discord).
 const BACK_HERE = '/account#discord';
 
-// A Discord change proven with the password: run(authKey) once its keys are derived (never the
+// A Discord change proven with the password: perform(authKey) once its keys are derived (never the
 // password itself).
-function PasswordAction({ label, button, secondary = false, run }) {
+function PasswordAction({ label, button, secondary = false, perform }) {
   const { user } = useSession();
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
 
-  async function onSubmit(event) {
+  function onSubmit(event) {
     event.preventDefault();
     const password = new FormData(event.currentTarget).get('password');
-    setBusy(true);
-    setError(null);
-    try {
+    void run(async () => {
       const { authKey } = await keysForPassword(user.username, password);
-      await run(authKey);
-    } catch (err) {
-      setError(err.message);
-      setBusy(false);
-    }
+      await perform(authKey);
+    });
   }
 
   return (
@@ -68,10 +61,15 @@ function PasswordAction({ label, button, secondary = false, run }) {
         autoComplete="current-password"
         required
       />
-      <FormMessage error={error} />
-      <BusyButton busy={busy} className={`button${secondary ? ' button--secondary' : ''}`}>
-        {button}
-      </BusyButton>
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
+      <button
+        type="submit"
+        className={`sk-btn${secondary ? '' : ' sk-btn--primary'}`}
+        disabled={busy}
+        aria-busy={busy}
+      >
+        {busy ? 'Checking…' : button}
+      </button>
     </form>
   );
 }
@@ -88,7 +86,7 @@ function Unlink() {
       label="Password to unlink Discord"
       button="Unlink Discord"
       secondary
-      run={async (authKey) => {
+      perform={async (authKey) => {
         await api('/auth/discord', { method: 'DELETE', body: { authKey } });
         await refresh();
       }}
@@ -115,7 +113,7 @@ export default function DiscordSection() {
           <PasswordAction
             label="Password to link Discord"
             button="Link Discord"
-            run={async (authKey) => {
+            perform={async (authKey) => {
               await api('/auth/discord/link', { method: 'POST', body: { authKey } });
               // Leaves the page for Discord and comes back here.
               window.location.assign(discordStartUrl('link', BACK_HERE));

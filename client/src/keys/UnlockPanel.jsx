@@ -12,14 +12,13 @@
 // ============================================================
 
 import { useState } from 'react';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import { keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';
 import { useKeys } from './KeyContext.jsx';
-import { BusyButton } from '../components/BusyButton.jsx';
-import { useAttempt } from '../components/useAttempt.js';
 import DeviceUnlock from './DeviceUnlock.jsx';
 import PasswordlessKeys from './PasswordlessKeys.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 export default function UnlockPanel() {
   const { user } = useSession();
@@ -31,30 +30,32 @@ function PasswordUnlock({ user }) {
   // The keys of the password typed last: recovery and start-over need them again.
   const [passwordKeys, setPasswordKeys] = useState(null);
   const [onOtherDevice, setOnOtherDevice] = useState(false);
-  const { error, setError, busy, attempt } = useAttempt();
+  const { busy, error, run } = useAction();
 
   const unlock = (event) => {
     event.preventDefault();
     const password = new FormData(event.currentTarget).get('password');
-    return attempt(async () => {
+    return run(async () => {
       const derived = await keysForPassword(user.username, password);
       setPasswordKeys(derived);
       const result = await keys.openWithPassword(derived);
-      if (result.status === 'broken') {
-        setError('Your password does not open your private messages any more.');
-      }
+      return result.status === 'broken'
+        ? { ok: false, error: 'Your password does not open your private messages any more.' }
+        : undefined;
     });
   };
 
   const recover = (event) => {
     event.preventDefault();
     const code = new FormData(event.currentTarget).get('code');
-    return attempt(async () => {
-      if (!(await keys.recover(code, passwordKeys))) setError('That recovery code is not right.');
-    });
+    return run(async () =>
+      (await keys.recover(code, passwordKeys))
+        ? undefined
+        : { ok: false, error: 'That recovery code is not right.' }
+    );
   };
 
-  const startOver = () => attempt(() => keys.startOver(passwordKeys));
+  const startOver = () => run(() => keys.startOver(passwordKeys));
 
   if (onOtherDevice) return <DeviceUnlock onCancel={() => setOnOtherDevice(false)} />;
   const otherDevice = (
@@ -78,8 +79,10 @@ function PasswordUnlock({ user }) {
           autoComplete="current-password"
           required
         />
-        <FormMessage error={error} />
-        <BusyButton busy={busy}>Unlock private messages</BusyButton>
+        {error && <ActionMessage tone="error">{error}</ActionMessage>}
+        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
+          {busy ? 'Checking…' : 'Unlock private messages'}
+        </button>
         {otherDevice}
       </form>
     );
@@ -87,13 +90,15 @@ function PasswordUnlock({ user }) {
 
   return (
     <div className="unlock-broken">
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <div className="form">{otherDevice}</div>
       {keys.hasRecovery && (
         <form className="form" onSubmit={recover}>
           <p>Your recovery code opens your private messages again.</p>
           <FormField label="Recovery code" name="code" type="text" autoComplete="off" required />
-          <BusyButton busy={busy}>Use recovery code</BusyButton>
+          <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
+            {busy ? 'Checking…' : 'Use recovery code'}
+          </button>
         </form>
       )}
       <div className="form">

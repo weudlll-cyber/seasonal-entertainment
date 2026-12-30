@@ -21,15 +21,15 @@ import { roleAtLeast } from '@seasonal-entertainment/shared/accountRules.js';
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import FormLogo from '../brand/FormLogo.jsx';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import SecondFactorForm from '../components/SecondFactorForm.jsx';
 import { useKeys } from '../keys/KeyContext.jsx';
 import { logIn } from '../session/credentials.js';
 import { goToNext, inEmbedLoginFlow, withNext } from '../session/nextPage.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { BusyButton } from '../components/BusyButton.jsx';
 import DiscordButton from '../discord/DiscordButton.jsx';
 import DiscordReason from '../discord/DiscordReason.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 export default function LoginPage() {
   const { setUser, features } = useSession();
@@ -38,8 +38,7 @@ export default function LoginPage() {
   const passwordKeys = useRef(null);
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
   // A Discord login of an account with 2FA comes back here for the second step.
   const [needsCode, setNeedsCode] = useState(params.get('discord') === '2fa');
 
@@ -56,20 +55,15 @@ export default function LoginPage() {
     else goToNext(navigate, params.get('next'));
   }
 
-  async function onSubmit(event) {
+  function onSubmit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setBusy(true);
-    setError(null);
-    try {
+    void run(async () => {
       const result = await logIn(form.get('username'), form.get('password'));
       passwordKeys.current = result.passwordKeys;
       if (result.answer.twoFactorRequired) return setNeedsCode(true);
       await finish(result.answer.user);
-    } catch (err) {
-      setError(err.message);
-      setBusy(false);
-    }
+    });
   }
 
   if (needsCode) {
@@ -107,8 +101,10 @@ export default function LoginPage() {
           autoComplete="current-password"
           required
         />
-        <FormMessage error={error} />
-        <BusyButton busy={busy}>Log in</BusyButton>
+        {error && <ActionMessage tone="error">{error}</ActionMessage>}
+        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
+          {busy ? 'Checking…' : 'Log in'}
+        </button>
       </form>
       <p>
         No account yet? <Link to={withNext('/register', params.get('next'))}>Register</Link>

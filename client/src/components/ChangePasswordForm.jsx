@@ -16,29 +16,26 @@ import { api } from '../api/http.js';
 import { resealForNewPassword } from '../keys/keyActions.js';
 import { keysForNewPassword, keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { FormField, FormMessage } from './FormField.jsx';
+import { FormField } from './FormField.jsx';
 import { RepeatPasswordField, useRepeatPassword } from './RepeatPasswordField.jsx';
-import { BusyButton } from './BusyButton.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 export default function ChangePasswordForm() {
   const { user } = useSession();
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
   const [notice, setNotice] = useState(null);
-  const [busy, setBusy] = useState(false);
   const repeat = useRepeatPassword('newPassword');
 
-  async function onSubmit(event) {
+  function onSubmit(event) {
     event.preventDefault();
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const newPassword = form.get('newPassword');
     setNotice(null);
-    const problem = validatePassword(newPassword);
-    if (problem) return setError(problem);
-    setError(null);
-    if (!repeat.matches(form)) return;
-    setBusy(true);
-    try {
+    void run(async () => {
+      const problem = validatePassword(newPassword);
+      if (problem) return { ok: false, error: problem };
+      if (!repeat.matches(form)) return undefined;
       const current = await keysForPassword(user.username, form.get('currentPassword'));
       const next = await keysForNewPassword(newPassword);
       const body = {
@@ -50,10 +47,8 @@ export default function ChangePasswordForm() {
       await api('/auth/password', { method: 'POST', body });
       formElement.reset();
       setNotice('Password changed. Other sessions have been logged out.');
-    } catch (err) {
-      setError(err.message);
-    }
-    setBusy(false);
+      return undefined;
+    });
   }
 
   return (
@@ -72,8 +67,14 @@ export default function ChangePasswordForm() {
         hint={`At least ${PASSWORD_MIN} characters.`}
       />
       <RepeatPasswordField {...repeat.fieldProps} />
-      <FormMessage error={error} notice={notice} />
-      <BusyButton busy={busy}>Change password</BusyButton>
+      {error ? (
+        <ActionMessage tone="error">{error}</ActionMessage>
+      ) : (
+        notice && <ActionMessage tone="done">{notice}</ActionMessage>
+      )}
+      <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
+        {busy ? 'Checking…' : 'Change password'}
+      </button>
     </form>
   );
 }

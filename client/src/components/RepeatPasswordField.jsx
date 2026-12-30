@@ -12,13 +12,15 @@
 
 import { validatePassword } from '@seasonal-entertainment/shared/accountRules.js';
 import { useId, useState } from 'react';
+import { FieldMessage } from '@seasonal/kit/react';
 
 export const PASSWORDS_DIFFER = 'The passwords do not match.';
 
 // name: the new-password field's name; its repeat is `${name}Repeat`. matches(formData): true
-// when both are the same, otherwise false and the message shows at the field. passwordOf(formData,
-// setError): the new password once it passes validatePassword and the repeat, else null with the
-// reason given to setError (the order every such form checks in).
+// when both are the same, otherwise false and the message shows at the field. passwordOf(formData):
+// { password } once it passes validatePassword and the repeat (the order every such form checks
+// in), else { refused }: what the form's action returns (the kit's useAction shows the reason of
+// a refused ack; a repeat that differs shows at its field and refuses nothing).
 export function useRepeatPassword(name) {
   const [mismatch, setMismatch] = useState(false);
   const matches = (form) => {
@@ -26,11 +28,11 @@ export function useRepeatPassword(name) {
     setMismatch(!same);
     return same;
   };
-  const passwordOf = (form, setError) => {
+  const passwordOf = (form) => {
     const password = form.get(name);
     const problem = validatePassword(password);
-    setError(problem);
-    return !problem && matches(form) ? password : null;
+    if (problem) return { refused: { ok: false, error: problem } };
+    return matches(form) ? { password } : { refused: undefined };
   };
   return { matches, passwordOf, fieldProps: { name: `${name}Repeat`, mismatch } };
 }
@@ -49,11 +51,7 @@ export function RepeatPasswordField({ name, mismatch, ariaLabel }) {
       aria-describedby={mismatch ? messageId : undefined}
     />
   );
-  const message = mismatch && (
-    <span id={messageId} className="form-field__error" role="alert">
-      {PASSWORDS_DIFFER}
-    </span>
-  );
+  const message = mismatch && <FieldMessage id={messageId}>{PASSWORDS_DIFFER}</FieldMessage>;
   if (ariaLabel) {
     return (
       <>

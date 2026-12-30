@@ -16,31 +16,31 @@
 
 import { PASSWORD_MIN } from '@seasonal-entertainment/shared/accountRules.js';
 import { useState } from 'react';
-import { BusyButton } from '../components/BusyButton.jsx';
-import { useAttempt } from '../components/useAttempt.js';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import { RepeatPasswordField, useRepeatPassword } from '../components/RepeatPasswordField.jsx';
 import DiscordConfirmGate from '../discord/DiscordConfirmGate.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import DeviceUnlock from './DeviceUnlock.jsx';
 import { useKeys } from './KeyContext.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 import './Keys.css';
 
 function ProtectionChoice() {
   const { refresh } = useSession();
   const keys = useKeys();
-  const { error, setError, busy, attempt } = useAttempt();
+  const { busy, error, run } = useAction();
   const repeat = useRepeatPassword('password');
 
-  const withCode = () => attempt(() => keys.setUpWithRecoveryCode());
+  const withCode = () => run(() => keys.setUpWithRecoveryCode());
   const withPassword = (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const password = repeat.passwordOf(form, setError);
-    if (password === null) return;
-    return attempt(async () => {
+    return run(async () => {
+      const { password, refused } = repeat.passwordOf(form);
+      if (password === undefined) return refused;
       await keys.setUpWithPassword(password);
       await refresh(); // the account has a password now
+      return undefined;
     });
   };
 
@@ -52,7 +52,7 @@ function ProtectionChoice() {
           is protected, so you can open your messages on another device or after a logout. One is
           enough; you can add the other later on your account page.
         </p>
-        <FormMessage error={error} />
+        {error && <ActionMessage tone="error">{error}</ActionMessage>}
         <p>
           <strong>Save a recovery code</strong>: a code shown once, that you keep safe.
         </p>
@@ -73,7 +73,9 @@ function ProtectionChoice() {
           hint={`At least ${PASSWORD_MIN} characters.`}
         />
         <RepeatPasswordField {...repeat.fieldProps} />
-        <BusyButton busy={busy}>Set a password</BusyButton>
+        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
+          {busy ? 'Checking…' : 'Set a password'}
+        </button>
       </form>
     </DiscordConfirmGate>
   );
@@ -81,17 +83,19 @@ function ProtectionChoice() {
 
 function RecoveryUnlock() {
   const keys = useKeys();
-  const { error, setError, busy, attempt } = useAttempt();
+  const { busy, error, run } = useAction();
   const [onOtherDevice, setOnOtherDevice] = useState(false);
 
   const recover = (event) => {
     event.preventDefault();
     const code = new FormData(event.currentTarget).get('code');
-    return attempt(async () => {
-      if (!(await keys.recover(code, null))) setError('That recovery code is not right.');
-    });
+    return run(async () =>
+      (await keys.recover(code, null))
+        ? undefined
+        : { ok: false, error: 'That recovery code is not right.' }
+    );
   };
-  const startOver = () => attempt(() => keys.setUpWithRecoveryCode('replace'));
+  const startOver = () => run(() => keys.setUpWithRecoveryCode('replace'));
 
   if (onOtherDevice) return <DeviceUnlock onCancel={() => setOnOtherDevice(false)} />;
   return (
@@ -99,8 +103,10 @@ function RecoveryUnlock() {
       <form className="form" onSubmit={recover}>
         <p>Your recovery code unlocks your private messages on this device.</p>
         <FormField label="Recovery code" name="code" type="text" autoComplete="off" required />
-        <FormMessage error={error} />
-        <BusyButton busy={busy}>Use recovery code</BusyButton>
+        {error && <ActionMessage tone="error">{error}</ActionMessage>}
+        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
+          {busy ? 'Checking…' : 'Use recovery code'}
+        </button>
         <button
           className="button button--secondary"
           type="button"

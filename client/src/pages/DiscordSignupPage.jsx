@@ -17,10 +17,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api/http.js';
 import FormLogo from '../brand/FormLogo.jsx';
 import AgeConfirmation, { ageProblem } from '../components/AgeConfirmation.jsx';
-import { BusyButton } from '../components/BusyButton.jsx';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import { goToNext } from '../session/nextPage.js';
 import { useSession } from '../session/SessionContext.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 export default function DiscordSignupPage() {
   const { refresh } = useSession();
@@ -28,8 +28,7 @@ export default function DiscordSignupPage() {
   const [params] = useSearchParams();
   // undefined while loading, null when no sign-up is waiting, else { discordName, suggested }.
   const [signup, setSignup] = useState(undefined);
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
 
   useEffect(() => {
     api('/auth/discord/signup')
@@ -37,7 +36,7 @@ export default function DiscordSignupPage() {
       .catch(() => setSignup(null));
   }, []);
 
-  async function onSubmit(event) {
+  function onSubmit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const body = {
@@ -45,17 +44,13 @@ export default function DiscordSignupPage() {
       ageConfirmed: form.get('ageConfirmed') === 'on',
     };
     const problem = validateUsername(body.username) ?? ageProblem(body.ageConfirmed);
-    if (problem) return setError(problem);
-    setBusy(true);
-    setError(null);
-    try {
+    void run(async () => {
+      if (problem) return { ok: false, error: problem };
       await api('/auth/discord/register', { method: 'POST', body });
       await refresh();
       goToNext(navigate, params.get('next'));
-    } catch (err) {
-      setError(err.message);
-      setBusy(false);
-    }
+      return undefined;
+    });
   }
 
   if (signup === undefined) return <section className="page" aria-busy="true" />;
@@ -89,8 +84,10 @@ export default function DiscordSignupPage() {
           hint={USERNAME_HINT}
         />
         <AgeConfirmation />
-        <FormMessage error={error} />
-        <BusyButton busy={busy}>Create account</BusyButton>
+        {error && <ActionMessage tone="error">{error}</ActionMessage>}
+        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
+          {busy ? 'Checking…' : 'Create account'}
+        </button>
       </form>
     </section>
   );

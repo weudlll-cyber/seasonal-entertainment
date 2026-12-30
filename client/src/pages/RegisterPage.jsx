@@ -18,9 +18,7 @@
 //              password needed there, DiscordSignupPage.jsx finishes it).
 // ============================================================
 
-import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import Banner from '../app/Banner.jsx';
 import FormLogo from '../brand/FormLogo.jsx';
 import {
   PASSWORD_MIN,
@@ -31,25 +29,24 @@ import {
 } from '@seasonal-entertainment/shared/accountRules.js';
 import { api } from '../api/http.js';
 import AgeConfirmation, { ageProblem } from '../components/AgeConfirmation.jsx';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import { RepeatPasswordField, useRepeatPassword } from '../components/RepeatPasswordField.jsx';
 import { useKeys } from '../keys/KeyContext.jsx';
 import { keysForNewPassword } from '../session/credentials.js';
 import { goToNext, inEmbedLoginFlow, withNext } from '../session/nextPage.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { BusyButton } from '../components/BusyButton.jsx';
 import DiscordSignupHint from '../discord/DiscordSignupHint.jsx';
+import { ActionMessage, Banner, useAction } from '@seasonal/kit/react';
 
 export default function RegisterPage() {
   const { setUser, settings, features } = useSession();
   const keys = useKeys();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
   const repeat = useRepeatPassword('password');
 
-  async function onSubmit(event) {
+  function onSubmit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const input = {
@@ -63,11 +60,9 @@ export default function RegisterPage() {
       validateEmail(input.email) ??
       validatePassword(password) ??
       ageProblem(input.ageConfirmed);
-    if (problem) return setError(problem);
-    setError(null);
-    if (!repeat.matches(form)) return;
-    setBusy(true);
-    try {
+    void run(async () => {
+      if (problem) return { ok: false, error: problem };
+      if (!repeat.matches(form)) return undefined;
       const { salt, authKey, wrapKey } = await keysForNewPassword(password);
       const body = { ...input, salt, authKey };
       const { user } = await api('/auth/register', { method: 'POST', body });
@@ -76,10 +71,8 @@ export default function RegisterPage() {
       setUser(user);
       // Back where the visitor came from (e.g. the embedded chat's login popup), as after login.
       goToNext(navigate, params.get('next'));
-    } catch (err) {
-      setError(err.message);
-      setBusy(false);
-    }
+      return undefined;
+    });
   }
 
   const logIn = (
@@ -91,7 +84,7 @@ export default function RegisterPage() {
     return (
       <section className="page">
         <h1>Register</h1>
-        <Banner role="status">Registration is closed at the moment.</Banner>
+        <Banner tone="info">Registration is closed at the moment.</Banner>
         {logIn}
       </section>
     );
@@ -127,8 +120,10 @@ export default function RegisterPage() {
         />
         <RepeatPasswordField {...repeat.fieldProps} />
         <AgeConfirmation />
-        <FormMessage error={error} />
-        <BusyButton busy={busy}>Create account</BusyButton>
+        {error && <ActionMessage tone="error">{error}</ActionMessage>}
+        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
+          {busy ? 'Checking…' : 'Create account'}
+        </button>
       </form>
       {logIn}
     </section>

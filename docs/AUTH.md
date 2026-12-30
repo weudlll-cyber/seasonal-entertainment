@@ -53,8 +53,9 @@ page, so `deriveAccountKeys` and `deriveRecoveryKey` run in a Web Worker
 results). One worker per page, started at the first password. Where there is no `Worker` (the
 unit tests) or it fails to load, the same functions run on the main thread; the browser test
 `client/e2e/passwordWorker.spec.js` makes sure a real login does use the worker. While a login,
-registration, password change, unlock or recovery runs, its button reads **Checking…**
-(`client/src/components/BusyButton.jsx`).
+registration, password change, unlock or recovery runs, its button reads **Checking…** and is
+disabled (the kit's `useAction`: a second press while it runs does nothing; each form's submit
+button, e.g. `client/src/components/ChangePasswordForm.jsx`).
 
 - **Pre-login**: `POST /api/auth/prelogin { username }` → `{ salt }`. An unknown username
   gets a deterministic fake salt — HMAC-SHA-256 of the lower-cased username, keyed with a key
