@@ -27,7 +27,8 @@ export default function TokenPicker({ label, tokens, byToken, selected, onToggle
           <strong>{t.name}</strong>
           <span>{formatUsd(byToken[t.id]?.price)}</span>
           <small className={changeClass(byToken[t.id]?.change24h)}>
-            {formatChange(byToken[t.id]?.change24h)} (24 h)
+            {formatChange(byToken[t.id]?.change24h)}{' '}
+            <span className="price-pick__window">(24 h)</span>
           </small>
         </button>
       ))}
