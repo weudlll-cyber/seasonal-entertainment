@@ -58,11 +58,12 @@
     flex-direction: row;
   }
 
-  /* Side by side the rows need not line up: each takes its name's width. */
+  /* Side by side the rows need not line up: each takes its name's width, up to 12rem (a longer
+     name takes a second line). Capped at the row's width instead, a name wider than what the
+     scrolling row shows broke in the middle of its word ("Announcement" and "s"). */
   .se-chat--rooms .chat-rooms__item {
     flex: none;
-    max-width: 100%;
-    grid-template-columns: minmax(0, auto) 2.75rem var(--hit-target) var(--hit-target);
+    grid-template-columns: fit-content(12rem) 2.75rem var(--hit-target) var(--hit-target);
   }
 }
 

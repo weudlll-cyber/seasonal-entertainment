@@ -102,6 +102,11 @@
   font-weight: var(--font-weight-strong);
 }
 
+/* "· 24 h" stays together: at a larger text size the "h" stood alone on a line. */
+.price-tile__window {
+  white-space: nowrap;
+}
+
 /* The season mark: 48px in a white 62px circle, bottom right, in its own column. The negative
    margins keep it where it sat before (1rem from the right, 0.875rem from the bottom). */
 .price-tile__mark {
