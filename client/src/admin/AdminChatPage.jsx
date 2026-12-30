@@ -14,13 +14,14 @@ import { useEffect, useState } from 'react';
 import { ROOM_ACCESS } from '@seasonal-entertainment/shared/chatRules.js';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
-import { FormMessage, Select } from '../components/FormField.jsx';
+import { Select } from '../components/FormField.jsx';
 import AdminDirectReports from './AdminDirectReports.jsx';
 import AdminRecap from './AdminRecap.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import RoomStepRule from './RoomStepRule.jsx';
 import { savedKey } from './savedKey.js';
 import { useRunAndReload } from './useRunAndReload.js';
+import { ActionMessage, ConfirmButton } from '@seasonal/kit/react';
 
 const NEW_ROOM = {
   slug: '',
@@ -104,7 +105,7 @@ export default function AdminChatPage() {
   const [data, setData] = useState({ rooms: [], reports: [], sanctions: [] });
   // The Discord steps for the rooms' rules; null while Discord login is not set up.
   const [steps, setSteps] = useState(null);
-  const { error, setError, version, run, busy, runConfirmed } = useRunAndReload();
+  const { error, setError, version, reload, run } = useRunAndReload();
 
   useEffect(() => {
     Promise.all([api('/admin/chat/rooms'), api('/chat/reports'), api('/chat/sanctions')])
@@ -140,7 +141,7 @@ export default function AdminChatPage() {
   return (
     <>
       <h2>Chat</h2>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <h3>Rooms</h3>
       <div className="table-wrap">
         <table className="table">
@@ -176,13 +177,13 @@ export default function AdminChatPage() {
         {data.reports.map((m) => (
           <li key={m.id}>
             <strong>{m.author}</strong> in {m.room} ({m.reports} reports): {m.body}{' '}
-            <button
-              className="link-button"
-              type="button"
-              onClick={() => run(() => api(`/chat/messages/${m.id}/hide`, { method: 'POST' }))}
-            >
-              Hide
-            </button>{' '}
+            <ConfirmButton
+              label="Hide"
+              question={`Hide this message by ${m.author} for everyone?`}
+              confirmLabel="Hide"
+              action={() => api(`/chat/messages/${m.id}/hide`, { method: 'POST' })}
+              onDone={reload}
+            />{' '}
             <button
               className="link-button"
               type="button"
@@ -201,18 +202,13 @@ export default function AdminChatPage() {
           <li key={s.id}>
             {s.kind} of <strong>{s.target}</strong>{' '}
             {s.until ? `until ${formatWhen(s.until)}` : '(no end)'} by {s.createdBy}{' '}
-            <button
-              className="link-button"
-              type="button"
-              disabled={busy}
-              onClick={() =>
-                runConfirmed(`Lift the ${s.kind} of ${s.target}?`, () =>
-                  api(`/chat/sanctions/${s.id}/lift`, { method: 'POST' })
-                )
-              }
-            >
-              Lift
-            </button>
+            <ConfirmButton
+              label="Lift"
+              question={`Lift the ${s.kind} of ${s.target}?`}
+              confirmLabel="Lift"
+              action={() => api(`/chat/sanctions/${s.id}/lift`, { method: 'POST' })}
+              onDone={reload}
+            />
           </li>
         ))}
       </ul>

@@ -10,9 +10,8 @@
 //              /api/calls/:id/open; it cannot be undone, which the question says.
 // ============================================================
 
-import { useState } from 'react';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
+import { ConfirmButton } from '@seasonal/kit/react';
 import './TeamOnly.css';
 
 // Visible text, not decorative: it tells a screen reader who can see the call.
@@ -27,36 +26,18 @@ const openToEveryoneQuestion = (call) =>
 // call: { id, title, teamOnly }; onChanged(): after the server opened it. Nothing for a call that
 // is open already.
 export function OpenToEveryone({ call, onChanged }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
   if (!call.teamOnly) return null;
-
-  async function open() {
-    if (!window.confirm(openToEveryoneQuestion(call))) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await api(`/calls/${call.id}/open`, { method: 'POST' });
-      onChanged();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <div>
-      <button
-        type="button"
-        className="button button--secondary"
-        disabled={busy}
-        aria-label={`Open ${call.title} to everyone`}
-        onClick={open}
-      >
-        Open to everyone
-      </button>
-      <FormMessage error={error} />
+      <ConfirmButton
+        label="Open to everyone"
+        question={openToEveryoneQuestion(call)}
+        confirmLabel="Open to everyone"
+        danger
+        action={() => api(`/calls/${call.id}/open`, { method: 'POST' })}
+        onDone={onChanged}
+      />
     </div>
   );
 }

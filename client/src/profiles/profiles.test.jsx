@@ -144,10 +144,6 @@ describe('the profile page', () => {
   });
 
   it('an admin clears About me and the picture, asked first', async () => {
-    vi.stubGlobal(
-      'confirm',
-      vi.fn(() => true)
-    );
     const calls = asMember(ZOE, {
       role: 'admin',
       answers: {
@@ -157,14 +153,19 @@ describe('the profile page', () => {
     });
     renderApp('/members/zoe');
     fireEvent.click(await screen.findByRole('button', { name: 'Clear About me' }));
+    expect(calls.some((c) => c.key === 'DELETE /admin/users/8/about')).toBe(false);
+    const askAbout = screen.getByRole('group', { name: 'Clear the About me of zoe?' });
+    fireEvent.click(within(askAbout).getByRole('button', { name: 'Clear' }));
     await vi.waitFor(() =>
       expect(calls.some((c) => c.key === 'DELETE /admin/users/8/about')).toBe(true)
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Remove picture' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove picture' }));
+    expect(calls.some((c) => c.key === 'DELETE /admin/users/8/picture')).toBe(false);
+    const askPicture = screen.getByRole('group', { name: 'Remove the picture of zoe?' });
+    fireEvent.click(within(askPicture).getByRole('button', { name: 'Remove' }));
     await vi.waitFor(() =>
       expect(calls.some((c) => c.key === 'DELETE /admin/users/8/picture')).toBe(true)
     );
-    expect(window.confirm).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -12,7 +12,8 @@
 import SiteRules, { RULE_LABELS } from './SiteRules.jsx';
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
+import { ActionMessage, ConfirmButton } from '@seasonal/kit/react';
 
 export default function AdminEmbeddingPage() {
   const [origins, setOrigins] = useState(null);
@@ -20,7 +21,6 @@ export default function AdminEmbeddingPage() {
   const [globals, setGlobals] = useState({});
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
-  const [busy, setBusy] = useState(false);
 
   function shown(data) {
     setOrigins(data.origins);
@@ -48,17 +48,6 @@ export default function AdminEmbeddingPage() {
     } catch (err) {
       setError(err.message);
       return false;
-    }
-  }
-
-  // Removing a site asks first and takes no second click while the first one runs.
-  async function remove(origin) {
-    if (busy || !window.confirm(`Remove ${origin}? It can no longer show the chat.`)) return;
-    setBusy(true);
-    try {
-      await change('DELETE', origin, `${origin} removed.`);
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -90,21 +79,24 @@ export default function AdminEmbeddingPage() {
           Add site
         </button>
       </form>
-      <FormMessage error={error} notice={notice} />
+      {error ? (
+        <ActionMessage tone="error">{error}</ActionMessage>
+      ) : (
+        notice && <ActionMessage tone="done">{notice}</ActionMessage>
+      )}
       {origins && origins.length === 0 && <p>No other site may embed the chat.</p>}
       {origins && origins.length > 0 && (
         <ul aria-label="Sites allowed to embed the chat">
           {origins.map((origin) => (
             <li key={origin} className="card">
               <code>{origin}</code>{' '}
-              <button
-                type="button"
-                className="link-button"
-                disabled={busy}
-                onClick={() => remove(origin)}
-              >
-                Remove
-              </button>
+              <ConfirmButton
+                danger
+                label="Remove"
+                question={`Remove ${origin}? It can no longer show the chat.`}
+                confirmLabel="Remove"
+                action={() => change('DELETE', origin, `${origin} removed.`)}
+              />
               <SiteRules
                 origin={origin}
                 rules={rules[origin]}

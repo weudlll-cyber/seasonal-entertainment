@@ -19,12 +19,12 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
-import ConfirmDelete from '../components/ConfirmDelete.jsx';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import Countdown from './Countdown.jsx';
 import PollResults from './PollResults.jsx';
 import PollVote from './PollVote.jsx';
 import { pollsChanged } from './usePolls.js';
+import { ActionButton, ConfirmButton } from '@seasonal/kit/react';
 
 // A call's poll counts down (it lasts minutes); others name their end.
 function endLine(poll) {
@@ -56,17 +56,9 @@ function resultsRule(poll, canManage) {
 // page).
 export default function PollCard({ poll, signedIn, canManage, canDelete, showCall = false }) {
   const [extendTo, setExtendTo] = useState('');
-  const [error, setError] = useState(null);
 
-  async function act(path, options) {
-    try {
-      await api(`/polls/${poll.id}${path}`, options);
-      setError(null);
-      pollsChanged();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+  // What a button of this poll asks the server; the kit's buttons show a refusal under themselves.
+  const ask = (path, options) => () => api(`/polls/${poll.id}${path}`, options);
 
   const votes = `${poll.votes} ${poll.votes === 1 ? 'vote' : 'votes'}`;
   const rule = poll.open && resultsRule(poll, canManage);
@@ -114,13 +106,13 @@ export default function PollCard({ poll, signedIn, canManage, canDelete, showCal
       )}
       {canManage && poll.open && (
         <div className="poll-card__manage" role="group" aria-label="Manage this poll">
-          <button
-            type="button"
-            className="button button--secondary"
-            onClick={() => act('/end', { method: 'POST' })}
-          >
-            End now
-          </button>
+          <ConfirmButton
+            label="End now"
+            question="End this poll now? Nobody can vote after that."
+            confirmLabel="End now"
+            action={ask('/end', { method: 'POST' })}
+            onDone={pollsChanged}
+          />
           <FormField
             label="New end"
             type="datetime-local"
@@ -128,42 +120,39 @@ export default function PollCard({ poll, signedIn, canManage, canDelete, showCal
             value={extendTo}
             onChange={(e) => setExtendTo(e.target.value)}
           />
-          <button
-            type="button"
-            className="button button--secondary"
+          <ActionButton
             disabled={!extendTo}
-            onClick={() =>
-              act('/extend', {
+            action={() =>
+              ask('/extend', {
                 method: 'POST',
                 // datetime-local has no time zone: the browser's own, turned into UTC here.
                 body: { endsAt: new Date(extendTo).toISOString() },
-              })
+              })()
             }
+            onDone={pollsChanged}
           >
             Extend
-          </button>
+          </ActionButton>
           {poll.votes === 0 && (
-            <button
-              type="button"
-              className="button button--secondary"
-              onClick={() =>
-                act('/anonymous', { method: 'POST', body: { anonymous: !poll.anonymous } })
-              }
+            <ActionButton
+              action={ask('/anonymous', { method: 'POST', body: { anonymous: !poll.anonymous } })}
+              onDone={pollsChanged}
             >
               {poll.anonymous ? 'Make it not anonymous' : 'Make it anonymous'}
-            </button>
+            </ActionButton>
           )}
         </div>
       )}
       {canDelete && (
-        <ConfirmDelete
+        <ConfirmButton
+          danger
           label="Delete poll"
-          what="poll"
           question="Delete this poll and its votes for good?"
-          onConfirm={() => act('', { method: 'DELETE' })}
+          confirmLabel="Delete"
+          action={ask('', { method: 'DELETE' })}
+          onDone={pollsChanged}
         />
       )}
-      <FormMessage error={error} />
     </li>
   );
 }

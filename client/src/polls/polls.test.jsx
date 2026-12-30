@@ -124,6 +124,9 @@ describe('the Polls page', () => {
     const texts = await screen.findByRole('list', { name: 'Written answers' });
     expect(texts).toHaveTextContent('Sunday please – mia');
     fireEvent.click(screen.getByRole('button', { name: 'End now' }));
+    expect(calls.some((c) => c.key === 'POST /polls/7/end')).toBe(false);
+    const ask = screen.getByRole('group', { name: /End this poll now/ });
+    fireEvent.click(within(ask).getByRole('button', { name: 'End now' }));
     await waitFor(() => expect(calls.some((c) => c.key === 'POST /polls/7/end')).toBe(true));
   });
 
@@ -139,9 +142,9 @@ describe('the Polls page', () => {
     fireEvent.change(within(form).getByLabelText('Question'), { target: { value: 'Pizza?' } });
     fireEvent.change(within(form).getByLabelText('Answer 1'), { target: { value: 'Yes' } });
     fireEvent.change(within(form).getByLabelText('Answer 2'), { target: { value: 'No' } });
-    expect(within(form).queryByRole('note')).toBeNull();
+    expect(within(form).queryByRole('status')).toBeNull();
     fireEvent.click(within(form).getByRole('checkbox', { name: /Other answer/ }));
-    expect(within(form).getByRole('note')).toHaveTextContent('evaluated by hand');
+    expect(within(form).getByRole('status')).toHaveTextContent('evaluated by hand');
     fireEvent.click(within(form).getByRole('button', { name: 'Create poll' }));
     await waitFor(() =>
       expect(calls.find((c) => c.key === 'POST /polls')?.body).toEqual({

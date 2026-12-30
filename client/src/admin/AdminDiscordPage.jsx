@@ -14,14 +14,14 @@ import { ICON_MAX_BYTES, STEP_NAME_MAX } from '@seasonal-entertainment/shared/ad
 import { LADDER_NAMES } from '@seasonal-entertainment/shared/discordLadders.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { swapped } from './reorder.js';
 import StepRow from './StepRow.jsx';
 import { useRunAndReload } from './useRunAndReload.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export default function AdminDiscordPage() {
   const [data, setData] = useState(null);
-  const { error, setError, version, run, busy, runConfirmed } = useRunAndReload();
+  const { error, setError, version, reload, run } = useRunAndReload();
 
   useEffect(() => {
     api('/admin/discord')
@@ -48,7 +48,7 @@ export default function AdminDiscordPage() {
     });
   }
 
-  if (!data) return <FormMessage error={error} />;
+  if (!data) return error ? <ActionMessage tone="error">{error}</ActionMessage> : null;
   return (
     <>
       <h2>Discord steps</h2>
@@ -58,7 +58,7 @@ export default function AdminDiscordPage() {
         right-click the role and choose “Copy Role ID”. Icons: PNG, WebP or SVG, at most{' '}
         {ICON_MAX_BYTES / 1024} KB; they are shown at 16 px. Steps never give rights on this site.
       </p>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       {data.ladders.map((ladder) => {
         const steps = data.steps.filter((s) => s.ladder === ladder);
         return (
@@ -72,8 +72,7 @@ export default function AdminDiscordPage() {
                   first={step.id === steps[0].id}
                   last={step.id === steps.at(-1).id}
                   run={run}
-                  runConfirmed={runConfirmed}
-                  busy={busy}
+                  reload={reload}
                   move={move}
                 />
               ))}

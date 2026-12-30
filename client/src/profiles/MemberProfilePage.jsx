@@ -17,13 +17,12 @@
 // ============================================================
 
 import { useCallback, useEffect, useState } from 'react';
-import { Figure } from '@seasonal/kit/react';
+import { ActionMessage, ConfirmButton, Figure } from '@seasonal/kit/react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api/http.js';
 import { formatDate } from '../app/dates.js';
 import { StepList, requestDirect } from '../chat/index.js';
 import Breakable from '../components/Breakable.jsx';
-import { FormMessage } from '../components/FormField.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import GameResults from './GameResults.jsx';
 import './profile.css';
@@ -47,17 +46,8 @@ export default function MemberProfilePage() {
     load();
   }, [load]);
 
-  // Admin moderation: each clear asks first, then the profile is read again.
-  async function clear(part, question) {
-    if (!window.confirm(question)) return;
-    setError(null);
-    try {
-      await api(`/admin/users/${profile.id}/${part}`, { method: 'DELETE' });
-      await load();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+  // Admin moderation: each clear asks first (the kit's ConfirmButton), then the profile is read again.
+  const clearPart = (part) => () => api(`/admin/users/${profile.id}/${part}`, { method: 'DELETE' });
 
   if (profile === null) {
     return (
@@ -67,7 +57,7 @@ export default function MemberProfilePage() {
       </section>
     );
   }
-  if (!profile) return <FormMessage error={error} />;
+  if (!profile) return error ? <ActionMessage tone="error">{error}</ActionMessage> : null;
 
   const isAdmin = user.role === 'admin' && !profile.own;
   return (
@@ -125,25 +115,27 @@ export default function MemberProfilePage() {
           </Link>
         )}
         {isAdmin && profile.about && (
-          <button
-            className="button button--secondary"
-            type="button"
-            onClick={() => clear('about', `Clear the About me of ${profile.username}?`)}
-          >
-            Clear About me
-          </button>
+          <ConfirmButton
+            label="Clear About me"
+            question={`Clear the About me of ${profile.username}?`}
+            confirmLabel="Clear"
+            danger
+            action={clearPart('about')}
+            onDone={load}
+          />
         )}
         {isAdmin && profile.picture && (
-          <button
-            className="button button--secondary"
-            type="button"
-            onClick={() => clear('picture', `Remove the picture of ${profile.username}?`)}
-          >
-            Remove picture
-          </button>
+          <ConfirmButton
+            label="Remove picture"
+            question={`Remove the picture of ${profile.username}?`}
+            confirmLabel="Remove"
+            danger
+            action={clearPart('picture')}
+            onDone={load}
+          />
         )}
       </div>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
     </section>
   );
 }

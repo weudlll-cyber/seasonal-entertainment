@@ -14,11 +14,12 @@ import { DISCORD_ID_PATTERN, STEP_NAME_MAX } from '@seasonal-entertainment/share
 import { api, upload } from '../api/http.js';
 import { StepIcon } from '../chat/index.js';
 import StepIconLink from './StepIconLink.jsx';
+import { ConfirmButton } from '@seasonal/kit/react';
 
-// run(call): the page's runner (errors shown, list reloaded); runConfirmed(question, call): the
-// same after a confirm step, with busy true while it runs; move(step, by): -1 for the ↓ button
+// run(call): the page's runner (errors shown, list reloaded); reload(): the page's reload after a
+// change the kit's ConfirmButton ran itself; move(step, by): -1 for the ↓ button
 // (down the ladder), 1 for the ↑ button.
-export default function StepRow({ step, first, last, run, runConfirmed, busy, move }) {
+export default function StepRow({ step, first, last, run, reload, move }) {
   function save(event) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -100,18 +101,16 @@ export default function StepRow({ step, first, last, run, runConfirmed, busy, mo
             Clear icon
           </button>
         )}
-        <button
-          className="button button--secondary"
-          type="button"
-          disabled={step.rooms.length > 0 || busy}
-          onClick={() =>
-            runConfirmed(`Remove the step "${step.name}"?`, () =>
-              api(`/admin/discord/steps/${step.id}`, { method: 'DELETE' })
-            )
-          }
-        >
-          Remove
-        </button>
+        {step.rooms.length === 0 && (
+          <ConfirmButton
+            label="Remove"
+            question={`Remove the step "${step.name}"?`}
+            confirmLabel="Remove"
+            danger
+            action={() => api(`/admin/discord/steps/${step.id}`, { method: 'DELETE' })}
+            onDone={reload}
+          />
+        )}
       </div>
       <StepIconLink step={step} run={run} />
       {step.rooms.length > 0 && (

@@ -5,7 +5,7 @@
 // Description: Deleting a call in a real browser (docs/CALLS.md, "Deleting a call"): the run's
 //              admin creates a planned call on /calls, starts it (which opens its page,
 //              docs/CALLS.md, "Calls on the site"), ends it back on /calls, then deletes it there
-//              after the confirmation, which names it; the "Recent" list no longer shows it, and
+//              after the in-page confirmation, which names it; the "Recent" list no longer shows it, and
 //              its page says it does not exist (or, should another call have taken the freed id,
 //              does not show the deleted call).
 // ============================================================
@@ -38,16 +38,11 @@ test('an admin creates, starts, ends and deletes a call; "Recent" no longer show
   await expect(deleteButton).toBeVisible();
   const href = await recent.getByRole('link', { name: `Details of ${title}` }).getAttribute('href');
 
-  const asked = [];
-  page.once('dialog', (dialog) => {
-    asked.push(dialog.message());
-    dialog.accept();
-  });
   await deleteButton.click();
+  const question = page.getByRole('group', { name: /Its chat and its recordings are deleted too/ });
+  await expect(question).toContainText(`"${title}"`);
+  await question.getByRole('button', { name: 'Delete call' }).click();
   await expect(recent.getByText(title, { exact: true })).toHaveCount(0);
-  expect(asked).toHaveLength(1);
-  expect(asked[0]).toContain(`"${title}"`);
-  expect(asked[0]).toContain('Its chat and its recordings are deleted too');
 
   // The page has loaded once it says "No such call." or shows a call. A deleted call's id is
   // free again, and another spec running at the same time may have made a call with it by now

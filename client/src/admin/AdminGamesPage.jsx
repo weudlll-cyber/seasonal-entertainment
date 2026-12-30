@@ -9,15 +9,14 @@
 import { useEffect, useState } from 'react';
 import { GAME_STATUS_LABELS } from '@seasonal-entertainment/shared/gameRules.js';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import GameForm, { NEW_GAME } from './GameForm.jsx';
+import { ActionMessage, ConfirmButton } from '@seasonal/kit/react';
 
 const payload = ({ id: _id, position: _position, ...fields }) => fields;
 
 export default function AdminGamesPage() {
   const [games, setGames] = useState([]);
   const [editing, setEditing] = useState(null); // 'new', a game id, or null
-  const [confirmDelete, setConfirmDelete] = useState(null);
   const [error, setError] = useState(null);
   const [version, setVersion] = useState(0);
 
@@ -32,7 +31,6 @@ export default function AdminGamesPage() {
     try {
       await call();
       setEditing(null);
-      setConfirmDelete(null);
       setVersion((v) => v + 1);
     } catch (err) {
       setError(err.message);
@@ -56,7 +54,7 @@ export default function AdminGamesPage() {
               Add game
             </button>
           </p>
-          <FormMessage error={error} />
+          {error && <ActionMessage tone="error">{error}</ActionMessage>}
         </>
       ) : (
         <GameForm
@@ -91,25 +89,14 @@ export default function AdminGamesPage() {
                   <button className="link-button" type="button" onClick={() => setEditing(game.id)}>
                     Edit
                   </button>
-                  {confirmDelete === game.id ? (
-                    <button
-                      className="link-button"
-                      type="button"
-                      onClick={() =>
-                        run(() => api(`/admin/games/${game.id}`, { method: 'DELETE' }))
-                      }
-                    >
-                      Really delete {game.name}?
-                    </button>
-                  ) : (
-                    <button
-                      className="link-button"
-                      type="button"
-                      onClick={() => setConfirmDelete(game.id)}
-                    >
-                      Delete
-                    </button>
-                  )}
+                  <ConfirmButton
+                    label="Delete"
+                    question={`Delete the game ${game.name}?`}
+                    confirmLabel="Delete"
+                    danger
+                    action={() => api(`/admin/games/${game.id}`, { method: 'DELETE' })}
+                    onDone={() => setVersion((v) => v + 1)}
+                  />
                 </td>
               </tr>
             ))}

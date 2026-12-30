@@ -224,16 +224,16 @@ describe('admin chat page', () => {
     await renderApp('/admin/chat');
     const entry = (await screen.findByText('Guest-ab12')).closest('li');
     expect(entry).toHaveTextContent('(no end)');
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     fireEvent.click(within(entry).getByRole('button', { name: 'Lift' }));
-    expect(confirm).toHaveBeenCalledWith('Lift the ban of Guest-ab12?');
+    const ask = within(entry).getByRole('group', { name: 'Lift the ban of Guest-ab12?' });
+    expect(calls.some((c) => c.key === 'POST /chat/sanctions/7/lift')).toBe(false);
+    fireEvent.click(within(ask).getByRole('button', { name: 'Lift' }));
     await vi.waitFor(() =>
       expect(calls.some((c) => c.key === 'POST /chat/sanctions/7/lift')).toBe(true)
     );
   });
 
   it('does not lift a sanction when the admin says no', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const calls = mockApi({
       ...signedIn({ id: 1, username: 'ada', role: 'admin' }),
       'GET /admin/chat/rooms': { body: { ok: true, rooms: [] } },
@@ -248,7 +248,9 @@ describe('admin chat page', () => {
     await renderApp('/admin/chat');
     const entry = (await screen.findByText('Guest-ab12')).closest('li');
     fireEvent.click(within(entry).getByRole('button', { name: 'Lift' }));
-    expect(confirm).toHaveBeenCalledWith('Lift the ban of Guest-ab12?');
+    const ask = within(entry).getByRole('group', { name: 'Lift the ban of Guest-ab12?' });
+    fireEvent.click(within(ask).getByRole('button', { name: 'Keep' }));
+    expect(within(entry).queryByRole('group')).not.toBeInTheDocument();
     expect(calls.some((c) => c.key === 'POST /chat/sanctions/7/lift')).toBe(false);
   });
 });

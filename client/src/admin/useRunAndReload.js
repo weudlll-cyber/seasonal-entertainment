@@ -20,7 +20,6 @@ import { useState } from 'react';
 export function useRunAndReload() {
   const [error, setError] = useState(null);
   const [version, setVersion] = useState(0);
-  const [busy, setBusy] = useState(false);
   const reload = () => setVersion((v) => v + 1);
   async function run(call) {
     setError(null);
@@ -31,14 +30,5 @@ export function useRunAndReload() {
       setError(err.message);
     }
   }
-  async function runConfirmed(question, call) {
-    if (busy || !window.confirm(question)) return;
-    setBusy(true);
-    try {
-      await run(call);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return { error, setError, version, reload, run, busy, runConfirmed };
+  return { error, setError, version, reload, run };
 }

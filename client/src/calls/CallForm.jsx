@@ -15,8 +15,9 @@
 // ============================================================
 
 import { useState } from 'react';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import EventSelect from './EventSelect.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 const EMPTY = {
   title: '',
@@ -41,17 +42,21 @@ export default function CallForm({ onCreate, events, canRecord }) {
     event.preventDefault();
     setError(null);
     try {
-      const created = await onCreate({
-        title: call.title,
-        description: call.description,
-        // datetime-local has no time zone: the browser's own, turned into UTC here.
-        scheduledFor: call.when ? new Date(call.when).toISOString() : null,
-        botOccurrenceId: call.event,
-        recordFromStart: canRecord && call.recordFromStart,
-        sharedWithGames: call.sharedWithGames,
-        teamOnly: call.teamOnly,
-      });
-      if (created !== false) setCall(EMPTY);
+      const reset = () => setCall(EMPTY);
+      const created = await onCreate(
+        {
+          title: call.title,
+          description: call.description,
+          // datetime-local has no time zone: the browser's own, turned into UTC here.
+          scheduledFor: call.when ? new Date(call.when).toISOString() : null,
+          botOccurrenceId: call.event,
+          recordFromStart: canRecord && call.recordFromStart,
+          sharedWithGames: call.sharedWithGames,
+          teamOnly: call.teamOnly,
+        },
+        reset
+      );
+      if (created !== false) reset();
     } catch (err) {
       setError(err.message);
     }
@@ -103,7 +108,7 @@ export default function CallForm({ onCreate, events, canRecord }) {
         />
         <span>Team only (only organisers and admins can see it)</span>
       </label>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <button className="button" type="submit">
         {call.when ? 'Create call' : 'Start call now'}
       </button>

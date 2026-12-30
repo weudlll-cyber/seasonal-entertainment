@@ -22,12 +22,12 @@ import { api } from '../api/http.js';
 import CallCard from '../calls/CallCard.jsx';
 import CallForm from '../calls/CallForm.jsx';
 import { goToCall } from '../calls/callIntent.js';
-import { confirmAndDeleteCall } from '../calls/deleteCall.js';
-import { replacingIfAsked } from '../calls/shareWithGames.js';
+import { deleteCallRequest } from '../calls/deleteCall.js';
+import { sendOrAskToReplace } from '../calls/shareWithGames.js';
 import PageHeader from '../brand/PageHeader.jsx';
 import { callsChanged } from '../calls/useCallsSummary.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { useSession } from '../session/SessionContext.jsx';
+import { ActionMessage, useConfirm } from '@seasonal/kit/react';
 import '../calls/calls.css';
 
 const LEAD = 'Community calls with speakers on stage and everyone listening.';
@@ -52,6 +52,7 @@ export default function CallsPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [version, setVersion] = useState(0);
+  const confirm = useConfirm();
   const [events, setEvents] = useState([]); // the bot's upcoming occurrences, for organisers
   const userId = user?.id;
   const canManage = Boolean(data?.canManage);
@@ -92,14 +93,7 @@ export default function CallsPage() {
     }
   }
 
-  async function remove(call) {
-    setError(null);
-    try {
-      if (await confirmAndDeleteCall(call)) changed();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+  const remove = (call) => confirm.ask(deleteCallRequest(call, changed));
 
   async function link(call, botOccurrenceId) {
     setError(null);
@@ -114,24 +108,30 @@ export default function CallsPage() {
   // Without a planned start, "Start call now": the two calls an organiser would make (create,
   // then start), then its page, joined there. A start that fails leaves the call planned and
   // shows why on its page. false: another call is shared and stays so; nothing was created.
-  async function create(call) {
+  // reset(): empties the form, also when the creating comes after the organiser's "Replace it".
+  async function create(call, reset) {
     // Set inside the callback, which has run once `sent` is true.
     /** @type {any} */
     let created;
-    const sent = await replacingIfAsked(async (replace) => {
-      const body = { ...call, ...(replace && { replace }) };
-      ({ call: created } = await api('/calls', { method: 'POST', body }));
-    });
-    if (!sent) return false;
-    changed();
-    if (call.scheduledFor) return;
-    try {
-      await api(`/calls/${created.id}/start`, { method: 'POST' });
-      changed();
-      goToCall(navigate, created.id, { join: true });
-    } catch (err) {
-      goToCall(navigate, created.id, { startError: err.message });
-    }
+    return sendOrAskToReplace(
+      async (replace) => {
+        const body = { ...call, ...(replace && { replace }) };
+        ({ call: created } = await api('/calls', { method: 'POST', body }));
+      },
+      confirm.ask,
+      async () => {
+        reset();
+        changed();
+        if (call.scheduledFor) return;
+        try {
+          await api(`/calls/${created.id}/start`, { method: 'POST' });
+          changed();
+          goToCall(navigate, created.id, { join: true });
+        } catch (err) {
+          goToCall(navigate, created.id, { startError: err.message });
+        }
+      }
+    );
   }
 
   if (data && !data.configured) {
@@ -153,7 +153,8 @@ export default function CallsPage() {
       <p>
         <Link to="/calls/recordings">All recordings</Link>
       </p>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
+      {confirm.element}
       {data &&
         SECTIONS.map(([key, title]) => (
           <section key={key} aria-label={title} className="calls-section">

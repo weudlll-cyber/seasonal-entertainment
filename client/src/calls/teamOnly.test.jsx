@@ -75,7 +75,6 @@ it('the new-call form has a "Team only" box, off by default, sent as teamOnly', 
 });
 
 it('a team-only card wears the badge; "Open to everyone" asks, then opens once', async () => {
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
   const calls = mockApi({
     ...OLGA,
     ...listOf([CALL(2, 'Staff sync', { teamOnly: true }), CALL(3, 'Open call')]),
@@ -89,12 +88,19 @@ it('a team-only card wears the badge; "Open to everyone" asks, then opens once',
   expect(within(open).queryByText('Team only')).toBeNull();
   expect(within(open).queryByRole('button', { name: /to everyone/ })).toBeNull();
 
-  const button = within(staff).getByRole('button', { name: 'Open Staff sync to everyone' });
-  fireEvent.click(button);
-  expect(confirm).toHaveBeenCalledWith(expect.stringContaining('cannot be made team only again'));
+  fireEvent.click(within(staff).getByRole('button', { name: 'Open to everyone' }));
+  const asked = within(staff).getByRole('group');
+  expect(asked).toHaveTextContent('cannot be made team only again');
+  fireEvent.click(within(asked).getByRole('button', { name: 'Keep' }));
+  expect(within(staff).queryByRole('group')).toBeNull();
   expect(calls.some((c) => c.key === 'POST /calls/2/open')).toBe(false);
-  fireEvent.click(button);
-  await vi.waitFor(() => expect(calls.some((c) => c.key === 'POST /calls/2/open')).toBe(true));
+  fireEvent.click(within(staff).getByRole('button', { name: 'Open to everyone' }));
+  fireEvent.click(
+    within(within(staff).getByRole('group')).getByRole('button', { name: 'Open to everyone' })
+  );
+  await vi.waitFor(() =>
+    expect(calls.filter((c) => c.key === 'POST /calls/2/open')).toHaveLength(1)
+  );
   // The list is loaded again after the change.
   await vi.waitFor(() =>
     expect(calls.filter((c) => c.key === 'GET /calls').length).toBeGreaterThanOrEqual(2)
@@ -113,7 +119,6 @@ it('a viewer who cannot manage sees the badge and no button', async () => {
 });
 
 it("the call's page: the badge and the button for the team, the badge gone once opened", async () => {
-  vi.spyOn(window, 'confirm').mockReturnValue(true);
   let opened = false;
   const page = () => ({
     body: {
@@ -141,7 +146,10 @@ it("the call's page: the badge and the button for the team, the badge gone once 
   await renderApp('/calls/7');
   const heading = await screen.findByRole('heading', { level: 1, name: /Staff sync/ });
   expect(within(heading).getByText('Team only')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Open Staff sync to everyone' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Open to everyone' }));
+  fireEvent.click(
+    within(screen.getByRole('group')).getByRole('button', { name: 'Open to everyone' })
+  );
   await vi.waitFor(() => expect(calls.some((c) => c.key === 'POST /calls/7/open')).toBe(true));
   await vi.waitFor(() => expect(within(heading).queryByText('Team only')).toBeNull());
   expect(screen.queryByRole('button', { name: /to everyone/ })).toBeNull();
