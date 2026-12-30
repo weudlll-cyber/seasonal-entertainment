@@ -1,0 +1,10 @@
+{
+  "path": ["server/src", "client/src", "shared", "scripts"],
+  "minLines": 8,
+  "minTokens": 70,
+  "reporters": ["json"],
+  "output": ".jscpd-report",
+  "gitignore": true,
+  "absolute": true,
+  "ignore": ["**/*.test.*", "**/*.spec.*", "**/*.css", "**/dist/**", "**/node_modules/**"]
+}

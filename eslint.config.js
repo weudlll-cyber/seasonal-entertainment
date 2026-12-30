@@ -10,9 +10,19 @@ import js from '@eslint/js';
 import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 import prettierConfig from 'eslint-config-prettier';
+import { sonarjsGate } from './eslint-sonarjs.config.js';
 
 export default [
-  { ignores: ['**/node_modules/**', 'client/dist/**', 'coverage/**', 'test-results/**'] },
+  {
+    ignores: [
+      '**/node_modules/**',
+      'client/dist/**',
+      'coverage/**',
+      'test-results/**',
+      '.base-checkout/**',
+      'gate-stock/**',
+    ],
+  },
 
   js.configs.recommended,
 
@@ -75,6 +85,9 @@ export default [
     files: ['**/*.test.{js,jsx}', '**/test/**/*.js', 'client/e2e/**/*.js'],
     rules: { 'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }] },
   },
+
+  // Complex and nested code, only where the gate sets SK_SONARJS=1 (eslint-sonarjs.config.js).
+  ...sonarjsGate,
 
   // Must stay last: switches off rules that would fight Prettier.
   prettierConfig,

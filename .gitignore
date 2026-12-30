@@ -2,6 +2,10 @@
 node_modules/
 client/dist/
 coverage/
+# The code-quality gates' working folders (sk-gate: the base checkout, the stock, jscpd's report)
+.base-checkout/
+gate-stock/
+.jscpd-report/
 # Playwright output
 test-results/
 playwright-report/

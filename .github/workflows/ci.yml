@@ -175,6 +175,43 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  # The five code-quality gates (kit K272, K300; docs/HOW-TO-CHECK.md "The code-quality gates"): knip
+  # (dead code), jscpd (copies), depcruise (import cycles and layers), sonarjs (complex or nested code)
+  # and stylelint (duplicate and dead style rules), each its own job. A gate fails only on findings that
+  # are new against the pull request's base branch (the base is checked out beside the change and
+  # judged by this tree's rules); the stock it already has never fails a pull request. Not required
+  # checks. Nightly the same tools count the whole stock (quality-stock.yml). Only on a pull request:
+  # a push to master has no base to be new against.
+  gate:
+    name: gate ${{ matrix.gate }}
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [knip, jscpd, depcruise, sonarjs, stylelint]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The base branch's tree, beside this one: the gate runs the tool on both.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .base-checkout
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: ${{ matrix.gate }}, new findings against the base
+        env:
+          GATE: ${{ matrix.gate }}
+        run: npx sk-gate "$GATE" --base .base-checkout
+
   deploy-files:
     name: deployment files
     needs: changes

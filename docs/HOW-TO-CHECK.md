@@ -128,11 +128,14 @@ Where the website's parts stop shrinking or growing: the rules are in the CSS na
   `gh run view <run id>`; a failure: `gh run view <run id> --log-failed > reports/logs/ci-<run id>-failed.log 2>&1`
   and search that file for `error`, `FAIL`, `✘`. On `master` after a merge, check the run of the merge SHA.
 - Last nightly runs, at the start of every order: `gh run list --workflow <file> --event schedule --limit 3`
-  for `nightly.yml`, `browser.yml`, `sweep.yml`, `knip.yml`, `static.yml`, `codeql.yml`. A finding
+  for `nightly.yml`, `browser.yml`, `sweep.yml`, `quality-stock.yml`, `static.yml`, `codeql.yml`. A finding
   is fixed, or excluded in that tool's config with a one-line reason (`.github/zap-rules.conf`,
-  `.github/zizmor.yml`, `.semgrepignore`, `knip.json`, `.dependency-cruiser.cjs`, the jscpd
-  `--ignore` in `static.yml`). The sweep's pictures: `gh run download <run id> -D reports/nightly-<run id>`.
-- Knip locally: `npx --yes knip@6 --no-progress --no-exit-code --reporter markdown > reports/logs/knip.md 2>&1`.
+  `.github/zizmor.yml`, `.semgrepignore`, `knip.json`, `.dependency-cruiser.cjs`, `.jscpd.json`,
+  `sk-gate.json`). The sweep's pictures: `gh run download <run id> -D reports/nightly-<run id>`.
+- The five code-quality gates (knip, jscpd, dependency-cruiser, sonarjs, stylelint) are the kit's `sk-gate`
+  (K300): on a pull request the `gate` job of `ci.yml` fails on a NEW finding against the base; nightly
+  `quality-stock.yml` lists the whole stock. Locally one gate: `npx sk-gate knip --base <checkout of master>`;
+  the stock: `npx sk-gate stock --out gate-stock`.
 - Type check by hand: `npm install --prefix reports/tsc-tools --no-audit --no-fund --ignore-scripts typescript@5.9.3 @types/node@24.19.4`
   once, then `node reports/tsc-tools/node_modules/typescript/bin/tsc -p tsconfig.nightly.json --pretty false > reports/logs/tsc.txt 2>&1`;
   count per workspace with `grep -c "^server/.*error TS" reports/logs/tsc.txt`. Strip `\r` in scripts.
