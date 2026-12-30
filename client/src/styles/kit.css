@@ -1,0 +1,62 @@
+/* ============================================================
+   File:        kit.css
+   Path:        client/src/styles/kit.css
+   Project:     Seasonal Entertainment
+   Description: The looks of the kit's building blocks (ActionButton, ConfirmButton, the
+                messages, Banner, LoadState, CrashScreen): the kit's own stylesheet
+                (components.css, which takes blocks.css), and its `--sk-*` tokens set from this
+                site's tokens. The site is the source of the tokens (docs/DESIGN.md), so the
+                kit's names point at the site's values and nothing is written twice: a theme
+                change reaches the blocks at once, and a colour is changed in tokens.css only.
+                Only what the blocks and their buttons and fields read is listed.
+   ============================================================ */
+
+@import '@seasonal/kit/components.css';
+
+:root {
+  --sk-color-background: var(--color-background);
+  --sk-color-card: var(--color-card);
+  --sk-color-surface: var(--color-surface);
+  --sk-color-surface-2: var(--color-surface-2);
+  --sk-color-glass: var(--color-glass);
+  --sk-color-active-bg: var(--color-active-bg);
+  --sk-color-text: var(--color-text);
+  --sk-color-text-muted: var(--color-text-muted);
+  --sk-color-border: var(--color-border);
+  --sk-color-border-strong: var(--color-border-strong);
+  --sk-color-danger: var(--color-danger);
+  --sk-color-success: var(--color-success);
+  --sk-color-warning-surface: var(--color-warning-surface);
+  --sk-color-solid: var(--color-solid);
+  --sk-color-on-solid: var(--color-on-solid);
+  --sk-color-accent: var(--color-accent);
+  --sk-color-live: var(--color-live);
+  --sk-color-on-live: var(--color-on-live);
+  --sk-font-weight-strong: var(--font-weight-strong);
+  --sk-font-weight-heading: var(--font-weight-heading);
+  --sk-font-size-small: 0.875rem;
+  --sk-font-size-body: var(--font-size-body);
+  --sk-font-size-lead: var(--font-size-lead);
+  --sk-font-size-title: var(--font-size-title);
+  --sk-floor-text: max(14px, 0.875rem);
+  --sk-radius: var(--radius);
+  --sk-radius-card: var(--radius-card);
+  --sk-radius-pill: var(--radius-pill);
+  --sk-hit-target: var(--hit-target);
+  --sk-space-1: var(--space-1);
+  --sk-space-2: var(--space-2);
+  --sk-space-3: var(--space-3);
+  --sk-duration-fast: 160ms;
+  --sk-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sk-focus-ring: var(--color-text);
+}
+
+/* Out of sight, still read out: the kit's blocks say more than they show (a banner's tone). */
+.sk-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

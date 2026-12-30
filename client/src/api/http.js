@@ -3,7 +3,8 @@
 // Path:        client/src/api/http.js
 // Project:     Seasonal Entertainment
 // Description: The one way the client calls the API: JSON in, JSON out, same-origin cookies
-//              (upload(): a file as the raw body). Failures throw ApiError carrying the
+//              (upload(): a file as the raw body). Failures throw ApiError (the kit's, so its
+//              building blocks show the sentence) carrying the
 //              server's stable code, its message and the rest of its answer (details); with no
 //              answer from the site itself (no connection, or a proxy's 502/503/504 or any page
 //              that is not JSON) the message is NO_ANSWER, code 'no_answer', status 0 when
@@ -17,6 +18,7 @@
 //              except in that foreign embed, whose token has its own rule.
 // ============================================================
 
+import { ApiError as KitApiError } from '@seasonal/kit';
 import {
   dropEmbedToken,
   embedHeaders,
@@ -25,12 +27,16 @@ import {
   keepEmbedGuestToken,
 } from '../embed/embedAuth.js';
 
-export class ApiError extends Error {
+// The kit's ApiError (status, code, reason), so the kit's useAction, useLoad and Confirm show the
+// server's sentence: `reason` is the message. The kit's `body` stays null on purpose: it reads a
+// string `error` of the body as the sentence, and this server sends the code there; the whole
+// answer is `details`.
+export class ApiError extends KitApiError {
   // cause: what failed underneath (fetch's own error), for the console and the tests.
   constructor(status, code, message, details = {}, cause = undefined) {
-    super(message, { cause });
-    this.status = status;
-    this.code = code;
+    super(status, code, message, null);
+    this.message = message;
+    this.cause = cause;
     this.details = details;
   }
 }
