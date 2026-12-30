@@ -57,7 +57,10 @@ export function unreadRoutes(db, hub) {
     const input = validBody(req, res, { lastId: positiveInteger('lastId') });
     if (!input) return;
     markRead(db, req.user.id, 'room', req.room.id, input.lastId);
-    hub.sendToUser(req.user.id, { type: 'read' });
+    // The new counts ride along, so no tab has to ask again.
+    const count = roomUnread(db, req.user.id, [req.room.id])[req.room.id] ?? 0;
+    const mentions = roomMentions(db, req.user.id, [req.room.id])[req.room.id] ?? 0;
+    hub.sendToUser(req.user.id, { type: 'read', room: req.room.slug, count, mentions });
     res.json({ ok: true });
   });
 
@@ -67,7 +70,7 @@ export function unreadRoutes(db, hub) {
   ]) {
     router[method]('/rooms/:slug/mute', allow('member'), roomLoader(db), (req, res) => {
       setRoomMuted(db, req.user.id, req.room.id, muted);
-      hub.sendToUser(req.user.id, { type: 'muted' });
+      hub.sendToUser(req.user.id, { type: 'muted', room: req.room.slug, muted });
       res.json({ ok: true });
     });
   }

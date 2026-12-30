@@ -13,11 +13,12 @@
 //              reader is on: path, ?query and #anchor.
 // ============================================================
 
-import { localPathOr } from '@seasonal-entertainment/shared/localPath.js';
+import { isLocalPath } from '@seasonal/kit';
 
-// Only local paths (shared/localPath.js, the server's rule too): "//evil.example",
+// Only local paths (the kit's isLocalPath, the server's rule too): "//evil.example",
 // "/\evil.example" or "https://..." would be an open redirect.
-export const safeNext = (value) => localPathOr(value, '/account');
+export const safeNext = (value) =>
+  typeof value === 'string' && isLocalPath(value) ? value : '/account';
 
 // "/games/" and at least one character more: an embedded game, served beside this app by the
 // host's nginx. "/games" alone is the app's own games page.

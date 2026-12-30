@@ -23,10 +23,15 @@
   gap: var(--space-1);
   /* 8px above the logo (was 16px): part of fitting the full menu, see .sidebar__panel. */
   padding: var(--space-1) var(--space-2) var(--space-1);
+  /* The wordmark's letters ask how wide the bar is, in rem (below), so only a larger text size
+     tightens them. */
+  container-type: inline-size;
 }
 
 .sidebar__brand {
   display: flex;
+  /* May shrink beside the bar's buttons rather than run under them. */
+  min-width: 0;
   align-items: center;
   gap: var(--space-1);
   min-height: var(--hit-target);
@@ -42,6 +47,7 @@
 
 .sidebar__wordmark {
   display: grid;
+  min-width: 0;
   line-height: 1.05;
 }
 
@@ -57,6 +63,26 @@
   letter-spacing: 0.18em;
 }
 
+/* At a larger text size "ENTERTAINMENT" ran under the bar's buttons (phone) and broke (sidebar):
+   tighter letters. In rem of the bar's width, so the default text size keeps its look: the
+   sidebar's bar is 13.5rem wide there (12rem at 112 %), the phone's 22rem and more (18rem at
+   120 %). */
+@media (min-width: 760px) {
+  @container (max-width: 12rem) {
+    .sidebar__wordmark :last-child {
+      letter-spacing: 0.1em;
+    }
+  }
+}
+
+@media (max-width: 759.98px) {
+  @container (max-width: 18rem) {
+    .sidebar__wordmark :last-child {
+      letter-spacing: 0.1em;
+    }
+  }
+}
+
 .sidebar__panel {
   display: flex;
   flex-direction: column;
@@ -70,6 +96,8 @@
   gap: var(--space-1);
   padding: 0 var(--space-2) var(--space-1);
   overflow-y: auto;
+  /* The pills ask how wide the panel is, in rem (.nav-item, below). */
+  container-type: inline-size;
 }
 
 .sidebar__nav ul {
@@ -93,6 +121,16 @@
   text-decoration: none;
 }
 
+/* A larger text size: the Chat row (two badges and a dot) no longer fits the 248px sidebar, so
+   the pills sit closer. The panel's content is 13.5rem wide at the default text size, 12rem at
+   112 %. */
+@container (max-width: 12rem) {
+  .nav-item {
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+  }
+}
+
 /* A short window (the owner's 1915 x 913 at 150 % zoom leaves 609px): the pills are 40px tall
    instead of 44px, so the fullest staff menu still fits without a scrollbar since Polls joined
    it (2026-11-10, docs/DESIGN.md). 40px stays well above the 24px minimum target. */
@@ -105,6 +143,7 @@
 /* The label takes the row's free width: badges, unread dots and the season dot sit at its end. */
 .nav-item__label {
   flex: 1;
+  min-width: 0;
 }
 
 .nav-item:hover {

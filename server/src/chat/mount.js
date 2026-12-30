@@ -173,7 +173,12 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
         if (!room) return null;
         const [message] = readerMessages(db, [addSystemMessage(db, room, body)]);
         hub.broadcast(room.id, { type: 'message', message });
-        hub.notifyReaders(room, { type: 'activity', room: room.slug });
+        hub.notifyReaders(room, {
+          type: 'activity',
+          room: room.slug,
+          id: message.id,
+          authorId: null,
+        });
         return { ...message, room: room.slug };
       },
     },
@@ -216,7 +221,12 @@ export function mountChat({ app, api, db, config, sessionParser, previewNetwork,
         const created = addMessage(db, room, { user, guest: null }, { kind: 'text', pollId });
         const [message] = readerMessages(db, [created]);
         hub.broadcast(room.id, { type: 'message', message });
-        hub.notifyReaders(room, { type: 'activity', room: room.slug });
+        hub.notifyReaders(room, {
+          type: 'activity',
+          room: room.slug,
+          id: message.id,
+          authorId: user.id,
+        });
       },
     },
     // For areas that let chat users in (a call, calls/): who is asking — an account, or a

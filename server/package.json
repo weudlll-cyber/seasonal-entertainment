@@ -13,8 +13,8 @@
   },
   "dependencies": {
     "@seasonal-entertainment/shared": "0.1.0",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.67.6",
-    "age-encryption": "0.3.1",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#994688dbe78404588ea7b9f5e21eb4cf84bfa80e",
+    "age-encryption": "0.4.0",
     "bcrypt": "6.0.0",
     "better-sqlite3": "13.2.0",
     "better-sqlite3-session-store": "0.1.0",
@@ -23,11 +23,11 @@
     "express-session": "1.19.0",
     "helmet": "8.3.1",
     "htmlparser2": "12.0.0",
-    "livekit-server-sdk": "2.20.2",
+    "livekit-server-sdk": "2.21.0",
     "qrcode": "1.5.4",
     "sharp": "0.35.6",
     "web-push": "3.6.7",
-    "ws": "8.23.3"
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "supertest": "7.3.2",

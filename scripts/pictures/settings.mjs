@@ -48,15 +48,26 @@ export function demoEnv() {
   };
 }
 
-// The check's windows (CLAUDE.md, own rule 6): two at Windows 150 %, and a phone.
-// The letter names a window on the review command's line (review.mjs).
+// The check's windows (CLAUDE.md, own rule 6): two at Windows 150 %, and a phone; d is a larger
+// phone at the scale of Android's 2.625. The letter names a window on the review command's line
+// (review.mjs).
 export const ALL_WINDOWS = [
   { letter: 'a', name: '1280x630', width: 1280, height: 630, scale: 1.5 },
   { letter: 'b', name: '1279x663', width: 1279, height: 663, scale: 1.5 },
   { letter: 'c', name: '390x844', width: 390, height: 844, scale: 1.5, phone: true },
+  { letter: 'd', name: '412x915', width: 412, height: 915, scale: 2.625, phone: true },
 ];
 const LETTERS = process.env.SE_PICTURES_WINDOWS?.split(',');
-export const WINDOWS = ALL_WINDOWS.filter((window) => !LETTERS || LETTERS.includes(window.letter));
+// SE_PICTURES_THEMES (light,dark): each window once per theme, its folder named with it (the
+// browser's colour scheme, the site follows it while no choice is stored). SE_PICTURES_FONT: the
+// root font size as a factor of the browser's default (1.3 is a large-font setting).
+const THEMES = process.env.SE_PICTURES_THEMES?.split(',') ?? [null];
+export const FONT_SCALE = Number(process.env.SE_PICTURES_FONT ?? 1);
+export const WINDOWS = ALL_WINDOWS.filter(
+  (window) => !LETTERS || LETTERS.includes(window.letter)
+).flatMap((window) =>
+  THEMES.map((theme) => (theme ? { ...window, name: `${window.name}-${theme}`, theme } : window))
+);
 
 // Made-up members. The first is the signed-in viewer; the longest allowed name is 24 characters.
 export const VIEWER = 'Maximiliana_Quartermaine';

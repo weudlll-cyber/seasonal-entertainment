@@ -30,7 +30,7 @@ describe('parseReviewArgs', () => {
     expect(parseReviewArgs(['--out', 'o'])).toEqual({
       kit: undefined,
       screens: [],
-      windows: ['a', 'b', 'c'],
+      windows: ['a', 'b', 'c', 'd'],
       out: 'o',
       port: 5381,
       ports: [5381, 3801, 7885],
@@ -60,7 +60,7 @@ describe('parseReviewArgs', () => {
   });
 
   it.each([
-    [['--windows', 'd', '--out', 'o'], /no window "d"/],
+    [['--windows', 'e', '--out', 'o'], /no window "e"/],
     [['--port', '5380', '--out', 'o'], /dev or test port/],
     [['--port', '5389', '--out', 'o'], /dev or test port/],
     [['--port', '80', '--out', 'o'], /1024 to 65535/],

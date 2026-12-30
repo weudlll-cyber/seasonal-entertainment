@@ -24,7 +24,7 @@ ARG SE_IMAGE_REGISTRY=docker.io
 # node 24 on Debian 12 (glibc: the prebuilt better-sqlite3, bcrypt and sharp binaries
 # fit), pinned by digest so a moved tag cannot change the image. The exact version stands in
 # the line below alone: Renovate moves it there.
-ARG NODE_IMAGE=${SE_IMAGE_REGISTRY}/library/node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+ARG NODE_IMAGE=${SE_IMAGE_REGISTRY}/library/node:24.24.0-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app

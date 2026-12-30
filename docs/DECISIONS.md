@@ -3,6 +3,32 @@
 One file for the website's decisions: a fact with its date. Settled ones move to `docs/archive/`.
 Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, `docs/AUTH.md` and so on).
 
+## 2026-12-30
+
+- libsodium 0.9 refuses a `crypto_generichash` output under 16 bytes. The device hand-over code
+  (`handoverCode`, `shared/crypto.js`) hashes with 16 bytes instead of 8, so the same key shows another
+  code than before; a hand-over open across that update is started again (`docs/AUTH.md`). The safety
+  numbers (64 bytes) are unchanged.
+- The standing re-pin rule (a kit round or tag needs only the re-pin, CI and the checks of what the round
+  touches) goes into the kit's HANDBOOK, for every project; the kit does that. Until then it stands in
+  `docs/HOW-TO-CHECK.md`, "New kit version".
+
+## 2026-12-29
+
+- The website follows kit v0.68.0. The lists of Up next, Community and a game's chat strip scroll inside
+  their boxes and rest at the newest, a half entry at the edge is normal, and each is a Tab stop while
+  it scrolls (the kit's `useScrollTabStop`). The kit has no "and N more" line any more and the website
+  adds none; the strip's `data-sk-own` mark is gone with `useWholeItems`.
+- Recovery codes are checked by the kit's `recoveryHash` and `recoveryMatches` (style `hex`). The plain
+  SHA-256 codes of before 2026-11-22 no longer work (owner decision of 2026-12-25, for every project): the
+  server deletes those rows and the `scheme` column when it starts. A member with 2FA on keeps their
+  authenticator and can make new codes.
+- Where a path may be followed (`?next=` after a login, the Discord sign-in), the kit's `isLocalPath`
+  decides. The service worker cannot import it and keeps a copy of the rule, which a test holds equal to
+  the kit's. A guest's chat connections are counted by the kit's `rateLimitKey` (an IPv6 visitor by their
+  /64). Web push is delivered through the kit's `guardedFetch` (https and public addresses only, no
+  redirect).
+
 ## 2026-12-27
 
 - There is one live installation, plus the development machine. The installer, the server's schema code and

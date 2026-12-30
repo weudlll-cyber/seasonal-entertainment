@@ -45,8 +45,18 @@
   position: absolute;
   top: -5px;
   right: -5px;
-  transform: scale(0.875);
-  transform-origin: top right;
+  /* Side by side with a gap: at a larger text size the mention and the unread count overlapped. */
+  display: flex;
+  gap: 2px;
+}
+
+/* The badges shrink with the button, in pixels like it: scaled in rem they grew with the text size
+   and, side by side, covered the button's bubble (at 130 % text, two badges 25px high). */
+.chat-launcher__counts .chat-count {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 0.3rem;
+  font-size: 0.65625rem;
 }
 
 .chat-drawer {

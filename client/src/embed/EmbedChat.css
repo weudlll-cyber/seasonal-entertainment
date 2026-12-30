@@ -134,6 +134,13 @@
     width: 32px;
   }
 
+  /* The counts above the box's corner, not on the chevron in its middle; the box keeps its
+     width, so the message field keeps its room. */
+  .embed-channel .embed-channel__counts {
+    top: -8px;
+    right: -8px;
+  }
+
   /* Too narrow for a name: the chevron alone, the name is the tooltip. */
   .embed-channel__name {
     display: none;

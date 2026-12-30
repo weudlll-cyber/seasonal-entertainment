@@ -81,6 +81,29 @@ it('recounts on the server events (a message elsewhere, a read in another tab)',
   expect(screen.getByRole('link', { name: 'Chat' })).toBeInTheDocument();
 });
 
+it('applies what an event carries without asking again; asks again only when it cannot', async () => {
+  chatPage(signedIn({ id: 1, username: 'mia', role: 'member' }));
+  await screen.findByRole('navigation', { name: 'Rooms' });
+  await within(roomList()).findByRole('img', { name: '4 unread in Help' });
+  const loads = () => calls.filter((c) => c.key === 'GET /chat/unread').length;
+  const before = loads();
+  const push = (event) => act(() => FakeSocket.all.at(-1).push(event));
+  push({ type: 'activity', room: 'help', id: 30, authorId: 8 });
+  expect(await within(roomList()).findByRole('img', { name: '5 unread in Help' })).toBeVisible();
+  // Her own message (another tab of hers) is no unread message.
+  push({ type: 'activity', room: 'help', id: 31, authorId: 1 });
+  push({ type: 'read', room: 'help', count: 2, mentions: 0 });
+  expect(await within(roomList()).findByRole('img', { name: '2 unread in Help' })).toBeVisible();
+  push({ type: 'muted', room: 'help', muted: true });
+  push({ type: 'presence' });
+  await vi.waitFor(() => expect(screen.getByRole('link', { name: 'Chat' })).toBeInTheDocument());
+  expect(loads()).toBe(before);
+  // A hidden message names no room: the counters are loaded afresh.
+  counts.help = 7;
+  push({ type: 'activity' });
+  await vi.waitFor(() => expect(loads()).toBe(before + 1));
+});
+
 it("an account deleted with messages in a room not shown: that room's badge drops them", async () => {
   chatPage(signedIn({ id: 1, username: 'mia', role: 'member' }));
   await screen.findByRole('navigation', { name: 'Rooms' });

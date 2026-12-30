@@ -8,11 +8,18 @@
 //              answer comes from the network as without it). A push shows "<call title> has
 //              started"; a click focuses a tab already on that call's page or opens it.
 //              Registered for every visitor (client/src/app/serviceWorker.js); served from the
-//              site's root as /sw.js, so its scope is the whole site, with shared/localPath.js
-//              put in front of it (client/serviceWorkerPlugin.js): localPathOr comes from there.
+//              site's root as /sw.js, so its scope is the whole site. It is served as it is
+//              (client/serviceWorkerPlugin.js), a classic script that cannot import the kit, so it
+//              keeps its own path check, the same rule as the kit's isLocalPath.
 // ============================================================
 
-/* global localPathOr */
+// A path starting with one "/", printable ASCII only (\x21-\x7e: no space, tab, newline or other
+// control character), no backslash anywhere: "//evil.example", "/\evil.example" (which browsers
+// read as "//evil.example"), "https://..." and "/<tab>/evil.example" would leave the site. The
+// kit's rule (isLocalPath, src/localPath.ts); the worker cannot import it.
+const LOCAL_PATH = /^\/(?![/\\])[\x21-\x5b\x5d-\x7e]*$/;
+const localPathOr = (value, fallback) =>
+  typeof value === 'string' && LOCAL_PATH.test(value) ? value : fallback;
 
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};

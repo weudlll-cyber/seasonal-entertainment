@@ -96,10 +96,27 @@ describe('live recounting', () => {
     const sent = (await post(ben.agent, 'general', 'hello').expect(201)).body.message;
     // Both of anna's tabs hear it without subscribing to the room.
     for (const s of sockets.slice(0, 2)) {
-      expect(await s.next('activity')).toEqual({ type: 'activity', room: 'general' });
+      expect(await s.next('activity')).toEqual({
+        type: 'activity',
+        room: 'general',
+        id: sent.id,
+        authorId: ben.user.id,
+      });
     }
     await anna.agent.post('/api/chat/rooms/general/read').send({ lastId: sent.id }).expect(200);
-    for (const s of sockets.slice(0, 2)) expect(await s.next('read')).toEqual({ type: 'read' });
+    // The read event carries the new counts, so no tab asks again.
+    for (const s of sockets.slice(0, 2)) {
+      expect(await s.next('read')).toEqual({
+        type: 'read',
+        room: 'general',
+        count: 0,
+        mentions: 0,
+      });
+    }
+    await anna.agent.put('/api/chat/rooms/general/mute').expect(200);
+    for (const s of sockets.slice(0, 2)) {
+      expect(await s.next('muted')).toEqual({ type: 'muted', room: 'general', muted: true });
+    }
     // A guest has no counters and hears neither.
     expect(sockets[2].events).toEqual([]);
     for (const s of sockets) s.ws.close();

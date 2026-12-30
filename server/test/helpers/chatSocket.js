@@ -34,10 +34,11 @@ export const cookieOf = (agent) =>
 
 // Opens a socket and collects every event it receives; closed resolves with the close code,
 // closeReason with its reason text.
-// protocols: subprotocols to offer (the embedded chat's token, embed/).
-export function connect(url, { origin = ORIGIN, cookie, protocols = [] } = {}) {
+// protocols: subprotocols to offer (the embedded chat's token, embed/); headers: more request
+// headers (a proxy's X-Forwarded-For).
+export function connect(url, { origin = ORIGIN, cookie, protocols = [], headers = {} } = {}) {
   const ws = new WebSocket(url, protocols, {
-    headers: { Origin: origin, ...(cookie && { Cookie: cookie }) },
+    headers: { Origin: origin, ...(cookie && { Cookie: cookie }), ...headers },
   });
   const events = [];
   ws.on('message', (data) => events.push(JSON.parse(String(data))));

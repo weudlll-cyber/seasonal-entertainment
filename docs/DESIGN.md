@@ -278,8 +278,8 @@ it says, and the next one begins):
 1. The spacing (`--home-*`, next paragraph), from 1280 x 720 down to 1024 x 600.
 2. The banner (15 % of the window's height, 96 to 160px) and with it the lettering (stops at
    2rem); never below its content.
-3. The two lists, by whole entries only: "Up next" shows fewer events, Community fewer messages
-   (at least one of two lines).
+3. The two lists scroll inside their boxes: "Up next" and Community keep every entry and show fewer of
+   them at once (Community at least one of two lines); a half entry at the edge is normal.
 4. Nothing else shrinks: every other box keeps its content's height, and the main column
    scrolls.
 
@@ -294,8 +294,7 @@ banner is never lower than its content (`min-height: min-content`); "Up next" an
 overlap (the link takes its own line below the heading when the box's content is under 11rem).
 The page fits, with the icons-only menu below 75rem, at 1024 x 600, 1280 x 630 and 1279 x 663 at
 150 %, 1280 x 720, 1366 x 768, 1920 x 1080 and at 1280 x 720 at 125 % zoom (a 1024 x 576
-viewport). The kit owns the scroll and fit behaviour of the lists (`useWholeItems`); the layout
-rules here are being rebuilt with it (HANDOVER, section 4).
+viewport). The lists scroll in their boxes and are a Tab stop while they do (the kit's `useScrollTabStop`).
 
 **The home's column keeps a slim scrollbar's room** from 1000px wide (`Layout.css`; 8px, in
 place of the home's end padding; 2026-12-13): a classic scrollbar appearing would narrow the
@@ -310,9 +309,8 @@ exactly where the home cannot fit.
   (`Breakable.jsx`).
 - The **chat button** has room of its own (`Layout.css`): from 760px a strip at the window's
   right, the button at its foot; below, a place in the top bar.
-- **Community** shows only the messages that fit whole, the newest first to keep
-  (the kit's `useWholeItems`); they start at the top of their room, and a hidden older one takes none
-  of it (2026-12-13). Below 600px, where the page scrolls, the featured game's round line and
+- **Community** keeps every message in a list that scrolls in its box and rests at the newest;
+  where the box holds fewer, the newest are in view. Below 600px, where the page scrolls, the featured game's round line and
   the community messages show in full.
 - The **call page's title** takes at most two lines, so a long one leaves the speakers their room
   on a phone; there the stage scrolls when not every speaker fits.
@@ -320,7 +318,7 @@ exactly where the home cannot fit.
   fair price table, the phone's row of chat rooms).
 
 **The Poll box** (2026-11-10, docs/POLLS.md): while an open poll exists, it takes one column of
-the top row and "Up next" the other (it shows only whole entries); its question wraps whole (no
+the top row and "Up next" the other (its list scrolls); its question wraps whole (no
 ellipsis; 2026-12-10) and its vote is a dropdown and "Vote" on one line, "Vote" going below it where
 the dropdown's whole text does not leave room, so the fullest box (a long question,
 not anonymous, a call planned) still fits 1280 x 720, 1440 x 900 and 1920 x 1080 with nothing
@@ -337,7 +335,7 @@ To make room (2026-10-21), in this order:
 - **d)** the Next call title clamped at 2 lines.
 
 A site call's title in "Up next" takes at most two lines, then an ellipsis (the whole title its
-link's text and tooltip; 2026-12-13); "Up next" shows only whole entries.
+link's text and tooltip; 2026-12-13); "Up next" scrolls where its box is lower than its entries.
 
 With all four, the top row gets a little more of the height than the bottom one (rows 1.05 :
 0.8 : 1.15) for "Up next"'s two pictured events.
@@ -349,8 +347,8 @@ window, and no box is cut:
   label stays on the first line and the game is centred below it with auto margins, which are 0
   when it does not fit. Where even the content does not fit (below about 1024 x 600), the main
   column scrolls; the rows keep their proportions above that.
-- **"Up next" shows only whole entries** (the kit's `useWholeItems`): an entry that does not fit is
-  hidden (`display: none`, so out of reach), never shown cut. The list does not make its row taller.
+- **"Up next" scrolls in its box**: every entry stays and is reached by scrolling (a Tab stop while it
+  scrolls, the kit's `useScrollTabStop`). The list does not make its row taller.
 - **The price never runs under the season mark**: the mark has a column of its own, and the
   price's size is the text column's width shared by its characters (container units on the
   tile, its length from `PriceTiles`), so every price fits beside the mark, whatever its digits.

@@ -34,7 +34,9 @@ const CODE_GROUP_LENGTH = 5;
 const SAFETY_GROUPS = 12;
 const SAFETY_DIGITS = 5;
 const GROUP_BYTES = 5;
-const HANDOVER_HASH_BYTES = 8; // generichash's output length: at least GROUP_BYTES
+// generichash's output length: at least GROUP_BYTES, and libsodium's own least, 16 (libsodium
+// 0.9 refuses less; 0.8 gave 8 and another code for the same key).
+const HANDOVER_HASH_BYTES = 16;
 
 // Every function waits for the WebAssembly module itself, so callers never have to.
 const ready = () => sodium.ready;

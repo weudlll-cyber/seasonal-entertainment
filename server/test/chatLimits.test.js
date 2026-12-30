@@ -5,7 +5,8 @@
 // Description: Guards the chat WebSocket's connection limits (chat/socket.js, security check
 //              2026-10-22) with their default values: a member's 6th open connection is closed
 //              with TOO_MANY_CONNECTIONS while the 5 stay open, and so is a guest's 21st from
-//              one address. The address behind our own proxies is the forwarded one.
+//              one address (an IPv6 guest by their /64, the kit's rateLimitKey). The address behind
+//              our own proxies is the forwarded one.
 // ============================================================
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -64,6 +65,22 @@ describe('chat connection limits', () => {
     expect(twenty.every((s) => s.ws.readyState === WebSocket.OPEN)).toBe(true);
     const { agent } = await registerUser(t, 'mia');
     await liveSocket(url, { cookie: cookieOf(agent) }).opened;
+  });
+
+  it('counts a guest by their IPv6 /64, not by each of its millions of addresses', async () => {
+    let url;
+    ({ t, server, url } = await listeningChat({ trustProxy: 1 }));
+    const from = (address) => ({ headers: { 'x-forwarded-for': address } });
+    const opened = [];
+    for (let i = 0; i < 20; i += 1) {
+      const socket = liveSocket(url, from(`2001:db8:1:2::${(i + 1).toString(16)}`));
+      await socket.opened;
+      opened.push(socket);
+    }
+    // Another address of the same /64 is the same guest; one of another /64 is not.
+    expect(await liveSocket(url, from('2001:db8:1:2:ffff::9')).closed).toBe(TOO_MANY_CONNECTIONS);
+    await liveSocket(url, from('2001:db8:1:3::1')).opened;
+    expect(opened.every((s) => s.ws.readyState === WebSocket.OPEN)).toBe(true);
   });
 
   it('counts the address our own proxies forwarded, not a client-made one', () => {
