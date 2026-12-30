@@ -34,7 +34,7 @@ import { positiveInteger, queryId, validBody } from '../http/validate.js';
 import { currentKeyId, publicKeysById } from '../keys/store.js';
 import { figureOf } from '../profiles/figure.js';
 import { partnerHandlers } from './directPartner.js';
-import { markRead } from './readMarkers.js';
+import { directUnread, markRead } from './readMarkers.js';
 import { addDirect, directConversations, listDirect } from './directStore.js';
 import { favouriteUsers } from './favouriteStore.js';
 import { refuseSanctioned } from './sanctionRefusal.js';
@@ -168,7 +168,8 @@ export function directRoutes(db, hub, allowMessage) {
     if (!input) return;
     markRead(db, req.user.id, 'direct', req.partner.id, input.lastId);
     // The member's other tabs recount.
-    hub.sendToUser(req.user.id, { type: 'read' });
+    const count = directUnread(db, req.user.id)[req.partner.id] ?? 0;
+    hub.sendToUser(req.user.id, { type: 'read', partnerId: req.partner.id, count });
     res.json({ ok: true });
   });
 
