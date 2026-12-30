@@ -88,7 +88,9 @@ registration, password change, unlock or recovery runs, its button reads **Check
   private key, besides the password and the recovery code, **Confirm on another device**.
   - **The new device** makes a one-time key pair and sends its public key
     (`POST /api/keys/handover`). It shows a 6-digit code computed from that public key
-    (`handoverCode` in `shared/crypto.js`, BLAKE2b). A key swapped on the way by chance, or by
+    (`handoverCode` in `shared/crypto.js`, BLAKE2b with a 16-byte output since libsodium 0.9, which
+    refuses less; a page still open from before shows the old code for the same key, so a hand-over
+    started across that update fails its comparison and is simply started again). A key swapped on the way by chance, or by
     someone without time to search, shows another code. It is no defence against whoever runs the
     server, though: 6 digits are about 20 bits, so they could make one-time key pairs until one
     shows the same code (about a million tries) and swap that one in, and the safety numbers

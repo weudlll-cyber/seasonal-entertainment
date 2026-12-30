@@ -198,7 +198,9 @@ describe('safety numbers', () => {
   it('and the handover code are fixed by the keys: known answers, so the byte slicing cannot drift', async () => {
     const key = (start) =>
       btoa(String.fromCharCode(...Array.from({ length: 32 }, (_, i) => start + i)));
-    expect(await handoverCode(key(1))).toBe('138 364');
+    // BLAKE2b with a 16-byte output, first 5 bytes: worked out apart from libsodium (Python's
+    // hashlib.blake2b(bytes(range(1, 33)), digest_size=16)).
+    expect(await handoverCode(key(1))).toBe('078 891');
     expect(await safetyNumber(key(1), key(101))).toEqual([
       '91281',
       '81971',
