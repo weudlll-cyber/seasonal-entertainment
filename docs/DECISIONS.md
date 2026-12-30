@@ -5,6 +5,10 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
 
 ## 2026-12-30
 
+- libsodium 0.9 refuses a `crypto_generichash` output under 16 bytes. The device hand-over code
+  (`handoverCode`, `shared/crypto.js`) hashes with 16 bytes instead of 8, so the same key shows another
+  code than before; a hand-over open across that update is started again (`docs/AUTH.md`). The safety
+  numbers (64 bytes) are unchanged.
 - The standing re-pin rule (a kit round or tag needs only the re-pin, CI and the checks of what the round
   touches) goes into the kit's HANDBOOK, for every project; the kit does that. Until then it stands in
   `docs/HOW-TO-CHECK.md`, "New kit version".

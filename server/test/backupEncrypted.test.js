@@ -96,7 +96,7 @@ it('refuses a private key or no key, before anything is written', async () => {
   for (const [key, message] of [
     [identity, /PRIVATE key/],
     ['', /BACKUP_RECIPIENT is not set/],
-    ['age1notakey', /Unknown letter/], // age's own refusal of a text that is no public key
+    ['age1notakey', /Bech32/], // age's own refusal of a text that is no public key
   ]) {
     await expect(
       makeEncryptedBackup({ ...data, backupRoot: root(), recipient: key, now: NOW })
