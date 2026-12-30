@@ -32,6 +32,16 @@ in `.github/workflows/` and `.dependency-cruiser.cjs` in the same change. If npm
 specs, the kit entry's `version` and its `resolved` commit (`git ls-remote
 https://github.com/weudlll-cyber/seasonal-kit v<new>^{}`), then `npm install` again.
 
+A kit round or tag after an adoption (the kit changes bytes between the commit pinned and the tag)
+needs only the re-pin, CI and the checks of what the round touches (the kit's CHANGELOG and
+`docs/ADOPT-v<new>.md` name it; `git diff --stat <old> <new>` in a read-only kit clone shows the
+files); no big picture or browser run again. The re-pin names the commit the tag names
+(`git ls-remote --tags https://github.com/weudlll-cyber/seasonal-kit v<new>^{}`) in both
+`package.json` files and the lockfile's two `@seasonal/kit` specs and `resolved`. npm writes no
+`integrity` for a git pin; take it from `npm pack github:weudlll-cyber/seasonal-kit#<commit>
+--ignore-scripts --pack-destination <empty folder> --json` (the packed tarball's `integrity`, the
+same method that gave the old value) and put it under `resolved`.
+
 ## Browser tests (Playwright)
 
 They start their own servers and a temporary data folder (3810, 3811, 5391, 7890); never `data/` or
@@ -81,9 +91,14 @@ never stop another program.
 - The run is compared with the previous run of the same branch (`reports/pictures-data/findings-<branch>.json`):
   a NEW / GONE / STAYED table, counts by kind, exit non-zero on a NEW finding. A hint list, never a
   verdict. Look at every picture at full size.
+- Windows: a 1280x630@1.5, b 1279x663@1.5, c 390x844@1.5, d 412x915@2.625 (a phone).
+  `SE_PICTURES_WINDOWS=a,c` limits them; `SE_PICTURES_THEMES=light,dark` shoots each window in both
+  colour schemes (the folders get a `-light` / `-dark` suffix); `SE_PICTURES_FONT=1.3` makes the
+  text 30 % larger (an injected `html { font-size }`; the media queries do not follow it, as they
+  would a real browser setting). `SE_PICTURES_OUT` names the picture folder.
 - For the kit, in a fresh clone (no `.env`) after `npm ci --ignore-scripts`:
   `npm run review-pictures -- --kit <kit folder or tarball> --screens <names|all> --windows <a,b,c> --out <folder> --port <port>`
-  Windows: a 1280x630@1.5, b 1279x663@1.5, c 390x844@1.5. Screen names are in `shoot.mjs`
+  Windows: a 1280x630@1.5, b 1279x663@1.5, c 390x844@1.5, d 412x915@2.625. Screen names are in `shoot.mjs`
   (`SCREENS`) and `embedViews.mjs`. It never touches `.env` or the dev database, deletes its
   `data/review-demo-<port>/`, and does no comparison. Never use 3800, 3810, 3811, 5380, 5390,
   5391, 7880, 7890.
@@ -98,7 +113,7 @@ Where the website's parts stop shrinking or growing: the rules are in the CSS na
 | Left menu (`SidebarCompact.css`)            | 248px from 75rem; icons only (6rem) from 760px; a drawer below   |
 | Start page spacing (`LandingPage.css`)      | full from 1280 x 720; 6px / 6px / 4px, sides 12px at 1024 x 600  |
 | Start page banner (`homeBanner.css`)        | 96 to 160px high; title 2 to 4.75rem, subtitle 0.875 to 1.875rem |
-| Up next, Community (kit `useWholeItems`)    | whole entries only; Community at least 3rem                      |
+| Up next, Community (scrolling lists)        | every entry kept, scrolls in its box; Community at least 3rem    |
 | Names and titles (`.two-lines`, `base.css`) | two lines, then an ellipsis                                      |
 | Start page price (`priceTiles.css`)         | 1.25 to 1.75rem                                                  |
 | Chat drawer (`ChatDrawer.css`)              | 400px, full width under 760px; list with "New messages" 8rem     |

@@ -515,7 +515,7 @@ How the site does it:
     the shown room's chat page in a new tab, for members and guests, where scrolling back and
     reporting are), the input and **Send**. A message (author, Guest or staff badge, text)
     wraps to at most two lines, then ends with an ellipsis, whole in its tooltip (decided
-    2026-12-13); only messages that fit whole show. The picker writes its choice on two lines,
+    2026-12-13); the list scrolls where the strip is lower than the messages and rests at the newest. The picker writes its choice on two lines,
     only a chevron where it is narrow (the name is its tooltip). Scrolling, links, name menus, the
     "…" menu, the picker for emojis, stickers and GIFs, "Attach file" and polls are for a taller
     frame. Where two lines do not fit above the input (a 32 px root font), the messages stand

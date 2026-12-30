@@ -11,7 +11,7 @@ Grouped by what each entry waits for.
 
 Found by the audit of 2026-12-23 and not fixed in it (each is a change of behaviour or a decision):
 
-- **Watch the `composerNarrow` flake** (`client/e2e/composerNarrow.spec.js:115`, once on 2026-12-23): fix at its cause if it recurs in the nightly (decided 2026-12-23).
+- **Kit v0.68.0 adoption** (branch `chore/kit-0.68.0`, draft pull request, no merge until the owner's look): pieces 1 and 2 done (the pin first on the kit commit `23b3ec6`, since 2026-12-30 on the commit the tag `v0.68.0` names, `994688dbe78404588ea7b9f5e21eb4cf84bfa80e`, after the kit's last round: held own rows in tables and on phones, the folded header; the website's own code calls neither; the adoption list row by row); piece 4, the pictures at a 30 % larger text size in both colour schemes, found and fixed website faults (the sidebar's rows and account card, the "Up next" list, the phone bar's wordmark, the compact chat field, the room column, the prices page's two columns, the chat button's two counters); the big runs on the branch head `403c596` were green (layout sweep, static analysis, knip, Nightly, browser suite) except the known WebKit wait of `callDelete.spec.js:18` below, which passed on one repeat; the final picture check of 2026-12-30 (master `6d81021` against the re-pinned head, normal text and 130 %, 1347 differing pictures, every one opened) found and fixed, also where master had them: the fair-price table not filling its card, the chat strip's count badge covering its chevron, the phone room tabs breaking "Announcements" in its word, "24 h" split in the home price tiles, the chat button's two badges covering its bubble, uneven coin tiles and four-line time labels on the phone's prices page.
 - **The nightly cross-browser suite (`browser.yml`, Firefox and WebKit) is red on some nights, one spec each time**: red on 2026-12-21 (not read), 2026-12-22 (Firefox, `profiles.spec.js`, on `02c1ab0`) and 2026-12-24 (WebKit, `callDelete.spec.js:34`, `page.goto('/calls')` interrupted by the page's own move to `/calls/2`, on `81eba27`); green on 2026-12-19, -20 and -23. The Chromium run in CI passes the same commits, so these look like waits that are too short in a slower browser, not faults of the site. Proposal: look at each spec's wait on a repeat (`--repeat-each 5` in the browser) and fix the wait at its cause; no retries. **Not now (decided 2026-12-24):** these waits, with the slow waits of `callDelete.spec.js` in CI, are fixed at their cause by the test-tool step (capture and compare, step 2 of the plan in `docs/DECISIONS.md`), not as single patches.
 - **Three whole-app client tests can pass 45 s under load** — seen 2026-12-12, once in ten runs of
   the whole client suite (the slowest run, 805 s): `unlock.test.jsx` ("create one, replace it,
@@ -27,13 +27,8 @@ Found by the audit of 2026-12-23 and not fixed in it (each is a change of behavi
 
 ### Needs the owner's decision
 
-- **Up next and Community: the kit's "and N more" line** (`data-sk-more-line`): not added for now (decided 2026-12-22); the owner may still decide otherwise.
 - **Real sites to approve for the chat embed** — which game sites go on Admin → Embedding once
   the site is live (only exact `https://` origins).
-
-### Waiting for a dependency's release
-
-- **Kit finding: `useWholeItems` in a box filled from its bottom** (the low chat of a game's strip, `feat/kit-0.66.6-whole-items`, 2026-12-19): the kit sees only what runs past the box's bottom edge, so a column that ends at the bottom (`justify-content: flex-end`) shows its top message cut. The strip's list therefore flows from the top now, and its first message takes the free room above it (`ChatLow.css`), which keeps the messages on the composer while they all fit; when the kit has to hide some, the leftover room is below them, not above. The newest message is marked `data-sk-own` so the kit never hides it, as before (the kit has no "keep at least one"); **temporary** (decided 2026-12-22): remove the mark in `LowMessageList.jsx` when the kit has a proper setting. Both are for the kit: a box filled from its bottom, and a mark for the item that stays.
 
 ### Waiting for the games
 

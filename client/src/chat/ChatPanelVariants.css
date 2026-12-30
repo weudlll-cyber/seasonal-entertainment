@@ -22,11 +22,12 @@
 }
 
 /* The room column: wide enough for a name like "Announcements" next to its count, star and
-   bell (about 9rem of name); 28% of the panel between 15rem and 18rem, so the message list
-   keeps its room in the shell's narrow two-column range. Longer names take a second line. */
+   bell (about 9rem of name); 28% of the panel between 16rem and 18rem, so the message list
+   keeps its room in the shell's narrow two-column range (16rem, not 15: at a larger text size
+   "Announcements" broke in the middle of its word). Longer names take a second line. */
 .se-chat--full.se-chat--rooms {
   display: grid;
-  grid-template-columns: clamp(15rem, 28%, 18rem) minmax(0, 1fr);
+  grid-template-columns: clamp(16rem, 28%, 18rem) minmax(0, 1fr);
   gap: var(--chat-space-2);
 }
 
@@ -57,11 +58,12 @@
     flex-direction: row;
   }
 
-  /* Side by side the rows need not line up: each takes its name's width. */
+  /* Side by side the rows need not line up: each takes its name's width, up to 12rem (a longer
+     name takes a second line). Capped at the row's width instead, a name wider than what the
+     scrolling row shows broke in the middle of its word ("Announcement" and "s"). */
   .se-chat--rooms .chat-rooms__item {
     flex: none;
-    max-width: 100%;
-    grid-template-columns: minmax(0, auto) 2.75rem var(--hit-target) var(--hit-target);
+    grid-template-columns: fit-content(12rem) 2.75rem var(--hit-target) var(--hit-target);
   }
 }
 

@@ -2,12 +2,12 @@
 // File:        recoveryCodes.test.js
 // Path:        server/test/recoveryCodes.test.js
 // Project:     Seasonal Entertainment
-// Description: 2FA recovery codes keyed with RECOVERY_CODE_KEY (twofa/store.js, the scheme of
-//              seasonal-kit's recoveryCodes.ts; decided 2026-11-22): new codes are stored as
-//              HMAC-SHA-256 under the key, marked 'hmac'; codes stored before as plain SHA-256
-//              ('legacy', also what the migration gives an older table's rows) still work once
-//              each; a used code is refused; a code stored under another key is refused; and
-//              production refuses to start without the key or with the development one.
+// Description: 2FA recovery codes keyed with RECOVERY_CODE_KEY (twofa/store.js, the kit's
+//              recoveryHash and recoveryMatches; decided 2026-11-22): codes are stored as
+//              HMAC-SHA-256 under the key; the plain SHA-256 codes of before no longer work and
+//              an older table loses them (decided 2026-12-25); a used code is refused; a code
+//              stored under another key is refused; and production refuses to start without the
+//              key or with the development one.
 // ============================================================
 
 import { createHash, createHmac } from 'node:crypto';
@@ -39,7 +39,7 @@ async function withTwoFactor() {
 const recover = (id, recoveryCode, keys = t.config) =>
   acceptSecondFactor(t.db, keys, id, { recoveryCode });
 const rowsOf = (id) =>
-  t.db.prepare('SELECT code_hash, scheme FROM recovery_codes WHERE user_id = ?').all(id);
+  t.db.prepare('SELECT code_hash FROM recovery_codes WHERE user_id = ?').all(id);
 const cleaned = (code) => code.replace('-', '');
 
 describe('new recovery codes', () => {
@@ -48,7 +48,7 @@ describe('new recovery codes', () => {
     const key = Buffer.from(TEST_RECOVERY_CODE_KEY, 'base64');
     const hmac = (code) => createHmac('sha256', key).update(cleaned(code)).digest('hex');
     const sha = (code) => createHash('sha256').update(cleaned(code)).digest('hex');
-    expect(rowsOf(id)).toEqual(codes.map((code) => ({ code_hash: hmac(code), scheme: 'hmac' })));
+    expect(rowsOf(id)).toEqual(codes.map((code) => ({ code_hash: hmac(code) })));
     expect(rowsOf(id).some((row) => codes.some((c) => row.code_hash === sha(c)))).toBe(false);
   });
 
@@ -68,37 +68,32 @@ describe('new recovery codes', () => {
 });
 
 describe('recovery codes issued before 2026-11-22 (plain SHA-256)', () => {
-  it('still work, once each, without an end date', async () => {
+  it('no longer work: only the keyed hash is taken (decided 2026-12-25)', async () => {
     const { id } = await withTwoFactor();
-    const legacy = 'abcd-efgh';
     const hash = createHash('sha256').update('abcdefgh').digest('hex');
-    // As an older table holds it: no scheme given, so the column's default.
     t.db.prepare('INSERT INTO recovery_codes (user_id, code_hash) VALUES (?, ?)').run(id, hash);
-    expect(rowsOf(id).at(-1)).toEqual({ code_hash: hash, scheme: 'legacy' });
-    expect(await recover(id, 'ABCD EFGH')).toBe(true);
-    expect(await recover(id, legacy)).toBe(false);
+    expect(await recover(id, 'ABCD EFGH')).toBe(false);
+    expect(await recover(id, 'abcd-efgh')).toBe(false);
   });
 
-  it("a legacy hash is not taken for a keyed row's (each row in its own scheme)", async () => {
-    const { id } = await withTwoFactor();
-    const sha = createHash('sha256').update('wxyz2345').digest('hex');
-    t.db
-      .prepare("INSERT INTO recovery_codes (user_id, code_hash, scheme) VALUES (?, ?, 'hmac')")
-      .run(id, sha);
-    expect(await recover(id, 'wxyz-2345')).toBe(false);
-  });
-
-  it('an older database gets the scheme column, its codes marked legacy', () => {
+  it('an older database loses its legacy rows and the scheme column; keyed rows stay', () => {
     withOldDatabase(
       (old) => {
         old.exec(`CREATE TABLE recovery_codes (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL,
-            code_hash TEXT NOT NULL, used_at TEXT);
-          INSERT INTO recovery_codes (user_id, code_hash) VALUES (1, 'aa'), (1, 'bb');`);
+            code_hash TEXT NOT NULL,
+            scheme TEXT NOT NULL DEFAULT 'legacy' CHECK (scheme IN ('legacy', 'hmac')), used_at TEXT);
+          INSERT INTO recovery_codes (user_id, code_hash, scheme)
+            VALUES (1, 'aa', 'legacy'), (1, 'bb', 'hmac'), (2, 'cc', 'legacy');`);
       },
       (db) => {
-        expect(db.prepare('SELECT scheme FROM recovery_codes').all()).toEqual([
-          { scheme: 'legacy' },
-          { scheme: 'legacy' },
+        expect(db.prepare('SELECT user_id, code_hash FROM recovery_codes').all()).toEqual([
+          { user_id: 1, code_hash: 'bb' },
+        ]);
+        expect(db.pragma('table_info(recovery_codes)').map(({ name }) => name)).toEqual([
+          'id',
+          'user_id',
+          'code_hash',
+          'used_at',
         ]);
       }
     );

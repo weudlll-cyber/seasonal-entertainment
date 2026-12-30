@@ -4,12 +4,12 @@
 // Project:     Seasonal Entertainment
 // Description: Data access for two-factor authentication: pending/enabled TOTP secrets
 //              (stored encrypted, secretBox.js; this module gets and gives them sealed), the
-//              replay guard, recovery codes (stored as keyed hashes, each usable once; codes
-//              issued before 2026-11-22 as plain SHA-256), and the check of a second factor
-//              during login or disabling.
+//              replay guard, recovery codes (stored as keyed hashes, each usable once), and the
+//              check of a second factor during login or disabling.
 // ============================================================
 
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
+import { recoveryHash, recoveryMatches } from '@seasonal/kit/server';
 import { openSecret } from './secretBox.js';
 import { base32Encode, matchStep } from './totp.js';
 import { isoNow } from '../db/isoNow.js';
@@ -17,14 +17,11 @@ import { isoNow } from '../db/isoNow.js';
 const RECOVERY_CODE_COUNT = 10;
 
 // Recovery codes are random (40 bits each), shown as "abcd-efgh" and hashed in a cleaned form
-// (spaces and dashes out, lower case). The scheme and its names are seasonal-kit's
-// (src/server/recoveryCodes.ts, its "hex" style; decided 2026-11-22): new codes are stored as
-// recoveryHash, HMAC-SHA-256 under RECOVERY_CODE_KEY, so a stolen database alone gives nothing
-// to brute-force; codes issued before stay legacyHash, plain SHA-256, and keep working once
-// each without an end date (decided 2026-11-22). The row's scheme column says which.
-const formOf = (code) => String(code).replace(/[\s-]/g, '').toLowerCase();
-const recoveryHash = (code, key) => createHmac('sha256', key).update(formOf(code)).digest();
-const legacyHash = (code) => createHash('sha256').update(formOf(code)).digest();
+// (spaces and dashes out, lower case): the kit's "hex" style (src/server/recoveryCodes.ts). Each
+// is stored as the kit's recoveryHash, HMAC-SHA-256 under RECOVERY_CODE_KEY, so a stolen database
+// alone gives nothing to brute-force; the kit's recoveryMatches compares only against it (the
+// plain SHA-256 codes of before 2026-11-22 went, decided 2026-12-25: twofa/schema.js).
+const STYLE = 'hex';
 
 export function getTwoFactor(db, userId) {
   const row = db
@@ -61,11 +58,9 @@ export function enableTwoFactor(db, recoveryCodeKey, userId, step) {
       userId
     );
     db.prepare('DELETE FROM recovery_codes WHERE user_id = ?').run(userId);
-    const insert = db.prepare(
-      "INSERT INTO recovery_codes (user_id, code_hash, scheme) VALUES (?, ?, 'hmac')"
-    );
+    const insert = db.prepare('INSERT INTO recovery_codes (user_id, code_hash) VALUES (?, ?)');
     for (const code of codes) {
-      insert.run(userId, recoveryHash(code, recoveryCodeKey).toString('hex'));
+      insert.run(userId, recoveryHash(code, STYLE, recoveryCodeKey).toString('hex'));
     }
   })();
   return codes;
@@ -79,20 +74,16 @@ export function disableTwoFactor(db, userId) {
 }
 
 // Marks the account's unused recovery code that matches `code` used. Every unused code is
-// compared, in constant time, against the typed code's hash in that row's scheme; the update
-// takes a code only while it is unused, so two requests at once cannot both use it.
+// compared, in constant time (the kit's recoveryMatches), against the typed code's keyed hash; the
+// update takes a code only while it is unused, so two requests at once cannot both use it.
 function useRecoveryCode(db, recoveryCodeKey, userId, code) {
-  const typed = { hmac: recoveryHash(code, recoveryCodeKey), legacy: legacyHash(code) };
   const rows = db
-    .prepare(
-      'SELECT id, code_hash, scheme FROM recovery_codes WHERE user_id = ? AND used_at IS NULL'
-    )
+    .prepare('SELECT id, code_hash FROM recovery_codes WHERE user_id = ? AND used_at IS NULL')
     .all(userId);
   // filter, not find: every row is compared, whichever one matches.
-  const [match] = rows.filter(({ code_hash: hash, scheme }) => {
-    const stored = Buffer.from(hash, 'hex');
-    return stored.length === typed[scheme].length && timingSafeEqual(stored, typed[scheme]);
-  });
+  const [match] = rows.filter(({ code_hash: hash }) =>
+    recoveryMatches(String(code), STYLE, Buffer.from(hash, 'hex'), recoveryCodeKey)
+  );
   if (!match) return false;
   const { changes } = db
     .prepare('UPDATE recovery_codes SET used_at = ? WHERE id = ? AND used_at IS NULL')
@@ -104,8 +95,8 @@ function useRecoveryCode(db, recoveryCodeKey, userId, code) {
 // (step moves forward / code gets used_at), so it cannot be used twice.
 // keys: the config's secretKey (SECRET_ENCRYPTION_KEY's bytes; a secret that does not open with
 // it accepts no code) and recoveryCodeKey (RECOVERY_CODE_KEY's bytes). Recovery codes are
-// hashed, not encrypted: they work whatever SECRET_ENCRYPTION_KEY is, but a code issued since
-// 2026-11-22 only under the RECOVERY_CODE_KEY it was stored with.
+// hashed, not encrypted: they work whatever SECRET_ENCRYPTION_KEY is, but only under the
+// RECOVERY_CODE_KEY they were stored with.
 export async function acceptSecondFactor(
   db,
   { secretKey, recoveryCodeKey },

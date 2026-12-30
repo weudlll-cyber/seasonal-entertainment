@@ -9,6 +9,9 @@
 
 .account-card {
   display: flex;
+  /* Wraps: at a larger text size Log in, Register and the toggle do not fit one line, and the
+     toggle takes the next (it was cut off at the sidebar's edge). */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
   margin-top: auto;

@@ -116,8 +116,8 @@
 }
 
 /* The newest messages: an initial in a season colour, name and text, the time at the end. */
-/* The newest are the last: where the box has no room for all, the kit's useWholeItems hides the
-   older ones whole (display: none) and they take no room, so the shown ones start at the top. */
+/* The newest are the last: where the box has no room for all, the list scrolls and rests at the
+   newest (CommunityCard.jsx). */
 .home__messages {
   display: flex;
   flex: none;
@@ -126,7 +126,7 @@
   min-height: 0;
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  overflow-y: auto;
   list-style: none;
 }
 

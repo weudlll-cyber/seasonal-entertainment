@@ -29,9 +29,28 @@ import { carryOver, compare, readRun, report, scopeOf, writeRun } from './findin
 import { watchRequests } from './requests.mjs';
 import { joinCall } from './stage.mjs';
 import { seed } from './seed.mjs';
-import { DATA, MEMBERS, ORIGIN, OUTPUT, VIEWER, WINDOWS } from './settings.mjs';
+import { DATA, FONT_SCALE, MEMBERS, ORIGIN, OUTPUT, VIEWER, WINDOWS } from './settings.mjs';
 
-/* global document */
+/* global document, MutationObserver */
+
+// Runs in every page before its scripts (addInitScript): the root font size by a rule on <html>,
+// put in as soon as the document has its root.
+function largeFont(factor) {
+  const put = () => {
+    const style = document.createElement('style');
+    style.textContent = `html { font-size: ${factor * 100}% !important; }`;
+    document.documentElement.append(style);
+  };
+  if (document.documentElement) put();
+  else {
+    const watch = new MutationObserver(() => {
+      if (!document.documentElement) return;
+      watch.disconnect();
+      put();
+    });
+    watch.observe(document, { childList: true });
+  }
+}
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
@@ -231,7 +250,10 @@ async function contextFor(window, state) {
       deviceScaleFactor: window.scale,
       isMobile: Boolean(window.phone),
       hasTouch: Boolean(window.phone),
+      colorScheme: window.theme,
     });
+    // A large-font setting: the root font size, as the browser's default size would give it.
+    if (FONT_SCALE !== 1) await own.addInitScript(largeFont, FONT_SCALE);
     // Other projects run on this machine: the dev server can take more than the 30 s default.
     own.setDefaultTimeout(90_000);
     if (state === 'member') await logIn(own, VIEWER);

@@ -34,10 +34,9 @@
   gap: 2px;
 }
 
-/* It takes the room above the composer; a message that does not fit it whole is hidden by the
-   kit's useWholeItems (LowMessageList.jsx), which sees only what runs past the bottom: so the
-   list flows from the top, and its first message takes the free room above it (below), which
-   keeps the messages on the composer while they fit. */
+/* It takes the room above the composer; where the messages are more than it holds, it scrolls
+   and rests at the newest (LowMessageList.jsx). The first message takes the free room above it
+   (below), which keeps the messages on the composer while they fit. */
 .se-chat.se-chat--low .chat-low-messages {
   display: flex;
   flex: 1 1 0;
@@ -46,7 +45,7 @@
   min-height: 0;
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  overflow-y: auto;
   list-style: none;
 }
 
