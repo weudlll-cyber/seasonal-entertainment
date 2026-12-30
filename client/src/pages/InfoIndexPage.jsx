@@ -3,23 +3,16 @@
 // Path:        client/src/pages/InfoIndexPage.jsx
 // Project:     Seasonal Entertainment
 // Description: /info: a link to the token prices (/info/prices, docs/BOTS.md), then the list
-//              of published info pages, in the order the admins set.
+//              of published info pages, in the order the admins set. Loading, nothing yet and
+//              a failed load are the kit's LoadState.
 // ============================================================
 
-import { useEffect, useState } from 'react';
+import { LoadState, useLoad } from '@seasonal/kit/react';
 import { Link } from 'react-router';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 
 export default function InfoIndexPage() {
-  const [pages, setPages] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    api('/info')
-      .then((data) => setPages(data.pages))
-      .catch((err) => setError(err.message));
-  }, []);
+  const load = useLoad(() => api('/info'));
 
   return (
     <section className="page">
@@ -27,11 +20,18 @@ export default function InfoIndexPage() {
       <p>
         <Link to="/info/prices">Prices and charts</Link> of the four Seasonal Tokens.
       </p>
-      <FormMessage error={error} />
-      {pages?.length === 0 && <p>No pages yet.</p>}
-      {pages && (
+      {load.kind === 'loading' && <LoadState status="loading" />}
+      {load.kind === 'failed' && (
+        <LoadState status="failed" onRetry={load.retry}>
+          {load.error}
+        </LoadState>
+      )}
+      {load.kind === 'ready' && load.value.pages.length === 0 && (
+        <LoadState status="empty">No pages yet.</LoadState>
+      )}
+      {load.kind === 'ready' && load.value.pages.length > 0 && (
         <ul className="link-list">
-          {pages.map((page) => (
+          {load.value.pages.map((page) => (
             <li key={page.slug}>
               <Link to={`/info/${page.slug}`}>{page.title}</Link>
             </li>
