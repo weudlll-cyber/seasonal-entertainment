@@ -97,6 +97,13 @@
   margin: var(--space-2) 0;
 }
 
+/* The coins' tiles in equal columns that fill the row (a content-sized tile left each row ragged,
+   with a gap at its right end, at a larger text size). */
+.prices__tokens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+}
+
 .price-pick {
   display: grid;
   gap: 0.125rem;
@@ -163,6 +170,14 @@
 
 .price-chart__times {
   margin-left: 5.5rem;
+}
+
+/* A narrow page (a phone, or a larger text size): the two times under the plot take the card's
+   whole width, so each stays on two lines at most instead of four. */
+@container (max-width: 30rem) {
+  .price-chart__times {
+    margin-left: 0;
+  }
 }
 
 .price-chart__plot {
@@ -295,6 +310,8 @@
 
 /* Every cell on one line, so all rows have the same height. */
 .fair-table {
+  /* The card's full width: its rows' lines reach the card's edge, not the end of the widest row. */
+  width: 100%;
   border-collapse: collapse;
   font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;

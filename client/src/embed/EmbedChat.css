@@ -131,7 +131,19 @@
 
 @container chat-low (height < calc(2.25rem + 46px)) {
   .embed-channel {
+    width: auto;
+    gap: 2px;
+  }
+
+  .embed-channel .embed-channel__shown {
+    flex: none;
     width: 32px;
+  }
+
+  /* The counts beside the chevron, not on it: on a 32px box they covered the chevron. */
+  .embed-channel .embed-channel__counts {
+    position: static;
+    align-items: center;
   }
 
   /* Too narrow for a name: the chevron alone, the name is the tooltip. */

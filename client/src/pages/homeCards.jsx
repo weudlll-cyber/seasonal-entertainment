@@ -257,7 +257,9 @@ export function PriceTiles({ prices }) {
               >
                 {text}
               </span>
-              <span className="price-tile__change">{formatChange(price?.change24h)} · 24 h</span>
+              <span className="price-tile__change">
+                {formatChange(price?.change24h)} <span className="price-tile__window">· 24 h</span>
+              </span>
               <span className="price-tile__mark">
                 <img src={SEASON_ICONS[id]} alt="" width="48" height="48" />
               </span>
