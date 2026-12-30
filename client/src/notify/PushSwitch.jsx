@@ -19,11 +19,11 @@
 
 import { useEffect, useState } from 'react';
 import { pushSupported } from '../app/serviceWorker.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import { pushIsOn, pushKey, turnPushOff } from './push.js';
 import { clearPushFailure, startPushOn, usePushProgress } from './pushPending.js';
 import { permission } from './systemNotify.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export const PUSH_FINISHING = 'Finishing in the background…';
 export const PUSH_UNSUPPORTED =
@@ -98,7 +98,9 @@ export default function PushSwitch({ run, busy, onPermission, onStatus }) {
           {PUSH_FINISHING}
         </p>
       )}
-      <FormMessage error={finishing ? null : failure} />
+      {finishing
+        ? null
+        : failure && <ActionMessage tone="error">{finishing ? null : failure}</ActionMessage>}
     </>
   );
 }

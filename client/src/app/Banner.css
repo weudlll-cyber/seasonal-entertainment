@@ -3,12 +3,9 @@
    Path:        client/src/app/Banner.css
    Project:     Seasonal Entertainment
    Description: The banner (Banner.jsx): words and their link or buttons in one wrapping row.
-                Three tones. plain (the default, as the site's own notices looked before): the
-                warning surface with a thin border; the two-factor reminder, the call reminders,
-                the recording notice and the closed-registration line. info: the winter tint with
-                a winter-blue edge; the site banner set to info, the update notice and the
-                sign-in-ended notice. warning: the warning surface with a red edge; only the
-                admin's site-wide banner set to warning and the page-load failure.
+                Used only by the site banner (SiteBanner.jsx). info: the winter tint with a
+                winter-blue edge; the site banner set to info. warning: the warning surface with
+                a red edge; the admin's site-wide banner set to warning.
    ============================================================ */
 
 .banner {
@@ -23,11 +20,6 @@
 .banner .button {
   display: inline-flex;
   align-items: center;
-}
-
-.banner--plain {
-  background: var(--color-warning-surface);
-  border-bottom: 1px solid var(--color-border);
 }
 
 .banner--info {

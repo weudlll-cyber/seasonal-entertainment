@@ -9,8 +9,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api } from '../api/http.js';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import Markdown from '../components/Markdown.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 const EMPTY = { slug: '', title: '', body: '', status: 'draft' };
 
@@ -63,7 +64,7 @@ export default function InfoEditorPage() {
     }
   }
 
-  if (!page) return <FormMessage error={error} />;
+  if (!page) return error ? <ActionMessage tone="error">{error}</ActionMessage> : null;
   return (
     <>
       <p>
@@ -107,7 +108,11 @@ export default function InfoEditorPage() {
             <span className="form-field__label">Text (Markdown)</span>
             <textarea name="body" rows={20} value={page.body} onChange={field('body')} />
           </label>
-          <FormMessage error={error} notice={notice} />
+          {error ? (
+            <ActionMessage tone="error">{error}</ActionMessage>
+          ) : (
+            notice && <ActionMessage tone="done">{notice}</ActionMessage>
+          )}
           <button className="button" type="submit">
             Save
           </button>

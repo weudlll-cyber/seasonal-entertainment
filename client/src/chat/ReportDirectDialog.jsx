@@ -12,7 +12,7 @@
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
-import ChatNotice from './ChatNotice.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 // messages: the conversation's decrypted messages; reported: the one reported; partnerName.
 // onSend(body) resolves true when the report went out; onClose().
@@ -96,7 +96,11 @@ export default function ReportDirectDialog({ messages, reported, partnerName, on
             ? 'Copies of the selected messages, as your browser shows them, go to the moderators.'
             : 'Without this, the moderators only see your reason and that a private conversation was reported.'}
         </p>
-        <ChatNotice error={error} />
+        {error && (
+          <div className="chat-notice">
+            <ActionMessage tone="error">{error}</ActionMessage>
+          </div>
+        )}
         <div className="chat-dialog__actions">
           <button type="submit" className="chat-button">
             Send report

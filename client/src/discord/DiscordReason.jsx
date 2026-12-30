@@ -7,13 +7,13 @@
 // ============================================================
 
 import { useSearchParams } from 'react-router';
-import { FormMessage } from '../components/FormField.jsx';
 import { discordReason } from './discordLinks.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export default function DiscordReason() {
   const [params] = useSearchParams();
   const found = discordReason(params.get('discord'));
   if (!found) return null;
   const [kind, text] = found;
-  return kind === 'ok' ? <FormMessage notice={text} /> : <FormMessage error={text} />;
+  return <ActionMessage tone={kind === 'ok' ? 'done' : 'error'}>{text}</ActionMessage>;
 }

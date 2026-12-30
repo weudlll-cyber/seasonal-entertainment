@@ -14,7 +14,8 @@ import {
   GAME_STATUS_LABELS,
   GAME_VISIBILITIES,
 } from '@seasonal-entertainment/shared/gameRules.js';
-import { FormField, FormMessage, SelectField } from '../components/FormField.jsx';
+import { FormField, SelectField } from '../components/FormField.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export const NEW_GAME = {
   name: '',
@@ -86,7 +87,7 @@ export default function GameForm({ initial, onSave, onCancel, error }) {
         onChange={(e) => set('statusUrl')(e.target.value)}
         hint="Where the game lists its open sign-ups (https://…); the site shows them on the home page and the games page. Leave it empty for a game running inside this site: its /games/<name>/api/public/open-rounds is read by itself."
       />
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <div className="admin-row-actions">
         <button className="button" type="submit">
           Save game

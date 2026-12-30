@@ -13,6 +13,7 @@
 // ============================================================
 
 import { MEDIA_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
+import { ActionMessage } from '@seasonal/kit/react';
 import { useState } from 'react';
 import { upload } from '../api/http.js';
 
@@ -79,8 +80,8 @@ export default function MediaUploadForm({ pack, refused = [], onUploaded }) {
         </p>
       )}
       {refused.length > 0 && (
-        <div className="form-message form-message--error" role="alert">
-          Not uploaded:
+        <div>
+          <ActionMessage tone="error">Not uploaded:</ActionMessage>
           <ul>
             {refused.map(({ file, reason }, index) => (
               // Two files may share a name.

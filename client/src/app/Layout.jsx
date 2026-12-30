@@ -22,7 +22,7 @@
 // ============================================================
 
 import { roleAtLeast } from '@seasonal-entertainment/shared/accountRules.js';
-import { useScrollTabStop } from '@seasonal/kit/react';
+import { Banner, useScrollTabStop } from '@seasonal/kit/react';
 import { Link, Outlet, useLocation } from 'react-router';
 import CallNotices from '../calls/CallNotices.jsx';
 import DeviceRequestPrompt from '../keys/DeviceRequestPrompt.jsx';
@@ -32,7 +32,6 @@ import { useSystemNotifications } from '../notify/useSystemNotifications.js';
 import RecoveryOffer from '../keys/RecoveryOffer.jsx';
 import SessionEndedNotice from '../session/SessionEndedNotice.jsx';
 import { useSession } from '../session/SessionContext.jsx';
-import Banner from './Banner.jsx';
 import ChatDrawer from './ChatDrawer.jsx';
 import LazyBoundary from './LazyBoundary.jsx';
 import { hasChatButton, isCallPage } from './navigation.js';
@@ -60,13 +59,11 @@ export default function Layout() {
         <UpdateNotice />
         <SiteBanner />
         {user?.twoFactorRequired && (
-          <Banner role="status">
-            <span>
-              {roleAtLeast(user.role, 'organiser')
-                ? 'Your role requires two-factor authentication.'
-                : 'This site requires two-factor authentication for every member.'}{' '}
-              <Link to="/account#two-factor">Set it up now</Link>.
-            </span>
+          <Banner tone="warning">
+            {roleAtLeast(user.role, 'organiser')
+              ? 'Your role requires two-factor authentication.'
+              : 'This site requires two-factor authentication for every member.'}{' '}
+            <Link to="/account#two-factor">Set it up now</Link>.
           </Banner>
         )}
         {user && <CallNotices />}

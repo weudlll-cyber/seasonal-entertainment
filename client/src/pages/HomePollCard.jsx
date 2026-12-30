@@ -14,6 +14,7 @@
 //              "You voted" and the number of votes; guests a sign-in hint. No poll: no box.
 // ============================================================
 
+import { ActionMessage } from '@seasonal/kit/react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/http.js';
@@ -101,11 +102,7 @@ export default function HomePollCard() {
         </p>
       )}
       {user && !poll.mayVote && <p>{votes}</p>}
-      {error && (
-        <p className="form-message form-message--error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
     </section>
   );
 }

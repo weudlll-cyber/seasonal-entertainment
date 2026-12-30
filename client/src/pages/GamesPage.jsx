@@ -15,7 +15,6 @@
 import { useEffect, useState } from 'react';
 import { GAME_STATUS_LABELS } from '@seasonal-entertainment/shared/gameRules.js';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import PageHeader from '../brand/PageHeader.jsx';
 import GameLink from '../games/GameLink.jsx';
 import OpenComingSoon from '../games/OpenComingSoon.jsx';
@@ -23,6 +22,7 @@ import { JoinLink, OpenRoundLine } from '../games/OpenRoundHint.jsx';
 import { bandColour } from '../games/gameBand.js';
 import { GAME_IMAGE_FILES } from '../games/gameImages.js';
 import { useSession } from '../session/SessionContext.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 import './GamesPage.css';
 
 export default function GamesPage() {
@@ -44,7 +44,7 @@ export default function GamesPage() {
         title="Games"
         lead="Play together with the Seasonal Tokens community."
       />
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       {games?.length === 0 && <p>No games yet.</p>}
       <ul className="game-grid">
         {games?.map((game, position) => (

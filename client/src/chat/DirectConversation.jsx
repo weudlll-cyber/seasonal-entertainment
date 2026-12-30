@@ -21,7 +21,6 @@ import { useMemo, useRef, useState } from 'react';
 import Breakable from '../components/Breakable.jsx';
 import { useSiteSettings } from '../session/SessionContext.jsx';
 import ChatComposer from './ChatComposer.jsx';
-import ChatNotice from './ChatNotice.jsx';
 import DirectMessage from './DirectMessage.jsx';
 import MenuButton from './MenuButton.jsx';
 import ReportDirectDialog from './ReportDirectDialog.jsx';
@@ -36,6 +35,7 @@ import { useDirectConversation } from './useDirectConversation.js';
 import { useOlderOnTop } from './useOlderOnTop.js';
 import { useSafetyNumber } from './useSafetyNumber.js';
 import { useScrollPin } from './useScrollPin.js';
+import { ActionMessage } from '@seasonal/kit/react';
 import './ChatMessage.css';
 import './ChatSafety.css';
 
@@ -185,7 +185,17 @@ export default function DirectConversation({ partner, me, keyId, privateKey, voi
           </button>
         )}
       </div>
-      <ChatNotice error={conversation.error} notice={notice} />
+      {conversation.error ? (
+        <div className="chat-notice">
+          <ActionMessage tone="error">{conversation.error}</ActionMessage>
+        </div>
+      ) : (
+        notice && (
+          <div className="chat-notice">
+            <ActionMessage tone="done">{notice}</ActionMessage>
+          </div>
+        )
+      )}
       {verifying && (
         <SafetyNumberDialog
           safety={safety}

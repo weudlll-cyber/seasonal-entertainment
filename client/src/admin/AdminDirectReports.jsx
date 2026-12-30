@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
-import { FormMessage } from '../components/FormField.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export const SHARED_LABEL =
   'Shared by the reporter from a private conversation — content as provided by the reporter';
@@ -34,7 +34,7 @@ function SharedCopies({ reportId }) {
         >
           Show shared messages
         </button>
-        <FormMessage error={error} />
+        {error && <ActionMessage tone="error">{error}</ActionMessage>}
       </>
     );
   }
@@ -85,7 +85,7 @@ export default function AdminDirectReports() {
   return (
     <>
       <h3>Reported private conversations</h3>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       {reports.length === 0 && <p>No open reports.</p>}
       <ul className="link-list">
         {reports.map((r) => (

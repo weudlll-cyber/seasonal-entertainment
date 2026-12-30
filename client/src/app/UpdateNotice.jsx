@@ -13,10 +13,10 @@
 //              never asks.
 // ============================================================
 
+import { Banner } from '@seasonal/kit/react';
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { onReconnect } from '../chat/index.js';
-import Banner from './Banner.jsx';
 
 export const CHECK_MS = 5 * 60_000;
 
@@ -56,15 +56,8 @@ export default function UpdateNotice({
   if (!available) return null;
   return (
     // News for the reader, not an emergency: announced when the reader is free.
-    <Banner tone="info" role="status">
-      <span>A new version of {what} is available.</span>
-      <button
-        type="button"
-        className="button button--primary"
-        onClick={() => window.location.reload()}
-      >
-        Reload
-      </button>
+    <Banner tone="info" action={{ label: 'Reload', run: () => window.location.reload() }}>
+      A new version of {what} is available.
     </Banner>
   );
 }

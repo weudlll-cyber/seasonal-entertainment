@@ -13,8 +13,8 @@
 // ============================================================
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router';
-import Banner from '../app/Banner.jsx';
+import { Banner } from '@seasonal/kit/react';
+import { useLocation, useNavigate } from 'react-router';
 import { readStored, writeStored } from '../app/storage.js';
 import { usePersonalEvents } from '../chat/events.js';
 import './calls.css';
@@ -32,6 +32,7 @@ const textOf = ({ kind, call }) =>
 
 export default function CallNotices() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [notices, setNotices] = useState([]);
   const here = useRef(pathname); // the page now, for events that arrive later
   useEffect(() => {
@@ -67,18 +68,19 @@ export default function CallNotices() {
   return (
     <div className="call-notices">
       {shown.map((notice) => (
-        <Banner key={keyOf(notice)} role="status">
+        <Banner
+          key={keyOf(notice)}
+          tone="info"
+          action={{
+            label: 'Listen',
+            run: () => {
+              dismiss(notice);
+              navigate(`/calls/${notice.call.id}`);
+            },
+          }}
+          onClose={() => dismiss(notice)}
+        >
           <strong>{textOf(notice)}</strong>
-          <Link className="button" to={`/calls/${notice.call.id}`} onClick={() => dismiss(notice)}>
-            Listen
-          </Link>
-          <button
-            type="button"
-            className="button button--secondary"
-            onClick={() => dismiss(notice)}
-          >
-            Dismiss
-          </button>
         </Banner>
       ))}
     </div>

@@ -12,7 +12,8 @@
 
 import { useId, useState } from 'react';
 import { api } from '../api/http.js';
-import { FormField, FormMessage, SelectField } from '../components/FormField.jsx';
+import { FormField, SelectField } from '../components/FormField.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 // How a value reads on the page: on/off, an empty text, a choice by its label.
 export function shown(setting, value) {
@@ -106,7 +107,7 @@ export default function SettingForm({ setting, onSaved }) {
   return (
     <form className="form" aria-label={setting.label} onSubmit={save}>
       <SettingControl setting={setting} value={value} onChange={setValue} hint={hintOf(setting)} />
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <button className="button" type="submit">
         Save
       </button>

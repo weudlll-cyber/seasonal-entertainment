@@ -15,9 +15,8 @@
 
 import { useState } from 'react';
 import { parseFigure, randomFigure, figureCode } from '@seasonal/kit';
-import { Figure } from '@seasonal/kit/react';
+import { ActionMessage, Figure } from '@seasonal/kit/react';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import { FIGURE_GROUPS } from './figureParts.js';
 import { downloadFigurePng } from './figurePng.js';
@@ -126,7 +125,11 @@ export default function FigureEditor() {
             Download as image
           </button>
         </div>
-        <FormMessage error={message.error} notice={message.notice} />
+        {message.error ? (
+          <ActionMessage tone="error">{message.error}</ActionMessage>
+        ) : (
+          message.notice && <ActionMessage tone="done">{message.notice}</ActionMessage>
+        )}
       </div>
       <div className="figure-editor__groups">
         {FIGURE_GROUPS.map((group) => (

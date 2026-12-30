@@ -14,7 +14,8 @@ import { Link } from 'react-router';
 import { api } from '../api/http.js';
 import PageHeader from '../brand/PageHeader.jsx';
 import RecordingItem from '../calls/RecordingItem.jsx';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 const LEAD = 'Every recorded community call, newest first.';
 
@@ -41,7 +42,7 @@ export default function RecordingsPage() {
       <p>
         <Link to="/calls">All calls</Link>
       </p>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       {answer && answer.recordings.length === 0 && <p>No recordings yet.</p>}
       {answer && answer.recordings.length > 0 && (
         <>

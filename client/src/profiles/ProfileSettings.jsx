@@ -23,11 +23,11 @@ import {
   validateAbout,
 } from '@seasonal-entertainment/shared/profileRules.js';
 import { api, upload } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { PICTURE_TYPES } from '../components/pictureTypes.js';
 import { useSession } from '../session/SessionContext.jsx';
 import FigureEditor from './FigureEditor.jsx';
 import { profilePath } from './profilePath.js';
+import { ActionMessage } from '@seasonal/kit/react';
 import './profile.css';
 
 export default function ProfileSettings({ onStatus }) {
@@ -175,7 +175,11 @@ export default function ProfileSettings({ onStatus }) {
         Your results from the site&apos;s games, as each game reports them, on your profile for
         signed-in members. When this is off, the games are not asked.
       </p>
-      <FormMessage error={message.error} notice={message.notice} />
+      {message.error ? (
+        <ActionMessage tone="error">{message.error}</ActionMessage>
+      ) : (
+        message.notice && <ActionMessage tone="done">{message.notice}</ActionMessage>
+      )}
     </>
   );
 }

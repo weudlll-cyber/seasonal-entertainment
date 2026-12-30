@@ -16,8 +16,8 @@ import { useEffect, useState } from 'react';
 import { useLatest } from '../app/useLatest.js';
 import { ApiError, api } from '../api/http.js';
 import { loadCrypto } from '../api/loadCrypto.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { useKeys } from './KeyContext.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 // How often the new device asks for the answer; the handover test waits in these steps.
 export const POLL_MS = 2000;
@@ -96,7 +96,7 @@ export default function DeviceUnlock({ onCancel }) {
   return (
     <div className="form">
       <p>A device where your private messages are open can hand them to this one.</p>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <div className="modal__actions">
         <button type="button" className="button" onClick={start}>
           Ask my other device

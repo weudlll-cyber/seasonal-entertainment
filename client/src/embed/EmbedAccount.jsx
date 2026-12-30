@@ -10,6 +10,7 @@
 // ============================================================
 
 import { useSession } from '../session/SessionContext.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 // login: useEmbedLogin's { logIn, logOut, error }; ready: the host is verified.
 export default function EmbedAccount({ login, ready }) {
@@ -28,7 +29,7 @@ export default function EmbedAccount({ login, ready }) {
           Log in
         </button>
       )}
-      {login.error && <span role="alert">{login.error}</span>}
+      {login.error && <ActionMessage tone="error">{login.error}</ActionMessage>}
     </div>
   );
 }

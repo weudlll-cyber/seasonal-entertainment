@@ -11,9 +11,9 @@
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
-import { FormMessage } from '../components/FormField.jsx';
 import { useKeys } from './KeyContext.jsx';
 import RecoveryCodeShown from './RecoveryCodeShown.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 import './Keys.css';
 
 export const SKIP_WARNING =
@@ -56,7 +56,7 @@ export default function RecoveryOffer() {
               Your private messages are encrypted with a key that only your password opens. A
               recovery code opens it too, if you ever forget your password.
             </p>
-            <FormMessage error={error} />
+            {error && <ActionMessage tone="error">{error}</ActionMessage>}
             <div className="modal__actions">
               <button type="button" className="button" onClick={create}>
                 Create recovery code

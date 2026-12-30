@@ -66,18 +66,10 @@
   cursor: pointer;
 }
 
+/* The box of the kit's message (ActionMessage) in the chat: where it stands; its colour and text are the kit's. */
 .se-chat .chat-notice {
   margin: 0;
   padding: var(--chat-space-1);
-  border-left: 4px solid;
-}
-
-.se-chat .chat-notice--error {
-  color: var(--chat-danger);
-}
-
-.se-chat .chat-notice--done {
-  color: var(--chat-success);
 }
 
 .se-chat .chat-panel__title {

@@ -14,11 +14,11 @@
 // ============================================================
 
 import { useState } from 'react';
-import { FormMessage } from '../components/FormField.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import PushSwitch from './PushSwitch.jsx';
 import { notificationsSupported, permission } from './systemNotify.js';
 import { saveNotificationSwitches, turnOnNotifications } from './turnOn.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export const BLOCKED_HELP =
   'Your browser blocks notifications from this site. To allow them, open the site settings ' +
@@ -87,7 +87,7 @@ export default function NotificationSettings({ onPushStatus }) {
       <p className="form-field__hint">
         A direct message&apos;s notification says only who wrote, never the message.
       </p>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
     </>
   );
 }

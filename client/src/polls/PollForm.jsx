@@ -24,7 +24,8 @@ import {
 } from '@seasonal-entertainment/shared/pollRules.js';
 import { LADDER_NAMES, LADDERS } from '@seasonal-entertainment/shared/discordLadders.js';
 import { api } from '../api/http.js';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 const EMPTY = {
   question: '',
@@ -170,10 +171,10 @@ export default function PollForm({ steps = [], callId = null, room = null, onCre
         </fieldset>
       )}
       {hasFreeText(poll) && (
-        <p className="form-message form-message--notice" role="note">
+        <ActionMessage tone="info">
           Written answers must be evaluated by hand. Only organisers and admins read them; everyone
           else sees how many there are.
-        </p>
+        </ActionMessage>
       )}
       <fieldset aria-label="Results show">
         <Choice name="results" value="after_vote" current={poll.results} onPick={set('results')}>
@@ -260,7 +261,7 @@ export default function PollForm({ steps = [], callId = null, room = null, onCre
           onChange={(e) => set('endsAt')(e.target.value)}
         />
       )}
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <button type="submit" className="button">
         Create poll
       </button>

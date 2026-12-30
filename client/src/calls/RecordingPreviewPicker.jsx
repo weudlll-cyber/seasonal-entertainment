@@ -14,9 +14,9 @@
 import { useRef, useState } from 'react';
 import { formatDuration } from '@seasonal-entertainment/shared/chapterRules.js';
 import { api, upload } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { PICTURE_TYPES } from '../components/pictureTypes.js';
 import { captureFrame } from './captureFrame.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 const LOGO = '/brand/logo.webp';
 
@@ -138,7 +138,11 @@ export default function RecordingPreviewPicker({ callId, recording, onChanged })
           </button>
         )}
       </p>
-      <FormMessage error={error} notice={notice} />
+      {error ? (
+        <ActionMessage tone="error">{error}</ActionMessage>
+      ) : (
+        notice && <ActionMessage tone="done">{notice}</ActionMessage>
+      )}
     </section>
   );
 }

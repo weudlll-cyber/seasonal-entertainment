@@ -14,11 +14,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/http.js';
 import { usePersonalEvents } from '../chat/events.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { useKeys } from './KeyContext.jsx';
 import './Keys.css';
 
 import { loadCrypto } from '../api/loadCrypto.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export default function DeviceRequestPrompt() {
   const keys = useKeys();
@@ -83,7 +83,7 @@ export default function DeviceRequestPrompt() {
           Confirm only if your new device shows the same code. Confirming gives it your key for
           private messages.
         </p>
-        <FormMessage error={error} />
+        {error && <ActionMessage tone="error">{error}</ActionMessage>}
         <div className="modal__actions">
           <button type="button" className="button" onClick={() => answer(true)}>
             Confirm

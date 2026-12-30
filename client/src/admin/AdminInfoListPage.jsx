@@ -10,8 +10,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { swapped } from './reorder.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export default function AdminInfoListPage() {
   const [pages, setPages] = useState([]);
@@ -46,7 +46,7 @@ export default function AdminInfoListPage() {
           New page
         </Link>
       </p>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <div className="table-wrap">
         <table className="table">
           <thead>

@@ -9,7 +9,7 @@
 
 import { useState } from 'react';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export default function AdminRecap() {
   const [busy, setBusy] = useState(false);
@@ -46,7 +46,11 @@ export default function AdminRecap() {
           Post recap now
         </button>
       </p>
-      <FormMessage error={error} notice={notice} />
+      {error ? (
+        <ActionMessage tone="error">{error}</ActionMessage>
+      ) : (
+        notice && <ActionMessage tone="done">{notice}</ActionMessage>
+      )}
     </>
   );
 }

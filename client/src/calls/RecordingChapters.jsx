@@ -15,7 +15,8 @@ import {
   formatDuration,
 } from '@seasonal-entertainment/shared/chapterRules.js';
 import { api } from '../api/http.js';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 // initial: the chapter being changed, or none for a new one.
 /** @param {{ initial?: any, onSave: any, onCancel: any }} props */
@@ -143,7 +144,7 @@ export default function RecordingChapters({ callId, recording, canManage, onSeek
             Add chapter
           </button>
         ))}
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
     </div>
   );
 }

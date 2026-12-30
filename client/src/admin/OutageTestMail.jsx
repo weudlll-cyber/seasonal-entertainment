@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
-import { FormMessage } from '../components/FormField.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 // What the watchdog said about the newest request (test: GET /admin/outage-alert's).
 function outcome(test) {
@@ -86,7 +86,11 @@ export default function OutageTestMail({ address }) {
         )}
       </p>
       {!address && <p className="form-field__hint">Save an address first.</p>}
-      <FormMessage error={error} notice={outcome(test)} />
+      {error ? (
+        <ActionMessage tone="error">{error}</ActionMessage>
+      ) : (
+        outcome(test) && <ActionMessage tone="done">{outcome(test)}</ActionMessage>
+      )}
     </div>
   );
 }

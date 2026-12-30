@@ -10,7 +10,7 @@ import { AUDIT_PAGE } from '@seasonal-entertainment/shared/adminLimits.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
-import { FormMessage } from '../components/FormField.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 const show = (value) => (value === null ? '—' : JSON.stringify(value));
 
@@ -37,7 +37,7 @@ export default function AdminAuditPage() {
   return (
     <>
       <h2>Audit log</h2>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <div className="table-wrap">
         <table className="table">
           <thead>

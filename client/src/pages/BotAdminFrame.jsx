@@ -16,9 +16,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { FormMessage } from '../components/FormField.jsx';
 import { useSession } from '../session/SessionContext.jsx';
-import { useShownTheme } from '@seasonal/kit/react';
+import { ActionMessage, useShownTheme } from '@seasonal/kit/react';
 import './BotAdminFrame.css';
 
 // A health check that hangs counts as no answer.
@@ -83,7 +82,7 @@ export default function BotAdminFrame({ bot }) {
       )}
       {!blocked && state === 'down' && (
         <div className="bot-admin-frame__down">
-          <FormMessage error={`${bot.name}'s admin page does not answer right now.`} />
+          <ActionMessage tone="error">{`${bot.name}'s admin page does not answer right now.`}</ActionMessage>
           <button className="button" type="button" onClick={retry}>
             Retry
           </button>

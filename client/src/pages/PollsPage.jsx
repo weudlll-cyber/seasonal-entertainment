@@ -12,12 +12,12 @@
 
 import { useState } from 'react';
 import PageHeader from '../brand/PageHeader.jsx';
-import { FormMessage } from '../components/FormField.jsx';
 import PollCard from '../polls/PollCard.jsx';
 import PollForm from '../polls/PollForm.jsx';
 import { pollsChanged, usePolls } from '../polls/usePolls.js';
 import '../polls/polls.css';
 import { useSession } from '../session/SessionContext.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 const LEAD = 'Have your say: open polls first, then the results of the ended ones.';
 
@@ -44,7 +44,7 @@ export default function PollsPage() {
   return (
     <section className="page page--wide">
       <PageHeader quarter="chat" title="Polls" lead={LEAD} />
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       {answer?.canManage &&
         (creating ? (
           <PollForm

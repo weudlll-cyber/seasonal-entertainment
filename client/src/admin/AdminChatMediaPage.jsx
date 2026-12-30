@@ -12,11 +12,11 @@
 import { GIF_LIMITS, STICKER_LIMITS } from '@seasonal-entertainment/shared/adminLimits.js';
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import MediaPackSection from './MediaPackSection.jsx';
 import { swapped } from './reorder.js';
 import { savedKey } from './savedKey.js';
 import { useRunAndReload } from './useRunAndReload.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export default function AdminChatMediaPage() {
   const [packs, setPacks] = useState([]);
@@ -65,7 +65,7 @@ export default function AdminChatMediaPage() {
         {GIF_LIMITS.maxBytes / 1024 / 1024} MB and {GIF_LIMITS.maxSide} px per side. Members send
         them; guests cannot.
       </p>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <form className="admin-row-actions" onSubmit={createPack}>
         <input name="name" aria-label="New pack name" placeholder="New pack name" required />
         <select name="kind" aria-label="New pack kind" defaultValue="sticker">

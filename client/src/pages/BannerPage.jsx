@@ -13,8 +13,8 @@ import { useEffect, useState } from 'react';
 import { hintOf, SettingControl, shown } from '../admin/SettingForm.jsx';
 import { api } from '../api/http.js';
 import { BannerLine } from '../app/SiteBanner.jsx';
-import { FormMessage } from '../components/FormField.jsx';
 import { useSession } from '../session/SessionContext.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 const valuesOf = (settings) => Object.fromEntries(settings.map((s) => [s.key, s.value]));
 // The banner shows only while it is on and has a text (SiteBanner.jsx).
@@ -70,7 +70,11 @@ export default function BannerPage() {
           {shows(stored) ? `shown to everyone ("${stored['banner.text']}")` : 'off'}
         </p>
       )}
-      <FormMessage error={error} notice={notice} />
+      {error ? (
+        <ActionMessage tone="error">{error}</ActionMessage>
+      ) : (
+        notice && <ActionMessage tone="done">{notice}</ActionMessage>
+      )}
       {settings && (
         <form className="form" aria-label="Site banner" onSubmit={save}>
           {settings

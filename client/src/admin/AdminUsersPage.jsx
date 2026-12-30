@@ -10,8 +10,8 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import UserRow from './UserRow.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export default function AdminUsersPage() {
   const [search, setSearch] = useState('');
@@ -40,7 +40,7 @@ export default function AdminUsersPage() {
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
         </label>
       </form>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       {list && (
         <div className="table-wrap">
           <table className="table">

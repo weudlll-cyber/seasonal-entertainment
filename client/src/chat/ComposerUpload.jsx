@@ -11,7 +11,7 @@ import { useRef, useState } from 'react';
 import { upload } from '../api/http.js';
 import { PICTURE_TYPES } from '../components/pictureTypes.js';
 import ChatButton from './ChatButton.jsx';
-import ChatNotice from './ChatNotice.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 const ACCEPT = `${PICTURE_TYPES},application/pdf`;
 
@@ -58,7 +58,11 @@ export default function ComposerUpload({ onUploaded, send = roomUpload, accept =
         disabled={busy}
         onClick={() => input.current.click()}
       />
-      <ChatNotice error={error} />
+      {error && (
+        <div className="chat-notice">
+          <ActionMessage tone="error">{error}</ActionMessage>
+        </div>
+      )}
     </div>
   );
 }

@@ -156,7 +156,8 @@ describe('admin chat media page', () => {
       target: { value: 'A badge' },
     });
     fireEvent.submit(within(seasons).getByRole('button', { name: 'Upload' }).closest('form'));
-    const refused = await screen.findByRole('alert');
+    // The alert is the heading line; the list of files stands beside it in the same block.
+    const refused = (await screen.findByRole('alert')).parentElement;
     expect(refused).toHaveTextContent('Not uploaded:');
     expect(refused).toHaveTextContent('huge.png: The file is larger than 512 KB.');
     expect(refused).not.toHaveTextContent('spring');

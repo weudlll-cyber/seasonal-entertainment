@@ -19,8 +19,8 @@ import { api } from '../api/http.js';
 import PageHeader from '../brand/PageHeader.jsx';
 import RecordingItem from '../calls/RecordingItem.jsx';
 import RecordingPreviewPicker from '../calls/RecordingPreviewPicker.jsx';
-import { FormMessage } from '../components/FormField.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export default function RecordingPage() {
   const { id } = useParams();
@@ -44,7 +44,7 @@ export default function RecordingPage() {
   return (
     <section className="page page--wide">
       <PageHeader quarter="calls" title={recording?.title ?? 'Recording'} />
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       {recording && (
         <>
           <p>

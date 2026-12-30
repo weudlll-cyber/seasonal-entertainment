@@ -13,13 +13,14 @@
 // ============================================================
 
 import { useState } from 'react';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import { keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';
 import { useKeys } from './KeyContext.jsx';
 import RecoveryCodeShown from './RecoveryCodeShown.jsx';
 import { SKIP_WARNING } from './RecoveryOffer.jsx';
 import UnlockPanel from './UnlockPanel.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 import './Keys.css';
 
 export default function PrivateMessagesSection() {
@@ -69,7 +70,11 @@ export default function PrivateMessagesSection() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <FormMessage error={error} notice={notice} />
+          {error ? (
+            <ActionMessage tone="error">{error}</ActionMessage>
+          ) : (
+            notice && <ActionMessage tone="done">{notice}</ActionMessage>
+          )}
           <div className="modal__actions">
             <button
               type="button"

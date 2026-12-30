@@ -10,6 +10,7 @@
 // ============================================================
 
 import { useEffect, useRef } from 'react';
+import { ActionMessage } from '@seasonal/kit/react';
 
 // safety: useSafetyNumber's answer; partnerName; onClose().
 export default function SafetyNumberDialog({ safety, partnerName, onClose }) {
@@ -53,7 +54,9 @@ export default function SafetyNumberDialog({ safety, partnerName, onClose }) {
           mark. Kept for you on every device you unlock, readable only by you.
         </p>
         {safety.verified && <p className="chat-safety__done">Verified.</p>}
-        {safety.failed && <p role="alert">The mark could not be saved. Try again.</p>}
+        {safety.failed && (
+          <ActionMessage tone="error">The mark could not be saved. Try again.</ActionMessage>
+        )}
         <div className="chat-dialog__actions">
           {safety.verified ? (
             <button

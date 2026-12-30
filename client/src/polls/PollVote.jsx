@@ -15,8 +15,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { TEXT_MAX, validateVote } from '@seasonal-entertainment/shared/pollRules.js';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { keepAboveKeyboard } from './aboveKeyboard.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export default function PollVote({ poll, onVoted }) {
   const [chosen, setChosen] = useState(poll.myVote?.options ?? []);
@@ -95,7 +95,7 @@ export default function PollVote({ poll, onVoted }) {
           />
         </label>
       )}
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <button ref={submitButton} type="submit" className="button" disabled={busy}>
         {poll.voted ? 'Change vote' : 'Vote'}
       </button>

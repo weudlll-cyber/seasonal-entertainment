@@ -12,9 +12,9 @@
 
 import { useState } from 'react';
 import ChatButton from './ChatButton.jsx';
-import ChatNotice from './ChatNotice.jsx';
 import { EMOJI_GROUPS } from './emojis.js';
 import { useMediaLibrary } from './mediaLibrary.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 const TABS = [
   ['emoji', 'Emoji'],
@@ -113,7 +113,11 @@ export default function ChatPicker({ member, onEmoji, onMedia }) {
           </div>
           {!member && <p className="chat-note">Log in to send stickers and GIFs.</p>}
           <div role="tabpanel" aria-label={tabs.find(([key]) => key === tab)[1]}>
-            <ChatNotice error={error} />
+            {error && (
+              <div className="chat-notice">
+                <ActionMessage tone="error">{error}</ActionMessage>
+              </div>
+            )}
             {tab === 'emoji' ? (
               <EmojiTab onEmoji={onEmoji} />
             ) : (

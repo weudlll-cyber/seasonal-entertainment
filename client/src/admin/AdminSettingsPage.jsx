@@ -10,10 +10,10 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import OutageTestMail from './OutageTestMail.jsx';
 import SettingForm from './SettingForm.jsx';
 import { savedKey } from './savedKey.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export default function AdminSettingsPage() {
   const [answer, setAnswer] = useState(null); // { groups, settings }
@@ -40,7 +40,11 @@ export default function AdminSettingsPage() {
     <>
       <h2>Settings</h2>
       <p>Each setting starts at the site's usual behaviour; a change takes effect at once.</p>
-      <FormMessage error={error} notice={notice} />
+      {error ? (
+        <ActionMessage tone="error">{error}</ActionMessage>
+      ) : (
+        notice && <ActionMessage tone="done">{notice}</ActionMessage>
+      )}
       {groups.map((group) => (
         <section key={group.name} className="settings-group" aria-label={group.name}>
           <h3>{group.name}</h3>

@@ -13,7 +13,7 @@
 import { useState } from 'react';
 import { api } from '../api/http.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { FormMessage } from './FormField.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export default function PrivacySettings() {
   const { user, refresh } = useSession();
@@ -65,7 +65,7 @@ export default function PrivacySettings() {
         (without keeping it or the link) and sends it encrypted with your message. The recipient
         never contacts the linked site. When this is off, no preview is asked for.
       </p>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
     </>
   );
 }
