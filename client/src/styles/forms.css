@@ -133,6 +133,11 @@
   justify-self: start;
 }
 
+/* A form's submit button is the kit's pill (sk-btn), kept the width of its label in the form's grid. */
+.sk-btn[type='submit'] {
+  justify-self: start;
+}
+
 /* A link drawn as a button is one box, however many lines its label takes, and is not
    underlined: it looks like every other button. Said here once, for every such link. */
 a.button {
