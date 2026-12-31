@@ -17,6 +17,7 @@
 //              due, which then shows right away.
 // ============================================================
 
+import { SubmitButton } from '../components/SubmitButton.jsx';
 import { roleAtLeast } from '@seasonal-entertainment/shared/accountRules.js';
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -102,9 +103,7 @@ export default function LoginPage() {
           required
         />
         {error && <ActionMessage tone="error">{error}</ActionMessage>}
-        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-          {busy ? 'Checking…' : 'Log in'}
-        </button>
+        <SubmitButton busy={busy}>Log in</SubmitButton>
       </form>
       <p>
         No account yet? <Link to={withNext('/register', params.get('next'))}>Register</Link>

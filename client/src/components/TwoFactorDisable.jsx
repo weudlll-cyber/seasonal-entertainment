@@ -7,6 +7,7 @@
 //              disabled) while the key is derived and the request runs.
 // ============================================================
 
+import { SubmitButton } from './SubmitButton.jsx';
 import { api } from '../api/http.js';
 import { keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';
@@ -45,9 +46,7 @@ export default function TwoFactorDisable({ onDisabled }) {
         required
       />
       {error && <ActionMessage tone="error">{error}</ActionMessage>}
-      <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-        {busy ? 'Checking…' : 'Turn off two-factor authentication'}
-      </button>
+      <SubmitButton busy={busy}>Turn off two-factor authentication</SubmitButton>
     </form>
   );
 }

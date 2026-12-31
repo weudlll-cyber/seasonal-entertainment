@@ -12,6 +12,7 @@
 //              kept on this device, keys/KeyContext.jsx) and goes home.
 // ============================================================
 
+import { SubmitButton } from './SubmitButton.jsx';
 import { startTransition } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from '../api/http.js';
@@ -92,9 +93,7 @@ export default function DeleteAccountForm() {
             </span>
           </label>
           {error && <ActionMessage tone="error">{error}</ActionMessage>}
-          <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-            {busy ? 'Checking…' : 'Delete my account'}
-          </button>
+          <SubmitButton busy={busy}>Delete my account</SubmitButton>
         </form>
       </DiscordConfirmGate>
     </>

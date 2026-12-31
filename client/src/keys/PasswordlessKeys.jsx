@@ -14,6 +14,7 @@
 //                another device" (DeviceUnlock), or start over with a new recovery code.
 // ============================================================
 
+import { SubmitButton } from '../components/SubmitButton.jsx';
 import { PASSWORD_MIN } from '@seasonal-entertainment/shared/accountRules.js';
 import { useState } from 'react';
 import { FormField } from '../components/FormField.jsx';
@@ -73,9 +74,7 @@ function ProtectionChoice() {
           hint={`At least ${PASSWORD_MIN} characters.`}
         />
         <RepeatPasswordField {...repeat.fieldProps} />
-        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-          {busy ? 'Checking…' : 'Set a password'}
-        </button>
+        <SubmitButton busy={busy}>Set a password</SubmitButton>
       </form>
     </DiscordConfirmGate>
   );
@@ -104,9 +103,7 @@ function RecoveryUnlock() {
         <p>Your recovery code unlocks your private messages on this device.</p>
         <FormField label="Recovery code" name="code" type="text" autoComplete="off" required />
         {error && <ActionMessage tone="error">{error}</ActionMessage>}
-        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-          {busy ? 'Checking…' : 'Use recovery code'}
-        </button>
+        <SubmitButton busy={busy}>Use recovery code</SubmitButton>
         <button
           className="button button--secondary"
           type="button"

@@ -11,6 +11,7 @@
 //              a full page load, session/nextPage.js goToNext).
 // ============================================================
 
+import { SubmitButton } from '../components/SubmitButton.jsx';
 import { USERNAME_HINT, validateUsername } from '@seasonal-entertainment/shared/accountRules.js';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -85,9 +86,7 @@ export default function DiscordSignupPage() {
         />
         <AgeConfirmation />
         {error && <ActionMessage tone="error">{error}</ActionMessage>}
-        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-          {busy ? 'Checking…' : 'Create account'}
-        </button>
+        <SubmitButton busy={busy}>Create account</SubmitButton>
       </form>
     </section>
   );

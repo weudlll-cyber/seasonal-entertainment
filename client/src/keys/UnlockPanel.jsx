@@ -11,6 +11,7 @@
 //              An account without a password (made with Discord) gets PasswordlessKeys instead.
 // ============================================================
 
+import { SubmitButton } from '../components/SubmitButton.jsx';
 import { useState } from 'react';
 import { FormField } from '../components/FormField.jsx';
 import { keysForPassword } from '../session/credentials.js';
@@ -80,9 +81,7 @@ function PasswordUnlock({ user }) {
           required
         />
         {error && <ActionMessage tone="error">{error}</ActionMessage>}
-        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-          {busy ? 'Checking…' : 'Unlock private messages'}
-        </button>
+        <SubmitButton busy={busy}>Unlock private messages</SubmitButton>
         {otherDevice}
       </form>
     );
@@ -96,9 +95,7 @@ function PasswordUnlock({ user }) {
         <form className="form" onSubmit={recover}>
           <p>Your recovery code opens your private messages again.</p>
           <FormField label="Recovery code" name="code" type="text" autoComplete="off" required />
-          <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-            {busy ? 'Checking…' : 'Use recovery code'}
-          </button>
+          <SubmitButton busy={busy}>Use recovery code</SubmitButton>
         </form>
       )}
       <div className="form">

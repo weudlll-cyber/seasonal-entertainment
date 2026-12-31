@@ -9,6 +9,7 @@
 //              ("Checking…", disabled) while its step runs.
 // ============================================================
 
+import { SubmitButton } from './SubmitButton.jsx';
 import { useState } from 'react';
 import { api } from '../api/http.js';
 import { keysForPassword } from '../session/credentials.js';
@@ -75,9 +76,7 @@ export default function TwoFactorSetup({ onEnabled }) {
           required
         />
         {error && <ActionMessage tone="error">{error}</ActionMessage>}
-        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-          {busy ? 'Checking…' : 'Set up two-factor authentication'}
-        </button>
+        <SubmitButton busy={busy}>Set up two-factor authentication</SubmitButton>
       </form>
     );
   }
@@ -98,9 +97,7 @@ export default function TwoFactorSetup({ onEnabled }) {
         required
       />
       {error && <ActionMessage tone="error">{error}</ActionMessage>}
-      <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-        {busy ? 'Checking…' : 'Turn on'}
-      </button>
+      <SubmitButton busy={busy}>Turn on</SubmitButton>
     </form>
   );
 }

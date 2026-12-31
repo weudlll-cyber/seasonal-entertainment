@@ -6,6 +6,7 @@
 //              authenticator app, or one of the recovery codes.
 // ============================================================
 
+import { SubmitButton } from './SubmitButton.jsx';
 import { useState } from 'react';
 import { api } from '../api/http.js';
 import { FormField } from './FormField.jsx';
@@ -41,9 +42,7 @@ export default function SecondFactorForm({ onDone }) {
         />
       )}
       {error && <ActionMessage tone="error">{error}</ActionMessage>}
-      <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-        Continue
-      </button>
+      <SubmitButton busy={busy}>Continue</SubmitButton>
       <button className="link-button" type="button" onClick={() => setUseRecovery(!useRecovery)}>
         {useRecovery ? 'Use the authenticator code instead' : 'Use a recovery code instead'}
       </button>

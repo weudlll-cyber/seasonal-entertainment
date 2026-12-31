@@ -10,6 +10,7 @@
 //              server ends all other sessions.
 // ============================================================
 
+import { SubmitButton } from './SubmitButton.jsx';
 import { useState } from 'react';
 import { PASSWORD_MIN, validatePassword } from '@seasonal-entertainment/shared/accountRules.js';
 import { api } from '../api/http.js';
@@ -72,9 +73,7 @@ export default function ChangePasswordForm() {
       ) : (
         notice && <ActionMessage tone="done">{notice}</ActionMessage>
       )}
-      <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-        {busy ? 'Checking…' : 'Change password'}
-      </button>
+      <SubmitButton busy={busy}>Change password</SubmitButton>
     </form>
   );
 }

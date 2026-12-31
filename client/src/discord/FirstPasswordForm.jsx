@@ -13,6 +13,7 @@
 //              password change.
 // ============================================================
 
+import { SubmitButton } from '../components/SubmitButton.jsx';
 import { PASSWORD_MIN } from '@seasonal-entertainment/shared/accountRules.js';
 import { FormField } from '../components/FormField.jsx';
 import { RepeatPasswordField, useRepeatPassword } from '../components/RepeatPasswordField.jsx';
@@ -57,9 +58,7 @@ export default function FirstPasswordForm() {
           />
           <RepeatPasswordField {...repeat.fieldProps} />
           {error && <ActionMessage tone="error">{error}</ActionMessage>}
-          <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-            {busy ? 'Checking…' : 'Set a password'}
-          </button>
+          <SubmitButton busy={busy}>Set a password</SubmitButton>
         </form>
       </DiscordConfirmGate>
     </>

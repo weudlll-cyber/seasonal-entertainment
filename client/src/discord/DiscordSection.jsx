@@ -15,6 +15,7 @@
 //              to it (/account#discord, which opens it).
 // ============================================================
 
+import { SubmitButton } from '../components/SubmitButton.jsx';
 import { api } from '../api/http.js';
 import { FormField } from '../components/FormField.jsx';
 import { formatWhen } from '../app/dates.js';
@@ -62,14 +63,9 @@ function PasswordAction({ label, button, secondary = false, perform }) {
         required
       />
       {error && <ActionMessage tone="error">{error}</ActionMessage>}
-      <button
-        type="submit"
-        className={`sk-btn${secondary ? '' : ' sk-btn--primary'}`}
-        disabled={busy}
-        aria-busy={busy}
-      >
-        {busy ? 'Checking…' : button}
-      </button>
+      <SubmitButton busy={busy} secondary={secondary}>
+        {button}
+      </SubmitButton>
     </form>
   );
 }

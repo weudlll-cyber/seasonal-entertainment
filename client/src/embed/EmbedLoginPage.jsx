@@ -12,6 +12,7 @@
 //              on the list and an opener that is not this site's embed.
 // ============================================================
 
+import { SubmitButton } from '../components/SubmitButton.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { api } from '../api/http.js';
@@ -123,9 +124,7 @@ export default function EmbedLoginPage() {
             required
           />
           {error && <ActionMessage tone="error">{error}</ActionMessage>}
-          <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-            {busy ? 'Checking…' : 'Allow'}
-          </button>{' '}
+          <SubmitButton busy={busy}>Allow</SubmitButton>{' '}
           <button
             type="button"
             className="button button--secondary"

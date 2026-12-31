@@ -18,6 +18,7 @@
 //              password needed there, DiscordSignupPage.jsx finishes it).
 // ============================================================
 
+import { SubmitButton } from '../components/SubmitButton.jsx';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import FormLogo from '../brand/FormLogo.jsx';
 import {
@@ -121,9 +122,7 @@ export default function RegisterPage() {
         <RepeatPasswordField {...repeat.fieldProps} />
         <AgeConfirmation />
         {error && <ActionMessage tone="error">{error}</ActionMessage>}
-        <button type="submit" className="sk-btn sk-btn--primary" disabled={busy} aria-busy={busy}>
-          {busy ? 'Checking…' : 'Create account'}
-        </button>
+        <SubmitButton busy={busy}>Create account</SubmitButton>
       </form>
       {logIn}
     </section>
