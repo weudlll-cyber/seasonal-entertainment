@@ -12,7 +12,6 @@
 //              testers, hosts and admins (games/OpenComingSoon.jsx).
 // ============================================================
 
-import { useEffect, useState } from 'react';
 import { GAME_STATUS_LABELS } from '@seasonal-entertainment/shared/gameRules.js';
 import { api } from '../api/http.js';
 import PageHeader from '../brand/PageHeader.jsx';
@@ -22,20 +21,13 @@ import { JoinLink, OpenRoundLine } from '../games/OpenRoundHint.jsx';
 import { bandColour } from '../games/gameBand.js';
 import { GAME_IMAGE_FILES } from '../games/gameImages.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { ActionMessage } from '@seasonal/kit/react';
+import { LoadState, useLoad } from '@seasonal/kit/react';
 import './GamesPage.css';
 
 export default function GamesPage() {
   const { user } = useSession();
-  const [games, setGames] = useState(null);
-  const [error, setError] = useState(null);
-  const userId = user?.id;
-
-  useEffect(() => {
-    api('/games')
-      .then((data) => setGames(data.games))
-      .catch((err) => setError(err.message));
-  }, [userId]);
+  const load = useLoad(() => api('/games').then((data) => data.games), String(user?.id));
+  const games = load.kind === 'ready' ? load.value : null;
 
   return (
     <section className="page page--wide">
@@ -44,8 +36,13 @@ export default function GamesPage() {
         title="Games"
         lead="Play together with the Seasonal Tokens community."
       />
-      {error && <ActionMessage tone="error">{error}</ActionMessage>}
-      {games?.length === 0 && <p>No games yet.</p>}
+      {load.kind === 'loading' && <LoadState status="loading" />}
+      {load.kind === 'failed' && (
+        <LoadState status="failed" onRetry={load.retry}>
+          {load.error}
+        </LoadState>
+      )}
+      {games?.length === 0 && <LoadState status="empty">No games yet.</LoadState>}
       <ul className="game-grid">
         {games?.map((game, position) => (
           <li key={game.id} className="game-card">

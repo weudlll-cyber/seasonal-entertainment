@@ -209,7 +209,11 @@ it('organisers create, start and end calls', async () => {
   });
 
   fireEvent.click(screen.getByRole('button', { name: 'Start Race night' }));
-  fireEvent.click(screen.getByRole('button', { name: 'End Town hall for everyone' }));
+  // One change at a time: a click while the first still runs is ignored, so it is repeated.
+  await vi.waitFor(() => {
+    fireEvent.click(screen.getByRole('button', { name: 'End Town hall for everyone' }));
+    expect(calls.some((c) => c.key === 'POST /calls/1/end')).toBe(true);
+  });
   await screen.findByRole('button', { name: 'Start Race night' });
   const keys = calls.map((c) => c.key);
   expect(keys).toContain('POST /calls/2/start');

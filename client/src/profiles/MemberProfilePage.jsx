@@ -16,10 +16,11 @@
 //              the site's games (GameResults), unless they switched them off.
 // ============================================================
 
-import { useCallback, useEffect, useState } from 'react';
-import { ActionMessage, ConfirmButton, Figure } from '@seasonal/kit/react';
+import { useState } from 'react';
+import { ActionMessage, ConfirmButton, Figure, LoadState } from '@seasonal/kit/react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api/http.js';
+import { useKeptLoad } from '../api/useKeptLoad.js';
 import { formatDate } from '../app/dates.js';
 import { StepList, requestDirect } from '../chat/index.js';
 import Breakable from '../components/Breakable.jsx';
@@ -29,22 +30,27 @@ import './profile.css';
 
 const ROLE_LABEL = { admin: 'Admin', organiser: 'Organiser' };
 
+// The member's profile, or null where there is no member of this name.
+const fetchProfile = (username) =>
+  api(`/members/${encodeURIComponent(username)}`).then(
+    (answer) => answer.profile,
+    (err) => {
+      if (err.status === 404) return null;
+      throw err;
+    }
+  );
+
 export default function MemberProfilePage() {
   const { username } = useParams();
   const { user } = useSession();
-  const [profile, setProfile] = useState(undefined); // undefined: loading; null: not found
-  const [error, setError] = useState(null);
-
-  const load = useCallback(
-    () =>
-      api(`/members/${encodeURIComponent(username)}`)
-        .then((answer) => setProfile(answer.profile))
-        .catch((err) => (err.status === 404 ? setProfile(null) : setError(err.message))),
-    [username]
-  );
-  useEffect(() => {
-    load();
-  }, [load]);
+  const [turn, setTurn] = useState(0); // after a moderation change, the profile is read again
+  // The profile; null where there is no member of this name (404); undefined while loading.
+  const {
+    value: profile,
+    error,
+    retry,
+  } = useKeptLoad(() => fetchProfile(username), `${username}|${String(turn)}`);
+  const load = () => setTurn((t) => t + 1);
 
   // Admin moderation: each clear asks first (the kit's ConfirmButton), then the profile is read again.
   const clearPart = (part) => () => api(`/admin/users/${profile.id}/${part}`, { method: 'DELETE' });
@@ -57,7 +63,15 @@ export default function MemberProfilePage() {
       </section>
     );
   }
-  if (!profile) return error ? <ActionMessage tone="error">{error}</ActionMessage> : null;
+  if (!profile) {
+    return error ? (
+      <LoadState status="failed" onRetry={retry}>
+        {error}
+      </LoadState>
+    ) : (
+      <LoadState status="loading" />
+    );
+  }
 
   const isAdmin = user.role === 'admin' && !profile.own;
   return (

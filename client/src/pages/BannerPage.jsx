@@ -9,12 +9,13 @@
 //              edited, and one Save for all changed values (each change is audited).
 // ============================================================
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { hintOf, SettingControl, shown } from '../admin/SettingForm.jsx';
 import { api } from '../api/http.js';
 import { BannerLine } from '../app/SiteBanner.jsx';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import { useSession } from '../session/SessionContext.jsx';
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionMessage, useAction, useLoad } from '@seasonal/kit/react';
 
 const valuesOf = (settings) => Object.fromEntries(settings.map((s) => [s.key, s.value]));
 // The banner shows only while it is on and has a text (SiteBanner.jsx).
@@ -25,20 +26,17 @@ export default function BannerPage() {
   const [settings, setSettings] = useState(null); // as stored: [{ key, label, …, value }]
   const [editable, setEditable] = useState([]); // the keys this page may change
   const [values, setValues] = useState({}); // as edited: { key: value }
-  const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
+  const load = useLoad(() => api('/banner'));
+  const saving = useAction();
+  const error = saving.error ?? (load.kind === 'failed' ? load.error : null);
 
   function show(data) {
     setSettings(data.settings);
     setEditable(data.editable);
     setValues(valuesOf(data.settings));
   }
-
-  useEffect(() => {
-    api('/banner')
-      .then(show)
-      .catch((err) => setError(err.message));
-  }, []);
+  if (load.kind === 'ready' && settings === null) show(load.value);
 
   const stored = valuesOf(settings ?? []);
   // Only what was changed is sent, so the audit log lists only real changes.
@@ -46,18 +44,15 @@ export default function BannerPage() {
     Object.entries(values).filter(([key, value]) => value !== stored[key])
   );
 
-  async function save(event) {
+  function save(event) {
     event.preventDefault();
-    setError(null);
     setNotice(null);
-    try {
+    void saving.run(async () => {
       const data = await api('/banner', { method: 'PUT', body: { values: changed } });
       show(data);
       setNotice('Saved. Visitors see it when they next open the site.');
       refresh(); // this browser's own banner, at the top, at once
-    } catch (err) {
-      setError(err.message);
-    }
+    });
   }
 
   return (
@@ -108,9 +103,13 @@ export default function BannerPage() {
               <p>Nobody sees a banner: it is off or has no text.</p>
             )}
           </section>
-          <button className="button" type="submit" disabled={Object.keys(changed).length === 0}>
+          <SubmitButton
+            busy={saving.busy}
+            busyLabel="Saving…"
+            disabled={Object.keys(changed).length === 0}
+          >
             Save
-          </button>
+          </SubmitButton>
         </form>
       )}
     </section>

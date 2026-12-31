@@ -19,7 +19,6 @@ import { GUEST, mockApi, signedIn } from '../test/mockApi.js';
 import { rooms } from '../test/fakeLiveKit.js';
 import { renderApp } from '../test/renderApp.jsx';
 import { RETRY_MS } from '../pages/CallPage.jsx';
-import { NO_ANSWER } from '../api/http.js';
 import { NO_SHARE_AUDIO, NO_SOUND_SHARED } from './stageModel.js';
 
 // The stand-in Room (test/fakeLiveKit.js): records what the page asks, lets a test send events.
@@ -171,7 +170,10 @@ const REFUSALS = {
     throw new TypeError('Failed to fetch');
   },
 };
-const SHOWN = { 'refused for the moment': TOO_MANY, 'not answered at all': NO_ANSWER };
+const SHOWN = {
+  'refused for the moment': TOO_MANY,
+  'not answered at all': 'the server did not answer',
+};
 
 for (const [refusal, refuse] of Object.entries(REFUSALS)) {
   it(`a load ${refusal} is asked again, and Join comes`, async () => {

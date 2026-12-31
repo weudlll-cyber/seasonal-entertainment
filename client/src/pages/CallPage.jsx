@@ -35,6 +35,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { api, isPassingFailure } from '../api/http.js';
+import { useKeptLoad } from '../api/useKeptLoad.js';
 import CallChat from '../calls/CallChat.jsx';
 import { useChatCollapsed } from '../calls/useChatCollapsed.js';
 import CallPolls from '../calls/CallPolls.jsx';
@@ -52,7 +53,7 @@ import { useCallRoom } from '../calls/useCallRoom.js';
 import { callsChanged } from '../calls/useCallsSummary.js';
 import { formatWhen } from '../app/dates.js';
 import Icon from '../app/icons.jsx';
-import { ActionMessage, Banner, useConfirm } from '@seasonal/kit/react';
+import { ActionMessage, Banner, useAction, useConfirm } from '@seasonal/kit/react';
 import '../calls/callPage.css';
 
 export const RETRY_MS = 5000;
@@ -72,36 +73,28 @@ export default function CallPage() {
   const autoJoined = useRef(false);
   const micAfterStart = useRef(false);
   // GET /api/calls/:id: { call, canManage, recordingEnabled }.
-  const [answer, setAnswer] = useState(null);
   const [version, setVersion] = useState(0); // after a recording or the share changes
   const [attempt, setAttempt] = useState(0); // a load refused for the moment, asked again
-  const [loadError, setLoadError] = useState(null);
   const [pollForm, setPollForm] = useState(false); // "Start a poll" opened (CallPolls)
-  const [error, setError] = useState(intent.startError ?? null);
+  const [startError, setStartError] = useState(intent.startError ?? null);
+  const recordingAction = useAction();
+  const error = recordingAction.error ?? startError;
   const [chatOpen, setChatOpen] = useState(false);
   const [chatCollapsed, setChatCollapsed] = useChatCollapsed();
   const live = useCallRoom(id);
   const confirm = useConfirm();
 
-  useEffect(() => {
-    let stopped = false;
-    let retry = null;
-    api(`/calls/${id}`)
-      .then((next) => {
-        if (stopped) return;
-        setAnswer(next);
-        setLoadError(null);
-      })
-      .catch((err) => {
-        if (stopped) return;
-        setLoadError(err.message);
-        if (isPassingFailure(err)) retry = setTimeout(() => setAttempt((n) => n + 1), RETRY_MS);
-      });
-    return () => {
-      stopped = true;
-      clearTimeout(retry);
-    };
-  }, [id, live.status, live.recording, version, attempt]);
+  const load = useKeptLoad(
+    () =>
+      api(`/calls/${id}`).catch((err) => {
+        // Refused for the moment (a busy or failing server): asked again after a while.
+        if (isPassingFailure(err)) setTimeout(() => setAttempt((n) => n + 1), RETRY_MS);
+        throw err;
+      }),
+    `${id}|${live.status}|${String(live.recording)}|${String(version)}|${String(attempt)}`
+  );
+  const answer = load.value ?? null;
+  const loadError = load.error;
   // Just started by this organiser: join once the call is known to be live, as "Join call" does.
   const liveNow = answer?.call.status === 'live';
   useEffect(() => {
@@ -141,14 +134,12 @@ export default function CallPage() {
   const recordingFailedAt = joined ? live.recordingFailedAt : info.recordingFailedAt;
   const canRecord = answer.canManage && answer.recordingEnabled && info.status === 'live';
 
-  async function toggleRecording() {
-    setError(null);
-    try {
+  function toggleRecording() {
+    setStartError(null);
+    return recordingAction.run(async () => {
       await api(`/calls/${id}/recording/${recording ? 'stop' : 'start'}`, { method: 'POST' });
       setVersion((v) => v + 1);
-    } catch (err) {
-      setError(err.message);
-    }
+    });
   }
   // Admins only, an ended call only (the server's canDelete): afterwards the calls list.
   const removeCall = () =>

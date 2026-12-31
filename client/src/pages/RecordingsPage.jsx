@@ -9,30 +9,22 @@
 //              page and the weekly recap.
 // ============================================================
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/http.js';
+import { useKeptLoad } from '../api/useKeptLoad.js';
 import PageHeader from '../brand/PageHeader.jsx';
 import RecordingItem from '../calls/RecordingItem.jsx';
 import { FormField } from '../components/FormField.jsx';
-import { ActionMessage } from '@seasonal/kit/react';
+import { LoadState } from '@seasonal/kit/react';
 
 const LEAD = 'Every recorded community call, newest first.';
 
 export default function RecordingsPage() {
-  const [answer, setAnswer] = useState(null); // { canManage, recordings }; null while loading
   const [query, setQuery] = useState('');
-  const [error, setError] = useState(null);
-  const load = useCallback(
-    () =>
-      api('/calls/recordings')
-        .then(setAnswer)
-        .catch((err) => setError(err.message)),
-    []
-  );
-  useEffect(() => {
-    load();
-  }, [load]);
+  const [turn, setTurn] = useState(0); // after a change, the list is read again
+  const load = useKeptLoad(() => api('/calls/recordings'), String(turn));
+  const answer = load.value ?? null; // { canManage, recordings }; null while loading
 
   const words = query.trim().toLowerCase();
   const shown = (answer?.recordings ?? []).filter((r) => r.title.toLowerCase().includes(words));
@@ -42,8 +34,15 @@ export default function RecordingsPage() {
       <p>
         <Link to="/calls">All calls</Link>
       </p>
-      {error && <ActionMessage tone="error">{error}</ActionMessage>}
-      {answer && answer.recordings.length === 0 && <p>No recordings yet.</p>}
+      {!answer && load.loading && <LoadState status="loading" />}
+      {load.error && (
+        <LoadState status="failed" onRetry={load.retry}>
+          {load.error}
+        </LoadState>
+      )}
+      {answer && answer.recordings.length === 0 && (
+        <LoadState status="empty">No recordings yet.</LoadState>
+      )}
       {answer && answer.recordings.length > 0 && (
         <>
           <FormField
@@ -64,7 +63,7 @@ export default function RecordingsPage() {
                   recording={r}
                   title={r.title}
                   canManage={answer.canManage}
-                  onChanged={load}
+                  onChanged={() => setTurn((t) => t + 1)}
                 />
               ))}
             </ul>

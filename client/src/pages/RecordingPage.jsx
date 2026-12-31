@@ -13,38 +13,42 @@
 //              (server/src/calls/recordingShare.js), not from this page.
 // ============================================================
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api } from '../api/http.js';
+import { useKeptLoad } from '../api/useKeptLoad.js';
 import PageHeader from '../brand/PageHeader.jsx';
 import RecordingItem from '../calls/RecordingItem.jsx';
 import RecordingPreviewPicker from '../calls/RecordingPreviewPicker.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
-import { ActionMessage } from '@seasonal/kit/react';
+import { LoadState } from '@seasonal/kit/react';
 
 export default function RecordingPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [answer, setAnswer] = useState(null); // { canManage, recording }; null while loading
-  const [missing, setMissing] = useState(false);
-  const [error, setError] = useState(null);
-  const load = useCallback(
+  const [turn, setTurn] = useState(0); // after a change, the recording is read again
+  const { value, error, loading, retry } = useKeptLoad(
     () =>
-      api(`/calls/recordings/${encodeURIComponent(id)}`)
-        .then(setAnswer)
-        .catch((err) => (err.status === 404 ? setMissing(true) : setError(err.message))),
-    [id]
+      api(`/calls/recordings/${encodeURIComponent(id)}`).catch((err) => {
+        if (err.status === 404) return null; // no such recording
+        throw err;
+      }),
+    `${id}|${String(turn)}`
   );
-  useEffect(() => {
-    load();
-  }, [load]);
+  const load = () => setTurn((t) => t + 1);
 
-  if (missing) return <NotFoundPage />;
+  if (value === null) return <NotFoundPage />;
+  const answer = value; // { canManage, recording }; undefined while loading
   const recording = answer?.recording;
   return (
     <section className="page page--wide">
       <PageHeader quarter="calls" title={recording?.title ?? 'Recording'} />
-      {error && <ActionMessage tone="error">{error}</ActionMessage>}
+      {!answer && loading && <LoadState status="loading" />}
+      {error && (
+        <LoadState status="failed" onRetry={retry}>
+          {error}
+        </LoadState>
+      )}
       {recording && (
         <>
           <p>

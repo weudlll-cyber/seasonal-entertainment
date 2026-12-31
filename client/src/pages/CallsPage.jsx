@@ -19,6 +19,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api/http.js';
+import { useKeptLoad } from '../api/useKeptLoad.js';
 import CallCard from '../calls/CallCard.jsx';
 import CallForm from '../calls/CallForm.jsx';
 import { goToCall } from '../calls/callIntent.js';
@@ -27,7 +28,7 @@ import { sendOrAskToReplace } from '../calls/shareWithGames.js';
 import PageHeader from '../brand/PageHeader.jsx';
 import { callsChanged } from '../calls/useCallsSummary.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { ActionMessage, useConfirm } from '@seasonal/kit/react';
+import { ActionMessage, useAction, useConfirm } from '@seasonal/kit/react';
 import '../calls/calls.css';
 
 const LEAD = 'Community calls with speakers on stage and everyone listening.';
@@ -49,24 +50,23 @@ const EMPTY = {
 export default function CallsPage() {
   const { user } = useSession();
   const navigate = useNavigate();
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
   const [version, setVersion] = useState(0);
   const confirm = useConfirm();
+  const doing = useAction(); // a card's start, end or event change: one at a time, its refusal
   const [events, setEvents] = useState([]); // the bot's upcoming occurrences, for organisers
   const userId = user?.id;
-  const canManage = Boolean(data?.canManage);
-  const canDelete = Boolean(data?.canDelete);
 
   // Once the account is known (undefined while it loads): one read for the right reader, not a
   // first one for "nobody yet" that the account's read then replaces.
   const known = user !== undefined;
-  useEffect(() => {
-    if (!known) return;
-    api('/calls')
-      .then(setData)
-      .catch((err) => setError(err.message));
-  }, [known, userId, version]);
+  const list = useKeptLoad(
+    () => (known ? api('/calls') : null),
+    `${String(known)}|${String(userId)}|${String(version)}`
+  );
+  const data = list.value ?? null;
+  const error = doing.error ?? list.error;
+  const canManage = Boolean(data?.canManage);
+  const canDelete = Boolean(data?.canDelete);
 
   useEffect(() => {
     if (!canManage) return;
@@ -81,29 +81,21 @@ export default function CallsPage() {
     callsChanged();
   };
 
-  async function act(call, action) {
-    setError(null);
-    try {
+  const act = (call, action) =>
+    doing.run(async () => {
       await api(`/calls/${call.id}/${action}`, { method: 'POST' });
       changed();
       // A started call: on to its page, joined there.
       if (action === 'start') goToCall(navigate, call.id, { join: true });
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+    });
 
   const remove = (call) => confirm.ask(deleteCallRequest(call, changed));
 
-  async function link(call, botOccurrenceId) {
-    setError(null);
-    try {
+  const link = (call, botOccurrenceId) =>
+    doing.run(async () => {
       await api(`/calls/${call.id}/event`, { method: 'PUT', body: { botOccurrenceId } });
       changed();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+    });
 
   // Without a planned start, "Start call now": the two calls an organiser would make (create,
   // then start), then its page, joined there. A start that fails leaves the call planned and
