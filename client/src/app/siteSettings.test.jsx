@@ -30,7 +30,8 @@ async function at(path, settings) {
 describe('site banner', () => {
   it('shows its text as plain text, with its link, on any page', async () => {
     await at('/games', BANNER);
-    const banner = await screen.findByRole('status', { name: '' });
+    // The games page's own "Loading…" is a status too: the banner is found by its text.
+    const banner = (await screen.findByText(/Maintenance tonight/)).closest('[role="status"]');
     expect(banner).toHaveTextContent('Maintenance tonight from 22:00 <b>not bold</b>');
     expect(banner.querySelector('b')).toBeNull(); // no HTML
     expect(screen.getByRole('link', { name: 'Read more' })).toHaveAttribute('href', '/start');

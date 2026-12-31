@@ -43,6 +43,7 @@ export default function MenuButton({ items, label, buttonLabel, className, heade
       confirm.ask({
         question: item.confirm.question,
         confirmLabel: item.confirm.action,
+        keepLabel: 'Cancel',
         danger: true,
         action: item.run,
       });

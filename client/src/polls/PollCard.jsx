@@ -149,6 +149,7 @@ export default function PollCard({ poll, signedIn, canManage, canDelete, showCal
           label="Delete poll"
           question="Delete this poll and its votes for good?"
           confirmLabel="Delete"
+          keepLabel="Keep it"
           action={ask('', { method: 'DELETE' })}
           onDone={pollsChanged}
         />

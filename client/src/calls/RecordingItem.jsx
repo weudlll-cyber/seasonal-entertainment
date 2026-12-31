@@ -75,6 +75,7 @@ export default function RecordingItem({
           label="Delete recording"
           question="Delete this recording for good?"
           confirmLabel="Delete"
+          keepLabel="Keep it"
           action={() => api(`/calls/${callId}/recordings/${recording.id}`, { method: 'DELETE' })}
           onDone={onDeleted}
         />
