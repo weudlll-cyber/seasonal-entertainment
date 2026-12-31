@@ -15,8 +15,9 @@
 
 import { useState } from 'react';
 import { parseFigure, randomFigure, figureCode } from '@seasonal/kit';
-import { ActionMessage, Figure } from '@seasonal/kit/react';
+import { ActionMessage, Figure, useAction } from '@seasonal/kit/react';
 import { api } from '../api/http.js';
+import { KitButton } from '../components/KitButtons.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import { FIGURE_GROUPS } from './figureParts.js';
 import { downloadFigurePng } from './figurePng.js';
@@ -67,68 +68,66 @@ export default function FigureEditor() {
   const { user, setUser } = useSession();
   const saved = specOf(user);
   const [spec, setSpec] = useState(saved);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(/** @type {{ error?: string, notice?: string }} */ ({}));
+  const { busy, error, run } = useAction();
+  const [notice, setNotice] = useState(null);
   const changed = figureCode(spec) !== figureCode(saved);
 
   const pick = (field, id) => {
-    setMessage({});
+    setNotice(null);
     setSpec((current) => ({ ...current, [field]: id }));
   };
   const shuffle = () => {
-    setMessage({});
+    setNotice(null);
     setSpec(randomFigure(crypto.randomUUID()));
   };
   const cancel = () => {
-    setMessage({});
+    setNotice(null);
     setSpec(saved);
   };
 
   async function save() {
-    setBusy(true);
-    setMessage({});
-    try {
+    setNotice(null);
+    await run(async () => {
       const { figure } = await api('/profile/figure', {
         method: 'PUT',
         body: { figure: figureCode(spec) },
       });
       setUser({ ...user, figure });
-      setMessage({ notice: 'Figure saved.' });
-    } catch (err) {
-      setMessage({ error: err.message });
-    }
-    setBusy(false);
+      setNotice('Figure saved.');
+    });
   }
 
-  const download = () => downloadFigurePng(spec).catch((err) => setMessage({ error: err.message }));
+  // The picture's own sentence ("could not be drawn") is the refusal.
+  const download = () =>
+    run(async () => {
+      try {
+        await downloadFigurePng(spec);
+      } catch (err) {
+        return { ok: false, error: err.message };
+      }
+      return undefined;
+    });
 
   return (
     <div className="figure-editor">
       <div className="figure-editor__preview">
         <Figure spec={spec} view="full" size={240} name="Your player figure, preview" />
         <div className="figure-editor__actions">
-          <button className="button" type="button" disabled={busy || !changed} onClick={save}>
+          <KitButton tone="primary" disabled={busy || !changed} aria-busy={busy} onClick={save}>
             Save figure
-          </button>
-          <button
-            className="button button--secondary"
-            type="button"
-            disabled={busy || !changed}
-            onClick={cancel}
-          >
+          </KitButton>
+          <KitButton disabled={busy || !changed} onClick={cancel}>
             Cancel
-          </button>
-          <button className="button button--secondary" type="button" onClick={shuffle}>
-            Shuffle
-          </button>
-          <button className="button button--secondary" type="button" onClick={download}>
+          </KitButton>
+          <KitButton onClick={shuffle}>Shuffle</KitButton>
+          <KitButton disabled={busy} onClick={download}>
             Download as image
-          </button>
+          </KitButton>
         </div>
-        {message.error ? (
-          <ActionMessage tone="error">{message.error}</ActionMessage>
+        {error ? (
+          <ActionMessage tone="error">{error}</ActionMessage>
         ) : (
-          message.notice && <ActionMessage tone="done">{message.notice}</ActionMessage>
+          notice && <ActionMessage tone="done">{notice}</ActionMessage>
         )}
       </div>
       <div className="figure-editor__groups">

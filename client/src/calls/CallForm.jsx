@@ -16,8 +16,9 @@
 
 import { useState } from 'react';
 import { FormField } from '../components/FormField.jsx';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import EventSelect from './EventSelect.jsx';
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 const EMPTY = {
   title: '',
@@ -35,13 +36,12 @@ const EMPTY = {
 // upcoming occurrences for the picker.
 export default function CallForm({ onCreate, events, canRecord }) {
   const [call, setCall] = useState(EMPTY);
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
   const set = (name) => (event) => setCall({ ...call, [name]: event.target.value });
 
-  async function submit(event) {
+  function submit(event) {
     event.preventDefault();
-    setError(null);
-    try {
+    void run(async () => {
       const reset = () => setCall(EMPTY);
       const created = await onCreate(
         {
@@ -57,9 +57,7 @@ export default function CallForm({ onCreate, events, canRecord }) {
         reset
       );
       if (created !== false) reset();
-    } catch (err) {
-      setError(err.message);
-    }
+    });
   }
 
   return (
@@ -109,9 +107,7 @@ export default function CallForm({ onCreate, events, canRecord }) {
         <span>Team only (only organisers and admins can see it)</span>
       </label>
       {error && <ActionMessage tone="error">{error}</ActionMessage>}
-      <button className="button" type="submit">
-        {call.when ? 'Create call' : 'Start call now'}
-      </button>
+      <SubmitButton busy={busy}>{call.when ? 'Create call' : 'Start call now'}</SubmitButton>
     </form>
   );
 }

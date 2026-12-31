@@ -186,7 +186,7 @@
   .poll-vote .form-check,
   .poll-vote .form-field,
   .poll-vote textarea,
-  .poll-vote > .button,
+  .poll-vote > .sk-btn,
   .poll-card__manage .form-field,
   .poll-card__manage input {
     width: 100%;

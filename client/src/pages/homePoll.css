@@ -49,7 +49,7 @@
 
 /* Less side padding than a button's 20px, so "Vote" stands beside the whole dropdown (107px) in
    the narrow column of a 1280px window. Still 44px high. */
-.home__poll-row .button {
+.home__poll-row .sk-btn {
   padding-inline: 0.75rem;
 }
 

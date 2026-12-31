@@ -14,16 +14,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/http.js';
 import { usePersonalEvents } from '../chat/events.js';
+import { KitButton } from '../components/KitButtons.jsx';
 import { useKeys } from './KeyContext.jsx';
 import './Keys.css';
 
 import { loadCrypto } from '../api/loadCrypto.js';
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 export default function DeviceRequestPrompt() {
   const keys = useKeys();
   const [request, setRequest] = useState(null); // { id, publicKey, expiresAt, code }
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
   const dialog = useRef(null);
   const unlocked = keys.status === 'unlocked';
 
@@ -31,7 +32,6 @@ export default function DeviceRequestPrompt() {
     async (event) => {
       if (event.type !== 'keyRequest' || !unlocked) return;
       const { handoverCode } = await loadCrypto();
-      setError(null);
       setRequest({ ...event, code: await handoverCode(event.publicKey) });
     },
     [unlocked]
@@ -48,8 +48,8 @@ export default function DeviceRequestPrompt() {
 
   if (!request || !unlocked) return null;
 
-  async function answer(confirm) {
-    try {
+  const answer = (confirm) =>
+    run(async () => {
       if (confirm) {
         const { sealForDevice } = await loadCrypto();
         const sealed = await sealForDevice(keys.privateKey, request.publicKey);
@@ -58,10 +58,7 @@ export default function DeviceRequestPrompt() {
         await api(`/keys/handover/${request.id}/reject`, { method: 'POST' });
       }
       setRequest(null);
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+    });
 
   return (
     <div className="modal-backdrop">
@@ -85,12 +82,12 @@ export default function DeviceRequestPrompt() {
         </p>
         {error && <ActionMessage tone="error">{error}</ActionMessage>}
         <div className="modal__actions">
-          <button type="button" className="button" onClick={() => answer(true)}>
+          <KitButton tone="primary" disabled={busy} aria-busy={busy} onClick={() => answer(true)}>
             Confirm
-          </button>
-          <button type="button" className="button button--secondary" onClick={() => answer(false)}>
+          </KitButton>
+          <KitButton disabled={busy} onClick={() => answer(false)}>
             Reject
-          </button>
+          </KitButton>
         </div>
       </section>
     </div>

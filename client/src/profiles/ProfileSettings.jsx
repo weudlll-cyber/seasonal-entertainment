@@ -23,11 +23,12 @@ import {
   validateAbout,
 } from '@seasonal-entertainment/shared/profileRules.js';
 import { api, upload } from '../api/http.js';
+import { KitButton, SubmitButton } from '../components/KitButtons.jsx';
 import { PICTURE_TYPES } from '../components/pictureTypes.js';
 import { useSession } from '../session/SessionContext.jsx';
 import FigureEditor from './FigureEditor.jsx';
 import { profilePath } from './profilePath.js';
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 import './profile.css';
 
 export default function ProfileSettings({ onStatus }) {
@@ -38,8 +39,10 @@ export default function ProfileSettings({ onStatus }) {
   const [showGames, setShowGames] = useState(true);
   // The switch waits for the first load: a change saved before it would be overwritten by it.
   const [loaded, setLoaded] = useState(false);
-  const [message, setMessage] = useState(/** @type {{ error?: string, notice?: string }} */ ({}));
-  const [busy, setBusy] = useState(false);
+  const { busy, error: refused, run } = useAction();
+  const loading = useAction(); // the first load's refusal
+  const [notice, setNotice] = useState(null);
+  const error = refused ?? loading.error;
   const fileInput = useRef(null);
 
   const load = useCallback(
@@ -53,49 +56,51 @@ export default function ProfileSettings({ onStatus }) {
       }),
     [ownPath, onStatus]
   );
+  const runLoading = loading.run;
   useEffect(() => {
-    load().catch((err) => setMessage({ error: err.message }));
-  }, [load]);
+    void runLoading(load);
+  }, [load, runLoading]);
 
   // One change at a time; its outcome as the section's message.
-  async function run(work, notice) {
-    setBusy(true);
-    setMessage({});
-    try {
-      await work();
-      setMessage({ notice });
-    } catch (err) {
-      setMessage({ error: err.message });
-    }
-    setBusy(false);
+  function change(work, sentence) {
+    setNotice(null);
+    return run(async () => {
+      const refusal = await work();
+      if (refusal) return refusal;
+      setNotice(sentence);
+      return undefined;
+    });
   }
 
   function saveAbout(event) {
     event.preventDefault();
-    const problem = validateAbout(about);
-    if (problem) return setMessage({ error: problem });
-    return run(() => api('/profile/about', { method: 'PUT', body: { about } }), 'Saved.');
+    return change(async () => {
+      const problem = validateAbout(about);
+      if (problem) return { ok: false, error: problem };
+      await api('/profile/about', { method: 'PUT', body: { about } });
+      return undefined;
+    }, 'Saved.');
   }
 
   function choose(event) {
     const [file] = event.target.files;
     event.target.value = ''; // the same file can be chosen again
     if (!file) return;
-    run(async () => {
+    void change(async () => {
       await upload('/profile/picture', file, {});
       await load();
     }, 'Picture saved.');
   }
 
   const removePicture = () =>
-    run(async () => {
+    change(async () => {
       await api('/profile/picture', { method: 'DELETE' });
       await load();
     }, 'Picture removed.');
 
   const switchGames = (event) => {
     const show = event.target.checked;
-    run(async () => {
+    void change(async () => {
       await api('/profile/game-results', { method: 'PUT', body: { show } });
       setShowGames(show);
     }, 'Saved.');
@@ -116,9 +121,9 @@ export default function ProfileSettings({ onStatus }) {
             {count} / {ABOUT_MAX} characters. Plain text; links are not turned into links.
           </span>
         </label>
-        <button className="button" type="submit" disabled={busy}>
+        <SubmitButton busy={busy} busyLabel="Saving…">
           Save About me
-        </button>
+        </SubmitButton>
       </form>
       <h3 className="profile-settings__figure-heading">Player figure</h3>
       <p className="form-field__hint">
@@ -140,23 +145,13 @@ export default function ProfileSettings({ onStatus }) {
           aria-label="Profile picture file"
           onChange={choose}
         />
-        <button
-          className="button button--secondary"
-          type="button"
-          disabled={busy}
-          onClick={() => fileInput.current.click()}
-        >
+        <KitButton disabled={busy} onClick={() => fileInput.current.click()}>
           {picture ? 'Choose a new picture' : 'Choose a picture'}
-        </button>
+        </KitButton>
         {picture && (
-          <button
-            className="button button--secondary"
-            type="button"
-            disabled={busy}
-            onClick={removePicture}
-          >
+          <KitButton disabled={busy} onClick={removePicture}>
             Remove picture
-          </button>
+          </KitButton>
         )}
       </p>
       <p className="form-field__hint">JPG, PNG, WebP or GIF, by the same rules as chat images.</p>
@@ -175,10 +170,10 @@ export default function ProfileSettings({ onStatus }) {
         Your results from the site&apos;s games, as each game reports them, on your profile for
         signed-in members. When this is off, the games are not asked.
       </p>
-      {message.error ? (
-        <ActionMessage tone="error">{message.error}</ActionMessage>
+      {error ? (
+        <ActionMessage tone="error">{error}</ActionMessage>
       ) : (
-        message.notice && <ActionMessage tone="done">{message.notice}</ActionMessage>
+        notice && <ActionMessage tone="done">{notice}</ActionMessage>
       )}
     </>
   );

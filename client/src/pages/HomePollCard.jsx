@@ -14,11 +14,12 @@
 //              "You voted" and the number of votes; guests a sign-in hint. No poll: no box.
 // ============================================================
 
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/http.js';
 import { QUARTERS } from '../brand/brand.js';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import { pollsChanged, usePollSummary } from '../polls/usePolls.js';
 import { useSession } from '../session/SessionContext.jsx';
 import { Wash } from './homeCards.jsx';
@@ -32,23 +33,21 @@ export default function HomePollCard() {
   const { user } = useSession();
   const poll = usePollSummary().answer?.newest;
   const [chosen, setChosen] = useState('');
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
   if (!poll) return null;
 
-  async function vote(event) {
+  function vote(event) {
     event.preventDefault();
-    if (!chosen) return setError('Please choose an answer.');
-    try {
+    void run(async () => {
+      if (!chosen) return { ok: false, error: 'Please choose an answer.' };
       await api(`/polls/${poll.id}/vote`, {
         method: 'POST',
         body: { options: [Number(chosen)], text: '' },
       });
       setChosen('');
-      setError(null);
       pollsChanged();
-    } catch (err) {
-      setError(err.message);
-    }
+      return undefined;
+    });
   }
 
   const votes = `${poll.votes} ${poll.votes === 1 ? 'vote' : 'votes'}`;
@@ -82,9 +81,9 @@ export default function HomePollCard() {
                 </option>
               ))}
             </select>
-            <button type="submit" className="button">
+            <SubmitButton busy={busy} busyLabel="Voting…">
               Vote
-            </button>
+            </SubmitButton>
           </div>
         </form>
       )}

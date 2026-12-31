@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { api } from '../api/http.js';
 import Icon from '../app/icons.jsx';
 import { useSession } from '../session/SessionContext.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 import './calls.css';
 
 // call: from GET /api/calls; reminded: whether this member has a reminder for it (the list's
@@ -22,50 +23,48 @@ import './calls.css';
 export default function CallActions({ call, reminded = false, compact = false }) {
   const { user } = useSession();
   const [on, setOn] = useState(reminded);
-  const [busy, setBusy] = useState(false);
+  // A refusal shows under the buttons; the button keeps showing the state the server has.
+  const { busy, error, run } = useAction();
 
-  async function toggle() {
-    setBusy(true);
-    try {
+  const toggle = () =>
+    run(async () => {
       await api(`/calls/${call.id}/reminder`, { method: on ? 'DELETE' : 'PUT' });
       setOn(!on);
-    } catch {
-      // Unchanged: the button keeps showing the state the server has.
-    } finally {
-      setBusy(false);
-    }
-  }
+    });
 
   if (call.status !== 'scheduled') return null;
   const look = compact ? 'icon-button' : 'button button--secondary';
   const remindText = on ? 'Reminder on' : 'Remind me on this site';
   return (
-    <p className="call-actions">
-      {/* Only a call with a planned time has something to put in a calendar. */}
-      {call.scheduledFor && (
-        <a
-          className={look}
-          href={`/api/calls/${call.id}/calendar.ics`}
-          download
-          aria-label={`Add to calendar: ${call.title}`}
-          title="Add to calendar"
-        >
-          {compact ? <Icon name="events" /> : 'Add to calendar'}
-        </a>
-      )}
-      {user && (
-        <button
-          type="button"
-          className={look}
-          aria-pressed={on}
-          aria-label={`${remindText}: ${call.title}`}
-          title={remindText}
-          disabled={busy}
-          onClick={toggle}
-        >
-          {compact ? <Icon name="bell" filled={on} /> : remindText}
-        </button>
-      )}
-    </p>
+    <>
+      <p className="call-actions">
+        {/* Only a call with a planned time has something to put in a calendar. */}
+        {call.scheduledFor && (
+          <a
+            className={look}
+            href={`/api/calls/${call.id}/calendar.ics`}
+            download
+            aria-label={`Add to calendar: ${call.title}`}
+            title="Add to calendar"
+          >
+            {compact ? <Icon name="events" /> : 'Add to calendar'}
+          </a>
+        )}
+        {user && (
+          <button
+            type="button"
+            className={look}
+            aria-pressed={on}
+            aria-label={`${remindText}: ${call.title}`}
+            title={remindText}
+            disabled={busy}
+            onClick={toggle}
+          >
+            {compact ? <Icon name="bell" filled={on} /> : remindText}
+          </button>
+        )}
+      </p>
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
+    </>
   );
 }

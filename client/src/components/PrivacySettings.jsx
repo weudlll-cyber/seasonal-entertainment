@@ -10,28 +10,21 @@
 //              heading is the account page's (Disclosure.jsx).
 // ============================================================
 
-import { useState } from 'react';
 import { api } from '../api/http.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 export default function PrivacySettings() {
   const { user, refresh } = useSession();
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
 
   // setting: 'showOnline' or 'dmLinkPreviews'.
-  const change = (setting) => async (event) => {
+  const change = (setting) => (event) => {
     const on = event.target.checked;
-    setBusy(true);
-    setError(null);
-    try {
+    return run(async () => {
       await api('/auth/privacy', { method: 'PUT', body: { [setting]: on } });
       await refresh();
-    } catch (err) {
-      setError(err.message);
-    }
-    setBusy(false);
+    });
   };
 
   return (

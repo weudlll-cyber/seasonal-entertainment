@@ -16,13 +16,13 @@ import { useEffect, useRef, useState } from 'react';
 import { TEXT_MAX, validateVote } from '@seasonal-entertainment/shared/pollRules.js';
 import { api } from '../api/http.js';
 import { keepAboveKeyboard } from './aboveKeyboard.js';
-import { ActionMessage } from '@seasonal/kit/react';
+import { SubmitButton } from '../components/KitButtons.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 export default function PollVote({ poll, onVoted }) {
   const [chosen, setChosen] = useState(poll.myVote?.options ?? []);
   const [text, setText] = useState(poll.myVote?.text ?? '');
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
   const submitButton = useRef(null);
   const stopFollowing = useRef(null);
   useEffect(() => () => stopFollowing.current?.(), []);
@@ -34,21 +34,16 @@ export default function PollVote({ poll, onVoted }) {
     if (!poll.multiple && on) setText('');
   }
 
-  async function submit(event) {
+  function submit(event) {
     event.preventDefault();
     const ballot = { options: chosen, text };
-    const problem = validateVote(poll, ballot);
-    if (problem) return setError(problem);
-    setBusy(true);
-    try {
+    void run(async () => {
+      const problem = validateVote(poll, ballot);
+      if (problem) return { ok: false, error: problem };
       await api(`/polls/${poll.id}/vote`, { method: 'POST', body: ballot });
-      setError(null);
       onVoted();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
+      return undefined;
+    });
   }
 
   return (
@@ -96,9 +91,9 @@ export default function PollVote({ poll, onVoted }) {
         </label>
       )}
       {error && <ActionMessage tone="error">{error}</ActionMessage>}
-      <button ref={submitButton} type="submit" className="button" disabled={busy}>
+      <SubmitButton ref={submitButton} busy={busy} busyLabel="Voting…">
         {poll.voted ? 'Change vote' : 'Vote'}
-      </button>
+      </SubmitButton>
     </form>
   );
 }
