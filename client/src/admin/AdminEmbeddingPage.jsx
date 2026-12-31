@@ -10,52 +10,38 @@
 // ============================================================
 
 import SiteRules, { RULE_LABELS } from './SiteRules.jsx';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '../api/http.js';
 import { FormField } from '../components/FormField.jsx';
-import { ActionMessage, ConfirmButton } from '@seasonal/kit/react';
+import { SubmitButton } from '../components/KitButtons.jsx';
+import { ActionMessage, ConfirmButton, useAction, useLoad } from '@seasonal/kit/react';
 
 export default function AdminEmbeddingPage() {
-  const [origins, setOrigins] = useState(null);
-  const [rules, setRules] = useState({}); // { origin: { rule: value } } and the globals
-  const [globals, setGlobals] = useState({});
-  const [error, setError] = useState(null);
+  const load = useLoad(() => api('/admin/embed-origins'));
+  const [changed, setChanged] = useState(null); // the list as the last change answered it
+  const { busy, error: refused, run } = useAction();
   const [notice, setNotice] = useState(null);
+  const error = refused ?? (load.kind === 'failed' ? load.error : null);
+  const data = changed ?? (load.kind === 'ready' ? load.value : null);
+  const origins = data?.origins ?? null;
+  const rules = data?.rules ?? {}; // { origin: { rule: value } } and the globals
+  const globals = data?.globals ?? {};
 
-  function shown(data) {
-    setOrigins(data.origins);
-    setRules(data.rules);
-    setGlobals(data.globals);
-  }
-
-  useEffect(() => {
-    api('/admin/embed-origins')
-      .then(shown)
-      .catch((err) => setError(err.message));
-  }, []);
-
+  // Makes the change and shows the list it answers with; rejects when the server refuses it.
   async function change(method, origin, done, path = '', extra = {}) {
-    setError(null);
     setNotice(null);
-    try {
-      const data = await api(`/admin/embed-origins${path}`, {
-        method,
-        body: { origin, ...extra },
-      });
-      shown(data);
-      setNotice(done);
-      return true;
-    } catch (err) {
-      setError(err.message);
-      return false;
-    }
+    setChanged(await api(`/admin/embed-origins${path}`, { method, body: { origin, ...extra } }));
+    setNotice(done);
   }
 
-  async function add(event) {
+  function add(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const origin = new FormData(form).get('origin');
-    if (await change('POST', origin, 'Site added.')) form.reset();
+    void run(async () => {
+      await change('POST', origin, 'Site added.');
+      form.reset();
+    });
   }
 
   return (
@@ -75,9 +61,7 @@ export default function AdminEmbeddingPage() {
           hint="Exactly one site: https, no path, no wildcards."
           required
         />
-        <button className="button" type="submit">
-          Add site
-        </button>
+        <SubmitButton busy={busy}>Add site</SubmitButton>
       </form>
       {error ? (
         <ActionMessage tone="error">{error}</ActionMessage>
@@ -102,10 +86,18 @@ export default function AdminEmbeddingPage() {
                 rules={rules[origin]}
                 globals={globals}
                 onChange={(rule, value) =>
-                  change('PUT', origin, `${RULE_LABELS[rule]} on ${origin}: ${value}.`, '/rules', {
-                    rule,
-                    value,
-                  })
+                  run(() =>
+                    change(
+                      'PUT',
+                      origin,
+                      `${RULE_LABELS[rule]} on ${origin}: ${value}.`,
+                      '/rules',
+                      {
+                        rule,
+                        value,
+                      }
+                    )
+                  )
                 }
               />
             </li>

@@ -15,7 +15,7 @@
 //              to it (/account#discord, which opens it).
 // ============================================================
 
-import { SubmitButton } from '../components/SubmitButton.jsx';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import { api } from '../api/http.js';
 import { FormField } from '../components/FormField.jsx';
 import { formatWhen } from '../app/dates.js';

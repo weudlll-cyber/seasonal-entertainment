@@ -10,7 +10,7 @@
 //              and the weekly recap's "Post recap now" (AdminRecap).
 // ============================================================
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ROOM_ACCESS } from '@seasonal-entertainment/shared/chatRules.js';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
@@ -21,7 +21,8 @@ import { useSession } from '../session/SessionContext.jsx';
 import RoomStepRule from './RoomStepRule.jsx';
 import { savedKey } from './savedKey.js';
 import { useRunAndReload } from './useRunAndReload.js';
-import { ActionMessage, ConfirmButton } from '@seasonal/kit/react';
+import { ActionMessage, ConfirmButton, useLoad } from '@seasonal/kit/react';
+import { KitButton } from '../components/KitButtons.jsx';
 
 const NEW_ROOM = {
   slug: '',
@@ -31,6 +32,17 @@ const NEW_ROOM = {
   guestWritable: false,
   stepRule: [],
 };
+
+const NO_LISTS = { rooms: [], reports: [], sanctions: [] };
+
+const fetchLists = () =>
+  Promise.all([api('/admin/chat/rooms'), api('/chat/reports'), api('/chat/sanctions')]).then(
+    ([rooms, reports, sanctions]) => ({
+      rooms: rooms.rooms,
+      reports: reports.messages,
+      sanctions: sanctions.sanctions,
+    })
+  );
 
 const ACCESS_OPTIONS = ROOM_ACCESS.map((level) => ({ value: level, label: level }));
 
@@ -92,9 +104,9 @@ function RoomRow({ room, steps, onSave }) {
         </td>
       )}
       <td>
-        <button className="button" type="button" onClick={() => onSave(draft)}>
+        <KitButton tone="primary" onClick={() => onSave(draft)}>
           {room.id ? 'Save' : 'Add room'}
-        </button>
+        </KitButton>
       </td>
     </tr>
   );
@@ -102,25 +114,16 @@ function RoomRow({ room, steps, onSave }) {
 
 export default function AdminChatPage() {
   const { features } = useSession();
-  const [data, setData] = useState({ rooms: [], reports: [], sanctions: [] });
+  const list = useRunAndReload(fetchLists);
+  const { reload, run } = list;
+  const data = list.data ?? NO_LISTS;
   // The Discord steps for the rooms' rules; null while Discord login is not set up.
-  const [steps, setSteps] = useState(null);
-  const { error, setError, version, reload, run } = useRunAndReload();
-
-  useEffect(() => {
-    Promise.all([api('/admin/chat/rooms'), api('/chat/reports'), api('/chat/sanctions')])
-      .then(([rooms, reports, sanctions]) =>
-        setData({ rooms: rooms.rooms, reports: reports.messages, sanctions: sanctions.sanctions })
-      )
-      .catch((err) => setError(err.message));
-  }, [version, setError]);
-
-  useEffect(() => {
-    if (!features.discord) return;
-    api('/admin/discord')
-      .then((answer) => setSteps(answer.steps))
-      .catch((err) => setError(err.message));
-  }, [features.discord, setError]);
+  const stepsLoad = useLoad(
+    () => (features.discord ? api('/admin/discord').then((answer) => answer.steps) : null),
+    String(features.discord)
+  );
+  const steps = stepsLoad.kind === 'ready' ? stepsLoad.value : null;
+  const error = list.error ?? (stepsLoad.kind === 'failed' ? stepsLoad.error : null);
 
   // stepIds only while the steps are known: without them the room's rule stays as it is.
   const saveRoom = ({ id, slug, name, readAccess, writeAccess, guestWritable, stepIds }) =>
@@ -184,13 +187,11 @@ export default function AdminChatPage() {
               action={() => api(`/chat/messages/${m.id}/hide`, { method: 'POST' })}
               onDone={reload}
             />{' '}
-            <button
-              className="link-button"
-              type="button"
+            <KitButton
               onClick={() => run(() => api(`/chat/messages/${m.id}/reviewed`, { method: 'POST' }))}
             >
               Keep (reviewed)
-            </button>
+            </KitButton>
           </li>
         ))}
       </ul>

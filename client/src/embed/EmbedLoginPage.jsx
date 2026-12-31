@@ -12,7 +12,7 @@
 //              on the list and an opener that is not this site's embed.
 // ============================================================
 
-import { SubmitButton } from '../components/SubmitButton.jsx';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { api } from '../api/http.js';

@@ -35,12 +35,10 @@
   align-items: center;
 }
 
-/* The row's small text buttons (the info pages' ↑ and ↓, the users list's "Reset password" and
-   "Delete"): a full 44px target each, on one line, so buttons side by side in a row keep one
-   height; on a narrow screen the table scrolls sideways (.table-wrap) instead. */
-.admin-row-actions .link-button {
-  min-width: var(--hit-target);
-  min-height: var(--hit-target);
+/* The row's kit buttons (Edit, Delete, the info pages' ↑ and ↓, "Reset password"): every action of
+   a table is a kit button (quiet or danger), each on one line, so buttons side by side in a row
+   keep one height; on a narrow screen the table scrolls sideways (.table-wrap) instead. */
+.admin-row-actions .sk-btn {
   white-space: nowrap;
 }
 

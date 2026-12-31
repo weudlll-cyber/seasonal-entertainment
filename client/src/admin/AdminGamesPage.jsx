@@ -6,43 +6,28 @@
 //              more). Image, status and visibility come from fixed lists (shared/gameRules.js).
 // ============================================================
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { GAME_STATUS_LABELS } from '@seasonal-entertainment/shared/gameRules.js';
 import { api } from '../api/http.js';
 import GameForm, { NEW_GAME } from './GameForm.jsx';
+import { useRunAndReload } from './useRunAndReload.js';
+import { KitButton } from '../components/KitButtons.jsx';
 import { ActionMessage, ConfirmButton } from '@seasonal/kit/react';
 
 const payload = ({ id: _id, position: _position, ...fields }) => fields;
 
 export default function AdminGamesPage() {
-  const [games, setGames] = useState([]);
   const [editing, setEditing] = useState(null); // 'new', a game id, or null
-  const [error, setError] = useState(null);
-  const [version, setVersion] = useState(0);
+  const { data, error, reload } = useRunAndReload(() => api('/admin/games'));
+  const games = data?.games ?? [];
 
-  useEffect(() => {
-    api('/admin/games')
-      .then((data) => setGames(data.games))
-      .catch((err) => setError(err.message));
-  }, [version]);
-
-  async function run(call) {
-    setError(null);
-    try {
-      await call();
-      setEditing(null);
-      setVersion((v) => v + 1);
-    } catch (err) {
-      setError(err.message);
-    }
+  async function save(game) {
+    await (editing === 'new'
+      ? api('/admin/games', { method: 'POST', body: payload(game) })
+      : api(`/admin/games/${editing}`, { method: 'PUT', body: payload(game) }));
+    setEditing(null);
+    reload();
   }
-
-  const save = (game) =>
-    run(() =>
-      editing === 'new'
-        ? api('/admin/games', { method: 'POST', body: payload(game) })
-        : api(`/admin/games/${editing}`, { method: 'PUT', body: payload(game) })
-    );
 
   return (
     <>
@@ -50,9 +35,9 @@ export default function AdminGamesPage() {
       {editing === null ? (
         <>
           <p>
-            <button className="button" type="button" onClick={() => setEditing('new')}>
+            <KitButton tone="primary" onClick={() => setEditing('new')}>
               Add game
-            </button>
+            </KitButton>
           </p>
           {error && <ActionMessage tone="error">{error}</ActionMessage>}
         </>
@@ -62,7 +47,6 @@ export default function AdminGamesPage() {
           initial={editing === 'new' ? NEW_GAME : games.find((g) => g.id === editing)}
           onSave={save}
           onCancel={() => setEditing(null)}
-          error={error}
         />
       )}
       <div className="table-wrap">
@@ -86,16 +70,14 @@ export default function AdminGamesPage() {
                 <td>{GAME_STATUS_LABELS[game.status]}</td>
                 <td>{game.visibility}</td>
                 <td className="admin-row-actions">
-                  <button className="link-button" type="button" onClick={() => setEditing(game.id)}>
-                    Edit
-                  </button>
+                  <KitButton onClick={() => setEditing(game.id)}>Edit</KitButton>
                   <ConfirmButton
                     label="Delete"
                     question={`Delete the game ${game.name}?`}
                     confirmLabel="Delete"
                     danger
                     action={() => api(`/admin/games/${game.id}`, { method: 'DELETE' })}
-                    onDone={() => setVersion((v) => v + 1)}
+                    onDone={reload}
                   />
                 </td>
               </tr>

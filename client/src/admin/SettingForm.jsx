@@ -13,7 +13,8 @@
 import { useId, useState } from 'react';
 import { api } from '../api/http.js';
 import { FormField, SelectField } from '../components/FormField.jsx';
-import { ActionMessage } from '@seasonal/kit/react';
+import { SubmitButton } from '../components/KitButtons.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 // How a value reads on the page: on/off, an empty text, a choice by its label.
 export function shown(setting, value) {
@@ -88,29 +89,26 @@ export default function SettingForm({ setting, onSaved }) {
   const [value, setValue] = useState(
     setting.type === 'integer' ? String(setting.value) : setting.value
   );
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
 
-  async function save(event) {
+  function save(event) {
     event.preventDefault();
-    setError(null);
-    try {
+    void run(async () => {
       const data = await api(`/admin/settings/${setting.key}`, {
         method: 'PUT',
         body: { value: outgoing(setting, value) },
       });
       onSaved(data.settings);
-    } catch (err) {
-      setError(err.message);
-    }
+    });
   }
 
   return (
     <form className="form" aria-label={setting.label} onSubmit={save}>
       <SettingControl setting={setting} value={value} onChange={setValue} hint={hintOf(setting)} />
       {error && <ActionMessage tone="error">{error}</ActionMessage>}
-      <button className="button" type="submit">
+      <SubmitButton busy={busy} busyLabel="Saving…">
         Save
-      </button>
+      </SubmitButton>
     </form>
   );
 }

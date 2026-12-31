@@ -10,7 +10,8 @@
 // ============================================================
 
 import { GIF_LIMITS, STICKER_LIMITS } from '@seasonal-entertainment/shared/adminLimits.js';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import { api } from '../api/http.js';
 import MediaPackSection from './MediaPackSection.jsx';
 import { swapped } from './reorder.js';
@@ -19,15 +20,9 @@ import { useRunAndReload } from './useRunAndReload.js';
 import { ActionMessage } from '@seasonal/kit/react';
 
 export default function AdminChatMediaPage() {
-  const [packs, setPacks] = useState([]);
-  const { error, setError, version, reload, run } = useRunAndReload();
+  const { data, error, reload, run } = useRunAndReload(() => api('/admin/chat/media'));
+  const packs = data?.packs ?? [];
   const [refusedUploads, setRefusedUploads] = useState({}); // pack id -> [{ file, reason }]
-
-  useEffect(() => {
-    api('/admin/chat/media')
-      .then((data) => setPacks(data.packs))
-      .catch((err) => setError(err.message));
-  }, [version, setError]);
 
   function uploaded(packId, refused) {
     setRefusedUploads((all) => ({ ...all, [packId]: refused }));
@@ -46,11 +41,11 @@ export default function AdminChatMediaPage() {
   function createPack(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const data = new FormData(form);
+    const fields = new FormData(form);
     run(async () => {
       await api('/admin/chat/media/packs', {
         method: 'POST',
-        body: { name: data.get('name'), kind: data.get('kind') },
+        body: { name: fields.get('name'), kind: fields.get('kind') },
       });
       form.reset();
     });
@@ -72,9 +67,7 @@ export default function AdminChatMediaPage() {
           <option value="sticker">Stickers</option>
           <option value="gif">GIFs</option>
         </select>
-        <button className="button" type="submit">
-          Add pack
-        </button>
+        <SubmitButton>Add pack</SubmitButton>
       </form>
       {packs.map((pack, index) => (
         <MediaPackSection

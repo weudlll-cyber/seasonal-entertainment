@@ -10,6 +10,7 @@
 // ============================================================
 
 import { api } from '../api/http.js';
+import { SubmitButton } from '../components/KitButtons.jsx';
 
 // run(call): the page's runner (errors shown, list reloaded).
 export default function StepIconLink({ step, run }) {
@@ -32,9 +33,7 @@ export default function StepIconLink({ step, run }) {
         placeholder="https://cdn.discordapp.com/…"
         required
       />
-      <button className="button button--secondary" type="submit">
-        Icon from link
-      </button>
+      <SubmitButton secondary>Icon from link</SubmitButton>
     </form>
   );
 }

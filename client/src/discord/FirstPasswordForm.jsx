@@ -13,7 +13,7 @@
 //              password change.
 // ============================================================
 
-import { SubmitButton } from '../components/SubmitButton.jsx';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import { PASSWORD_MIN } from '@seasonal-entertainment/shared/accountRules.js';
 import { FormField } from '../components/FormField.jsx';
 import { RepeatPasswordField, useRepeatPassword } from '../components/RepeatPasswordField.jsx';

@@ -6,7 +6,7 @@
 //              authenticator app, or one of the recovery codes.
 // ============================================================
 
-import { SubmitButton } from './SubmitButton.jsx';
+import { SubmitButton } from './KitButtons.jsx';
 import { useState } from 'react';
 import { api } from '../api/http.js';
 import { FormField } from './FormField.jsx';

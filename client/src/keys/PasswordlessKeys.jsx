@@ -14,7 +14,7 @@
 //                another device" (DeviceUnlock), or start over with a new recovery code.
 // ============================================================
 
-import { SubmitButton } from '../components/SubmitButton.jsx';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import { PASSWORD_MIN } from '@seasonal-entertainment/shared/accountRules.js';
 import { useState } from 'react';
 import { FormField } from '../components/FormField.jsx';

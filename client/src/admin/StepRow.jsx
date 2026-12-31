@@ -15,6 +15,7 @@ import { api, upload } from '../api/http.js';
 import { StepIcon } from '../chat/index.js';
 import StepIconLink from './StepIconLink.jsx';
 import { ConfirmButton } from '@seasonal/kit/react';
+import { KitButton, SubmitButton } from '../components/KitButtons.jsx';
 
 // run(call): the page's runner (errors shown, list reloaded); reload(): the page's reload after a
 // change the kit's ConfirmButton ran itself; move(step, by): -1 for the ↓ button
@@ -56,32 +57,26 @@ export default function StepRow({ step, first, last, run, reload, move }) {
           inputMode="numeric"
           pattern={DISCORD_ID_PATTERN}
         />
-        <button className="button button--secondary" type="submit">
-          Save
-        </button>
+        <SubmitButton secondary>Save</SubmitButton>
       </form>
       <div className="step-row__actions">
-        <button
-          className="button button--secondary"
-          type="button"
+        <KitButton
           disabled={first}
           aria-label={`Move ${step.name} down the ladder`}
           title={`Move ${step.name} down the ladder`}
           onClick={() => move(step, -1)}
         >
           ↓
-        </button>
-        <button
-          className="button button--secondary"
-          type="button"
+        </KitButton>
+        <KitButton
           disabled={last}
           aria-label={`Move ${step.name} up the ladder`}
           title={`Move ${step.name} up the ladder`}
           onClick={() => move(step, 1)}
         >
           ↑
-        </button>
-        <label className="button button--secondary">
+        </KitButton>
+        <label className="sk-btn">
           Icon…
           <input
             type="file"
@@ -91,15 +86,13 @@ export default function StepRow({ step, first, last, run, reload, move }) {
           />
         </label>
         {step.icon && (
-          <button
-            className="button button--secondary"
-            type="button"
+          <KitButton
             onClick={() =>
               run(() => api(`/admin/discord/steps/${step.id}/icon`, { method: 'DELETE' }))
             }
           >
             Clear icon
-          </button>
+          </KitButton>
         )}
         {step.rooms.length === 0 && (
           <ConfirmButton

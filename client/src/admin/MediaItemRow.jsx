@@ -9,6 +9,7 @@
 
 import { useState } from 'react';
 import { api } from '../api/http.js';
+import { KitButton } from '../components/KitButtons.jsx';
 import { ConfirmButton } from '@seasonal/kit/react';
 
 export default function MediaItemRow({ item, onRun }) {
@@ -54,9 +55,9 @@ export default function MediaItemRow({ item, onRun }) {
         />
       </td>
       <td className="admin-row-actions">
-        <button className="button" type="button" onClick={save}>
+        <KitButton tone="primary" onClick={save}>
           Save
-        </button>
+        </KitButton>
         <ConfirmButton
           danger
           label="Delete"

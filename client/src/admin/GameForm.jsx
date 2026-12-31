@@ -15,7 +15,8 @@ import {
   GAME_VISIBILITIES,
 } from '@seasonal-entertainment/shared/gameRules.js';
 import { FormField, SelectField } from '../components/FormField.jsx';
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
+import { KitButton, SubmitButton } from '../components/KitButtons.jsx';
 
 export const NEW_GAME = {
   name: '',
@@ -32,8 +33,10 @@ function Choice({ label, value, options, onChange, labels = {} }) {
   return <SelectField label={label} value={value} options={choices} onChange={onChange} />;
 }
 
-export default function GameForm({ initial, onSave, onCancel, error }) {
+// onSave(game) makes the change and rejects when it is refused: the refusal shows under the form.
+export default function GameForm({ initial, onSave, onCancel }) {
   const [game, setGame] = useState(initial);
+  const { busy, error, run } = useAction();
   const set = (name) => (value) => setGame({ ...game, [name]: value });
 
   return (
@@ -42,7 +45,7 @@ export default function GameForm({ initial, onSave, onCancel, error }) {
       aria-label="Game"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave(game);
+        void run(() => onSave(game));
       }}
     >
       <FormField
@@ -89,12 +92,8 @@ export default function GameForm({ initial, onSave, onCancel, error }) {
       />
       {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <div className="admin-row-actions">
-        <button className="button" type="submit">
-          Save game
-        </button>
-        <button className="link-button" type="button" onClick={onCancel}>
-          Cancel
-        </button>
+        <SubmitButton busy={busy}>Save game</SubmitButton>
+        <KitButton onClick={onCancel}>Cancel</KitButton>
       </div>
     </form>
   );

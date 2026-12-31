@@ -17,7 +17,7 @@
 //              due, which then shows right away.
 // ============================================================
 
-import { SubmitButton } from '../components/SubmitButton.jsx';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import { roleAtLeast } from '@seasonal-entertainment/shared/accountRules.js';
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';

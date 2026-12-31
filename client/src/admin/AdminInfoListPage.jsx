@@ -6,36 +6,25 @@
 //              (the order of the public Info index), links to edit and to create a new page.
 // ============================================================
 
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
+import { KitButton } from '../components/KitButtons.jsx';
 import { swapped } from './reorder.js';
+import { useRunAndReload } from './useRunAndReload.js';
 import { ActionMessage } from '@seasonal/kit/react';
 
 export default function AdminInfoListPage() {
-  const [pages, setPages] = useState([]);
-  const [error, setError] = useState(null);
-  const [version, setVersion] = useState(0);
+  const { data, error, run } = useRunAndReload(() => api('/admin/info'));
+  const pages = data?.pages ?? [];
 
-  useEffect(() => {
-    api('/admin/info')
-      .then((data) => setPages(data.pages))
-      .catch((err) => setError(err.message));
-  }, [version]);
-
-  async function move(index, delta) {
+  function move(index, delta) {
     const ids = swapped(
       pages.map((p) => p.id),
       index,
       delta
     );
-    try {
-      await api('/admin/info/reorder', { method: 'POST', body: { ids } });
-      setVersion((v) => v + 1);
-    } catch (err) {
-      setError(err.message);
-    }
+    return run(() => api('/admin/info/reorder', { method: 'POST', body: { ids } }));
   }
 
   return (
@@ -70,26 +59,22 @@ export default function AdminInfoListPage() {
                   {formatWhen(page.updatedAt)} {page.updatedBy}
                 </td>
                 <td className="admin-row-actions">
-                  <button
-                    className="link-button"
-                    type="button"
+                  <KitButton
                     disabled={index === 0}
                     aria-label={`Move ${page.title} up`}
                     title={`Move ${page.title} up`}
                     onClick={() => move(index, -1)}
                   >
                     ↑
-                  </button>
-                  <button
-                    className="link-button"
-                    type="button"
+                  </KitButton>
+                  <KitButton
                     disabled={index === pages.length - 1}
                     aria-label={`Move ${page.title} down`}
                     title={`Move ${page.title} down`}
                     onClick={() => move(index, 1)}
                   >
                     ↓
-                  </button>
+                  </KitButton>
                 </td>
               </tr>
             ))}

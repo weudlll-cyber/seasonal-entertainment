@@ -10,7 +10,7 @@
 //              server ends all other sessions.
 // ============================================================
 
-import { SubmitButton } from './SubmitButton.jsx';
+import { SubmitButton } from './KitButtons.jsx';
 import { useState } from 'react';
 import { PASSWORD_MIN, validatePassword } from '@seasonal-entertainment/shared/accountRules.js';
 import { api } from '../api/http.js';

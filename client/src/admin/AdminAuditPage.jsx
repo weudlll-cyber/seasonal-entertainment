@@ -7,37 +7,33 @@
 // ============================================================
 
 import { AUDIT_PAGE } from '@seasonal-entertainment/shared/adminLimits.js';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionButton, ActionMessage, useLoad } from '@seasonal/kit/react';
 
 const show = (value) => (value === null ? '—' : JSON.stringify(value));
 
 export default function AdminAuditPage() {
-  const [entries, setEntries] = useState([]);
-  const [more, setMore] = useState(false);
-  const [error, setError] = useState(null);
+  const newest = useLoad(() => api('/admin/audit'));
+  const [older, setOlder] = useState({ entries: [], more: null }); // what "Older entries" added
+  const first = newest.kind === 'ready' ? newest.value.entries : [];
+  const entries = [...first, ...older.entries];
+  const more = older.more ?? first.length === AUDIT_PAGE;
 
-  // beforeId: undefined for the newest page, else the id after which older entries follow.
-  function load(beforeId) {
-    const query = beforeId ? `?before=${beforeId}` : '';
-    return api(`/admin/audit${query}`)
-      .then((data) => {
-        setEntries((old) => (beforeId ? [...old, ...data.entries] : data.entries));
-        setMore(data.entries.length === AUDIT_PAGE);
-      })
-      .catch((err) => setError(err.message));
+  // The page of entries after the oldest one shown.
+  async function showOlder() {
+    const data = await api(`/admin/audit?before=${entries.at(-1).id}`);
+    setOlder({
+      entries: [...older.entries, ...data.entries],
+      more: data.entries.length === AUDIT_PAGE,
+    });
   }
-
-  useEffect(() => {
-    load();
-  }, []);
 
   return (
     <>
       <h2>Audit log</h2>
-      {error && <ActionMessage tone="error">{error}</ActionMessage>}
+      {newest.kind === 'failed' && <ActionMessage tone="error">{newest.error}</ActionMessage>}
       <div className="table-wrap">
         <table className="table">
           <thead>
@@ -66,11 +62,7 @@ export default function AdminAuditPage() {
           </tbody>
         </table>
       </div>
-      {more && (
-        <button className="button" type="button" onClick={() => load(entries.at(-1).id)}>
-          Older entries
-        </button>
-      )}
+      {more && <ActionButton action={showOlder}>Older entries</ActionButton>}
     </>
   );
 }

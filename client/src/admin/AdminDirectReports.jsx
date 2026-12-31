@@ -9,33 +9,27 @@
 //              later. Moderators can read no private message in any other way.
 // ============================================================
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
-import { ActionMessage } from '@seasonal/kit/react';
+import { KitButton } from '../components/KitButtons.jsx';
+import { useRunAndReload } from './useRunAndReload.js';
+import { ActionButton, ActionMessage } from '@seasonal/kit/react';
 
 export const SHARED_LABEL =
   'Shared by the reporter from a private conversation — content as provided by the reporter';
 
 function SharedCopies({ reportId }) {
   const [copies, setCopies] = useState(null);
-  const [error, setError] = useState(null);
   if (!copies) {
     return (
-      <>
-        <button
-          className="link-button"
-          type="button"
-          onClick={() =>
-            api(`/chat/direct-reports/${reportId}/copies`)
-              .then((data) => setCopies(data.copies))
-              .catch((err) => setError(err.message))
-          }
-        >
-          Show shared messages
-        </button>
-        {error && <ActionMessage tone="error">{error}</ActionMessage>}
-      </>
+      <ActionButton
+        action={async () =>
+          setCopies((await api(`/chat/direct-reports/${reportId}/copies`)).copies)
+        }
+      >
+        Show shared messages
+      </ActionButton>
     );
   }
   return (
@@ -60,27 +54,8 @@ function SharedCopies({ reportId }) {
 }
 
 export default function AdminDirectReports() {
-  const [reports, setReports] = useState([]);
-  const [error, setError] = useState(null);
-  const load = useCallback(
-    () =>
-      api('/chat/direct-reports')
-        .then((data) => setReports(data.reports))
-        .catch((err) => setError(err.message)),
-    []
-  );
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  async function review(id) {
-    try {
-      await api(`/chat/direct-reports/${id}/reviewed`, { method: 'POST' });
-      await load();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+  const { data, error, run } = useRunAndReload(() => api('/chat/direct-reports'));
+  const reports = data?.reports ?? [];
 
   return (
     <>
@@ -93,9 +68,13 @@ export default function AdminDirectReports() {
             <strong>{r.reporter}</strong> reported a private conversation with{' '}
             <strong>{r.partner}</strong>: <q>{r.reason}</q>{' '}
             {r.shared > 0 ? <SharedCopies reportId={r.id} /> : '(no messages shared)'}{' '}
-            <button className="link-button" type="button" onClick={() => review(r.id)}>
+            <KitButton
+              onClick={() =>
+                run(() => api(`/chat/direct-reports/${r.id}/reviewed`, { method: 'POST' }))
+              }
+            >
               Mark reviewed
-            </button>
+            </KitButton>
           </li>
         ))}
       </ul>

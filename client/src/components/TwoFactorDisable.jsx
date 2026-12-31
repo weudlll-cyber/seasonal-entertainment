@@ -7,7 +7,7 @@
 //              disabled) while the key is derived and the request runs.
 // ============================================================
 
-import { SubmitButton } from './SubmitButton.jsx';
+import { SubmitButton } from './KitButtons.jsx';
 import { api } from '../api/http.js';
 import { keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';

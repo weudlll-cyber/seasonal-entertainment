@@ -12,7 +12,7 @@
 //              kept on this device, keys/KeyContext.jsx) and goes home.
 // ============================================================
 
-import { SubmitButton } from './SubmitButton.jsx';
+import { SubmitButton } from './KitButtons.jsx';
 import { startTransition } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from '../api/http.js';

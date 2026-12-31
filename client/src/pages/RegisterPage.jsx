@@ -18,7 +18,7 @@
 //              password needed there, DiscordSignupPage.jsx finishes it).
 // ============================================================
 
-import { SubmitButton } from '../components/SubmitButton.jsx';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import FormLogo from '../brand/FormLogo.jsx';
 import {

@@ -9,7 +9,7 @@
 //              ("Checking…", disabled) while its step runs.
 // ============================================================
 
-import { SubmitButton } from './SubmitButton.jsx';
+import { SubmitButton } from './KitButtons.jsx';
 import { useState } from 'react';
 import { api } from '../api/http.js';
 import { keysForPassword } from '../session/credentials.js';

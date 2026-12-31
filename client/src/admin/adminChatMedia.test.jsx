@@ -84,12 +84,14 @@ describe('admin chat media page', () => {
       })
     );
 
-    fireEvent.click(within(spins).getByRole('button', { name: 'Move up' }));
-    await vi.waitFor(() =>
+    // One change at a time (the kit's useAction): a click while the save still runs does nothing,
+    // so it is repeated until the move goes out.
+    await vi.waitFor(() => {
+      fireEvent.click(within(spins).getByRole('button', { name: 'Move up' }));
       expect(calls.find((c) => c.key === 'POST /admin/chat/media/packs/reorder')?.body).toEqual({
         ids: [2, 1],
-      })
-    );
+      });
+    });
   });
 
   it('saving one pack leaves the unsaved name typed in another pack alone', async () => {

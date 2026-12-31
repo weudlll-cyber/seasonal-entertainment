@@ -11,7 +11,7 @@
 //              An account without a password (made with Discord) gets PasswordlessKeys instead.
 // ============================================================
 
-import { SubmitButton } from '../components/SubmitButton.jsx';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import { useState } from 'react';
 import { FormField } from '../components/FormField.jsx';
 import { keysForPassword } from '../session/credentials.js';

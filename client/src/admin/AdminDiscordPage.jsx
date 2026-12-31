@@ -12,22 +12,15 @@
 
 import { ICON_MAX_BYTES, STEP_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
 import { LADDER_NAMES } from '@seasonal-entertainment/shared/discordLadders.js';
-import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { swapped } from './reorder.js';
 import StepRow from './StepRow.jsx';
 import { useRunAndReload } from './useRunAndReload.js';
 import { ActionMessage } from '@seasonal/kit/react';
+import { SubmitButton } from '../components/KitButtons.jsx';
 
 export default function AdminDiscordPage() {
-  const [data, setData] = useState(null);
-  const { error, setError, version, reload, run } = useRunAndReload();
-
-  useEffect(() => {
-    api('/admin/discord')
-      .then(setData)
-      .catch((err) => setError(err.message));
-  }, [version, setError]);
+  const { data, error, reload, run } = useRunAndReload(() => api('/admin/discord'));
 
   // by: 1 one step higher, -1 one lower (the server keeps the order lowest first).
   function move(step, by) {
@@ -85,9 +78,7 @@ export default function AdminDiscordPage() {
                 maxLength={STEP_NAME_MAX}
                 required
               />
-              <button className="button button--secondary" type="submit">
-                Add a step
-              </button>
+              <SubmitButton secondary>Add a step</SubmitButton>
             </form>
           </section>
         );

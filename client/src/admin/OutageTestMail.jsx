@@ -15,7 +15,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
-import { ActionMessage } from '@seasonal/kit/react';
+import { KitButton } from '../components/KitButtons.jsx';
+import { ActionButton, ActionMessage, useAction } from '@seasonal/kit/react';
 
 // What the watchdog said about the newest request (test: GET /admin/outage-alert's).
 function outcome(test) {
@@ -30,8 +31,7 @@ function outcome(test) {
 // address: the saved "Outage alert address" ('' while none).
 export default function OutageTestMail({ address }) {
   const [test, setTest] = useState(null);
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const { error, run: runLoad } = useAction(); // the load's refusal; the send's shows under its button
   // Sends started so far, and whether one still waits for its answer. A load answers for the
   // moment it started, so it is used only when no send started since; and none starts while a
   // send waits, since it could answer after the send with the older state (the panel's first
@@ -42,10 +42,11 @@ export default function OutageTestMail({ address }) {
   const load = useCallback(() => {
     if (sending.current) return; // the send's answer is on its way
     const at = sends.current;
-    api('/admin/outage-alert')
-      .then((answer) => sends.current === at && setTest(answer.test))
-      .catch((err) => sends.current === at && setError(err.message));
-  }, []);
+    void runLoad(async () => {
+      const answer = await api('/admin/outage-alert');
+      if (sends.current === at) setTest(answer.test);
+    });
+  }, [runLoad]);
   useEffect(() => {
     load();
   }, [load]);
@@ -53,15 +54,11 @@ export default function OutageTestMail({ address }) {
   async function send() {
     sends.current += 1;
     sending.current = true;
-    setBusy(true);
-    setError(null);
     try {
       setTest((await api('/admin/outage-alert/test', { method: 'POST' })).test);
-    } catch (err) {
-      setError(err.message);
+    } finally {
+      sending.current = false;
     }
-    sending.current = false;
-    setBusy(false);
   }
 
   return (
@@ -70,21 +67,12 @@ export default function OutageTestMail({ address }) {
         The e-mails come from the server itself, also while the site is down; the mail account is
         set up with the installer (docs/DEPLOYMENT.md).
       </p>
-      <p>
-        <button
-          className="button button--secondary"
-          type="button"
-          disabled={!address || busy}
-          onClick={send}
-        >
+      <div className="admin-row-actions">
+        <ActionButton disabled={!address} action={send}>
           Send a test e-mail
-        </button>{' '}
-        {test?.requestedAt && !test.result && (
-          <button className="button button--secondary" type="button" onClick={load}>
-            Check again
-          </button>
-        )}
-      </p>
+        </ActionButton>
+        {test?.requestedAt && !test.result && <KitButton onClick={load}>Check again</KitButton>}
+      </div>
       {!address && <p className="form-field__hint">Save an address first.</p>}
       {error ? (
         <ActionMessage tone="error">{error}</ActionMessage>

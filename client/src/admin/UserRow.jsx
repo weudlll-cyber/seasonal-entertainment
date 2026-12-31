@@ -14,10 +14,11 @@
 //              off while the change runs.
 // ============================================================
 
-import { ActionMessage, useConfirm } from '@seasonal/kit/react';
+import { ActionMessage, useAction, useConfirm } from '@seasonal/kit/react';
 import { useState } from 'react';
 import { ROLES, validatePassword } from '@seasonal-entertainment/shared/accountRules.js';
 import { api } from '../api/http.js';
+import { KitButton, SubmitButton } from '../components/KitButtons.jsx';
 import { RepeatPasswordField, useRepeatPassword } from '../components/RepeatPasswordField.jsx';
 import { keysForNewPassword } from '../session/credentials.js';
 
@@ -55,6 +56,7 @@ export default function UserRow({ user, games, onChanged }) {
   const [message, setMessage] = useState(null);
   const [resetting, setResetting] = useState(false);
   const confirm = useConfirm();
+  const reset = useAction();
   const label = (what) => `${what} for ${user.username}`;
   const repeat = useRepeatPassword('newPassword');
 
@@ -84,21 +86,20 @@ export default function UserRow({ user, games, onChanged }) {
       },
     });
 
-  async function resetPassword(event) {
+  function resetPassword(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const newPassword = form.get('newPassword');
-    const problem = validatePassword(newPassword);
-    if (problem) return setMessage(problem);
     setMessage(null);
-    if (!repeat.matches(form)) return;
-    const { salt, authKey } = await keysForNewPassword(newPassword);
-    try {
+    void reset.run(async () => {
+      const problem = validatePassword(newPassword);
+      if (problem) return { ok: false, error: problem };
+      if (!repeat.matches(form)) return undefined;
+      const { salt, authKey } = await keysForNewPassword(newPassword);
       await change('password', { salt, authKey }, 'Password reset; their sessions ended.');
       setResetting(false);
-    } catch (err) {
-      setMessage(err.message);
-    }
+      return undefined;
+    });
   }
 
   return (
@@ -107,10 +108,12 @@ export default function UserRow({ user, games, onChanged }) {
         <strong>{user.username}</strong>
         <br />
         {user.email}
-        {message && (
+        {(reset.error || message) && (
           <>
             <br />
-            <ActionMessage tone="info">{message}</ActionMessage>
+            <ActionMessage tone={reset.error ? 'error' : 'info'}>
+              {reset.error || message}
+            </ActionMessage>
           </>
         )}
         {confirm.element}
@@ -177,31 +180,21 @@ export default function UserRow({ user, games, onChanged }) {
               required
             />
             <RepeatPasswordField {...repeat.fieldProps} ariaLabel={label('Repeat password')} />
-            <button className="button" type="submit">
-              Set
-            </button>
+            <SubmitButton busy={reset.busy}>Set</SubmitButton>
           </form>
         ) : (
-          // The same box as "Delete" and the open form: one 44px line at the cell's top, so
-          // the Password and Account columns' links sit at one height.
+          // The same box as "Delete" and the open form: one line at the cell's top, so the
+          // Password and Account columns' buttons sit at one height.
           <div className="admin-row-actions">
-            <button className="link-button" type="button" onClick={() => setResetting(true)}>
-              Reset password
-            </button>
+            <KitButton onClick={() => setResetting(true)}>Reset password</KitButton>
           </div>
         )}
       </td>
       <td>
-        {/* admin-row-actions: a full 44px target for the small text button. */}
         <div className="admin-row-actions">
-          <button
-            className="link-button"
-            type="button"
-            aria-label={label('Delete account')}
-            onClick={deleteAccount}
-          >
+          <KitButton tone="danger" aria-label={label('Delete account')} onClick={deleteAccount}>
             Delete
-          </button>
+          </KitButton>
         </div>
       </td>
     </tr>
