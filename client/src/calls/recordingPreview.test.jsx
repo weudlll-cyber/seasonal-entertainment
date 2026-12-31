@@ -125,6 +125,9 @@ describe('choosing', () => {
     expect(screen.getByLabelText(/^Recording of /)).toHaveAttribute('poster', PREVIEW.full);
 
     fireEvent.click(within(region).getByRole('button', { name: 'Back to the logo' }));
+    // The question first; nothing is sent until it is confirmed.
+    expect(calls.some((c) => c.key === `DELETE ${ADDRESS}`)).toBe(false);
+    fireEvent.click(within(region).getByRole('button', { name: 'Back to the logo' }));
     await waitFor(() => expect(calls.some((c) => c.key === `DELETE ${ADDRESS}`)).toBe(true));
     expect(await within(region).findByRole('status')).toHaveTextContent(
       'The preview is the site’s logo again.'

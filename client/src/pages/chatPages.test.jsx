@@ -163,11 +163,11 @@ describe('chat page', () => {
     expect(await screen.findByText('Author muted.')).toBeInTheDocument();
     expect(calls.find((c) => c.key === 'POST /chat/messages/1/mute').body).toEqual({ minutes: 60 });
 
-    // Ban asks first: Cancel sends nothing, the confirm button bans.
+    // Ban asks first: Keep sends nothing, the confirm button bans.
     fireEvent.click(more);
     fireEvent.click(within(item).getByRole('menuitem', { name: 'Ban' }));
     const ask = within(item).getByRole('group', { name: 'Ban bert from the chat?' });
-    fireEvent.click(within(ask).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(within(ask).getByRole('button', { name: 'Keep' }));
     expect(calls.some((c) => c.key === 'POST /chat/messages/1/ban')).toBe(false);
     fireEvent.click(more);
     fireEvent.click(within(item).getByRole('menuitem', { name: 'Ban' }));

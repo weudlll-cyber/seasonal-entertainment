@@ -17,12 +17,21 @@ const TONES = {
   danger: 'sk-btn sk-btn--danger',
 };
 
-export function SubmitButton({ busy, busyLabel = 'Checking…', secondary = false, children }) {
+// `ref` reaches the button (the poll form keeps it above the phone's keyboard).
+export function SubmitButton({
+  busy = false,
+  busyLabel = 'Checking…',
+  secondary = false,
+  disabled = false,
+  children,
+  ref,
+}) {
   return (
     <button
+      ref={ref}
       type="submit"
       className={TONES[secondary ? 'plain' : 'primary']}
-      disabled={busy}
+      disabled={busy || disabled}
       aria-busy={busy}
     >
       {busy ? busyLabel : children}

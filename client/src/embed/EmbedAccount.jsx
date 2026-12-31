@@ -9,10 +9,11 @@
 //              guests write or read. Same-site embeds have the site's own login instead.
 // ============================================================
 
+import { KitButton } from '../components/KitButtons.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import { ActionMessage } from '@seasonal/kit/react';
 
-// login: useEmbedLogin's { logIn, logOut, error }; ready: the host is verified.
+// login: useEmbedLogin's { logIn, logOut, busy, error }; ready: the host is verified.
 export default function EmbedAccount({ login, ready }) {
   const { user } = useSession();
   return (
@@ -20,9 +21,9 @@ export default function EmbedAccount({ login, ready }) {
       {user ? (
         <>
           <span>{user.username}</span>
-          <button type="button" className="link-button" onClick={login.logOut}>
+          <KitButton disabled={login.busy} onClick={login.logOut}>
             Log out
-          </button>
+          </KitButton>
         </>
       ) : (
         <button type="button" className="button" disabled={!ready} onClick={login.logIn}>

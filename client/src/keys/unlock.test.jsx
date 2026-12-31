@@ -112,6 +112,9 @@ describe('when the password no longer opens the key', () => {
     await screen.findByRole('alert');
     expect(screen.queryByLabelText('Recovery code')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Start over without my old messages' }));
+    // The question first: no new key until it is confirmed.
+    expect(server.state.key.keyId).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
     expect(
       await screen.findByRole('dialog', { name: 'Protect your private messages' })
     ).toBeInTheDocument();
@@ -153,6 +156,8 @@ describe('managing the recovery code', () => {
 
     await typePassword(PASSWORD);
     fireEvent.click(await screen.findByRole('button', { name: 'Remove recovery code' }));
+    expect(server.state.key.recovery).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     expect(await screen.findByText('Recovery code removed.')).toBeInTheDocument();
     expect(server.state.key.recovery).toBeNull();
     expect(screen.getByRole('button', { name: 'Create recovery code' })).toBeInTheDocument();

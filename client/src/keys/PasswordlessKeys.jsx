@@ -14,7 +14,7 @@
 //                another device" (DeviceUnlock), or start over with a new recovery code.
 // ============================================================
 
-import { SubmitButton } from '../components/KitButtons.jsx';
+import { KitButton, SubmitButton } from '../components/KitButtons.jsx';
 import { PASSWORD_MIN } from '@seasonal-entertainment/shared/accountRules.js';
 import { useState } from 'react';
 import { FormField } from '../components/FormField.jsx';
@@ -23,7 +23,7 @@ import DiscordConfirmGate from '../discord/DiscordConfirmGate.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import DeviceUnlock from './DeviceUnlock.jsx';
 import { useKeys } from './KeyContext.jsx';
-import { ActionMessage, useAction } from '@seasonal/kit/react';
+import { ActionMessage, ConfirmButton, useAction } from '@seasonal/kit/react';
 import './Keys.css';
 
 function ProtectionChoice() {
@@ -57,9 +57,9 @@ function ProtectionChoice() {
         <p>
           <strong>Save a recovery code</strong>: a code shown once, that you keep safe.
         </p>
-        <button className="button" type="button" disabled={busy} onClick={withCode}>
+        <KitButton tone="primary" disabled={busy} aria-busy={busy} onClick={withCode}>
           {busy ? 'Checking…' : 'Save a recovery code'}
-        </button>
+        </KitButton>
       </div>
       <form className="form" onSubmit={withPassword} noValidate>
         <p>
@@ -94,7 +94,6 @@ function RecoveryUnlock() {
         : { ok: false, error: 'That recovery code is not right.' }
     );
   };
-  const startOver = () => run(() => keys.setUpWithRecoveryCode('replace'));
 
   if (onOtherDevice) return <DeviceUnlock onCancel={() => setOnOtherDevice(false)} />;
   return (
@@ -104,13 +103,7 @@ function RecoveryUnlock() {
         <FormField label="Recovery code" name="code" type="text" autoComplete="off" required />
         {error && <ActionMessage tone="error">{error}</ActionMessage>}
         <SubmitButton busy={busy}>Use recovery code</SubmitButton>
-        <button
-          className="button button--secondary"
-          type="button"
-          onClick={() => setOnOtherDevice(true)}
-        >
-          Confirm on another device
-        </button>
+        <KitButton onClick={() => setOnOtherDevice(true)}>Confirm on another device</KitButton>
       </form>
       <DiscordConfirmGate what="start over with a new key">
         <div className="form">
@@ -118,14 +111,13 @@ function RecoveryUnlock() {
             Or start over: you get a new key and a new recovery code, your earlier private messages
             can no longer be read by you, and the people you write with see that your key changed.
           </p>
-          <button
-            className="button button--secondary"
-            type="button"
-            disabled={busy}
-            onClick={startOver}
-          >
-            Start over without my old messages
-          </button>
+          <ConfirmButton
+            danger
+            label="Start over without my old messages"
+            question="Start over with a new key? You can no longer read your earlier private messages, and the people you write with see that your key changed."
+            confirmLabel="Start over"
+            action={() => keys.setUpWithRecoveryCode('replace')}
+          />
         </div>
       </DiscordConfirmGate>
     </div>

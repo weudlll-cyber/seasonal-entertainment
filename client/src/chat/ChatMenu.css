@@ -3,8 +3,8 @@
    Path:        client/src/chat/ChatMenu.css
    Project:     Seasonal Entertainment
    Description: The small menus of MenuButton (a member's name, a message's "…", a host's
-                speaker menu): the list under its button and the confirm step of a destructive
-                action. Not under .se-chat: hosts (the call stage) use the menu too. Tokens
+                speaker menu): the list under its button (the confirm step of a destructive
+                action is the kit's). Not under .se-chat: hosts (the call stage) use the menu too. Tokens
                 only (client/src/styles/tokens.css).
    ============================================================ */
 
@@ -52,14 +52,4 @@
 .chat-menu__list button:hover,
 .chat-menu__list button:focus-visible {
   background: var(--color-active-bg);
-}
-
-.chat-menu__confirm p {
-  margin: 0.25rem 0.5rem 0.5rem;
-  font-weight: var(--font-weight-strong);
-}
-
-.chat-menu__list .chat-menu__danger {
-  color: var(--color-danger);
-  font-weight: var(--font-weight-strong);
 }

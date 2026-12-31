@@ -11,6 +11,7 @@
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
+import { useAction } from '@seasonal/kit/react';
 import { api } from '../api/http.js';
 import { useLatest } from '../app/useLatest.js';
 import { useKeys } from '../keys/KeyContext.jsx';
@@ -18,7 +19,8 @@ import { useSession } from '../session/SessionContext.jsx';
 import { dropEmbedToken, onEmbedTokenDropped, setEmbedToken } from './embedAuth.js';
 import { LOGIN_SOURCE } from './embedProtocol.js';
 
-// host: the verified origin of the page framing the chat (null until known).
+// host: the verified origin of the page framing the chat (null until known). Gives { logIn,
+// logOut, busy, error }.
 export function useEmbedLogin(host) {
   const { setUser } = useSession();
   const keys = useKeys();
@@ -26,6 +28,7 @@ export function useEmbedLogin(host) {
   const popup = useRef(null);
   const expiry = useRef(null);
   const [error, setError] = useState(null);
+  const leaving = useAction();
 
   // The token ended, whatever the reason: no account and no key stay behind.
   useEffect(
@@ -65,10 +68,17 @@ export function useEmbedLogin(host) {
     if (!popup.current) setError('Allow pop-ups for this page to log in.');
   }
 
-  async function logOut() {
-    await api('/embed/logout', { method: 'POST' }).catch(() => {});
-    dropEmbedToken();
+  // The token is dropped here whatever the server answers; a refusal of the server's log-out shows
+  // (the token then lasts until its 12 hours are over).
+  function logOut() {
+    return leaving.run(async () => {
+      try {
+        await api('/embed/logout', { method: 'POST' });
+      } finally {
+        dropEmbedToken();
+      }
+    });
   }
 
-  return { logIn, logOut, error };
+  return { logIn, logOut, busy: leaving.busy, error: error ?? leaving.error };
 }

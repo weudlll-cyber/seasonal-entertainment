@@ -11,7 +11,7 @@
 //              An account without a password (made with Discord) gets PasswordlessKeys instead.
 // ============================================================
 
-import { SubmitButton } from '../components/KitButtons.jsx';
+import { KitButton, SubmitButton } from '../components/KitButtons.jsx';
 import { useState } from 'react';
 import { FormField } from '../components/FormField.jsx';
 import { keysForPassword } from '../session/credentials.js';
@@ -19,7 +19,7 @@ import { useSession } from '../session/SessionContext.jsx';
 import { useKeys } from './KeyContext.jsx';
 import DeviceUnlock from './DeviceUnlock.jsx';
 import PasswordlessKeys from './PasswordlessKeys.jsx';
-import { ActionMessage, useAction } from '@seasonal/kit/react';
+import { ActionMessage, ConfirmButton, useAction } from '@seasonal/kit/react';
 
 export default function UnlockPanel() {
   const { user } = useSession();
@@ -56,17 +56,9 @@ function PasswordUnlock({ user }) {
     );
   };
 
-  const startOver = () => run(() => keys.startOver(passwordKeys));
-
   if (onOtherDevice) return <DeviceUnlock onCancel={() => setOnOtherDevice(false)} />;
   const otherDevice = (
-    <button
-      className="button button--secondary"
-      type="button"
-      onClick={() => setOnOtherDevice(true)}
-    >
-      Confirm on another device
-    </button>
+    <KitButton onClick={() => setOnOtherDevice(true)}>Confirm on another device</KitButton>
   );
 
   if (keys.status !== 'broken' || !passwordKeys) {
@@ -103,14 +95,13 @@ function PasswordUnlock({ user }) {
           Or start over: you get a new key, your earlier private messages can no longer be read by
           you, and the people you write with see that your key changed.
         </p>
-        <button
-          className="button button--secondary"
-          type="button"
-          disabled={busy}
-          onClick={startOver}
-        >
-          Start over without my old messages
-        </button>
+        <ConfirmButton
+          danger
+          label="Start over without my old messages"
+          question="Start over with a new key? You can no longer read your earlier private messages, and the people you write with see that your key changed."
+          confirmLabel="Start over"
+          action={() => keys.startOver(passwordKeys)}
+        />
       </div>
     </div>
   );
