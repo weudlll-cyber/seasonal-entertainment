@@ -11,7 +11,7 @@
                 Only what the blocks and their buttons and fields read is listed.
    ============================================================ */
 
-@import '@seasonal/kit/components.css';
+@import url('@seasonal/kit/components.css');
 
 :root {
   --sk-color-background: var(--color-background);

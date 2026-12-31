@@ -133,6 +133,8 @@ export default function ChatPanel({
     );
   }
 
+  const notice = chat.notice ?? (room === roomInput ? roomNote : null);
+
   return (
     <section
       className={`se-chat se-chat--${variant}${showRoomTabs ? ' se-chat--rooms' : ''}${low ? ' se-chat--low' : ''}`}
@@ -170,11 +172,9 @@ export default function ChatPanel({
               <ActionMessage tone="error">{chat.error}</ActionMessage>
             </div>
           ) : (
-            (chat.notice ?? (room === roomInput ? roomNote : null)) && (
+            notice && (
               <div className="chat-notice">
-                <ActionMessage tone="done">
-                  {chat.notice ?? (room === roomInput ? roomNote : null)}
-                </ActionMessage>
+                <ActionMessage tone="done">{notice}</ActionMessage>
               </div>
             )
           )}

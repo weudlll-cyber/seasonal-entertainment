@@ -241,7 +241,7 @@ describe('organisers and the recordings', () => {
     expect(list.querySelector('video')).toHaveAttribute('src', '/api/calls/7/recordings/3/video');
     fireEvent.click(within(list).getAllByRole('button', { name: 'Delete recording' })[0]);
     const asked = within(list).getByRole('group', { name: 'Delete this recording for good?' });
-    fireEvent.click(within(asked).getByRole('button', { name: 'Keep' }));
+    fireEvent.click(within(asked).getByRole('button', { name: 'Keep it' }));
     expect(calls.some((c) => c.key === 'DELETE /calls/7/recordings/3')).toBe(false);
     fireEvent.click(within(list).getAllByRole('button', { name: 'Delete recording' })[0]);
     fireEvent.click(
