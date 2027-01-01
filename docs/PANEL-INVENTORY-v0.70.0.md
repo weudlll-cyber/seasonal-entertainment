@@ -5,8 +5,12 @@ Written 2027-01-01 on `master` (after #190, kit pin v0.69.1). Compared first wit
 the file on the tag v0.70.0 (tag object `855ad76`, commit `b8b6fc1`): the two differ only in the
 document's last line (the commits after the code commit also change the release check script), and
 every website row, count and range above and below is the same on the tag. Nothing is corrected by
-the tag. The kit builds the ten needs below as v0.70.1; the inventory is read again against that
-version's list. Nothing is switched: no code, pin or CSS changed.
+the tag. The kit builds the ten needs below as v0.70.1. Read on the night of 2027-01-01 against
+`docs/ADOPT-v0.70.1.md` on `next/v0.70.1` (head `12c8447`, not yet tagged): every option's default is
+the v0.70.0 Panel, so no row above changes. The kit built need 3 (`--sk-panel-ground`), 4 (`wash`),
+6 (`band`), 7 (`look="solid"`) and the lone aside at the head's end (need 1); it met 2, 5 and 10 with
+what the Panel has, and leaves 8, 9 and the overlay position of 1 to the site. The adoption follows the
+tag v0.70.1. Nothing is switched here: no code, pin or CSS changed.
 The website has no game screen, so every row is an "other page". Ranking and Podium replace nothing here
 (the list says so; nothing in `client/src` is a standing, a leaderboard or a podium, and the poll
 results are result bars).
