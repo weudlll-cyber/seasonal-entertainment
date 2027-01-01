@@ -42,6 +42,15 @@
   white-space: nowrap;
 }
 
+/* On a phone the kit button's own side padding (1.1rem) made the games table one button too wide
+   for the screen: "Delete" ran over the table's edge. The buttons keep the 44px height and give
+   up side padding there. */
+@media (width <= 30rem) {
+  .admin-row-actions .sk-btn {
+    padding-inline: 0.5rem;
+  }
+}
+
 /* The users list's "May host" cell (UserRow.jsx): a game's name stays on its one line; on a
    narrow screen the table scrolls sideways (.table-wrap) rather than breaking names into words
    that run into the next game's. */
