@@ -40,18 +40,12 @@ export default function CallCard(props) {
   const { call, reminded, onAction, onLink, onDelete, onShared, events } = props;
   return (
     <li>
-      <Panel
-        scroll={false}
-        className={`call-card call-card--${call.status}`}
-        level={3}
-        title={
-          <>
-            {call.title}
-            {call.status === 'live' && <LiveBadge />}
-            {call.teamOnly && <TeamOnlyBadge />}
-          </>
-        }
-      >
+      <Panel scroll={false} className={`call-card call-card--${call.status}`} label={call.title}>
+        <h3 className="call-card__title">
+          {call.title}
+          {call.status === 'live' && <LiveBadge />}
+          {call.teamOnly && <TeamOnlyBadge />}
+        </h3>
         {call.recording && (
           <p className="call-card__recording">
             {recordingLabel(call.recordingState, 'Being recorded')}

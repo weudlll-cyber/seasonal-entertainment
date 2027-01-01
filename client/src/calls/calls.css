@@ -59,8 +59,16 @@
   border-color: var(--color-danger);
 }
 
-.call-card p {
+.call-card p,
+.call-card__title {
   margin: 0;
+}
+
+.call-card__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 .call-card__time,
