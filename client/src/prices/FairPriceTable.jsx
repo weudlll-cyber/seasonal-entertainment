@@ -10,6 +10,7 @@
 //              the mining rates it says they are not available.
 // ============================================================
 
+import { Panel } from '@seasonal/kit/react';
 import { Link } from 'react-router';
 import { DISCLAIMER_PATH } from '@seasonal-entertainment/shared/disclaimer.js';
 import '../components/NotAdvice.css';
@@ -22,8 +23,7 @@ const signed = (pct) => `${pct > 0 ? '+' : pct < 0 ? '−' : '±'}${Math.abs(pct
 export default function FairPriceTable({ actual, rates }) {
   const rows = rates ? fairTable(actual, rates) : [];
   return (
-    <section className="prices__section" aria-labelledby="fair-price">
-      <h2 id="fair-price">Fair price</h2>
+    <Panel look="plain" scroll={false} className="prices__section" level={2} title="Fair price">
       {!rates ? (
         <p role="status">The mining rates are not available, so there is no fair price.</p>
       ) : (
@@ -73,6 +73,6 @@ export default function FairPriceTable({ actual, rates }) {
           </p>
         </>
       )}
-    </section>
+    </Panel>
   );
 }

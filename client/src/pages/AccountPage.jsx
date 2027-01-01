@@ -17,7 +17,7 @@
 // ============================================================
 
 import { useEffect, useState } from 'react';
-import { ActionButton } from '@seasonal/kit/react';
+import { ActionButton, Panel } from '@seasonal/kit/react';
 import { useLocation, useNavigate } from 'react-router';
 import { roleName } from '../app/AccountCard.jsx';
 import Breakable from '../components/Breakable.jsx';
@@ -99,7 +99,7 @@ export default function AccountPage() {
   return (
     <section className="page account-page">
       <h1>Account</h1>
-      <div className="account-summary card">
+      <Panel scroll={false} className="account-summary" label="Your account">
         <dl className="details">
           <dt>Username</dt>
           <dd>
@@ -115,7 +115,7 @@ export default function AccountPage() {
         <ActionButton action={logout} onDone={() => navigate('/', { replace: true })}>
           Log out
         </ActionButton>
-      </div>
+      </Panel>
       {section(
         'profile',
         'Profile',

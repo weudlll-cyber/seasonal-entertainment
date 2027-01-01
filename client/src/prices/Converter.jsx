@@ -10,6 +10,7 @@
 //              the mining times say they are not available.
 // ============================================================
 
+import { Panel } from '@seasonal/kit/react';
 import { useId, useState } from 'react';
 import { convert, formatHours } from './fairPrice.js';
 import { REFERENCE, TOKENS } from './priceFormat.js';
@@ -53,8 +54,7 @@ export default function Converter({ prices, rates }) {
   );
 
   return (
-    <section className="prices__section" aria-labelledby="converter">
-      <h2 id="converter">Converter</h2>
+    <Panel look="plain" scroll={false} className="prices__section" level={2} title="Converter">
       <div className="converter">
         <div className="form-field">
           <label className="form-field__label" htmlFor={`${id}-amount`}>
@@ -101,6 +101,6 @@ export default function Converter({ prices, rates }) {
       {missing.length > 0 && (
         <p className="prices__note">Not connected, so not offered: {missing.join(', ')}.</p>
       )}
-    </section>
+    </Panel>
   );
 }

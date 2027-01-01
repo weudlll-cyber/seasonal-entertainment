@@ -19,23 +19,24 @@
   list-style: none;
 }
 
+/* A poll (PollCard.jsx): the kit's Panel; the question is its heading, in the plain look at the
+   poll's own size, and the content lies in the body as a column. */
 .poll-card {
-  display: grid;
-  gap: var(--space-1);
   max-width: 40rem;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
 }
 
-.poll-card p,
-.poll-card__question {
+.poll-card > .sk-panel-body {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.poll-card p {
   margin: 0;
 }
 
-.poll-card__question {
+.poll-card .sk-panel-title {
   font-size: 1.125rem;
+  font-weight: var(--font-weight-heading);
 }
 
 .poll-card__meta,
@@ -174,10 +175,9 @@
 /* On a phone (decided 2026-11-11; checked at 390 x 844 and 360 x 740, pollsPhone.spec.js):
    nothing wider than the screen, every answer a full-width line of at least 44px with the
    whole line its target, the vote buttons full width, the text fields and the new end the
-   card's width, a little less padding so the card keeps its width for the text. */
+   card's width (the Panel's padding gives way on a phone by itself). */
 @media (max-width: 599.98px) {
   .poll-card {
-    padding: var(--space-2);
     overflow-wrap: anywhere;
   }
 

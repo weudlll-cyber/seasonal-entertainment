@@ -24,7 +24,7 @@ import Countdown from './Countdown.jsx';
 import PollResults from './PollResults.jsx';
 import PollVote from './PollVote.jsx';
 import { pollsChanged } from './usePolls.js';
-import { ActionButton, ConfirmButton } from '@seasonal/kit/react';
+import { ActionButton, ConfirmButton, Panel } from '@seasonal/kit/react';
 
 // A call's poll counts down (it lasts minutes); others name their end.
 function endLine(poll) {
@@ -63,97 +63,98 @@ export default function PollCard({ poll, signedIn, canManage, canDelete, showCal
   const votes = `${poll.votes} ${poll.votes === 1 ? 'vote' : 'votes'}`;
   const rule = poll.open && resultsRule(poll, canManage);
   return (
-    <li className="poll-card">
-      <h2 className="poll-card__question">{poll.question}</h2>
-      <p className="poll-card__meta">
-        {endLine(poll)} · {votes} · {poll.anonymous ? 'Anonymous' : 'Not anonymous'}
-        {poll.voters === 'team' && ' · Organisers and admins only'}
-        {poll.createdBy && ` · by ${poll.createdBy}`}
-        {showCall && poll.roomSlug && (
-          <>
-            {' · in the room '}
-            <Link to={`/chat?room=${encodeURIComponent(poll.roomSlug)}`}>{poll.roomName}</Link>
-          </>
-        )}
-        {showCall && poll.callId && (
-          <>
-            {' · in the call '}
-            <Link to={`/calls/${poll.callId}`}>{poll.callTitle}</Link>
-          </>
-        )}
-      </p>
-      {rule && <p className="poll-card__rule">{rule}</p>}
-      {poll.canVote && poll.voted && (
-        <p>
-          You voted. You can change your vote until the poll ends
-          {poll.anonymous && ' (it is anonymous: your earlier answers are not shown)'}.
+    <li>
+      <Panel scroll={false} className="poll-card" level={2} title={poll.question} titleLook="plain">
+        <p className="poll-card__meta">
+          {endLine(poll)} · {votes} · {poll.anonymous ? 'Anonymous' : 'Not anonymous'}
+          {poll.voters === 'team' && ' · Organisers and admins only'}
+          {poll.createdBy && ` · by ${poll.createdBy}`}
+          {showCall && poll.roomSlug && (
+            <>
+              {' · in the room '}
+              <Link to={`/chat?room=${encodeURIComponent(poll.roomSlug)}`}>{poll.roomName}</Link>
+            </>
+          )}
+          {showCall && poll.callId && (
+            <>
+              {' · in the call '}
+              <Link to={`/calls/${poll.callId}`}>{poll.callTitle}</Link>
+            </>
+          )}
         </p>
-      )}
-      {poll.canVote && <PollVote poll={poll} onVoted={pollsChanged} />}
-      {poll.open && signedIn && !poll.mayVote && poll.steps.length > 0 && (
-        <p>Voting from {poll.steps.join(' or ')}.</p>
-      )}
-      {poll.open && !signedIn && (
-        <p>
-          <Link to="/login">Sign in</Link> to vote.
-        </p>
-      )}
-      {poll.voted && !poll.canVote && poll.open && <p>You voted.</p>}
-      {poll.results ? (
-        <PollResults poll={poll} />
-      ) : (
-        poll.open && poll.voted && <p>The results show after the end.</p>
-      )}
-      {canManage && poll.open && (
-        <div className="poll-card__manage" role="group" aria-label="Manage this poll">
-          <ConfirmButton
-            label="End now"
-            question="End this poll now? Nobody can vote after that."
-            confirmLabel="End now"
-            action={ask('/end', { method: 'POST' })}
-            onDone={pollsChanged}
-          />
-          <FormField
-            label="New end"
-            type="datetime-local"
-            className="search-input"
-            value={extendTo}
-            onChange={(e) => setExtendTo(e.target.value)}
-          />
-          <ActionButton
-            disabled={!extendTo}
-            action={() =>
-              ask('/extend', {
-                method: 'POST',
-                // datetime-local has no time zone: the browser's own, turned into UTC here.
-                body: { endsAt: new Date(extendTo).toISOString() },
-              })()
-            }
-            onDone={pollsChanged}
-          >
-            Extend
-          </ActionButton>
-          {poll.votes === 0 && (
+        {rule && <p className="poll-card__rule">{rule}</p>}
+        {poll.canVote && poll.voted && (
+          <p>
+            You voted. You can change your vote until the poll ends
+            {poll.anonymous && ' (it is anonymous: your earlier answers are not shown)'}.
+          </p>
+        )}
+        {poll.canVote && <PollVote poll={poll} onVoted={pollsChanged} />}
+        {poll.open && signedIn && !poll.mayVote && poll.steps.length > 0 && (
+          <p>Voting from {poll.steps.join(' or ')}.</p>
+        )}
+        {poll.open && !signedIn && (
+          <p>
+            <Link to="/login">Sign in</Link> to vote.
+          </p>
+        )}
+        {poll.voted && !poll.canVote && poll.open && <p>You voted.</p>}
+        {poll.results ? (
+          <PollResults poll={poll} />
+        ) : (
+          poll.open && poll.voted && <p>The results show after the end.</p>
+        )}
+        {canManage && poll.open && (
+          <div className="poll-card__manage" role="group" aria-label="Manage this poll">
+            <ConfirmButton
+              label="End now"
+              question="End this poll now? Nobody can vote after that."
+              confirmLabel="End now"
+              action={ask('/end', { method: 'POST' })}
+              onDone={pollsChanged}
+            />
+            <FormField
+              label="New end"
+              type="datetime-local"
+              className="search-input"
+              value={extendTo}
+              onChange={(e) => setExtendTo(e.target.value)}
+            />
             <ActionButton
-              action={ask('/anonymous', { method: 'POST', body: { anonymous: !poll.anonymous } })}
+              disabled={!extendTo}
+              action={() =>
+                ask('/extend', {
+                  method: 'POST',
+                  // datetime-local has no time zone: the browser's own, turned into UTC here.
+                  body: { endsAt: new Date(extendTo).toISOString() },
+                })()
+              }
               onDone={pollsChanged}
             >
-              {poll.anonymous ? 'Make it not anonymous' : 'Make it anonymous'}
+              Extend
             </ActionButton>
-          )}
-        </div>
-      )}
-      {canDelete && (
-        <ConfirmButton
-          danger
-          label="Delete poll"
-          question="Delete this poll and its votes for good?"
-          confirmLabel="Delete"
-          keepLabel="Keep it"
-          action={ask('', { method: 'DELETE' })}
-          onDone={pollsChanged}
-        />
-      )}
+            {poll.votes === 0 && (
+              <ActionButton
+                action={ask('/anonymous', { method: 'POST', body: { anonymous: !poll.anonymous } })}
+                onDone={pollsChanged}
+              >
+                {poll.anonymous ? 'Make it not anonymous' : 'Make it anonymous'}
+              </ActionButton>
+            )}
+          </div>
+        )}
+        {canDelete && (
+          <ConfirmButton
+            danger
+            label="Delete poll"
+            question="Delete this poll and its votes for good?"
+            confirmLabel="Delete"
+            keepLabel="Keep it"
+            action={ask('', { method: 'DELETE' })}
+            onDone={pollsChanged}
+          />
+        )}
+      </Panel>
     </li>
   );
 }

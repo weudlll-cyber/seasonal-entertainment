@@ -49,29 +49,18 @@
   list-style: none;
 }
 
-.call-card {
+/* A call (CallCard.jsx): the kit's Panel; its content lies in the body as a column. */
+.call-card > .sk-panel-body {
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
 }
 
 .call-card--live {
   border-color: var(--color-danger);
 }
 
-.call-card p,
-.call-card__title {
+.call-card p {
   margin: 0;
-}
-
-.call-card__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
 }
 
 .call-card__time,
