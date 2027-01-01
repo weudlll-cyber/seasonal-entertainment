@@ -83,6 +83,7 @@ import { keyRoutes } from './keys/routes.js';
 import { csrfGuard } from './http/csrf.js';
 import { errorHandler, sendError } from './http/errors.js';
 import { makeLimiter } from './http/rateLimit.js';
+import { requestLog } from './http/requestLog.js';
 import { securityHeaders } from './http/securityHeaders.js';
 import { currentUser, sessionMiddleware } from './http/session.js';
 import { adminSettingRoutes } from './settings/adminRoutes.js';
@@ -124,6 +125,7 @@ export function createApp({
   app.set('trust proxy', config.trustProxy);
   // The foreign sites approved for the embedded chat: its CSP, tokens and sockets (embed/).
   const embedOrigins = createEmbedOrigins(db, config);
+  if (config.requestLog) app.use(requestLog());
   app.use(securityHeaders(config, embedOrigins));
 
   const api = express.Router();

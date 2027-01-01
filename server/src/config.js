@@ -214,6 +214,8 @@ export function readConfig(env = process.env) {
       : null,
     // Timers (session sweep, chat retention). Tests switch them off; not an env key.
     backgroundJobs: true,
+    // Test tooling (http/requestLog.js): only the browser tests' server sets it, never production.
+    requestLog: !isProduction && readBool(env, 'E2E_REQUEST_LOG', false),
     rateLimits: {
       login: { windowMs: 15 * 60_000, max: 10 }, // failed attempts per IP
       // Salt requests per IP, all counted: they never fail, so the login limits above alone

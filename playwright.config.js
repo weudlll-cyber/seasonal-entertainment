@@ -74,6 +74,9 @@ const serverEnv = {
   // And for the price and bot-event reads (120 a minute per address): a full run on CI met
   // it on the prices page, whose history answer became "Too many attempts" (2026-11-12).
   BOT_READS_PER_MINUTE: '100000',
+  // A line per request in the server's output (http/requestLog.js): a red night then shows
+  // whether a request that got no answer reached the server (docs/BACKLOG.md).
+  E2E_REQUEST_LOG: 'true',
   BCRYPT_COST: '4',
   COOKIE_SECURE: 'false',
   PUBLIC_ORIGIN: '',
