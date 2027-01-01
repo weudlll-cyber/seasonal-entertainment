@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@seasonal-entertainment/shared": "0.1.0",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#994688dbe78404588ea7b9f5e21eb4cf84bfa80e",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#d3a3c59521d6b15c66482f41a684f533bab2da52",
     "age-encryption": "0.4.0",
     "bcrypt": "6.0.0",
     "better-sqlite3": "13.2.0",

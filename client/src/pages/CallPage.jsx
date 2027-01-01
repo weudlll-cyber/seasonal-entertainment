@@ -35,7 +35,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { api, isPassingFailure } from '../api/http.js';
-import Banner from '../app/Banner.jsx';
+import { useKeptLoad } from '../api/useKeptLoad.js';
 import CallChat from '../calls/CallChat.jsx';
 import { useChatCollapsed } from '../calls/useChatCollapsed.js';
 import CallPolls from '../calls/CallPolls.jsx';
@@ -43,7 +43,7 @@ import CallRecordings from '../calls/CallRecordings.jsx';
 import { useCallIntent } from '../calls/callIntent.js';
 import { RECORDING_FAILED, recordingLabel } from '../calls/recordingLabel.js';
 import CallStage from '../calls/CallStage.jsx';
-import { confirmAndDeleteCall } from '../calls/deleteCall.js';
+import { deleteCallRequest } from '../calls/deleteCall.js';
 import LiveBadge from '../calls/LiveBadge.jsx';
 import OpenGamesBox from '../calls/OpenGamesBox.jsx';
 import RecordingConsent from '../calls/RecordingConsent.jsx';
@@ -53,7 +53,7 @@ import { useCallRoom } from '../calls/useCallRoom.js';
 import { callsChanged } from '../calls/useCallsSummary.js';
 import { formatWhen } from '../app/dates.js';
 import Icon from '../app/icons.jsx';
-import { FormMessage } from '../components/FormField.jsx';
+import { ActionMessage, Banner, useAction, useConfirm } from '@seasonal/kit/react';
 import '../calls/callPage.css';
 
 export const RETRY_MS = 5000;
@@ -73,35 +73,28 @@ export default function CallPage() {
   const autoJoined = useRef(false);
   const micAfterStart = useRef(false);
   // GET /api/calls/:id: { call, canManage, recordingEnabled }.
-  const [answer, setAnswer] = useState(null);
   const [version, setVersion] = useState(0); // after a recording or the share changes
   const [attempt, setAttempt] = useState(0); // a load refused for the moment, asked again
-  const [loadError, setLoadError] = useState(null);
   const [pollForm, setPollForm] = useState(false); // "Start a poll" opened (CallPolls)
-  const [error, setError] = useState(intent.startError ?? null);
+  const [startError, setStartError] = useState(intent.startError ?? null);
+  const recordingAction = useAction();
+  const error = recordingAction.error ?? startError;
   const [chatOpen, setChatOpen] = useState(false);
   const [chatCollapsed, setChatCollapsed] = useChatCollapsed();
   const live = useCallRoom(id);
+  const confirm = useConfirm();
 
-  useEffect(() => {
-    let stopped = false;
-    let retry = null;
-    api(`/calls/${id}`)
-      .then((next) => {
-        if (stopped) return;
-        setAnswer(next);
-        setLoadError(null);
-      })
-      .catch((err) => {
-        if (stopped) return;
-        setLoadError(err.message);
-        if (isPassingFailure(err)) retry = setTimeout(() => setAttempt((n) => n + 1), RETRY_MS);
-      });
-    return () => {
-      stopped = true;
-      clearTimeout(retry);
-    };
-  }, [id, live.status, live.recording, version, attempt]);
+  const load = useKeptLoad(
+    () =>
+      api(`/calls/${id}`).catch((err) => {
+        // Refused for the moment (a busy or failing server): asked again after a while.
+        if (isPassingFailure(err)) setTimeout(() => setAttempt((n) => n + 1), RETRY_MS);
+        throw err;
+      }),
+    `${id}|${live.status}|${String(live.recording)}|${String(version)}|${String(attempt)}`
+  );
+  const answer = load.value ?? null;
+  const loadError = load.error;
   // Just started by this organiser: join once the call is known to be live, as "Join call" does.
   const liveNow = answer?.call.status === 'live';
   useEffect(() => {
@@ -133,7 +126,7 @@ export default function CallPage() {
     if (live.status === 'ended') callsChanged();
   }, [live.status]);
 
-  if (!answer) return <FormMessage error={loadError} />;
+  if (!answer) return loadError ? <ActionMessage tone="error">{loadError}</ActionMessage> : null;
   const info = answer.call;
   const joined = live.status === 'joined';
   const recording = joined ? live.recording : info.recording;
@@ -141,26 +134,21 @@ export default function CallPage() {
   const recordingFailedAt = joined ? live.recordingFailedAt : info.recordingFailedAt;
   const canRecord = answer.canManage && answer.recordingEnabled && info.status === 'live';
 
-  async function toggleRecording() {
-    setError(null);
-    try {
+  function toggleRecording() {
+    setStartError(null);
+    return recordingAction.run(async () => {
       await api(`/calls/${id}/recording/${recording ? 'stop' : 'start'}`, { method: 'POST' });
       setVersion((v) => v + 1);
-    } catch (err) {
-      setError(err.message);
-    }
+    });
   }
   // Admins only, an ended call only (the server's canDelete): afterwards the calls list.
-  async function removeCall() {
-    setError(null);
-    try {
-      if (!(await confirmAndDeleteCall(info))) return;
-      callsChanged();
-      navigate('/calls', { replace: true });
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+  const removeCall = () =>
+    confirm.ask(
+      deleteCallRequest(info, () => {
+        callsChanged();
+        navigate('/calls', { replace: true });
+      })
+    );
   const speakers = live.people.filter((p) => p.speaker).length;
   return (
     <section
@@ -226,22 +214,16 @@ export default function CallPage() {
         </button>
         {/* Inside the header: the page is a grid of header, stage and chat. */}
         {live.recordingNotice && (
-          <Banner className="call-recording-banner" role="status">
+          <Banner tone="info" onClose={live.controls.dismissRecordingNotice}>
             {recordingLabel(recordingState, 'This call is now being recorded')}
-            <button
-              type="button"
-              className="button button--secondary"
-              onClick={live.controls.dismissRecordingNotice}
-            >
-              Dismiss
-            </button>
           </Banner>
         )}
         {/* Only while nothing records: a new start clears it on the server. */}
         {answer.canManage && info.status === 'live' && !recording && recordingFailedAt && (
-          <FormMessage error={RECORDING_FAILED} />
+          <ActionMessage tone="error">{RECORDING_FAILED}</ActionMessage>
         )}
-        <FormMessage error={error ?? loadError} />
+        {(error ?? loadError) && <ActionMessage tone="error">{error ?? loadError}</ActionMessage>}
+        {confirm.element}
       </header>
       <div className="call-page__main">
         {joined ? (
@@ -254,7 +236,7 @@ export default function CallPage() {
               </button>
             )}
             <p role="status">{STATUS_TEXT[live.status]}</p>
-            <FormMessage error={live.error} />
+            {live.error && <ActionMessage tone="error">{live.error}</ActionMessage>}
             <CallRecordings callId={id} canManage={answer.canManage} version={version} />
           </div>
         )}

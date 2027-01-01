@@ -10,9 +10,9 @@
 // ============================================================
 
 import { useEffect } from 'react';
-import ChatNotice from './ChatNotice.jsx';
 import ChatPanel from './ChatPanel.jsx';
 import { useRoomToShow } from './useRoomToShow.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 const ROOM_UNAVAILABLE = "This room isn't available.";
 
@@ -20,7 +20,13 @@ const ROOM_UNAVAILABLE = "This room isn't available.";
 export function NoRooms({ variant = 'compact', error = null }) {
   return (
     <section className={`se-chat se-chat--${variant}`} aria-label="Chat">
-      {error ? <ChatNotice error={error} /> : <p className="chat-note">No rooms available.</p>}
+      {error ? (
+        <div className="chat-notice">
+          <ActionMessage tone="error">{error}</ActionMessage>
+        </div>
+      ) : (
+        <p className="chat-note">No rooms available.</p>
+      )}
     </section>
   );
 }

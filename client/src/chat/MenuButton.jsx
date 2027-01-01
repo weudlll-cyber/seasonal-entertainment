@@ -5,12 +5,13 @@
 // Description: A button opening a small keyboard-operable menu: Enter, Space or ArrowDown open
 //              it with the first item focused; arrows move, Escape closes and returns to the
 //              button, Tab closes. An item may ask first (confirm: destructive actions): the
-//              menu then shows the question with the action and Cancel. Used by a member's name
+//              kit's confirmation (useConfirm) then asks in the page, beside the button. Used by a member's name
 //              (NameMenu), a message's "…" (MessageMenu) and, through index.js, by hosts (the
 //              call stage's speaker menu).
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
+import { useConfirm } from '@seasonal/kit/react';
 import './ChatMenu.css';
 
 // items: [{ label, run, confirm?: { question, action } }]; label: the menu's name;
@@ -23,23 +24,31 @@ import './ChatMenu.css';
  */
 export default function MenuButton({ items, label, buttonLabel, className, header, children }) {
   const [open, setOpen] = useState(false);
-  const [asking, setAsking] = useState(null); // the item whose confirm question is shown
+  const confirm = useConfirm(); // the question of an item that asks first, in the kit's place
   const button = useRef(null);
   const menu = useRef(null);
 
   useEffect(() => {
-    if (open) menu.current?.querySelector('[role="menuitem"], button')?.focus();
-  }, [open, asking]);
+    if (open) menu.current?.querySelector('[role="menuitem"]')?.focus();
+  }, [open]);
 
   function close() {
     setOpen(false);
-    setAsking(null);
     button.current?.focus();
   }
 
   function choose(item) {
-    if (item.confirm && !asking) return setAsking(item);
     close();
+    if (item.confirm) {
+      confirm.ask({
+        question: item.confirm.question,
+        confirmLabel: item.confirm.action,
+        keepLabel: 'Cancel',
+        danger: true,
+        action: item.run,
+      });
+      return;
+    }
     Promise.resolve(item.run()).catch(() => {});
   }
 
@@ -55,7 +64,6 @@ export default function MenuButton({ items, label, buttonLabel, className, heade
       close();
     } else if (event.key === 'Tab') {
       setOpen(false);
-      setAsking(null);
     }
   }
 
@@ -79,7 +87,7 @@ export default function MenuButton({ items, label, buttonLabel, className, heade
       >
         {children}
       </button>
-      {open && !asking && (
+      {open && (
         <ul
           ref={menu}
           className="chat-menu__list"
@@ -101,23 +109,7 @@ export default function MenuButton({ items, label, buttonLabel, className, heade
           ))}
         </ul>
       )}
-      {open && asking && (
-        <div
-          ref={menu}
-          className="chat-menu__list chat-menu__confirm"
-          role="group"
-          aria-label={asking.confirm.question}
-          onKeyDown={onMenuKey}
-        >
-          <p>{asking.confirm.question}</p>
-          <button type="button" className="chat-menu__danger" onClick={() => choose(asking)}>
-            {asking.confirm.action}
-          </button>
-          <button type="button" onClick={close}>
-            Cancel
-          </button>
-        </div>
-      )}
+      {confirm.element}
     </span>
   );
 }

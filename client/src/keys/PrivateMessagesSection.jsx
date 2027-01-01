@@ -13,13 +13,15 @@
 // ============================================================
 
 import { useState } from 'react';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import { keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';
 import { useKeys } from './KeyContext.jsx';
 import RecoveryCodeShown from './RecoveryCodeShown.jsx';
 import { SKIP_WARNING } from './RecoveryOffer.jsx';
 import UnlockPanel from './UnlockPanel.jsx';
+import { KitButton } from '../components/KitButtons.jsx';
+import { ActionMessage, ConfirmButton, useAction } from '@seasonal/kit/react';
 import './Keys.css';
 
 export default function PrivateMessagesSection() {
@@ -27,23 +29,19 @@ export default function PrivateMessagesSection() {
   const { user } = useSession();
   const [password, setPassword] = useState('');
   const [code, setCode] = useState(null);
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
   const [notice, setNotice] = useState(null);
 
   // work(authKey): a change to the recovery code, proven with the password typed here.
-  async function act(work, done) {
-    setError(null);
+  const prove = (work, done) => async () => {
     setNotice(null);
-    if (!password) return setError('Enter your password first.');
-    try {
-      const { authKey } = await keysForPassword(user.username, password);
-      await work(authKey);
-      setPassword('');
-      if (done) setNotice(done);
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+    if (!password) return { ok: false, error: 'Enter your password first.' };
+    const { authKey } = await keysForPassword(user.username, password);
+    await work(authKey);
+    setPassword('');
+    if (done) setNotice(done);
+    return undefined;
+  };
 
   let body;
   if (keys.status === 'loading') body = <p>Checking…</p>;
@@ -69,25 +67,30 @@ export default function PrivateMessagesSection() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <FormMessage error={error} notice={notice} />
+          {error ? (
+            <ActionMessage tone="error">{error}</ActionMessage>
+          ) : (
+            notice && <ActionMessage tone="done">{notice}</ActionMessage>
+          )}
           <div className="modal__actions">
-            <button
-              type="button"
-              className="button"
+            <KitButton
+              tone="primary"
+              disabled={busy}
+              aria-busy={busy}
               onClick={() =>
-                act(async (authKey) => setCode(await keys.createRecoveryCode(authKey)))
+                run(prove(async (authKey) => setCode(await keys.createRecoveryCode(authKey))))
               }
             >
               {keys.hasRecovery ? 'Create a new recovery code' : 'Create recovery code'}
-            </button>
+            </KitButton>
             {keys.hasRecovery && (
-              <button
-                type="button"
-                className="button button--secondary"
-                onClick={() => act(keys.removeRecoveryCode, 'Recovery code removed.')}
-              >
-                Remove recovery code
-              </button>
+              <ConfirmButton
+                danger
+                label="Remove recovery code"
+                question="Remove the recovery code? Only your password opens your private messages then."
+                confirmLabel="Remove"
+                action={prove(keys.removeRecoveryCode, 'Recovery code removed.')}
+              />
             )}
           </div>
         </div>

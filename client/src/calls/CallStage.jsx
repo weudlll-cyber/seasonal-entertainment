@@ -13,8 +13,8 @@
 import Audience from './Audience.jsx';
 import CallControls from './CallControls.jsx';
 import Stage from './Stage.jsx';
-import { FormMessage } from '../components/FormField.jsx';
 import { RoomAudio } from './TrackMedia.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 
 // call: useCallRoom()'s result after joining.
 export default function CallStage({ call }) {
@@ -51,8 +51,8 @@ export default function CallStage({ call }) {
       <RoomAudio room={room} />
       <CallControls me={me} local={room.localParticipant} host={host} controls={controls} />
       {notice && (
-        <div className="form-message form-message--notice call-notice" role="status">
-          <p>{notice.text}</p>
+        <div className="call-notice">
+          <ActionMessage tone="done">{notice.text}</ActionMessage>
           {notice.reshare && (
             <button type="button" className="button" onClick={controls.reshare}>
               Share again with sound
@@ -60,7 +60,7 @@ export default function CallStage({ call }) {
           )}
         </div>
       )}
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <Audience listeners={listeners} onInvite={host ? controls.invite : null} />
     </>
   );

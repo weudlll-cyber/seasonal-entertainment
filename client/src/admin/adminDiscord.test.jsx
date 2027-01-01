@@ -12,7 +12,7 @@
 // ============================================================
 
 import { fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { mockApi, signedIn, withFeatures } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
 
@@ -112,13 +112,15 @@ describe('Admin → Discord steps', () => {
   });
 
   it('removing a step asks first, naming it; declined, nothing is sent', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const calls = adminPage();
     const bronze = (await screen.findByRole('textbox', { name: 'Name of Bronze' })).closest('li');
     fireEvent.click(within(bronze).getByRole('button', { name: 'Remove' }));
-    expect(confirm).toHaveBeenCalledWith('Remove the step "Bronze"?');
+    expect(
+      within(bronze).getByRole('group', { name: 'Remove the step "Bronze"?' })
+    ).toBeInTheDocument();
+    fireEvent.click(within(bronze).getByRole('button', { name: 'Keep' }));
     expect(calls.filter((c) => c.key === 'DELETE /admin/discord/steps/2')).toEqual([]);
-    confirm.mockReturnValue(true);
+    fireEvent.click(within(bronze).getByRole('button', { name: 'Remove' }));
     fireEvent.click(within(bronze).getByRole('button', { name: 'Remove' }));
     await expect
       .poll(() => calls.find((c) => c.key === 'DELETE /admin/discord/steps/2'))
@@ -134,7 +136,7 @@ describe('Admin → Discord steps', () => {
       .toBeTruthy();
     expect(calls.find((c) => c.key === 'POST /admin/discord/steps/2/icon?').body).toBe(file);
     const silver = screen.getByRole('textbox', { name: 'Name of Silver' }).closest('li');
-    expect(within(silver).getByRole('button', { name: 'Remove' })).toBeDisabled();
+    expect(within(silver).queryByRole('button', { name: 'Remove' })).toBeNull();
     expect(within(silver).getByText(/Rooms open from this step on: VIP/)).toBeInTheDocument();
   });
 });

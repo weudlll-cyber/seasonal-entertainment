@@ -14,11 +14,12 @@
 // ============================================================
 
 import { useState } from 'react';
-import { FormMessage } from '../components/FormField.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import PushSwitch from './PushSwitch.jsx';
 import { notificationsSupported, permission } from './systemNotify.js';
 import { saveNotificationSwitches, turnOnNotifications } from './turnOn.js';
+import { KitButton } from '../components/KitButtons.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 export const BLOCKED_HELP =
   'Your browser blocks notifications from this site. To allow them, open the site settings ' +
@@ -34,19 +35,7 @@ export default function NotificationSettings({ onPushStatus }) {
   const { user, refresh } = useSession();
   const supported = notificationsSupported();
   const [allowed, setAllowed] = useState(permission);
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
-
-  async function run(work) {
-    setBusy(true);
-    setError(null);
-    try {
-      await work();
-    } catch (err) {
-      setError(err.message);
-    }
-    setBusy(false);
-  }
+  const { busy, error, run } = useAction();
 
   const turnOn = () => run(async () => setAllowed(await turnOnNotifications(user, refresh)));
   const change = (name) => (event) => {
@@ -65,11 +54,9 @@ export default function NotificationSettings({ onPushStatus }) {
       {supported && allowed === 'denied' && <p role="status">{BLOCKED_HELP}</p>}
       {supported && allowed === 'granted' && <p>Notifications are allowed in this browser.</p>}
       {supported && allowed === 'default' && (
-        <p>
-          <button className="button" type="button" disabled={busy} onClick={turnOn}>
-            Turn on notifications
-          </button>
-        </p>
+        <KitButton tone="primary" disabled={busy} onClick={turnOn}>
+          Turn on notifications
+        </KitButton>
       )}
       {SWITCHES.map(([name, label]) => (
         <label className="form-check" key={name}>
@@ -87,7 +74,7 @@ export default function NotificationSettings({ onPushStatus }) {
       <p className="form-field__hint">
         A direct message&apos;s notification says only who wrote, never the message.
       </p>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
     </>
   );
 }

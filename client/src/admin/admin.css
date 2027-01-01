@@ -35,13 +35,38 @@
   align-items: center;
 }
 
-/* The row's small text buttons (the info pages' ↑ and ↓, the users list's "Reset password" and
-   "Delete"): a full 44px target each, on one line, so buttons side by side in a row keep one
-   height; on a narrow screen the table scrolls sideways (.table-wrap) instead. */
-.admin-row-actions .link-button {
-  min-width: var(--hit-target);
-  min-height: var(--hit-target);
+/* The row's kit buttons (Edit, Delete, the info pages' ↑ and ↓, "Reset password"): every action of
+   a table is a kit button (quiet or danger), each on one line, so buttons side by side in a row
+   keep one height; on a narrow screen the table scrolls sideways (.table-wrap) instead. */
+.admin-row-actions .sk-btn {
   white-space: nowrap;
+  min-inline-size: 2.75rem;
+}
+
+/* A question asked inside a table cell (the users list's role, lock, rights and delete): its text
+   sets the column's width, so a long one ran far past a phone's screen; it wraps at the screen's
+   width instead. */
+.admin-confirm {
+  max-inline-size: min(34rem, calc(100vw - 5rem));
+}
+
+/* On a phone the kit button's own side padding (1.1rem) made the games table one button too wide
+   for the screen: "Delete" ran over the table's edge (11px at 390px wide, measured). The buttons
+   keep the 44px height and give up side padding, the buttons their gap and the cells a little of
+   theirs: no overflow at 390px and wider. */
+@media (width <= 30rem) {
+  .admin-row-actions {
+    gap: 0.25rem;
+  }
+
+  .admin-row-actions .sk-btn {
+    padding-inline: 0.5rem;
+  }
+
+  .table th,
+  .table td {
+    padding-inline: 0.375rem;
+  }
 }
 
 /* The users list's "May host" cell (UserRow.jsx): a game's name stays on its one line; on a

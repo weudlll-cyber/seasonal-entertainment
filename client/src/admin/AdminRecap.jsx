@@ -9,24 +9,15 @@
 
 import { useState } from 'react';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
+import { ActionButton, ActionMessage } from '@seasonal/kit/react';
 
 export default function AdminRecap() {
-  const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
-  const [error, setError] = useState(null);
 
   async function postNow() {
-    setBusy(true);
-    setError(null);
     setNotice(null);
-    try {
-      const { message } = await api('/admin/recap', { method: 'POST' });
-      setNotice(`Posted in "${message.room}".`);
-    } catch (err) {
-      setError(err.message);
-    }
-    setBusy(false);
+    const { message } = await api('/admin/recap', { method: 'POST' });
+    setNotice(`Posted in "${message.room}".`);
   }
 
   return (
@@ -36,17 +27,8 @@ export default function AdminRecap() {
         Posted by the site every Monday from 09:00 Vienna time in Announcements: the week&apos;s
         price changes, the next 7 days&apos; events and calls, and new call recordings.
       </p>
-      <p>
-        <button
-          className="button button--secondary"
-          type="button"
-          disabled={busy}
-          onClick={postNow}
-        >
-          Post recap now
-        </button>
-      </p>
-      <FormMessage error={error} notice={notice} />
+      <ActionButton action={postNow}>Post recap now</ActionButton>
+      {notice && <ActionMessage tone="done">{notice}</ActionMessage>}
     </>
   );
 }

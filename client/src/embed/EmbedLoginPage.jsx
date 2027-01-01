@@ -12,15 +12,16 @@
 //              on the list and an opener that is not this site's embed.
 // ============================================================
 
+import { SubmitButton } from '../components/KitButtons.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { api } from '../api/http.js';
-import { BusyButton } from '../components/BusyButton.jsx';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import { openWithPassword } from '../keys/keyActions.js';
 import { keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';
 import { LOGIN_SOURCE } from './embedProtocol.js';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 import './EmbedChat.css';
 
 // The window that opened this one, if it is this site's own embed (cross-origin: null).
@@ -38,8 +39,7 @@ export default function EmbedLoginPage() {
   const location = useLocation();
   const { user } = useSession();
   const [approved, setApproved] = useState(undefined); // undefined while asking the server
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
 
   useEffect(() => {
     api(`/embed/check?origin=${encodeURIComponent(origin ?? '')}`)
@@ -48,32 +48,40 @@ export default function EmbedLoginPage() {
   }, [origin]);
 
   // password: unlocks private messages first; null leaves them locked there.
-  async function allow(password) {
-    const opener = ownOpener();
-    if (!opener) return setError('Open this window from the chat on the page you are visiting.');
-    setBusy(true);
-    setError(null);
-    try {
-      let key = null;
-      if (password) {
-        const opened = await openWithPassword(await keysForPassword(user.username, password));
-        if (opened.status !== 'unlocked')
-          throw new Error(
-            'Your password no longer opens your private messages; open them on this site first.'
-          );
-        key = { keyId: opened.keyId, privateKey: opened.privateKey };
+  function allow(password) {
+    void run(async () => {
+      const opener = ownOpener();
+      if (!opener)
+        return { ok: false, error: 'Open this window from the chat on the page you are visiting.' };
+      try {
+        let key = null;
+        if (password) {
+          const opened = await openWithPassword(await keysForPassword(user.username, password));
+          if (opened.status !== 'unlocked') {
+            return {
+              ok: false,
+              error:
+                'Your password no longer opens your private messages; open them on this site first.',
+            };
+          }
+          key = { keyId: opened.keyId, privateKey: opened.privateKey };
+        }
+        const { token, expiresAt } = await api('/embed/token', {
+          method: 'POST',
+          body: { origin },
+        });
+        // To this site's own window only: a page elsewhere never receives any of it.
+        opener.postMessage(
+          { source: LOGIN_SOURCE, type: 'login', origin, token, expiresAt, user, key },
+          window.location.origin
+        );
+        window.close();
+        return undefined;
+      } catch (err) {
+        if (err.status === 401) return { ok: false, error: 'That password is not right.' };
+        throw err;
       }
-      const { token, expiresAt } = await api('/embed/token', { method: 'POST', body: { origin } });
-      // To this site's own window only: a page elsewhere never receives any of it.
-      opener.postMessage(
-        { source: LOGIN_SOURCE, type: 'login', origin, token, expiresAt, user, key },
-        window.location.origin
-      );
-      window.close();
-    } catch (err) {
-      setError(err.status === 401 ? 'That password is not right.' : err.message);
-      setBusy(false);
-    }
+    });
   }
 
   const next = encodeURIComponent(location.pathname + location.search);
@@ -83,7 +91,9 @@ export default function EmbedLoginPage() {
       {approved === undefined || user === undefined ? (
         <p>Checking…</p>
       ) : !approved ? (
-        <p role="alert">This site is not approved for the Seasonal Entertainment chat.</p>
+        <ActionMessage tone="error">
+          This site is not approved for the Seasonal Entertainment chat.
+        </ActionMessage>
       ) : !user ? (
         // A card like the Allow step: the text, then the button on its own line.
         <div className="form">
@@ -113,8 +123,8 @@ export default function EmbedLoginPage() {
             autoComplete="current-password"
             required
           />
-          <FormMessage error={error} />
-          <BusyButton busy={busy}>Allow</BusyButton>{' '}
+          {error && <ActionMessage tone="error">{error}</ActionMessage>}
+          <SubmitButton busy={busy}>Allow</SubmitButton>{' '}
           <button
             type="button"
             className="button button--secondary"

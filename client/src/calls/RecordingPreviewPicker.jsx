@@ -14,9 +14,10 @@
 import { useRef, useState } from 'react';
 import { formatDuration } from '@seasonal-entertainment/shared/chapterRules.js';
 import { api, upload } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { PICTURE_TYPES } from '../components/pictureTypes.js';
 import { captureFrame } from './captureFrame.js';
+import { KitButton } from '../components/KitButtons.jsx';
+import { ActionMessage, ConfirmButton, useAction } from '@seasonal/kit/react';
 
 const LOGO = '/brand/logo.webp';
 
@@ -27,25 +28,33 @@ export default function RecordingPreviewPicker({ callId, recording, onChanged })
   // The slider's end: the file's own length once the player knows it, else the stored one.
   const [length, setLength] = useState(recording.seconds ?? 0);
   const [at, setAt] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
   const [notice, setNotice] = useState(null);
   const address = `/calls/${callId}/recordings/${recording.id}/preview`;
 
   // Every change goes the same way: one request at a time, then the page reloads the recording.
-  async function change(request, done) {
-    setBusy(true);
-    setError(null);
+  async function request(call, sentence) {
+    const result = await call();
+    if (result?.ok === false) return result; // a refusal: the line shows it
+    setNotice(sentence);
+    onChanged();
+    return undefined;
+  }
+
+  function change(call, sentence) {
     setNotice(null);
+    void run(() => request(call, sentence));
+  }
+
+  // The frame, or the refusal of a picture that cannot be taken (the player's own sentence).
+  async function sendFrame() {
+    let frame;
     try {
-      await request();
-      setNotice(done);
-      onChanged();
+      frame = await captureFrame(video.current);
     } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
+      return { ok: false, error: err.message };
     }
+    return upload(address, frame, {});
   }
 
   function seek(seconds) {
@@ -86,30 +95,19 @@ export default function RecordingPreviewPicker({ callId, recording, onChanged })
             onChange={(event) => seek(Number(event.target.value))}
           />
         </label>
-        <button
-          type="button"
-          className="button"
+        <KitButton
+          tone="primary"
           disabled={busy}
-          onClick={() =>
-            change(
-              async () => upload(address, await captureFrame(video.current), {}),
-              'This frame is now the preview image.'
-            )
-          }
+          onClick={() => change(sendFrame, 'This frame is now the preview image.')}
         >
           Use this frame
-        </button>
+        </KitButton>
       </div>
 
-      <p className="recording-preview__actions">
-        <button
-          type="button"
-          className="button button--secondary"
-          disabled={busy}
-          onClick={() => file.current.click()}
-        >
+      <div className="recording-preview__actions">
+        <KitButton disabled={busy} onClick={() => file.current.click()}>
           Upload an image
-        </button>
+        </KitButton>
         <input
           ref={file}
           type="file"
@@ -123,22 +121,25 @@ export default function RecordingPreviewPicker({ callId, recording, onChanged })
           }}
         />
         {recording.preview && (
-          <button
-            type="button"
-            className="button button--secondary"
-            disabled={busy}
-            onClick={() =>
-              change(
+          <ConfirmButton
+            danger
+            label="Back to the logo"
+            question="Remove the chosen image? The preview is the site’s logo again."
+            confirmLabel="Back to the logo"
+            action={() =>
+              request(
                 () => api(address, { method: 'DELETE' }),
                 'The preview is the site’s logo again.'
               )
             }
-          >
-            Back to the logo
-          </button>
+          />
         )}
-      </p>
-      <FormMessage error={error} notice={notice} />
+      </div>
+      {error ? (
+        <ActionMessage tone="error">{error}</ActionMessage>
+      ) : (
+        notice && <ActionMessage tone="done">{notice}</ActionMessage>
+      )}
     </section>
   );
 }

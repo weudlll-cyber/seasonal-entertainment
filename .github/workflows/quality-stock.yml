@@ -1,0 +1,48 @@
+# File:        quality-stock.yml
+# Path:        .github/workflows/quality-stock.yml
+# Project:     Seasonal Entertainment
+# Description: The nightly report of the whole stock of the five code-quality gates: knip, jscpd,
+#              dependency-cruiser, sonarjs and stylelint (kit K272, K300). Replaces the nightly
+#              knip.yml and the duplicates and dependencies jobs of static.yml. Runs `sk-gate
+#              stock` over the whole tree, nightly and by hand. Each tool counts what it finds
+#              today, whether it is new or not; the counts and the full list are the run's
+#              summary and an artifact (gate-stock: stock.md and stock.json). Report only: a
+#              finding never fails the run, a tool that cannot run does. The pull request's gates
+#              (ci.yml, job gate) fail only on findings that are new against the base. No push and
+#              no pull_request trigger, no required check.
+# Source:      seasonal-kit docs/templates/quality-stock.yml (v0.69.0), run with npm; the cron
+#              minute is the one of the knip.yml it replaces
+name: quality stock
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Nightly, on master; the cron minute is this project's own (knip.yml's before).
+    - cron: '37 3 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  stock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: The stock of the five gates
+        run: npx sk-gate stock --out gate-stock
+      # The whole list, not only the counts the step above printed.
+      - name: The list in the run's summary
+        run: cat gate-stock/stock.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gate-stock
+          path: gate-stock
+          retention-days: 30

@@ -23,6 +23,12 @@ export const portsFor = (pages) =>
 export const [, API, CALLS] = portsFor(PAGES);
 export const ORIGIN = `http://localhost:${PAGES}`;
 export const BOT_DIR = path.join(DEMO, 'bots');
+// The instant every data time of a run on GitHub stands at (SE_PICTURES_NOW, ISO text, the same
+// for both sides of a comparison): what the seed and the fixtures take for "now". Unset, the
+// real time.
+export const NOW = process.env.SE_PICTURES_NOW ? Date.parse(process.env.SE_PICTURES_NOW) : null;
+// The browser reads this much after NOW: after every time the seed wrote.
+export const BROWSER_AFTER = 5 * 60_000;
 
 // The client e2e helpers the seed reuses keep their database at SE_E2E_DIR/e2e.db.
 export function demoEnv() {

@@ -12,14 +12,15 @@
 //              kept on this device, keys/KeyContext.jsx) and goes home.
 // ============================================================
 
-import { startTransition, useState } from 'react';
+import { SubmitButton } from './KitButtons.jsx';
+import { startTransition } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from '../api/http.js';
 import DiscordConfirmGate from '../discord/DiscordConfirmGate.jsx';
 import { keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { BusyButton } from './BusyButton.jsx';
-import { FormField, FormMessage } from './FormField.jsx';
+import { FormField } from './FormField.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 // A 6-digit code is the app's; anything else is taken as a recovery code ("abcd-efgh").
 const secondFactor = (value) =>
@@ -28,15 +29,12 @@ const secondFactor = (value) =>
 export default function DeleteAccountForm() {
   const { user, setUser } = useSession();
   const navigate = useNavigate();
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
 
-  async function onSubmit(event) {
+  function onSubmit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setBusy(true);
-    setError(null);
-    try {
+    void run(async () => {
       // Without a password, the session's fresh Discord login is the proof (no body).
       const body = user.hasPassword
         ? {
@@ -51,10 +49,7 @@ export default function DeleteAccountForm() {
         setUser(null);
         navigate('/', { replace: true });
       });
-    } catch (err) {
-      setError(err.message);
-      setBusy(false);
-    }
+    });
   }
 
   return (
@@ -97,8 +92,8 @@ export default function DeleteAccountForm() {
               I understand that my account and everything listed above is deleted for good.
             </span>
           </label>
-          <FormMessage error={error} />
-          <BusyButton busy={busy}>Delete my account</BusyButton>
+          {error && <ActionMessage tone="error">{error}</ActionMessage>}
+          <SubmitButton busy={busy}>Delete my account</SubmitButton>
         </form>
       </DiscordConfirmGate>
     </>

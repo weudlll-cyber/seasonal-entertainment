@@ -6,11 +6,13 @@
 //              preview (the same renderer the public page uses), save, publish/unpublish.
 // ============================================================
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api } from '../api/http.js';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import Markdown from '../components/Markdown.jsx';
+import { ActionButton, ActionMessage, useAction, useLoad } from '@seasonal/kit/react';
 
 const EMPTY = { slug: '', title: '', body: '', status: 'draft' };
 
@@ -18,25 +20,22 @@ export default function InfoEditorPage() {
   const { id } = useParams(); // "new" for a new page
   const isNew = id === 'new';
   const navigate = useNavigate();
-  const [page, setPage] = useState(isNew ? EMPTY : null);
-  const [error, setError] = useState(null);
+  const load = useLoad(
+    () => (isNew ? EMPTY : api(`/admin/info/${id}`).then((data) => data.page)),
+    id
+  );
+  const [page, setPage] = useState(isNew ? EMPTY : null); // the page as it is being edited
   const [notice, setNotice] = useState(null);
-
-  useEffect(() => {
-    if (isNew) return;
-    api(`/admin/info/${id}`)
-      .then((data) => setPage(data.page))
-      .catch((err) => setError(err.message));
-  }, [id, isNew]);
+  const saving = useAction();
+  if (page === null && load.kind === 'ready') setPage(load.value);
 
   const field = (name) => (event) => setPage({ ...page, [name]: event.target.value });
 
-  async function save(event) {
+  function save(event) {
     event.preventDefault();
-    setError(null);
     setNotice(null);
     const body = { slug: page.slug, title: page.title, body: page.body };
-    try {
+    void saving.run(async () => {
       if (isNew) {
         const data = await api('/admin/info', { method: 'POST', body });
         navigate(`/admin/info/${data.page.id}`, { replace: true });
@@ -45,25 +44,19 @@ export default function InfoEditorPage() {
         setPage(data.page);
         setNotice('Saved.');
       }
-    } catch (err) {
-      setError(err.message);
-    }
+    });
   }
 
   async function setStatus(status) {
-    setError(null);
-    try {
-      await api(`/admin/info/${id}/status`, { method: 'POST', body: { status } });
-      setPage({ ...page, status });
-      setNotice(
-        status === 'published' ? 'Published: visible to everyone.' : 'Unpublished: now a draft.'
-      );
-    } catch (err) {
-      setError(err.message);
-    }
+    await api(`/admin/info/${id}/status`, { method: 'POST', body: { status } });
+    setPage({ ...page, status });
+    setNotice(
+      status === 'published' ? 'Published: visible to everyone.' : 'Unpublished: now a draft.'
+    );
   }
 
-  if (!page) return <FormMessage error={error} />;
+  if (!page)
+    return load.kind === 'failed' ? <ActionMessage tone="error">{load.error}</ActionMessage> : null;
   return (
     <>
       <p>
@@ -74,13 +67,11 @@ export default function InfoEditorPage() {
         <p>
           Status: <strong>{page.status}</strong>{' '}
           {page.status === 'draft' ? (
-            <button className="button" type="button" onClick={() => setStatus('published')}>
+            <ActionButton tone="primary" action={() => setStatus('published')}>
               Publish
-            </button>
+            </ActionButton>
           ) : (
-            <button className="button" type="button" onClick={() => setStatus('draft')}>
-              Unpublish
-            </button>
+            <ActionButton action={() => setStatus('draft')}>Unpublish</ActionButton>
           )}
         </p>
       )}
@@ -107,10 +98,14 @@ export default function InfoEditorPage() {
             <span className="form-field__label">Text (Markdown)</span>
             <textarea name="body" rows={20} value={page.body} onChange={field('body')} />
           </label>
-          <FormMessage error={error} notice={notice} />
-          <button className="button" type="submit">
+          {saving.error ? (
+            <ActionMessage tone="error">{saving.error}</ActionMessage>
+          ) : (
+            notice && <ActionMessage tone="done">{notice}</ActionMessage>
+          )}
+          <SubmitButton busy={saving.busy} busyLabel="Saving…">
             Save
-          </button>
+          </SubmitButton>
         </form>
         <section className="editor__preview" aria-label="Preview">
           <h3>Preview</h3>

@@ -14,33 +14,34 @@
 //                another device" (DeviceUnlock), or start over with a new recovery code.
 // ============================================================
 
+import { KitButton, SubmitButton } from '../components/KitButtons.jsx';
 import { PASSWORD_MIN } from '@seasonal-entertainment/shared/accountRules.js';
 import { useState } from 'react';
-import { BusyButton } from '../components/BusyButton.jsx';
-import { useAttempt } from '../components/useAttempt.js';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import { RepeatPasswordField, useRepeatPassword } from '../components/RepeatPasswordField.jsx';
 import DiscordConfirmGate from '../discord/DiscordConfirmGate.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import DeviceUnlock from './DeviceUnlock.jsx';
 import { useKeys } from './KeyContext.jsx';
+import { ActionMessage, ConfirmButton, useAction } from '@seasonal/kit/react';
 import './Keys.css';
 
 function ProtectionChoice() {
   const { refresh } = useSession();
   const keys = useKeys();
-  const { error, setError, busy, attempt } = useAttempt();
+  const { busy, error, run } = useAction();
   const repeat = useRepeatPassword('password');
 
-  const withCode = () => attempt(() => keys.setUpWithRecoveryCode());
+  const withCode = () => run(() => keys.setUpWithRecoveryCode());
   const withPassword = (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const password = repeat.passwordOf(form, setError);
-    if (password === null) return;
-    return attempt(async () => {
+    return run(async () => {
+      const { password, refused } = repeat.passwordOf(form);
+      if (password === undefined) return refused;
       await keys.setUpWithPassword(password);
       await refresh(); // the account has a password now
+      return undefined;
     });
   };
 
@@ -52,13 +53,13 @@ function ProtectionChoice() {
           is protected, so you can open your messages on another device or after a logout. One is
           enough; you can add the other later on your account page.
         </p>
-        <FormMessage error={error} />
+        {error && <ActionMessage tone="error">{error}</ActionMessage>}
         <p>
           <strong>Save a recovery code</strong>: a code shown once, that you keep safe.
         </p>
-        <button className="button" type="button" disabled={busy} onClick={withCode}>
+        <KitButton tone="primary" disabled={busy} aria-busy={busy} onClick={withCode}>
           {busy ? 'Checking…' : 'Save a recovery code'}
-        </button>
+        </KitButton>
       </div>
       <form className="form" onSubmit={withPassword} noValidate>
         <p>
@@ -73,7 +74,7 @@ function ProtectionChoice() {
           hint={`At least ${PASSWORD_MIN} characters.`}
         />
         <RepeatPasswordField {...repeat.fieldProps} />
-        <BusyButton busy={busy}>Set a password</BusyButton>
+        <SubmitButton busy={busy}>Set a password</SubmitButton>
       </form>
     </DiscordConfirmGate>
   );
@@ -81,17 +82,18 @@ function ProtectionChoice() {
 
 function RecoveryUnlock() {
   const keys = useKeys();
-  const { error, setError, busy, attempt } = useAttempt();
+  const { busy, error, run } = useAction();
   const [onOtherDevice, setOnOtherDevice] = useState(false);
 
   const recover = (event) => {
     event.preventDefault();
     const code = new FormData(event.currentTarget).get('code');
-    return attempt(async () => {
-      if (!(await keys.recover(code, null))) setError('That recovery code is not right.');
-    });
+    return run(async () =>
+      (await keys.recover(code, null))
+        ? undefined
+        : { ok: false, error: 'That recovery code is not right.' }
+    );
   };
-  const startOver = () => attempt(() => keys.setUpWithRecoveryCode('replace'));
 
   if (onOtherDevice) return <DeviceUnlock onCancel={() => setOnOtherDevice(false)} />;
   return (
@@ -99,15 +101,9 @@ function RecoveryUnlock() {
       <form className="form" onSubmit={recover}>
         <p>Your recovery code unlocks your private messages on this device.</p>
         <FormField label="Recovery code" name="code" type="text" autoComplete="off" required />
-        <FormMessage error={error} />
-        <BusyButton busy={busy}>Use recovery code</BusyButton>
-        <button
-          className="button button--secondary"
-          type="button"
-          onClick={() => setOnOtherDevice(true)}
-        >
-          Confirm on another device
-        </button>
+        {error && <ActionMessage tone="error">{error}</ActionMessage>}
+        <SubmitButton busy={busy}>Use recovery code</SubmitButton>
+        <KitButton onClick={() => setOnOtherDevice(true)}>Confirm on another device</KitButton>
       </form>
       <DiscordConfirmGate what="start over with a new key">
         <div className="form">
@@ -115,14 +111,13 @@ function RecoveryUnlock() {
             Or start over: you get a new key and a new recovery code, your earlier private messages
             can no longer be read by you, and the people you write with see that your key changed.
           </p>
-          <button
-            className="button button--secondary"
-            type="button"
-            disabled={busy}
-            onClick={startOver}
-          >
-            Start over without my old messages
-          </button>
+          <ConfirmButton
+            danger
+            label="Start over without my old messages"
+            question="Start over with a new key? You can no longer read your earlier private messages, and the people you write with see that your key changed."
+            confirmLabel="Start over"
+            action={() => keys.setUpWithRecoveryCode('replace')}
+          />
         </div>
       </DiscordConfirmGate>
     </div>

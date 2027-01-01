@@ -23,7 +23,6 @@ import { Link, useSearchParams } from 'react-router';
 import { api } from '../api/http.js';
 import { deviceZone } from '../app/dates.js';
 import { SEASON_ICONS } from '../brand/brand.js';
-import { FormMessage } from '../components/FormField.jsx';
 import NotAdvice from '../components/NotAdvice.jsx';
 import { ALL_COINS, parseCoins, shownCoins, toggleAll, toggleCoin } from './coinSelection.js';
 import Converter from './Converter.jsx';
@@ -31,6 +30,7 @@ import FairPriceTable from './FairPriceTable.jsx';
 import PriceChart from './PriceChart.jsx';
 import { NAME_OF, RANGES, RANGE_LABELS, REFERENCE, TOKENS } from './priceFormat.js';
 import TokenPicker from './TokenPicker.jsx';
+import { ActionMessage, LoadState } from '@seasonal/kit/react';
 import '../brand/seasonPattern.css';
 import './prices.css';
 
@@ -117,7 +117,7 @@ export default function PricesPage({ timeZone = deviceZone() }) {
         </span>
         <h1>Prices</h1>
       </div>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <p>
         In US dollars, one price per hour. Times are in your time zone (<strong>{timeZone}</strong>
         ). Pick one coin for its price, or several to compare them.
@@ -187,7 +187,11 @@ export default function PricesPage({ timeZone = deviceZone() }) {
               </button>
             ))}
           </div>
-          {ready ? <PriceChart series={series} timeZone={timeZone} /> : !error && <p>Loading…</p>}
+          {ready ? (
+            <PriceChart series={series} timeZone={timeZone} />
+          ) : (
+            !error && <LoadState status="loading" />
+          )}
         </>
       )}
       {seasons?.connected && (

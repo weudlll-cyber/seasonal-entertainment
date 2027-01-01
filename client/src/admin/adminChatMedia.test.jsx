@@ -84,12 +84,14 @@ describe('admin chat media page', () => {
       })
     );
 
-    fireEvent.click(within(spins).getByRole('button', { name: 'Move up' }));
-    await vi.waitFor(() =>
+    // One change at a time (the kit's useAction): a click while the save still runs does nothing,
+    // so it is repeated until the move goes out.
+    await vi.waitFor(() => {
+      fireEvent.click(within(spins).getByRole('button', { name: 'Move up' }));
       expect(calls.find((c) => c.key === 'POST /admin/chat/media/packs/reorder')?.body).toEqual({
         ids: [2, 1],
-      })
-    );
+      });
+    });
   });
 
   it('saving one pack leaves the unsaved name typed in another pack alone', async () => {
@@ -156,7 +158,8 @@ describe('admin chat media page', () => {
       target: { value: 'A badge' },
     });
     fireEvent.submit(within(seasons).getByRole('button', { name: 'Upload' }).closest('form'));
-    const refused = await screen.findByRole('alert');
+    // The alert is the heading line; the list of files stands beside it in the same block.
+    const refused = (await screen.findByRole('alert')).parentElement;
     expect(refused).toHaveTextContent('Not uploaded:');
     expect(refused).toHaveTextContent('huge.png: The file is larger than 512 KB.');
     expect(refused).not.toHaveTextContent('spring');

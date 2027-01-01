@@ -12,22 +12,15 @@
 
 import { ICON_MAX_BYTES, STEP_NAME_MAX } from '@seasonal-entertainment/shared/adminLimits.js';
 import { LADDER_NAMES } from '@seasonal-entertainment/shared/discordLadders.js';
-import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { swapped } from './reorder.js';
 import StepRow from './StepRow.jsx';
 import { useRunAndReload } from './useRunAndReload.js';
+import { ActionMessage } from '@seasonal/kit/react';
+import { SubmitButton } from '../components/KitButtons.jsx';
 
 export default function AdminDiscordPage() {
-  const [data, setData] = useState(null);
-  const { error, setError, version, run, busy, runConfirmed } = useRunAndReload();
-
-  useEffect(() => {
-    api('/admin/discord')
-      .then(setData)
-      .catch((err) => setError(err.message));
-  }, [version, setError]);
+  const { data, error, reload, run } = useRunAndReload(() => api('/admin/discord'));
 
   // by: 1 one step higher, -1 one lower (the server keeps the order lowest first).
   function move(step, by) {
@@ -48,7 +41,7 @@ export default function AdminDiscordPage() {
     });
   }
 
-  if (!data) return <FormMessage error={error} />;
+  if (!data) return error ? <ActionMessage tone="error">{error}</ActionMessage> : null;
   return (
     <>
       <h2>Discord steps</h2>
@@ -58,7 +51,7 @@ export default function AdminDiscordPage() {
         right-click the role and choose “Copy Role ID”. Icons: PNG, WebP or SVG, at most{' '}
         {ICON_MAX_BYTES / 1024} KB; they are shown at 16 px. Steps never give rights on this site.
       </p>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       {data.ladders.map((ladder) => {
         const steps = data.steps.filter((s) => s.ladder === ladder);
         return (
@@ -72,8 +65,7 @@ export default function AdminDiscordPage() {
                   first={step.id === steps[0].id}
                   last={step.id === steps.at(-1).id}
                   run={run}
-                  runConfirmed={runConfirmed}
-                  busy={busy}
+                  reload={reload}
                   move={move}
                 />
               ))}
@@ -86,9 +78,7 @@ export default function AdminDiscordPage() {
                 maxLength={STEP_NAME_MAX}
                 required
               />
-              <button className="button button--secondary" type="submit">
-                Add a step
-              </button>
+              <SubmitButton secondary>Add a step</SubmitButton>
             </form>
           </section>
         );

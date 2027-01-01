@@ -8,28 +8,21 @@
 //              change.
 // ============================================================
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import UserRow from './UserRow.jsx';
+import { useRunAndReload } from './useRunAndReload.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 export default function AdminUsersPage() {
   const [search, setSearch] = useState('');
-  // GET /api/admin/users: { users, games } (games: one hosting and one testing box each).
-  const [list, setList] = useState(null);
-  const [error, setError] = useState(null);
-  const [version, setVersion] = useState(0); // bumped after a change to reload the list
-
-  // A newer search cancels the older one, so a slow answer never overwrites a fresh one.
-  useEffect(() => {
-    let current = true;
-    api(`/admin/users?q=${encodeURIComponent(search)}`)
-      .then((data) => current && (setList(data), setError(null)))
-      .catch((err) => current && setError(err.message));
-    return () => {
-      current = false;
-    };
-  }, [search, version]);
+  // GET /api/admin/users: { users, games } (games: one hosting and one testing box each). A newer
+  // search drops the older one's answer, so a slow answer never overwrites a fresh one.
+  const {
+    data: list,
+    error,
+    reload,
+  } = useRunAndReload(() => api(`/admin/users?q=${encodeURIComponent(search)}`), search);
 
   return (
     <>
@@ -40,7 +33,7 @@ export default function AdminUsersPage() {
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
         </label>
       </form>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       {list && (
         <div className="table-wrap">
           <table className="table">
@@ -57,12 +50,7 @@ export default function AdminUsersPage() {
             </thead>
             <tbody>
               {list.users.map((user) => (
-                <UserRow
-                  key={user.id}
-                  user={user}
-                  games={list.games}
-                  onChanged={() => setVersion((v) => v + 1)}
-                />
+                <UserRow key={user.id} user={user} games={list.games} onChanged={reload} />
               ))}
             </tbody>
           </table>

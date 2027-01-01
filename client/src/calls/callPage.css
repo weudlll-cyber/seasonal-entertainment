@@ -208,7 +208,3 @@
   font-weight: var(--font-weight-strong);
   vertical-align: middle;
 }
-
-.call-recording-banner {
-  flex-basis: 100%; /* a line of its own in the header */
-}

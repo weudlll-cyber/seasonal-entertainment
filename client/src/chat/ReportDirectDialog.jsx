@@ -12,7 +12,7 @@
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
-import ChatNotice from './ChatNotice.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 // messages: the conversation's decrypted messages; reported: the one reported; partnerName.
 // onSend(body) resolves true when the report went out; onClose().
@@ -20,7 +20,7 @@ export default function ReportDirectDialog({ messages, reported, partnerName, on
   const candidates = messages.filter((m) => m.payload && m.id <= reported.id);
   const [selected, setSelected] = useState(() => new Set([reported.id]));
   const [share, setShare] = useState(false);
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
   const dialog = useRef(null);
 
   useEffect(() => dialog.current?.focus(), []);
@@ -34,24 +34,26 @@ export default function ReportDirectDialog({ messages, reported, partnerName, on
     });
   }
 
-  async function submit(event) {
+  function submit(event) {
     event.preventDefault();
     const reason = /** @type {string} */ (new FormData(event.currentTarget).get('reason')).trim();
-    if (!reason) return setError('Please give a reason.');
-    const body = { messageId: reported.id, reason };
-    // Without consent, no message content leaves this browser.
-    if (share) {
-      body.shared = candidates
-        .filter((m) => selected.has(m.id))
-        .map((m) => ({
-          id: m.id,
-          text: m.payload.text ?? '',
-          ...(m.payload.mediaItemId && { mediaItemId: m.payload.mediaItemId }),
-        }));
-    }
-    setError(null);
-    if (await onSend(body)) onClose();
-    else setError('The report could not be sent.');
+    void run(async () => {
+      if (!reason) return { ok: false, error: 'Please give a reason.' };
+      const body = { messageId: reported.id, reason };
+      // Without consent, no message content leaves this browser.
+      if (share) {
+        body.shared = candidates
+          .filter((m) => selected.has(m.id))
+          .map((m) => ({
+            id: m.id,
+            text: m.payload.text ?? '',
+            ...(m.payload.mediaItemId && { mediaItemId: m.payload.mediaItemId }),
+          }));
+      }
+      if (!(await onSend(body))) return { ok: false, error: 'The report could not be sent.' };
+      onClose();
+      return undefined;
+    });
   }
 
   return (
@@ -96,9 +98,13 @@ export default function ReportDirectDialog({ messages, reported, partnerName, on
             ? 'Copies of the selected messages, as your browser shows them, go to the moderators.'
             : 'Without this, the moderators only see your reason and that a private conversation was reported.'}
         </p>
-        <ChatNotice error={error} />
+        {error && (
+          <div className="chat-notice">
+            <ActionMessage tone="error">{error}</ActionMessage>
+          </div>
+        )}
         <div className="chat-dialog__actions">
-          <button type="submit" className="chat-button">
+          <button type="submit" className="chat-button" disabled={busy} aria-busy={busy}>
             Send report
           </button>
           <button type="button" className="chat-button chat-button--secondary" onClick={onClose}>

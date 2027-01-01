@@ -10,6 +10,7 @@
 
 import { useState } from 'react';
 import { api } from '../api/http.js';
+import { KitButton } from '../components/KitButtons.jsx';
 import MediaItemRow from './MediaItemRow.jsx';
 import MediaUploadForm from './MediaUploadForm.jsx';
 import { savedKey } from './savedKey.js';
@@ -46,21 +47,20 @@ export default function MediaPackSection({
           />{' '}
           Active
         </label>
-        <button
-          className="button"
-          type="button"
+        <KitButton
+          tone="primary"
           onClick={() =>
             onRun(() => api(`/admin/chat/media/packs/${pack.id}`, { method: 'PUT', body: draft }))
           }
         >
           Save pack
-        </button>
-        <button className="link-button" type="button" disabled={isFirst} onClick={() => onMove(-1)}>
+        </KitButton>
+        <KitButton disabled={isFirst} onClick={() => onMove(-1)}>
           Move up
-        </button>
-        <button className="link-button" type="button" disabled={isLast} onClick={() => onMove(1)}>
+        </KitButton>
+        <KitButton disabled={isLast} onClick={() => onMove(1)}>
           Move down
-        </button>
+        </KitButton>
       </div>
       <div className="table-wrap">
         <table className="table">

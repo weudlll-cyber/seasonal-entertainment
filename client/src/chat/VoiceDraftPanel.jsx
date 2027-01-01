@@ -18,10 +18,10 @@
 import { useEffect } from 'react';
 import { useSiteSettings } from '../session/SessionContext.jsx';
 import ChatButton from './ChatButton.jsx';
-import ChatNotice from './ChatNotice.jsx';
 import VoicePlayer from './VoicePlayer.jsx';
 import { useVoiceDraft } from './useVoiceDraft.js';
 import { clock, voiceLimits } from './voiceRules.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 // A member who prefers no motion sees the bar move in five steps instead of continuously.
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -100,9 +100,17 @@ export default function VoiceDraftPanel({ scope, upload, deliver }) {
       )}
       {/* One live region, present from the start, so what is put into it is announced. */}
       <div aria-live="polite">
-        <ChatNotice notice={state.warning ?? state.note} />
+        {(state.warning ?? state.note) && (
+          <div className="chat-notice">
+            <ActionMessage tone="done">{state.warning ?? state.note}</ActionMessage>
+          </div>
+        )}
       </div>
-      <ChatNotice error={state.error} />
+      {state.error && (
+        <div className="chat-notice">
+          <ActionMessage tone="error">{state.error}</ActionMessage>
+        </div>
+      )}
     </div>
   );
 }

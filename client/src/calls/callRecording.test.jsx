@@ -135,7 +135,9 @@ describe('a recording that starts during the call', () => {
     metadata('starting');
     const heading = screen.getByRole('heading', { level: 1 });
     await vi.waitFor(() => expect(heading).toHaveTextContent('Recording starts…'));
-    expect(screen.getByText('Recording starts…', { selector: '.banner' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Recording starts…', { selector: '.sk-banner-text' })
+    ).toBeInTheDocument();
     metadata('active');
     await vi.waitFor(() => expect(heading).not.toHaveTextContent('Recording starts…'));
     expect(heading).toHaveTextContent('Recording');
@@ -238,9 +240,15 @@ describe('organisers and the recordings', () => {
     expect(unknown.querySelector('p').textContent).toBe(formatWhen('2026-10-22T19:00:00Z'));
     expect(list.querySelector('video')).toHaveAttribute('src', '/api/calls/7/recordings/3/video');
     fireEvent.click(within(list).getAllByRole('button', { name: 'Delete recording' })[0]);
-    fireEvent.click(within(list).getByRole('button', { name: 'Delete' }));
+    const asked = within(list).getByRole('group', { name: 'Delete this recording for good?' });
+    fireEvent.click(within(asked).getByRole('button', { name: 'Keep it' }));
+    expect(calls.some((c) => c.key === 'DELETE /calls/7/recordings/3')).toBe(false);
+    fireEvent.click(within(list).getAllByRole('button', { name: 'Delete recording' })[0]);
+    fireEvent.click(
+      within(within(list).getByRole('group')).getByRole('button', { name: 'Delete' })
+    );
     await vi.waitFor(() =>
-      expect(calls.some((c) => c.key === 'DELETE /calls/7/recordings/3')).toBe(true)
+      expect(calls.filter((c) => c.key === 'DELETE /calls/7/recordings/3')).toHaveLength(1)
     );
   });
 });

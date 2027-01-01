@@ -9,32 +9,27 @@
 //              ("Checking…", disabled) while its step runs.
 // ============================================================
 
+import { SubmitButton } from './KitButtons.jsx';
 import { useState } from 'react';
 import { api } from '../api/http.js';
 import { keysForPassword } from '../session/credentials.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { BusyButton } from './BusyButton.jsx';
-import { FormField, FormMessage } from './FormField.jsx';
+import { FormField } from './FormField.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 export default function TwoFactorSetup({ onEnabled }) {
   const { user } = useSession();
   const [setup, setSetup] = useState(null); // { secret, qrCode } once started
   const [recoveryCodes, setRecoveryCodes] = useState(null);
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
 
   // Runs one step with the button busy: a second press while it works starts nothing.
-  async function step(event, work) {
+  function step(event, work) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setError(null);
-    setBusy(true);
-    try {
+    void run(async () => {
       await work(form);
-    } catch (err) {
-      setError(err.message);
-    }
-    setBusy(false);
+    });
   }
 
   const start = (event) =>
@@ -80,8 +75,8 @@ export default function TwoFactorSetup({ onEnabled }) {
           autoComplete="current-password"
           required
         />
-        <FormMessage error={error} />
-        <BusyButton busy={busy}>Set up two-factor authentication</BusyButton>
+        {error && <ActionMessage tone="error">{error}</ActionMessage>}
+        <SubmitButton busy={busy}>Set up two-factor authentication</SubmitButton>
       </form>
     );
   }
@@ -101,8 +96,8 @@ export default function TwoFactorSetup({ onEnabled }) {
         autoComplete="one-time-code"
         required
       />
-      <FormMessage error={error} />
-      <BusyButton busy={busy}>Turn on</BusyButton>
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
+      <SubmitButton busy={busy}>Turn on</SubmitButton>
     </form>
   );
 }

@@ -10,7 +10,7 @@
 // ============================================================
 
 import { fireEvent, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
@@ -44,18 +44,10 @@ const listAnswers = (who, canDelete) => ({
   'DELETE /calls/3': { body: { ok: true } },
 });
 
-let confirmed; // the questions asked
-let answer; // what the admin answers
 installFakeSocket();
-beforeEach(() => {
-  confirmed = [];
-  answer = true;
-  vi.stubGlobal('confirm', (question) => {
-    confirmed.push(question);
-    return answer;
-  });
-});
-afterEach(() => vi.unstubAllGlobals());
+
+// The question the page shows in place of the browser's confirmation.
+const question = (call) => screen.findByRole('group', { name: deleteCallQuestion(call) });
 
 const section = (name) => screen.findByRole('region', { name });
 
@@ -79,18 +71,20 @@ it('asks first, naming the call, its chat and recordings; declined, nothing is s
   const button = await within(await section('Recent')).findByRole('button', {
     name: 'Delete Test call',
   });
-  answer = false;
   fireEvent.click(button);
-  expect(confirmed).toEqual([deleteCallQuestion(LISTS.recent[0])]);
-  expect(confirmed[0]).toContain('"Test call"');
-  expect(confirmed[0]).toContain('Its chat and its recordings are deleted too');
+  const asked = await question(LISTS.recent[0]);
+  expect(asked).toHaveTextContent('"Test call"');
+  expect(asked).toHaveTextContent('Its chat and its recordings are deleted too');
+  fireEvent.click(within(asked).getByRole('button', { name: 'Keep' }));
+  expect(screen.queryByRole('group')).toBeNull();
   expect(calls.some((c) => c.key === 'DELETE /calls/3')).toBe(false);
 
-  answer = true;
   const lists = () => calls.filter((c) => c.key === 'GET /calls').length;
   const before = lists();
   fireEvent.click(button);
-  await vi.waitFor(() => expect(calls.some((c) => c.key === 'DELETE /calls/3')).toBe(true));
+  const again = await question(LISTS.recent[0]);
+  fireEvent.click(within(again).getByRole('button', { name: 'Delete call' }));
+  await vi.waitFor(() => expect(calls.filter((c) => c.key === 'DELETE /calls/3')).toHaveLength(1));
   await vi.waitFor(() => expect(lists()).toBeGreaterThan(before));
 });
 
@@ -132,7 +126,9 @@ it("the call's page: Delete for admins on an ended call, then back to the list",
   const calls = mockApi(page('ended', true, ADA));
   await renderApp('/calls/3');
   fireEvent.click(await screen.findByRole('button', { name: 'Delete call' }));
-  expect(confirmed).toEqual([deleteCallQuestion(LISTS.recent[0])]);
-  await vi.waitFor(() => expect(calls.some((c) => c.key === 'DELETE /calls/3')).toBe(true));
+  const asked = await question(LISTS.recent[0]);
+  expect(calls.some((c) => c.key === 'DELETE /calls/3')).toBe(false);
+  fireEvent.click(within(asked).getByRole('button', { name: 'Delete call' }));
+  await vi.waitFor(() => expect(calls.filter((c) => c.key === 'DELETE /calls/3')).toHaveLength(1));
   expect(await screen.findByRole('heading', { level: 1, name: 'Calls' })).toBeInTheDocument();
 });

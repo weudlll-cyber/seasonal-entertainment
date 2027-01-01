@@ -2,43 +2,36 @@
 // File:        useRunAndReload.js
 // Path:        client/src/admin/useRunAndReload.js
 // Project:     Seasonal Entertainment
-// Description: What the admin pages that list something and change it share: an error line, a
-//              version number their loading effect depends on, and run(call), which clears the
-//              error, makes the change and bumps the version so the list loads again (a failure
-//              shows its message instead). Moved out of AdminChatPage, AdminChatMediaPage and
-//              AdminDiscordPage when the nightly copy check found the same block (decided
-//              2026-12-16). runConfirmed adds the confirm step and the busy guard of a change
-//              that is hard to take back (lifting a ban, removing a Discord step).
+// Description: What the admin pages that list something and change it share, on the kit's blocks:
+//              the list (useKeptLoad on the kit's useLoad: the last answer kept while the next
+//              one loads, so rows keep their drafts), run(call) (the kit's useAction: one change at a time, a refusal
+//              as one sentence in `error`) and the reload after a change that worked. Moved out of
+//              AdminChatPage, AdminChatMediaPage and AdminDiscordPage when the nightly copy check
+//              found the same block (decided 2026-12-16).
 // ============================================================
 
 import { useState } from 'react';
+import { useAction } from '@seasonal/kit/react';
+import { useKeptLoad } from '../api/useKeptLoad.js';
 
-// { error, setError, version, reload, run, busy, runConfirmed }: rows that hold a draft are keyed
-// by savedKey, not by version, so a change to one row leaves the others' drafts alone. runConfirmed(question, call) is run(call) for a change that
-// is hard to take back: it asks first (window.confirm, as the admin area does elsewhere) and
-// takes no second click while the first one is still running; busy tells the buttons.
-export function useRunAndReload() {
-  const [error, setError] = useState(null);
-  const [version, setVersion] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const reload = () => setVersion((v) => v + 1);
-  async function run(call) {
-    setError(null);
-    try {
-      await call();
-      reload();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-  async function runConfirmed(question, call) {
-    if (busy || !window.confirm(question)) return;
-    setBusy(true);
-    try {
-      await run(call);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return { error, setError, version, reload, run, busy, runConfirmed };
+// { data, error, busy, reload, run }: data is the list as last read (null before the first answer),
+// error the change's refusal or the list's failure, run(call) makes a change and reloads the list
+// once it worked. Rows that hold a draft are keyed by savedKey, not by the reload, so a change to
+// one row leaves the others' drafts alone. key: what else the list depends on (a search), so it
+// loads again when that changes.
+export function useRunAndReload(fetchList, key = '') {
+  const [turn, setTurn] = useState(0);
+  const load = useKeptLoad(fetchList, `${key}|${String(turn)}`);
+  const action = useAction();
+  const reload = () => setTurn((t) => t + 1);
+  const run = async (call) => {
+    if (await action.run(call)) reload();
+  };
+  return {
+    data: load.value ?? null,
+    error: action.error ?? load.error,
+    busy: action.busy,
+    reload,
+    run,
+  };
 }

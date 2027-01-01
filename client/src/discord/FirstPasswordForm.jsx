@@ -13,35 +13,31 @@
 //              password change.
 // ============================================================
 
+import { SubmitButton } from '../components/KitButtons.jsx';
 import { PASSWORD_MIN } from '@seasonal-entertainment/shared/accountRules.js';
-import { useState } from 'react';
-import { BusyButton } from '../components/BusyButton.jsx';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
 import { RepeatPasswordField, useRepeatPassword } from '../components/RepeatPasswordField.jsx';
 import { useKeys } from '../keys/KeyContext.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import DiscordConfirmGate from './DiscordConfirmGate.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 export default function FirstPasswordForm() {
   const { refresh } = useSession();
   const keys = useKeys();
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
   const repeat = useRepeatPassword('password');
 
-  async function onSubmit(event) {
+  function onSubmit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const password = repeat.passwordOf(form, setError);
-    if (password === null) return;
-    setBusy(true);
-    try {
+    void run(async () => {
+      const { password, refused } = repeat.passwordOf(form);
+      if (password === undefined) return refused;
       await keys.setUpWithPassword(password);
       await refresh();
-    } catch (err) {
-      setError(err.message);
-      setBusy(false);
-    }
+      return undefined;
+    });
   }
 
   return (
@@ -61,8 +57,8 @@ export default function FirstPasswordForm() {
             hint={`At least ${PASSWORD_MIN} characters.`}
           />
           <RepeatPasswordField {...repeat.fieldProps} />
-          <FormMessage error={error} />
-          <BusyButton busy={busy}>Set a password</BusyButton>
+          {error && <ActionMessage tone="error">{error}</ActionMessage>}
+          <SubmitButton busy={busy}>Set a password</SubmitButton>
         </form>
       </DiscordConfirmGate>
     </>

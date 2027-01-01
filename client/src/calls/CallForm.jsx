@@ -15,8 +15,10 @@
 // ============================================================
 
 import { useState } from 'react';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
+import { SubmitButton } from '../components/KitButtons.jsx';
 import EventSelect from './EventSelect.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 const EMPTY = {
   title: '',
@@ -34,27 +36,28 @@ const EMPTY = {
 // upcoming occurrences for the picker.
 export default function CallForm({ onCreate, events, canRecord }) {
   const [call, setCall] = useState(EMPTY);
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
   const set = (name) => (event) => setCall({ ...call, [name]: event.target.value });
 
-  async function submit(event) {
+  function submit(event) {
     event.preventDefault();
-    setError(null);
-    try {
-      const created = await onCreate({
-        title: call.title,
-        description: call.description,
-        // datetime-local has no time zone: the browser's own, turned into UTC here.
-        scheduledFor: call.when ? new Date(call.when).toISOString() : null,
-        botOccurrenceId: call.event,
-        recordFromStart: canRecord && call.recordFromStart,
-        sharedWithGames: call.sharedWithGames,
-        teamOnly: call.teamOnly,
-      });
-      if (created !== false) setCall(EMPTY);
-    } catch (err) {
-      setError(err.message);
-    }
+    void run(async () => {
+      const reset = () => setCall(EMPTY);
+      const created = await onCreate(
+        {
+          title: call.title,
+          description: call.description,
+          // datetime-local has no time zone: the browser's own, turned into UTC here.
+          scheduledFor: call.when ? new Date(call.when).toISOString() : null,
+          botOccurrenceId: call.event,
+          recordFromStart: canRecord && call.recordFromStart,
+          sharedWithGames: call.sharedWithGames,
+          teamOnly: call.teamOnly,
+        },
+        reset
+      );
+      if (created !== false) reset();
+    });
   }
 
   return (
@@ -103,10 +106,8 @@ export default function CallForm({ onCreate, events, canRecord }) {
         />
         <span>Team only (only organisers and admins can see it)</span>
       </label>
-      <FormMessage error={error} />
-      <button className="button" type="submit">
-        {call.when ? 'Create call' : 'Start call now'}
-      </button>
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
+      <SubmitButton busy={busy}>{call.when ? 'Create call' : 'Start call now'}</SubmitButton>
     </form>
   );
 }

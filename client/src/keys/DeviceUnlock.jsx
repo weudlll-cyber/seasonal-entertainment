@@ -16,8 +16,9 @@ import { useEffect, useState } from 'react';
 import { useLatest } from '../app/useLatest.js';
 import { ApiError, api } from '../api/http.js';
 import { loadCrypto } from '../api/loadCrypto.js';
-import { FormMessage } from '../components/FormField.jsx';
+import { KitButton } from '../components/KitButtons.jsx';
 import { useKeys } from './KeyContext.jsx';
+import { ActionMessage, sentenceOf, useAction } from '@seasonal/kit/react';
 
 // How often the new device asks for the answer; the handover test waits in these steps.
 export const POLL_MS = 2000;
@@ -27,13 +28,15 @@ export default function DeviceUnlock({ onCancel }) {
   const keys = useKeys();
   // { id, code, deviceKeys } while waiting; the outcome's text when it ended.
   const [waiting, setWaiting] = useState(null);
-  const [error, setError] = useState(null);
+  const [ended, setEnded] = useState(null); // why the waiting ended without the key
+  const starting = useAction();
+  const error = ended ?? starting.error;
   // The latest context, without restarting the waiting when it changes.
   const keysNow = useLatest(keys);
 
-  async function start() {
-    setError(null);
-    try {
+  function start() {
+    setEnded(null);
+    return starting.run(async () => {
       const { newKeyPair, handoverCode } = await loadCrypto();
       const deviceKeys = await newKeyPair();
       const { id } = await api('/keys/handover', {
@@ -41,9 +44,7 @@ export default function DeviceUnlock({ onCancel }) {
         body: { publicKey: deviceKeys.publicKey },
       });
       setWaiting({ id, code: await handoverCode(deviceKeys.publicKey), deviceKeys });
-    } catch (err) {
-      setError(err.message);
-    }
+    });
   }
 
   useEffect(() => {
@@ -56,22 +57,22 @@ export default function DeviceUnlock({ onCancel }) {
         if (!active) return;
         if (answer.status === 'pending') return void (timer = setTimeout(ask, POLL_MS));
         setWaiting(null);
-        if (answer.status === 'rejected') return setError('Rejected on your other device.');
+        if (answer.status === 'rejected') return setEnded('Rejected on your other device.');
         const { openFromDevice, publicKeyOf } = await loadCrypto();
         const privateKey = await openFromDevice(answer.sealed, waiting.deviceKeys);
         const key = await api('/keys/me');
         // Only the account's own key is kept: anything else is refused.
         if (!privateKey || (await publicKeyOf(privateKey)) !== key.key?.publicKey) {
-          return setError('The key from your other device did not fit. Please try again.');
+          return setEnded('The key from your other device did not fit. Please try again.');
         }
         await keysNow.current.fromOtherDevice({ keyId: key.key.keyId, privateKey });
       } catch (err) {
         if (!active) return;
         setWaiting(null);
-        setError(
+        setEnded(
           err instanceof ApiError && err.status === 404
             ? 'The request expired. Please try again.'
-            : err.message
+            : sentenceOf(err)
         );
       }
     };
@@ -96,14 +97,17 @@ export default function DeviceUnlock({ onCancel }) {
   return (
     <div className="form">
       <p>A device where your private messages are open can hand them to this one.</p>
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
       <div className="modal__actions">
-        <button type="button" className="button" onClick={start}>
+        <KitButton
+          tone="primary"
+          disabled={starting.busy}
+          aria-busy={starting.busy}
+          onClick={start}
+        >
           Ask my other device
-        </button>
-        <button type="button" className="button button--secondary" onClick={onCancel}>
-          Back
-        </button>
+        </KitButton>
+        <KitButton onClick={onCancel}>Back</KitButton>
       </div>
     </div>
   );

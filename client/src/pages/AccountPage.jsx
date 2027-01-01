@@ -17,6 +17,7 @@
 // ============================================================
 
 import { useEffect, useState } from 'react';
+import { ActionButton } from '@seasonal/kit/react';
 import { useLocation, useNavigate } from 'react-router';
 import { roleName } from '../app/AccountCard.jsx';
 import Breakable from '../components/Breakable.jsx';
@@ -82,11 +83,6 @@ export default function AccountPage() {
     requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView?.());
   }, [hash]);
 
-  async function onLogout() {
-    await logout();
-    navigate('/', { replace: true });
-  }
-
   const section = (id, title, status, children, className) => (
     <Disclosure
       id={id}
@@ -116,9 +112,9 @@ export default function AccountPage() {
             <Breakable text={user.email ?? 'none (signed up with Discord)'} />
           </dd>
         </dl>
-        <button className="button button--secondary" type="button" onClick={onLogout}>
+        <ActionButton action={logout} onDone={() => navigate('/', { replace: true })}>
           Log out
-        </button>
+        </ActionButton>
       </div>
       {section(
         'profile',

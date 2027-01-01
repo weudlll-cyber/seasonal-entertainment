@@ -29,7 +29,18 @@ import { carryOver, compare, readRun, report, scopeOf, writeRun } from './findin
 import { watchRequests } from './requests.mjs';
 import { joinCall } from './stage.mjs';
 import { seed } from './seed.mjs';
-import { DATA, FONT_SCALE, MEMBERS, ORIGIN, OUTPUT, VIEWER, WINDOWS } from './settings.mjs';
+import { steadyStamps } from './stamps.mjs';
+import {
+  BROWSER_AFTER,
+  DATA,
+  FONT_SCALE,
+  MEMBERS,
+  NOW,
+  ORIGIN,
+  OUTPUT,
+  VIEWER,
+  WINDOWS,
+} from './settings.mjs';
 
 /* global document, MutationObserver */
 
@@ -169,9 +180,9 @@ async function filled(page, answered) {
 
 // One picture of the window, then one per further page of the scrolling main column (4 at most).
 // look() reads the findings of what each picture shows.
-async function capture(page, file, look) {
+async function capture(page, file, look, mask) {
   await look();
-  await page.screenshot({ path: `${file}.png` });
+  await page.screenshot({ path: `${file}.png`, mask });
   for (let n = 2; n <= 5; n += 1) {
     const moved = await page.evaluate(() => {
       const main = document.querySelector('.shell__main');
@@ -181,7 +192,7 @@ async function capture(page, file, look) {
     });
     if (!moved) return;
     await look();
-    await page.screenshot({ path: `${file}-${n}.png` });
+    await page.screenshot({ path: `${file}-${n}.png`, mask });
   }
 }
 
@@ -195,6 +206,8 @@ const { desktop, phone } = embedViews(liveCall);
 // One screen's pictures in an open browser context.
 async function shoot(own, window, state, screen) {
   const label = `${window.name} ${screen.name} ${state}`;
+  // What an earlier screen posted live is on the clock of the job: its minute laid in order again.
+  steadyStamps();
   const page = await own.newPage();
   const file = path.join(OUTPUT, window.name, `${screen.name}-${state}`);
   const answered = watchRequests(page);
@@ -216,14 +229,19 @@ async function shoot(own, window, state, screen) {
     }
     const where = { window: window.name, screen: screen.name, state };
     const found = [];
+    // A guest's name is made at random and a message's minute comes from the job's own clock: on
+    // GitHub (a named instant) their boxes are painted over, so a difference is the layout's.
+    const mask = NOW
+      ? [inner.getByText(/Guest-[a-z0-9]{6}/), inner.getByText(/^\d{2}:\d{2}$/)]
+      : [];
     const look = async () => {
       for (const one of await inner.evaluate(findCandidates)) found.push({ ...where, ...one });
     };
     // A layer over the page (drawer, menu) is one picture: the page behind it stays put.
     if (element || screen.single) {
       await look();
-      await (element ?? page).screenshot({ path: `${file}.png` });
-    } else await capture(page, file, look);
+      await (element ?? page).screenshot({ path: `${file}.png`, mask });
+    } else await capture(page, file, look, mask);
     // Only a screen that was taken counts in the comparison.
     for (const part of only) if (matches(screen.name, part)) asked.add(part);
     run.scopes.push(scopeOf(where));
@@ -246,6 +264,9 @@ async function contextFor(window, state) {
   if (!contexts.has(key)) {
     const own = await browser.newContext({
       baseURL: ORIGIN,
+      // The same zone and language wherever the run happens (a time and a date read from them).
+      timezoneId: 'UTC',
+      locale: 'en-GB',
       viewport: { width: window.width, height: window.height },
       deviceScaleFactor: window.scale,
       isMobile: Boolean(window.phone),
@@ -254,6 +275,8 @@ async function contextFor(window, state) {
     });
     // A large-font setting: the root font size, as the browser's default size would give it.
     if (FONT_SCALE !== 1) await own.addInitScript(largeFont, FONT_SCALE);
+    // The named instant of the run (settings.mjs): the page's clock stands still after the data.
+    if (NOW) await own.clock.setFixedTime(new Date(NOW + BROWSER_AFTER));
     // Other projects run on this machine: the dev server can take more than the 30 s default.
     own.setDefaultTimeout(90_000);
     if (state === 'member') await logIn(own, VIEWER);

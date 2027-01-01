@@ -27,8 +27,8 @@ import Stage from '../calls/Stage.jsx';
 import { RoomAudio } from '../calls/TrackMedia.jsx';
 import { recordingLabel } from '../calls/recordingLabel.js';
 import { spotlightSpeaker } from '../calls/stageModel.js';
-import { FormMessage } from '../components/FormField.jsx';
 import { formOf, onPhone } from './callView.js';
+import { ActionMessage } from '@seasonal/kit/react';
 import '../calls/callPage.css';
 import './EmbedCall.css';
 
@@ -172,7 +172,7 @@ export default function EmbedCallView({
           <OpenCallPage id={id} />
           <ViewButton icon="shrink" label="Collapse" onClick={() => onCollapse(true)} />
         </div>
-        {joined && <FormMessage error={live.error} />}
+        {joined && live.error && <ActionMessage tone="error">{live.error}</ActionMessage>}
         {joined && visible && (
           <Stage
             speakers={speakers}
@@ -197,7 +197,7 @@ export default function EmbedCallView({
               </p>
             )}
             {text && <p role="status">{text}</p>}
-            {!joined && <FormMessage error={live.error} />}
+            {!joined && live.error && <ActionMessage tone="error">{live.error}</ActionMessage>}
           </div>
         )}
       </div>

@@ -11,9 +11,10 @@
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
-import { FormMessage } from '../components/FormField.jsx';
+import { KitButton } from '../components/KitButtons.jsx';
 import { useKeys } from './KeyContext.jsx';
 import RecoveryCodeShown from './RecoveryCodeShown.jsx';
+import { ActionButton } from '@seasonal/kit/react';
 import './Keys.css';
 
 export const SKIP_WARNING =
@@ -22,19 +23,11 @@ export const SKIP_WARNING =
 export default function RecoveryOffer() {
   const keys = useKeys();
   const [code, setCode] = useState(keys.newCode);
-  const [error, setError] = useState(null);
   const dialog = useRef(null);
 
   useEffect(() => dialog.current?.focus(), []);
 
-  async function create() {
-    setError(null);
-    try {
-      setCode(await keys.createRecoveryCode());
-    } catch (err) {
-      setError(err.message);
-    }
-  }
+  const create = async () => setCode(await keys.createRecoveryCode());
 
   return (
     <div className="modal-backdrop">
@@ -56,18 +49,11 @@ export default function RecoveryOffer() {
               Your private messages are encrypted with a key that only your password opens. A
               recovery code opens it too, if you ever forget your password.
             </p>
-            <FormMessage error={error} />
             <div className="modal__actions">
-              <button type="button" className="button" onClick={create}>
+              <ActionButton tone="primary" action={create}>
                 Create recovery code
-              </button>
-              <button
-                type="button"
-                className="button button--secondary"
-                onClick={keys.dismissRecoveryOffer}
-              >
-                Skip
-              </button>
+              </ActionButton>
+              <KitButton onClick={keys.dismissRecoveryOffer}>Skip</KitButton>
             </div>
             <p className="form-field__hint">{SKIP_WARNING}</p>
           </>

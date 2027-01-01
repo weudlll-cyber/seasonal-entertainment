@@ -15,11 +15,13 @@ import {
   formatDuration,
 } from '@seasonal-entertainment/shared/chapterRules.js';
 import { api } from '../api/http.js';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
+import { KitButton, SubmitButton } from '../components/KitButtons.jsx';
+import { ActionMessage, ConfirmButton, useAction } from '@seasonal/kit/react';
 
 // initial: the chapter being changed, or none for a new one.
-/** @param {{ initial?: any, onSave: any, onCancel: any }} props */
-function ChapterForm({ initial, onSave, onCancel }) {
+/** @param {{ initial?: any, busy: boolean, onSave: any, onCancel: any }} props */
+function ChapterForm({ initial, busy, onSave, onCancel }) {
   const [at, setAt] = useState(initial ? formatDuration(initial.at) : '');
   const [title, setTitle] = useState(initial?.title ?? '');
   return (
@@ -46,12 +48,10 @@ function ChapterForm({ initial, onSave, onCancel }) {
         maxLength={CHAPTER_TITLE_MAX}
         onChange={(event) => setTitle(event.target.value)}
       />
-      <button className="button" type="submit">
+      <SubmitButton busy={busy} busyLabel="Saving…">
         Save chapter
-      </button>
-      <button className="link-button" type="button" onClick={onCancel}>
-        Cancel
-      </button>
+      </SubmitButton>
+      <KitButton onClick={onCancel}>Cancel</KitButton>
     </form>
   );
 }
@@ -60,31 +60,26 @@ function ChapterForm({ initial, onSave, onCancel }) {
 // the list.
 export default function RecordingChapters({ callId, recording, canManage, onSeek, onChanged }) {
   const [editing, setEditing] = useState(null); // a chapter's id, 'new', or null
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
   const base = `/calls/${callId}/recordings/${recording.id}/chapters`;
   const { chapters } = recording;
 
-  async function run(call) {
-    setError(null);
-    try {
-      await call();
-      setEditing(null);
-      onChanged();
-    } catch (err) {
-      setError(err.message);
-    }
+  function changed() {
+    setEditing(null);
+    onChanged();
   }
 
-  const save = (chapter) => (input) => {
-    const problem = chapterError(input, recording.seconds);
-    if (problem) return setError(problem);
-    return run(() =>
-      api(chapter ? `${base}/${chapter.id}` : base, {
+  const save = (chapter) => (input) =>
+    void run(async () => {
+      const problem = chapterError(input, recording.seconds);
+      if (problem) return { ok: false, error: problem };
+      await api(chapter ? `${base}/${chapter.id}` : base, {
         method: chapter ? 'PUT' : 'POST',
         body: input,
-      })
-    );
-  };
+      });
+      changed();
+      return undefined;
+    });
 
   if (chapters.length === 0 && !canManage) return null;
   return (
@@ -96,6 +91,7 @@ export default function RecordingChapters({ callId, recording, canManage, onSeek
               <li key={chapter.id}>
                 <ChapterForm
                   initial={chapter}
+                  busy={busy}
                   onSave={save(chapter)}
                   onCancel={() => setEditing(null)}
                 />
@@ -108,22 +104,20 @@ export default function RecordingChapters({ callId, recording, canManage, onSeek
                 {canManage && (
                   <>
                     {' '}
-                    <button
-                      className="link-button"
-                      type="button"
+                    <KitButton
                       aria-label={`Change chapter ${chapter.title}`}
                       onClick={() => setEditing(chapter.id)}
                     >
                       Change
-                    </button>{' '}
-                    <button
-                      className="link-button"
-                      type="button"
-                      aria-label={`Delete chapter ${chapter.title}`}
-                      onClick={() => run(() => api(`${base}/${chapter.id}`, { method: 'DELETE' }))}
-                    >
-                      Delete
-                    </button>
+                    </KitButton>{' '}
+                    <ConfirmButton
+                      danger
+                      label="Delete"
+                      question={`Delete the chapter "${chapter.title}"?`}
+                      confirmLabel="Delete"
+                      action={() => api(`${base}/${chapter.id}`, { method: 'DELETE' })}
+                      onDone={changed}
+                    />
                   </>
                 )}
               </li>
@@ -133,17 +127,11 @@ export default function RecordingChapters({ callId, recording, canManage, onSeek
       )}
       {canManage &&
         (editing === 'new' ? (
-          <ChapterForm onSave={save(null)} onCancel={() => setEditing(null)} />
+          <ChapterForm busy={busy} onSave={save(null)} onCancel={() => setEditing(null)} />
         ) : (
-          <button
-            className="button button--secondary"
-            type="button"
-            onClick={() => setEditing('new')}
-          >
-            Add chapter
-          </button>
+          <KitButton onClick={() => setEditing('new')}>Add chapter</KitButton>
         ))}
-      <FormMessage error={error} />
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
     </div>
   );
 }

@@ -5,7 +5,7 @@
 // Description: The notices of "Remind me on this site" (CallNotices.jsx): a member's page
 //              shows "<title> starts in N minutes" (counted to the planned start, whatever the
 //              lead time) and "<title> is live now" when the server
-//              pushes them, with Listen and Dismiss; each kind once — dismissed in one tab it
+//              pushes them, with Listen and Close; each kind once — dismissed in one tab it
 //              goes in the others and does not come back; none on the call's own page; guests
 //              never get one.
 // ============================================================
@@ -39,15 +39,26 @@ async function socket() {
 }
 
 describe('call notices', () => {
-  it('shows "soon" and "live" to a member, each with Listen and Dismiss', async () => {
-    mockApi({ ...signedIn(MIA), ...DATA });
-    await renderApp('/games');
+  it('shows "soon" and "live" to a member, each with Listen and Close', async () => {
+    const calls = mockApi({
+      ...signedIn(MIA),
+      ...DATA,
+      'GET /calls/3': { status: 404, body: { ok: false, message: 'No such call.' } },
+    });
+    renderApp('/games');
     const live = await socket();
     live.push(reminder('soon'));
     expect(await screen.findByText('Town hall starts in 10 minutes')).toBeInTheDocument();
     live.push(reminder('live'));
     expect(screen.getByText('Town hall is live now')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Listen' })[0]).toHaveAttribute('href', '/calls/3');
+    expect(screen.getAllByRole('button', { name: 'Close' }).length).toBeGreaterThanOrEqual(2);
+    // Listen takes the member to the call and clears that notice.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Listen' })[0]);
+    // The call's page is a lazy chunk: it may take a while to load.
+    await vi.waitFor(() => expect(calls.some((c) => c.key === 'GET /calls/3')).toBe(true), {
+      timeout: 15_000,
+    });
+    expect(screen.queryByText('Town hall starts in 10 minutes')).toBeNull();
   });
 
   it('counts to the planned start, so a longer lead time reads right', async () => {
@@ -65,7 +76,7 @@ describe('call notices', () => {
     await renderApp('/games');
     const live = await socket();
     live.push(reminder('live'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Dismiss' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
     expect(screen.queryByText('Town hall is live now')).toBeNull();
     live.push(reminder('live')); // e.g. a second tab's copy of the same push
     expect(screen.queryByText('Town hall is live now')).toBeNull();

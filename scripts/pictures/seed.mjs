@@ -18,9 +18,11 @@ import globalSetup from '../../client/e2e/globalSetup.js';
 import { ADMIN_STATE } from '../../client/e2e/adminState.js';
 import { addMember } from '../../client/e2e/members.js';
 import { send, signedInApi } from './api.mjs';
-import { BOT_DIR, MEMBERS, ORIGIN, VIEWER, demoEnv } from './settings.mjs';
+import { BOT_DIR, MEMBERS, NOW, ORIGIN, VIEWER, demoEnv } from './settings.mjs';
 
 const HOUR = 60 * 60_000;
+// The time of the data: the run's named instant (settings.mjs) or, without one, the real time.
+const now = () => NOW ?? Date.now();
 const headers = { Origin: ORIGIN };
 const context = (options = {}) =>
   request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: headers, ...options });
@@ -98,7 +100,7 @@ async function seedCalls(people, admin) {
     await send(admin, 'post', '/api/calls', {
       title,
       description: long('What we will talk about,', 300),
-      scheduledFor: new Date(Date.now() + days * 24 * HOUR).toISOString(),
+      scheduledFor: new Date(now() + days * 24 * HOUR).toISOString(),
     });
   }
   return live.call.id;
@@ -107,7 +109,7 @@ async function seedCalls(people, admin) {
 // More events than the fixture's, so the events page and "Up next" are full.
 function seedEvents() {
   const db = new Database(path.join(BOT_DIR, 'stannouncebot.db'));
-  const stamp = new Date().toISOString();
+  const stamp = new Date(now()).toISOString();
   const event = db.prepare(
     "INSERT INTO events (name, description, category, image_url, active, created_at, updated_at) VALUES (?, ?, 'sample', NULL, 1, ?, ?)"
   );
@@ -120,7 +122,7 @@ function seedEvents() {
         ? long(`[Sample] Event ${i} with a very long name that goes on,`, 90)
         : `[Sample] Event ${i}`;
     const id = event.run(name, long('A made-up event for the pictures,', 240), stamp, stamp);
-    const start = new Date(Date.now() + i * 9 * HOUR).toISOString().replace(/\.\d+Z$/, 'Z');
+    const start = new Date(now() + i * 9 * HOUR).toISOString().replace(/\.\d+Z$/, 'Z');
     const label = i % 4 === 0 ? long('A voice channel with a long name,', 60) : 'Sample channel';
     occurrence.run(id.lastInsertRowid, start, 'https://example.org/event', label, stamp, stamp);
   }

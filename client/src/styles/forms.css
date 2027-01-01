@@ -44,12 +44,6 @@
   font-size: 0.875rem;
 }
 
-/* A problem with one field, shown at it (RepeatPasswordField.jsx). */
-.form-field__error {
-  color: var(--color-danger);
-  font-size: 0.875rem;
-}
-
 /* .search-input: a search field outside a form card (the call's "Find a listener") looks
    like every other field of the site. */
 .form input[type='text'],
@@ -139,6 +133,11 @@
   justify-self: start;
 }
 
+/* A form's submit button is the kit's pill (sk-btn), kept the width of its label in the form's grid. */
+.sk-btn[type='submit'] {
+  justify-self: start;
+}
+
 /* A link drawn as a button is one box, however many lines its label takes, and is not
    underlined: it looks like every other button. Said here once, for every such link. */
 a.button {
@@ -158,22 +157,6 @@ a.button {
 .button:disabled {
   opacity: 0.6;
   cursor: default;
-}
-
-.form-message {
-  margin: 0;
-  padding: var(--space-1);
-  border-left: 4px solid;
-}
-
-.form-message--error {
-  border-color: var(--color-danger);
-  color: var(--color-danger);
-}
-
-.form-message--notice {
-  border-color: var(--color-success);
-  color: var(--color-success);
 }
 
 /* A round button holding one icon (menu, close, and the kit's theme toggle): a full hit target. */

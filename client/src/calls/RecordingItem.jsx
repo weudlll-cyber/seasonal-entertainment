@@ -13,15 +13,14 @@
 //              (the recording's own page leaves for the archive).
 // ============================================================
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import { formatDuration } from '@seasonal-entertainment/shared/chapterRules.js';
 import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
-import ConfirmDelete from '../components/ConfirmDelete.jsx';
-import { FormMessage } from '../components/FormField.jsx';
 import RecordingChapters from './RecordingChapters.jsx';
 import ShareRecording from './ShareRecording.jsx';
+import { ConfirmButton } from '@seasonal/kit/react';
 import './recordings.css';
 
 // recording: { id, startedAt, seconds, chapters, preview }; title: the call's (archive) or none;
@@ -39,17 +38,7 @@ export default function RecordingItem({
   onDeleted = onChanged,
 }) {
   const video = useRef(null);
-  const [error, setError] = useState(null);
   const when = formatWhen(recording.startedAt);
-
-  async function remove() {
-    try {
-      await api(`/calls/${callId}/recordings/${recording.id}`, { method: 'DELETE' });
-      onDeleted();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
 
   return (
     <li className="recording">
@@ -81,14 +70,16 @@ export default function RecordingItem({
         onChanged={onChanged}
       />
       {canManage && (
-        <ConfirmDelete
+        <ConfirmButton
+          danger
           label="Delete recording"
-          what="recording"
           question="Delete this recording for good?"
-          onConfirm={remove}
+          confirmLabel="Delete"
+          keepLabel="Keep it"
+          action={() => api(`/calls/${callId}/recordings/${recording.id}`, { method: 'DELETE' })}
+          onDone={onDeleted}
         />
       )}
-      <FormMessage error={error} />
     </li>
   );
 }

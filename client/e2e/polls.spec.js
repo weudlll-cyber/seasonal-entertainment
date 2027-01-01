@@ -64,6 +64,10 @@ test('an admin creates a poll, a member votes, the admin sees it live', async ({
   await expect(guestCard.getByRole('link', { name: 'Sign in' })).toBeVisible();
   await expect(guestCard.getByRole('button', { name: 'Vote' })).toHaveCount(0);
   await adminCard.getByRole('button', { name: 'End now' }).click();
+  await adminCard
+    .getByRole('group', { name: /End this poll now/ })
+    .getByRole('button', { name: 'End now' })
+    .click();
   await expect(adminCard).toContainText('Ended');
 });
 

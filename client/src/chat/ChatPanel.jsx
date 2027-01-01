@@ -17,7 +17,6 @@ import PollForm from '../polls/PollForm.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import ChatButton, { ChatVariant } from './ChatButton.jsx';
 import ChatComposer from './ChatComposer.jsx';
-import ChatNotice from './ChatNotice.jsx';
 import ConnectionLimitNotice from './ConnectionLimitNotice.jsx';
 import LowMessageList from './LowMessageList.jsx';
 import MessageList from './MessageList.jsx';
@@ -26,6 +25,7 @@ import RoomTabs from './RoomTabs.jsx';
 import { useChatRoom } from './useChatRoom.js';
 import { usePins } from './usePins.js';
 import { uploadRoomVoice } from './voiceUpload.js';
+import { ActionMessage } from '@seasonal/kit/react';
 import './ChatPanel.css';
 import './ChatPanelVariants.css';
 import './ChatPicker.css';
@@ -133,6 +133,8 @@ export default function ChatPanel({
     );
   }
 
+  const notice = chat.notice ?? (room === roomInput ? roomNote : null);
+
   return (
     <section
       className={`se-chat se-chat--${variant}${showRoomTabs ? ' se-chat--rooms' : ''}${low ? ' se-chat--low' : ''}`}
@@ -165,10 +167,17 @@ export default function ChatPanel({
             />
           )}
           <ConnectionLimitNotice />
-          <ChatNotice
-            error={chat.error}
-            notice={chat.notice ?? (room === roomInput ? roomNote : null)}
-          />
+          {chat.error ? (
+            <div className="chat-notice">
+              <ActionMessage tone="error">{chat.error}</ActionMessage>
+            </div>
+          ) : (
+            notice && (
+              <div className="chat-notice">
+                <ActionMessage tone="done">{notice}</ActionMessage>
+              </div>
+            )
+          )}
           {footer()}
         </div>
       </ChatVariant.Provider>

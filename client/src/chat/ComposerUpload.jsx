@@ -7,11 +7,11 @@
 //              quota) and becomes the message's attachment; it is sent with the message.
 // ============================================================
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { upload } from '../api/http.js';
 import { PICTURE_TYPES } from '../components/pictureTypes.js';
 import ChatButton from './ChatButton.jsx';
-import ChatNotice from './ChatNotice.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 const ACCEPT = `${PICTURE_TYPES},application/pdf`;
 
@@ -23,22 +23,13 @@ const roomUpload = async (file) =>
 // directFile.js); accept: the file types offered (any for direct messages).
 export default function ComposerUpload({ onUploaded, send = roomUpload, accept = ACCEPT }) {
   const input = useRef(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
 
-  async function choose(event) {
+  function choose(event) {
     const file = event.target.files?.[0];
     event.target.value = ''; // the same file can be chosen again later
     if (!file) return;
-    setBusy(true);
-    setError(null);
-    try {
-      onUploaded(await send(file));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
+    void run(async () => onUploaded(await send(file)));
   }
 
   return (
@@ -58,7 +49,11 @@ export default function ComposerUpload({ onUploaded, send = roomUpload, accept =
         disabled={busy}
         onClick={() => input.current.click()}
       />
-      <ChatNotice error={error} />
+      {error && (
+        <div className="chat-notice">
+          <ActionMessage tone="error">{error}</ActionMessage>
+        </div>
+      )}
     </div>
   );
 }

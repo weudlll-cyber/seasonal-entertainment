@@ -1,0 +1,12 @@
+{
+  "configs": {
+    "knip": "knip.json",
+    "jscpd": ".jscpd.json",
+    "depcruise": ".dependency-cruiser.cjs",
+    "eslint": "eslint.config.js",
+    "stylelint": "stylelint.config.js"
+  },
+  "copy": ["eslint-sonarjs.config.js"],
+  "depcruise": ["server/src", "client/src", "shared"],
+  "stylelint": ["client/src/**/*.css"]
+}

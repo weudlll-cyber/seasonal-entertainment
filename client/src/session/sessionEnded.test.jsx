@@ -74,8 +74,8 @@ describe('a sign-in that ended on the server', () => {
     expect(await screen.findByText(SESSION_ENDED)).toBeInTheDocument();
     await screen.findByRole('button', { name: 'Log in' });
     expect(where()).toBe('/login?next=%2Faccount%23private-messages'); // back to the open section
-    // Already on the login page: no link to it.
-    expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
+    // Already on the login page: no way to it.
+    expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
 
     answers['GET /keys/me'] = keyAnswer;
     answers['POST /auth/login'] = signedIn(anna)['GET /auth/session'];
@@ -93,11 +93,8 @@ describe('a sign-in that ended on the server', () => {
     const answers = { ...signedIn(anna), 'GET /games': NOT_AUTHENTICATED };
     const calls = mockApi(answers);
     renderApp('/games?season=spring#calendar', { where: true });
-    const notice = (await screen.findByText(SESSION_ENDED)).closest('p');
-    expect(within(notice).getByRole('link', { name: 'Sign in' })).toHaveAttribute(
-      'href',
-      '/login?next=%2Fgames%3Fseason%3Dspring%23calendar'
-    );
+    const notice = (await screen.findByText(SESSION_ENDED)).closest('[role="status"]');
+    expect(within(notice).getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
     expect(where()).toBe('/games?season=spring#calendar');
     expect(screen.getByRole('link', { name: 'Log in' })).toBeInTheDocument();
 
@@ -113,6 +110,9 @@ describe('a sign-in that ended on the server', () => {
     expect(count(calls, 'GET /games')).toBe(gamesAsked + 1); // only this test's own
     expect(screen.getAllByText(SESSION_ENDED)).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Log in' })).toBeInTheDocument();
+    // "Sign in" leads to the login page with the way back.
+    fireEvent.click(within(notice).getByRole('button', { name: 'Sign in' }));
+    await waitFor(() => expect(where()).toBe('/login?next=%2Fgames%3Fseason%3Dspring%23calendar'));
   });
 
   it('a wrong password still says only that, and the member stays signed in', async () => {
@@ -161,11 +161,8 @@ describe('coming back to the tab or window', () => {
     const { answers, calls } = await gamesPage();
     answers['GET /auth/session'] = GUEST['GET /auth/session']; // signed out in another tab
     await returnUntilAsked(calls);
-    const notice = (await screen.findByText(SESSION_ENDED)).closest('p');
-    expect(within(notice).getByRole('link', { name: 'Sign in' })).toHaveAttribute(
-      'href',
-      '/login?next=%2Fgames'
-    );
+    const notice = (await screen.findByText(SESSION_ENDED)).closest('[role="status"]');
+    expect(within(notice).getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
     expect(count(calls, 'GET /auth/session')).toBe(2);
   });
 

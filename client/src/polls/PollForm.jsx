@@ -24,7 +24,9 @@ import {
 } from '@seasonal-entertainment/shared/pollRules.js';
 import { LADDER_NAMES, LADDERS } from '@seasonal-entertainment/shared/discordLadders.js';
 import { api } from '../api/http.js';
-import { FormField, FormMessage } from '../components/FormField.jsx';
+import { FormField } from '../components/FormField.jsx';
+import { SubmitButton } from '../components/KitButtons.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 const EMPTY = {
   question: '',
@@ -65,12 +67,12 @@ function endOf(poll) {
 // chat room (its slug; chat/ChatPanel.jsx), its card then in the timeline.
 export default function PollForm({ steps = [], callId = null, room = null, onCreated }) {
   const [poll, setPoll] = useState(callId === null ? EMPTY : { ...EMPTY, ending: '1' });
-  const [error, setError] = useState(null);
+  const { busy, error, run } = useAction();
   const set = (key) => (value) => setPoll((now) => ({ ...now, [key]: value }));
   const setOption = (i, value) =>
     setPoll((now) => ({ ...now, options: now.options.map((o, j) => (j === i ? value : o)) }));
 
-  async function submit(event) {
+  function submit(event) {
     event.preventDefault();
     const input = {
       question: poll.question,
@@ -91,15 +93,13 @@ export default function PollForm({ steps = [], callId = null, room = null, onCre
       poll.ending === 'time' && !poll.endsAt
         ? 'Please choose when the poll ends.'
         : validatePoll(input);
-    if (problem) return setError(problem);
-    try {
+    void run(async () => {
+      if (problem) return { ok: false, error: problem };
       await api('/polls', { method: 'POST', body: input });
       setPoll(EMPTY);
-      setError(null);
       onCreated();
-    } catch (err) {
-      setError(err.message);
-    }
+      return undefined;
+    });
   }
 
   return (
@@ -170,10 +170,10 @@ export default function PollForm({ steps = [], callId = null, room = null, onCre
         </fieldset>
       )}
       {hasFreeText(poll) && (
-        <p className="form-message form-message--notice" role="note">
+        <ActionMessage tone="info">
           Written answers must be evaluated by hand. Only organisers and admins read them; everyone
           else sees how many there are.
-        </p>
+        </ActionMessage>
       )}
       <fieldset aria-label="Results show">
         <Choice name="results" value="after_vote" current={poll.results} onPick={set('results')}>
@@ -260,10 +260,8 @@ export default function PollForm({ steps = [], callId = null, room = null, onCre
           onChange={(e) => set('endsAt')(e.target.value)}
         />
       )}
-      <FormMessage error={error} />
-      <button type="submit" className="button">
-        Create poll
-      </button>
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
+      <SubmitButton busy={busy}>Create poll</SubmitButton>
     </form>
   );
 }

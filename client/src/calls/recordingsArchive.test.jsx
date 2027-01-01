@@ -115,7 +115,15 @@ describe('chapters', () => {
     const change = within(ama).getByRole('form', { name: 'Change chapter' });
     fireEvent.change(within(change).getByLabelText('Title'), { target: { value: 'Hello' } });
     fireEvent.click(within(change).getByRole('button', { name: 'Save chapter' }));
-    fireEvent.click(within(ama).getByRole('button', { name: 'Delete chapter Questions' }));
+    await vi.waitFor(() => {
+      expect(calls.some((c) => c.key === 'PUT /calls/12/recordings/5/chapters/1')).toBe(true);
+    });
+    const row = within(ama)
+      .getByText(/Questions/)
+      .closest('li');
+    fireEvent.click(within(row).getByRole('button', { name: 'Delete' }));
+    expect(within(row).getByText('Delete the chapter "Questions"?')).toBeInTheDocument();
+    fireEvent.click(within(row).getAllByRole('button', { name: 'Delete' })[0]);
     await vi.waitFor(() => {
       expect(calls.find((c) => c.key === 'PUT /calls/12/recordings/5/chapters/1')?.body).toEqual({
         at: '0:00',

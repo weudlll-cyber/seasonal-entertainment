@@ -8,26 +8,25 @@
 //              e-mail" for the outage watchdog (OutageTestMail.jsx).
 // ============================================================
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import OutageTestMail from './OutageTestMail.jsx';
 import SettingForm from './SettingForm.jsx';
 import { savedKey } from './savedKey.js';
+import { ActionMessage, useLoad } from '@seasonal/kit/react';
 
 export default function AdminSettingsPage() {
-  const [answer, setAnswer] = useState(null); // { groups, settings }
-  const [error, setError] = useState(null);
+  const load = useLoad(() => api('/admin/settings'));
+  const [savedSettings, setSavedSettings] = useState(null); // the settings as the last save answered them
   const [notice, setNotice] = useState(null);
-
-  useEffect(() => {
-    api('/admin/settings')
-      .then(setAnswer)
-      .catch((err) => setError(err.message));
-  }, []);
+  const error = load.kind === 'failed' ? load.error : null;
+  const answer =
+    load.kind === 'ready'
+      ? { ...load.value, settings: savedSettings ?? load.value.settings }
+      : null; // { groups, settings }
 
   function saved(settings) {
-    setAnswer((before) => ({ ...before, settings }));
+    setSavedSettings(settings);
     setNotice('Saved.');
   }
 
@@ -40,7 +39,11 @@ export default function AdminSettingsPage() {
     <>
       <h2>Settings</h2>
       <p>Each setting starts at the site's usual behaviour; a change takes effect at once.</p>
-      <FormMessage error={error} notice={notice} />
+      {error ? (
+        <ActionMessage tone="error">{error}</ActionMessage>
+      ) : (
+        notice && <ActionMessage tone="done">{notice}</ActionMessage>
+      )}
       {groups.map((group) => (
         <section key={group.name} className="settings-group" aria-label={group.name}>
           <h3>{group.name}</h3>

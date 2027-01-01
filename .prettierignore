@@ -3,6 +3,9 @@ client/dist/
 coverage/
 test-results/
 playwright-report/
+.base-checkout/
+gate-stock/
+.jscpd-report/
 package-lock.json
 LICENSE
 *.svg

@@ -9,8 +9,8 @@
 //              changes nothing (the form keeps its fields); a shared call says so to everyone.
 // ============================================================
 
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { expect, it, vi } from 'vitest';
 import { installFakeSocket } from '../test/fakeSocket.js';
 import { mockApi, signedIn } from '../test/mockApi.js';
 import { renderApp } from '../test/renderApp.jsx';
@@ -18,7 +18,6 @@ import { renderApp } from '../test/renderApp.jsx';
 vi.mock('livekit-client', () => import('../test/fakeLiveKit.js'));
 
 installFakeSocket();
-afterEach(() => vi.restoreAllMocks());
 
 const CALL = (id, title, status, sharedWithGames = false) => ({
   id,
@@ -42,6 +41,8 @@ const ELSEWHERE = {
   },
 };
 const QUESTION = '"Town hall" is shared with the games. Replace it with this call?';
+// The question the page shows in place of the browser's confirmation.
+const asking = () => screen.findByRole('group', { name: QUESTION });
 // The server's answer to a PUT or POST: refused until it says replace.
 const unlessReplace = (done) => (body) => (body.replace ? done : ELSEWHERE);
 
@@ -90,21 +91,21 @@ it('sharing a second call asks by the title: no changes nothing, yes replaces', 
     ...listAnswers(true),
     'PUT /calls/2/shared': unlessReplace({ body: { ok: true } }),
   });
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
   await renderApp('/calls');
   await screen.findByRole('link', { name: 'Open Town hall' });
   const lists = () => sentTo(calls, 'GET /calls').length;
   const before = lists();
   fireEvent.click(switchOf('Race night'));
-  await waitFor(() => expect(switchOf('Race night').disabled).toBe(false));
-  await waitFor(() => expect(confirm).toHaveBeenCalledWith(QUESTION));
+  const asked = await asking();
   expect(sentTo(calls, 'PUT /calls/2/shared')).toEqual([{ shared: true }]);
+  fireEvent.click(within(asked).getByRole('button', { name: 'Keep' }));
+  expect(screen.queryByRole('group')).toBeNull();
   expect(switchOf('Race night').checked).toBe(false);
   expect(lists()).toBe(before);
   expect(screen.queryByRole('alert')).toBeNull();
 
-  confirm.mockReturnValue(true);
   fireEvent.click(switchOf('Race night'));
+  fireEvent.click(within(await asking()).getByRole('button', { name: 'Replace it' }));
   // The list is read again: it says what is shared now.
   await waitFor(() => expect(lists()).toBe(before + 1));
   expect(sentTo(calls, 'PUT /calls/2/shared').slice(1)).toEqual([
@@ -135,7 +136,6 @@ it('the New call form: shares as it creates; refused and kept so, nothing is cre
     ...listAnswers(true),
     'POST /calls': unlessReplace({ status: 201, body: { ok: true, call: { id: 4 } } }),
   });
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
   await renderApp('/calls');
   const title = await screen.findByLabelText('Title');
   fireEvent.change(title, { target: { value: 'Quiz' } });
@@ -146,15 +146,16 @@ it('the New call form: shares as it creates; refused and kept so, nothing is cre
   const box = screen.getByRole('checkbox', { name: 'Share with the games' });
   fireEvent.click(box);
   fireEvent.click(screen.getByRole('button', { name: 'Create call' }));
-  await waitFor(() => expect(confirm).toHaveBeenCalledWith(QUESTION));
+  const asked = await asking();
   expect(sentTo(calls, 'POST /calls')).toEqual([
     expect.objectContaining({ title: 'Quiz', sharedWithGames: true }),
   ]);
+  fireEvent.click(within(asked).getByRole('button', { name: 'Keep' }));
   expect(title.value).toBe('Quiz');
   expect(box.checked).toBe(true);
 
-  confirm.mockReturnValue(true);
   fireEvent.click(screen.getByRole('button', { name: 'Create call' }));
+  fireEvent.click(within(await asking()).getByRole('button', { name: 'Replace it' }));
   await waitFor(() => expect(title.value).toBe(''));
   expect(sentTo(calls, 'POST /calls').at(-1)).toMatchObject({
     sharedWithGames: true,

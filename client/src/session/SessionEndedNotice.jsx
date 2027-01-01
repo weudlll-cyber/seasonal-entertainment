@@ -10,8 +10,8 @@
 //              the login page the notice stands without the link. Gone with the next sign-in.
 // ============================================================
 
-import { Link, useLocation } from 'react-router';
-import Banner from '../app/Banner.jsx';
+import { Banner } from '@seasonal/kit/react';
+import { useLocation, useNavigate } from 'react-router';
 import { herePath, withNext } from './nextPage.js';
 import { useSession } from './SessionContext.jsx';
 
@@ -20,15 +20,16 @@ export const SESSION_ENDED = 'Your sign-in has ended. Please sign in again.';
 export default function SessionEndedNotice() {
   const { sessionEnded } = useSession();
   const location = useLocation();
+  const navigate = useNavigate();
   if (!sessionEnded) return null;
+  // The login page itself shows the sentence without the way to it.
+  const action =
+    location.pathname === '/login'
+      ? undefined
+      : { label: 'Sign in', run: () => navigate(withNext('/login', herePath(location))) };
   return (
-    <Banner tone="info" role="alert">
-      <span>{SESSION_ENDED}</span>
-      {location.pathname !== '/login' && (
-        <Link className="button button--primary" to={withNext('/login', herePath(location))}>
-          Sign in
-        </Link>
-      )}
+    <Banner tone="warning" action={action}>
+      {SESSION_ENDED}
     </Banner>
   );
 }

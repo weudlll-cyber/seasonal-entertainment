@@ -14,7 +14,6 @@
 import Breakable from '../components/Breakable.jsx';
 import { useSession } from '../session/SessionContext.jsx';
 import { ChatVariant } from './ChatButton.jsx';
-import ChatNotice from './ChatNotice.jsx';
 import ConnectionLimitNotice from './ConnectionLimitNotice.jsx';
 import DirectConversation from './DirectConversation.jsx';
 import MemberSearch from './MemberSearch.jsx';
@@ -23,6 +22,7 @@ import { showDirect, useDirectPartner } from './directView.js';
 import { useDirectConversations } from './useDirect.js';
 import { useUnread } from './unread.js';
 import UnreadCount from './UnreadCount.jsx';
+import { ActionMessage } from '@seasonal/kit/react';
 import './ChatPanel.css';
 import './ChatPanelVariants.css';
 import './ChatPicker.css';
@@ -31,7 +31,13 @@ import './ChatDirect.css';
 function ConversationList() {
   const { conversations, error } = useDirectConversations();
   const unread = useUnread();
-  if (error) return <ChatNotice error={error} />;
+  if (error) {
+    return (
+      <div className="chat-notice">
+        <ActionMessage tone="error">{error}</ActionMessage>
+      </div>
+    );
+  }
   if (!conversations) return null;
   if (conversations.length === 0) {
     return (

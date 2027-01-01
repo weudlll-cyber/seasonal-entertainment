@@ -14,9 +14,11 @@
 //              off while the change runs.
 // ============================================================
 
+import { ActionMessage, useAction, useConfirm } from '@seasonal/kit/react';
 import { useState } from 'react';
 import { ROLES, validatePassword } from '@seasonal-entertainment/shared/accountRules.js';
 import { api } from '../api/http.js';
+import { KitButton, SubmitButton } from '../components/KitButtons.jsx';
 import { RepeatPasswordField, useRepeatPassword } from '../components/RepeatPasswordField.jsx';
 import { keysForNewPassword } from '../session/credentials.js';
 
@@ -24,7 +26,7 @@ import { keysForNewPassword } from '../session/credentials.js';
 // the box and its name side by side (form-check, the site's checkbox with text), the whole line
 // the 44px target. An admin may do both for every game, so theirs are ticked and fixed.
 // route: the admin route of the grant; granted: the slugs an admin granted this account.
-function GameBoxes({ what, route, granted, user, games, label, confirmed, busy }) {
+function GameBoxes({ what, route, granted, user, games, label, confirmed }) {
   return (
     <td className="admin-host-games">
       {games.map((game) => (
@@ -33,7 +35,7 @@ function GameBoxes({ what, route, granted, user, games, label, confirmed, busy }
             type="checkbox"
             aria-label={label(`May ${what} ${game.name}`)}
             checked={user.role === 'admin' || granted.includes(game.slug)}
-            disabled={user.role === 'admin' || busy}
+            disabled={user.role === 'admin'}
             onChange={(e) =>
               confirmed(
                 route,
@@ -53,60 +55,51 @@ function GameBoxes({ what, route, granted, user, games, label, confirmed, busy }
 export default function UserRow({ user, games, onChanged }) {
   const [message, setMessage] = useState(null);
   const [resetting, setResetting] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const confirm = useConfirm();
+  const reset = useAction();
   const label = (what) => `${what} for ${user.username}`;
   const repeat = useRepeatPassword('newPassword');
 
   async function change(route, body, done = 'Saved.') {
-    try {
-      await api(`/admin/users/${user.id}/${route}`, { method: 'POST', body });
-      setMessage(done);
-      onChanged();
-      return true;
-    } catch (err) {
-      setMessage(err.message);
-      return false;
-    }
+    await api(`/admin/users/${user.id}/${route}`, { method: 'POST', body });
+    setMessage(done);
+    onChanged();
   }
 
-  // A change of role, lock or rights: asks first, and takes no second one while it runs.
-  async function confirmed(route, body, question) {
-    if (busy || !window.confirm(question)) return;
-    setBusy(true);
-    try {
-      await change(route, body);
-    } finally {
-      setBusy(false);
-    }
-  }
+  // A change of role, lock or rights: asks first (the control keeps its old value until the change worked).
+  const confirmed = (route, body, question) =>
+    confirm.ask({ question, confirmLabel: 'Yes, change it', action: () => change(route, body) });
 
-  async function deleteAccount() {
-    const sure = window.confirm(
-      `Delete the account ${user.username}? Everything of it goes at once and cannot be restored: ` +
+  // The account's own name is typed first: everything of it goes at once.
+  const deleteAccount = () =>
+    confirm.ask({
+      question:
+        `Delete the account ${user.username}? Everything of it goes at once and cannot be restored: ` +
         'its chat messages and files, its private conversations (for the other members too), ' +
-        'its keys, favourites and reports.'
-    );
-    if (!sure) return;
-    try {
-      await api(`/admin/users/${user.id}`, { method: 'DELETE' });
-      onChanged();
-    } catch (err) {
-      setMessage(err.message);
-    }
-  }
+        'its keys, favourites and reports.',
+      confirmLabel: 'Delete the account',
+      danger: true,
+      typed: user.username,
+      action: async () => {
+        await api(`/admin/users/${user.id}`, { method: 'DELETE' });
+        onChanged();
+      },
+    });
 
-  async function resetPassword(event) {
+  function resetPassword(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const newPassword = form.get('newPassword');
-    const problem = validatePassword(newPassword);
-    if (problem) return setMessage(problem);
     setMessage(null);
-    if (!repeat.matches(form)) return;
-    const { salt, authKey } = await keysForNewPassword(newPassword);
-    if (await change('password', { salt, authKey }, 'Password reset; their sessions ended.')) {
+    void reset.run(async () => {
+      const problem = validatePassword(newPassword);
+      if (problem) return { ok: false, error: problem };
+      if (!repeat.matches(form)) return undefined;
+      const { salt, authKey } = await keysForNewPassword(newPassword);
+      await change('password', { salt, authKey }, 'Password reset; their sessions ended.');
       setResetting(false);
-    }
+      return undefined;
+    });
   }
 
   return (
@@ -115,18 +108,20 @@ export default function UserRow({ user, games, onChanged }) {
         <strong>{user.username}</strong>
         <br />
         {user.email}
-        {message && (
+        {(reset.error || message) && (
           <>
             <br />
-            <span role="status">{message}</span>
+            <ActionMessage tone={reset.error ? 'error' : 'info'}>
+              {reset.error || message}
+            </ActionMessage>
           </>
         )}
+        {confirm.element && <div className="admin-confirm">{confirm.element}</div>}
       </td>
       <td>
         <select
           aria-label={label('Role')}
           value={user.role}
-          disabled={busy}
           onChange={(e) =>
             confirmed(
               'role',
@@ -148,13 +143,13 @@ export default function UserRow({ user, games, onChanged }) {
         what="host"
         route="game-host"
         granted={user.hostGames}
-        {...{ user, games, label, confirmed, busy }}
+        {...{ user, games, label, confirmed }}
       />
       <GameBoxes
         what="test"
         route="game-tester"
         granted={user.testGames}
-        {...{ user, games, label, confirmed, busy }}
+        {...{ user, games, label, confirmed }}
       />
       <td>
         <label className="table-check">
@@ -162,7 +157,6 @@ export default function UserRow({ user, games, onChanged }) {
             type="checkbox"
             aria-label={label('Locked')}
             checked={user.locked}
-            disabled={busy}
             onChange={(e) =>
               confirmed(
                 'lock',
@@ -186,31 +180,21 @@ export default function UserRow({ user, games, onChanged }) {
               required
             />
             <RepeatPasswordField {...repeat.fieldProps} ariaLabel={label('Repeat password')} />
-            <button className="button" type="submit">
-              Set
-            </button>
+            <SubmitButton busy={reset.busy}>Set</SubmitButton>
           </form>
         ) : (
-          // The same box as "Delete" and the open form: one 44px line at the cell's top, so
-          // the Password and Account columns' links sit at one height.
+          // The same box as "Delete" and the open form: one line at the cell's top, so the
+          // Password and Account columns' buttons sit at one height.
           <div className="admin-row-actions">
-            <button className="link-button" type="button" onClick={() => setResetting(true)}>
-              Reset password
-            </button>
+            <KitButton onClick={() => setResetting(true)}>Reset password</KitButton>
           </div>
         )}
       </td>
       <td>
-        {/* admin-row-actions: a full 44px target for the small text button. */}
         <div className="admin-row-actions">
-          <button
-            className="link-button"
-            type="button"
-            aria-label={label('Delete account')}
-            onClick={deleteAccount}
-          >
+          <KitButton tone="danger" aria-label={label('Delete account')} onClick={deleteAccount}>
             Delete
-          </button>
+          </KitButton>
         </div>
       </td>
     </tr>

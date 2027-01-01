@@ -6,28 +6,24 @@
 //              authenticator app, or one of the recovery codes.
 // ============================================================
 
+import { SubmitButton } from './KitButtons.jsx';
 import { useState } from 'react';
 import { api } from '../api/http.js';
-import { FormField, FormMessage } from './FormField.jsx';
+import { FormField } from './FormField.jsx';
+import { ActionMessage, useAction } from '@seasonal/kit/react';
 
 export default function SecondFactorForm({ onDone }) {
   const [useRecovery, setUseRecovery] = useState(false);
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
 
-  async function onSubmit(event) {
+  function onSubmit(event) {
     event.preventDefault();
     const value = new FormData(event.currentTarget).get('factor');
-    setBusy(true);
-    setError(null);
-    try {
+    void run(async () => {
       const body = useRecovery ? { recoveryCode: value } : { code: value };
       const { user } = await api('/2fa/login', { method: 'POST', body });
       onDone(user);
-    } catch (err) {
-      setError(err.message);
-      setBusy(false);
-    }
+    });
   }
 
   return (
@@ -45,10 +41,8 @@ export default function SecondFactorForm({ onDone }) {
           required
         />
       )}
-      <FormMessage error={error} />
-      <button className="button" type="submit" disabled={busy}>
-        Continue
-      </button>
+      {error && <ActionMessage tone="error">{error}</ActionMessage>}
+      <SubmitButton busy={busy}>Continue</SubmitButton>
       <button className="link-button" type="button" onClick={() => setUseRecovery(!useRecovery)}>
         {useRecovery ? 'Use the authenticator code instead' : 'Use a recovery code instead'}
       </button>

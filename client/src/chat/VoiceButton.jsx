@@ -12,9 +12,9 @@
 
 import { useSiteSettings } from '../session/SessionContext.jsx';
 import ChatButton from './ChatButton.jsx';
-import ChatNotice from './ChatNotice.jsx';
 import { useVoiceDraft } from './useVoiceDraft.js';
 import { canRecordHere, voiceLimits } from './voiceRules.js';
+import { ActionMessage } from '@seasonal/kit/react';
 
 // scope: where the recording belongs; blocked: the message has an attachment already.
 export default function VoiceButton({ scope, blocked = false }) {
@@ -33,7 +33,11 @@ export default function VoiceButton({ scope, blocked = false }) {
         disabled={blocked || state.status !== 'idle'}
         onClick={() => draft.start(voiceLimits(settings))}
       />
-      <ChatNotice error={state.status === 'idle' ? state.error : null} />
+      {state.status === 'idle' && state.error && (
+        <div className="chat-notice">
+          <ActionMessage tone="error">{state.error}</ActionMessage>
+        </div>
+      )}
     </div>
   );
 }

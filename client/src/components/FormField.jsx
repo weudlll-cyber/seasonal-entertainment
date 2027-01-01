@@ -2,8 +2,8 @@
 // File:        FormField.jsx
 // Path:        client/src/components/FormField.jsx
 // Project:     Seasonal Entertainment
-// Description: Labelled input and select (SelectField; Select bare) and the shared form
-//              error/notice line, so every form on the site looks and reads the same.
+// Description: Labelled input and select (SelectField; Select bare), so every form on the site
+//              looks and reads the same. The error and notice lines are the kit's ActionMessage.
 // ============================================================
 
 import { useId } from 'react';
@@ -60,24 +60,4 @@ export function SelectField({ label, hint, ...selectProps }) {
       )}
     </div>
   );
-}
-
-// role="alert" makes screen readers announce the message when it appears.
-/** @param {{ error?: string | null, notice?: string | null }} props */
-export function FormMessage({ error, notice }) {
-  if (error) {
-    return (
-      <p className="form-message form-message--error" role="alert">
-        {error}
-      </p>
-    );
-  }
-  if (notice) {
-    return (
-      <p className="form-message form-message--notice" role="status">
-        {notice}
-      </p>
-    );
-  }
-  return null;
 }

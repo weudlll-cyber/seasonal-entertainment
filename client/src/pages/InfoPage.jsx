@@ -3,45 +3,46 @@
 // Path:        client/src/pages/InfoPage.jsx
 // Project:     Seasonal Entertainment
 // Description: /info/<slug>: one published info page, its Markdown rendered safely. Drafts
-//              and unknown slugs show the 404 page.
+//              and unknown slugs show the 404 page. Loading and a failed load are the kit's
+//              LoadState.
 // ============================================================
 
-import { useEffect, useState } from 'react';
+import { LoadState, useLoad } from '@seasonal/kit/react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api/http.js';
-import { FormMessage } from '../components/FormField.jsx';
 import Markdown from '../components/Markdown.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
 
+// The page, or null when there is none (404): any other failure is the load's.
+const fetchPage = (slug) =>
+  api(`/info/${encodeURIComponent(slug)}`).then(
+    (data) => data.page,
+    (err) => {
+      if (err.status === 404) return null;
+      throw err;
+    }
+  );
+
 export default function InfoPage() {
   const { slug } = useParams();
-  // { page } once loaded, { missing: true } for 404, { error } for anything else.
-  const [state, setState] = useState(null);
+  const load = useLoad(() => fetchPage(slug), slug);
 
-  useEffect(() => {
-    let current = true;
-    api(`/info/${encodeURIComponent(slug)}`)
-      .then((data) => current && setState({ page: data.page }))
-      .catch(
-        (err) =>
-          current && setState(err.status === 404 ? { missing: true } : { error: err.message })
-      );
-    return () => {
-      current = false;
-    };
-  }, [slug]);
-
-  if (state?.missing) return <NotFoundPage />;
+  if (load.kind === 'ready' && load.value === null) return <NotFoundPage />;
   return (
     <article className="page">
       <p>
         <Link to="/info">← All info pages</Link>
       </p>
-      <FormMessage error={state?.error} />
-      {state?.page && (
+      {load.kind === 'loading' && <LoadState status="loading" />}
+      {load.kind === 'failed' && (
+        <LoadState status="failed" onRetry={load.retry}>
+          {load.error}
+        </LoadState>
+      )}
+      {load.kind === 'ready' && (
         <>
-          <h1>{state.page.title}</h1>
-          <Markdown text={state.page.body} />
+          <h1>{load.value.title}</h1>
+          <Markdown text={load.value.body} />
         </>
       )}
     </article>
