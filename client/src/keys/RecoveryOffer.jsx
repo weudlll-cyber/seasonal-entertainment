@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { KitButton } from '../components/KitButtons.jsx';
 import { useKeys } from './KeyContext.jsx';
 import RecoveryCodeShown from './RecoveryCodeShown.jsx';
-import { ActionButton } from '@seasonal/kit/react';
+import { ActionButton, Panel } from '@seasonal/kit/react';
 import './Keys.css';
 
 export const SKIP_WARNING =
@@ -31,16 +31,19 @@ export default function RecoveryOffer() {
 
   return (
     <div className="modal-backdrop">
-      <section
+      <Panel
         ref={dialog}
-        className="modal card"
+        className="modal"
+        look="solid"
+        scroll={false}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="recovery-offer-title"
         tabIndex={-1}
+        level={2}
+        title="Protect your private messages"
+        titleId="recovery-offer-title"
         onKeyDown={(event) => event.key === 'Escape' && !code && keys.dismissRecoveryOffer()}
       >
-        <h2 id="recovery-offer-title">Protect your private messages</h2>
         {code ? (
           <RecoveryCodeShown code={code} onDone={keys.dismissRecoveryOffer} />
         ) : (
@@ -58,7 +61,7 @@ export default function RecoveryOffer() {
             <p className="form-field__hint">{SKIP_WARNING}</p>
           </>
         )}
-      </section>
+      </Panel>
     </div>
   );
 }

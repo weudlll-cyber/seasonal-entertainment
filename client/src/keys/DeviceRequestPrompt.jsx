@@ -19,7 +19,7 @@ import { useKeys } from './KeyContext.jsx';
 import './Keys.css';
 
 import { loadCrypto } from '../api/loadCrypto.js';
-import { ActionMessage, useAction } from '@seasonal/kit/react';
+import { ActionMessage, Panel, useAction } from '@seasonal/kit/react';
 
 export default function DeviceRequestPrompt() {
   const keys = useKeys();
@@ -62,16 +62,19 @@ export default function DeviceRequestPrompt() {
 
   return (
     <div className="modal-backdrop">
-      <section
+      <Panel
         ref={dialog}
-        className="modal card"
+        className="modal"
+        look="solid"
+        scroll={false}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="device-request-title"
         tabIndex={-1}
+        level={2}
+        title="A new device wants access"
+        titleId="device-request-title"
         onKeyDown={(event) => event.key === 'Escape' && answer(false)}
       >
-        <h2 id="device-request-title">A new device wants access</h2>
         <p>
           A new device wants access to your direct messages — code{' '}
           <strong className="device-code">{request.code}</strong>. Is this you?
@@ -89,7 +92,7 @@ export default function DeviceRequestPrompt() {
             Reject
           </KitButton>
         </div>
-      </section>
+      </Panel>
     </div>
   );
 }

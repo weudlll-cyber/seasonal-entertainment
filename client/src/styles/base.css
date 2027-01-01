@@ -70,8 +70,8 @@ a {
 }
 
 /* A dialog over the page (the recovery-code offer, a new device asking for the key, the call
-   recording's question): a card, but solid (--color-surface), so its text never sits on the
-   page behind it. */
+   recording's question): the kit's Panel in its solid look (.modal is on it), so its text never
+   sits on the page behind it; the layer, the focus and the width are the site's. */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -84,7 +84,6 @@ a {
 
 .modal {
   width: min(32rem, 100%);
-  background: var(--color-surface);
   max-height: 100%;
   overflow: auto;
 }
