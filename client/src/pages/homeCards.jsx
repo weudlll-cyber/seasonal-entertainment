@@ -11,8 +11,8 @@
 //              entries, the list scrolls and is a Tab stop, the kit's useScrollTabStop), the four
 //              season price tiles (price bot, docs/BOTS.md) and the link to the fair prices and charts (with the notice "Information only — not
 //              financial advice."). Community and Next call have files of their own
-//              (CommunityCard.jsx, NextCallCard.jsx). Each box but the tiles carries a faint part
-//              of the logo (Wash), which the boxes share.
+//              (CommunityCard.jsx, NextCallCard.jsx). Each box but the tiles is a HomeBox, which
+//              carries a faint part of the logo.
 // ============================================================
 
 import { useScrollTabStop } from '@seasonal/kit/react';
@@ -27,13 +27,8 @@ import GameLink from '../games/GameLink.jsx';
 import OpenComingSoon from '../games/OpenComingSoon.jsx';
 import { JoinLink, OpenRoundLine } from '../games/OpenRoundHint.jsx';
 import { formatChange, formatUsd, TOKENS } from '../prices/priceFormat.js';
+import HomeBox from './HomeBox.jsx';
 import './priceTiles.css';
-
-// A box's faint logo part: decoration behind its content; lazy, as on a phone most boxes start
-// below the fold.
-export const Wash = ({ src }) => (
-  <img className="home__wash" src={src} alt="" aria-hidden="true" loading="lazy" />
-);
 
 // One game in the box, compact (the home page fits its window, docs/DESIGN.md): its name (two
 // lines at most), its description (one line), and its open sign-up in one line
@@ -89,8 +84,7 @@ export function FeaturedGameCard({ games, timeZone }) {
   const game = ordered[index];
   const many = ordered.length > 1;
   return (
-    <section className="card home__card home__game" aria-label="Featured game" {...boxProps}>
-      <Wash src={QUARTERS.games} />
+    <HomeBox className="home__game" label="Featured game" wash={QUARTERS.games} {...boxProps}>
       <p className="home__eyebrow">Featured game</p>
       {/* Always there, whichever game is shown: the way to all games, as "All events" in Up next. */}
       <Link className="home__card-more" to="/games">
@@ -153,7 +147,7 @@ export function FeaturedGameCard({ games, timeZone }) {
         )}
       </div>
       {games?.length === 0 && <p className="home__text">No games yet.</p>}
-    </section>
+    </HomeBox>
   );
 }
 
@@ -164,8 +158,7 @@ export function UpNextCard({ next, timeZone }) {
   // Where the box is lower than the entries the list scrolls: a Tab stop while it does.
   const scrollStop = useScrollTabStop();
   return (
-    <section className="card home__card home__upnext" aria-label="Up next">
-      <Wash src={QUARTERS.events} />
+    <HomeBox className="home__upnext" label="Up next" wash={QUARTERS.events}>
       <h2>Up next</h2>
       <Link className="home__card-more" to="/events">
         All events
@@ -186,7 +179,7 @@ export function UpNextCard({ next, timeZone }) {
           )
         )}
       </ul>
-    </section>
+    </HomeBox>
   );
 }
 
@@ -293,22 +286,20 @@ export function FairPriceCard({ prices }) {
   );
   if (!prices?.connected) {
     return (
-      <section className="card home__card home__fair" aria-label="Prices">
-        <Wash src={EMBLEM} />
+      <HomeBox className="home__fair" label="Prices" wash={EMBLEM}>
         {icons}
         <p className="home__text">
           {/* null: still loading, or the request failed; then only the link. */}
           {prices && 'Prices: the data source is not connected. '}
           <Link to="/info">About Seasonal Tokens</Link>
         </p>
-      </section>
+      </HomeBox>
     );
   }
   // The title's link covers the whole box (home__fair-link), so the box is clickable as one;
   // the notice's Disclaimer link sits above it and stays a link of its own.
   return (
-    <section className="card home__card home__fair" aria-label="Prices">
-      <Wash src={EMBLEM} />
+    <HomeBox className="home__fair" label="Prices" wash={EMBLEM}>
       {icons}
       <span className="home__fair-text">
         <Link className="home__fair-title home__fair-link" to="/info/prices">
@@ -319,6 +310,6 @@ export function FairPriceCard({ prices }) {
         <span className="home__text">Fair prices, charts and a converter for every coin.</span>
         <NotAdvice className="home__fair-notice" />
       </span>
-    </section>
+    </HomeBox>
   );
 }

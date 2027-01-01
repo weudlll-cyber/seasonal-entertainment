@@ -22,7 +22,7 @@ import { QUARTERS } from '../brand/brand.js';
 import { SubmitButton } from '../components/KitButtons.jsx';
 import { pollsChanged, usePollSummary } from '../polls/usePolls.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { Wash } from './homeCards.jsx';
+import HomeBox from './HomeBox.jsx';
 import './homePoll.css';
 
 // Voted right in the box: one answer among the fixed ones, nothing written (a dropdown and
@@ -52,8 +52,7 @@ export default function HomePollCard() {
 
   const votes = `${poll.votes} ${poll.votes === 1 ? 'vote' : 'votes'}`;
   return (
-    <section className="card home__card home__poll" aria-label={`Poll: ${poll.question}`}>
-      <Wash src={QUARTERS.chat} />
+    <HomeBox className="home__poll" label={`Poll: ${poll.question}`} wash={QUARTERS.chat}>
       <p className="home__eyebrow">Poll</p>
       {/* The corner link, as "All games" and "All events": it adds no height. */}
       <Link className="home__card-more" to="/polls">
@@ -102,6 +101,6 @@ export default function HomePollCard() {
       )}
       {user && !poll.mayVote && <p>{votes}</p>}
       {error && <ActionMessage tone="error">{error}</ActionMessage>}
-    </section>
+    </HomeBox>
   );
 }

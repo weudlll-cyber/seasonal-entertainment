@@ -17,7 +17,7 @@ import { formatWhen } from '../app/dates.js';
 import { QUARTERS } from '../brand/brand.js';
 import CallActions from '../calls/CallActions.jsx';
 import { nextCallOf } from '../calls/useCalls.js';
-import { Wash } from './homeCards.jsx';
+import HomeBox from './HomeBox.jsx';
 
 // calls: the /api/calls answer ({ configured, calls, reminders }), or null while loading or
 // failed. Nothing at all while calls are not set up or none is live or planned. timeZone: the
@@ -28,8 +28,7 @@ export default function NextCallCard({ calls, timeZone }) {
   const live = call.status === 'live' ? call : null;
   const next = live ? null : call;
   return (
-    <section className="card home__card home__next-call" aria-label="Next call">
-      <Wash src={QUARTERS.calls} />
+    <HomeBox className="home__next-call" label="Next call" wash={QUARTERS.calls}>
       <p className="home__eyebrow">{live ? 'Live now' : 'Next call'}</p>
       {live && (
         <>
@@ -70,6 +69,6 @@ export default function NextCallCard({ calls, timeZone }) {
           <CallActions call={next} reminded={calls.reminders?.includes(next.id)} compact />
         </>
       )}
-    </section>
+    </HomeBox>
   );
 }

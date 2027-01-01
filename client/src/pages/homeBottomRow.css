@@ -8,10 +8,10 @@
                 calls set up) there is no Next call box, and the fair-price box takes its column.
    ============================================================ */
 
-/* Community: night blue with white text in both themes. */
+/* Community: night blue with white text in both themes (the Panel's own ground, the kit's token). */
 .home__community {
-  border-radius: var(--radius-card);
-  background: var(--color-community);
+  --sk-panel-ground: var(--color-community);
+
   color: var(--color-on-banner);
 }
 
@@ -35,10 +35,13 @@
 .home__fair {
   container-type: inline-size;
   grid-column: span 1;
+  color: var(--color-text);
+}
+
+.home__card.home__fair > .sk-panel-body {
   justify-content: safe center;
   /* 12px from 1280 x 720 up, 6px at the smallest window (the home page's gap, LandingPage.css). */
   gap: calc(var(--home-gap) * 1.5);
-  color: var(--color-text);
 }
 
 .home__icons {
@@ -184,7 +187,7 @@
 /* Its parts stand close: with a planned call (title, date, two buttons) it is the tallest of the
    row, and at the home page's gap the page was a few px too high for a 150 % window
    (2026-12-13). */
-.home__card.home__next-call {
+.home__card.home__next-call > .sk-panel-body {
   gap: 0.125rem;
 }
 

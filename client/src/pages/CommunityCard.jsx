@@ -20,7 +20,7 @@ import { deviceZone } from '../app/dates.js';
 import { QUARTERS } from '../brand/brand.js';
 import Breakable from '../components/Breakable.jsx';
 import { useRoomGlimpse } from '../chat/index.js';
-import { Wash } from './homeCards.jsx';
+import HomeBox from './HomeBox.jsx';
 import { DAY_MS } from '@seasonal-entertainment/shared/time.js';
 
 const SHORT = 80; // characters of a message's text
@@ -65,8 +65,7 @@ export default function CommunityCard({ now = Date.now }) {
   }, [messages, recent]);
 
   return (
-    <section className="home__card home__community" aria-label="Community">
-      <Wash src={QUARTERS.chat} />
+    <HomeBox className="home__community" label="Community" wash={QUARTERS.chat}>
       {/* The button in the head row: the messages below keep the box's height for themselves. */}
       <div className="home__card-head">
         <h2>Community</h2>
@@ -94,6 +93,6 @@ export default function CommunityCard({ now = Date.now }) {
           ))}
         </ul>
       )}
-    </section>
+    </HomeBox>
   );
 }
