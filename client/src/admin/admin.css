@@ -43,11 +43,21 @@
 }
 
 /* On a phone the kit button's own side padding (1.1rem) made the games table one button too wide
-   for the screen: "Delete" ran over the table's edge. The buttons keep the 44px height and give
-   up side padding there. */
+   for the screen: "Delete" ran over the table's edge (11px at 390px wide, measured). The buttons
+   keep the 44px height and give up side padding, the buttons their gap and the cells a little of
+   theirs: no overflow at 390px and wider. */
 @media (width <= 30rem) {
+  .admin-row-actions {
+    gap: 0.25rem;
+  }
+
   .admin-row-actions .sk-btn {
     padding-inline: 0.5rem;
+  }
+
+  .table th,
+  .table td {
+    padding-inline: 0.375rem;
   }
 }
 
