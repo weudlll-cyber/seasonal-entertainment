@@ -1,0 +1,233 @@
+# File:        pictures.yml
+# Path:        .github/workflows/pictures.yml
+# Project:     Seasonal Entertainment
+# Description: The picture run on GitHub, the only one (no picture run on a PC any more): the demo
+#              site on made-up data (scripts/pictures/demo.mjs) at a named instant, the filled
+#              state of every screen (scripts/pictures/shoot.mjs) in the four windows, light and
+#              dark, at 100 % and 130 % text, for two refs, in parallel shards (one job per side,
+#              window and text size); then the compare job lists the pictures that differ between
+#              the two refs with a sheet of each (base, head, difference; scripts/pictures/
+#              compare.mjs). By hand (base and head: a branch, tag or commit) or by putting the
+#              label `pictures` on a pull request (its base against its head). The same ref on
+#              both sides is the control run: what differs there is noise of the run itself.
+#              The clock is the named instant on both sides (scripts/pictures/clock.mjs) and the
+#              prices and the sample week come from the fixture built at that instant; a screen
+#              that was not taken turns its job red. The base side takes the picture scripts of
+#              the head, so both sides are photographed by the same tool. Pictures are kept one
+#              day, the compare result seven.
+# Source:      seasonal-kit docs/templates/sweep.yml (v0.69.1), shards and compare are this
+#              project's own
+name: pictures
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Base ref (branch, tag or commit)'
+        default: master
+        required: true
+      head:
+        description: 'Head ref (branch, tag or commit); empty: the ref the run was started on'
+        required: false
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pictures-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: name the two refs and the instant
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'pictures'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      base: ${{ steps.refs.outputs.base }}
+      head: ${{ steps.refs.outputs.head }}
+      now: ${{ steps.refs.outputs.now }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve the refs
+        id: refs
+        env:
+          INPUT_BASE: ${{ inputs.base }}
+          INPUT_HEAD: ${{ inputs.head }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          RUN_SHA: ${{ github.sha }}
+        run: |
+          resolve() {
+            git rev-parse --verify --quiet "origin/$1^{commit}" || git rev-parse --verify --quiet "$1^{commit}"
+          }
+          if [ -n "$PR_BASE" ]; then
+            base="$PR_BASE"; head="$PR_HEAD"
+          else
+            base=$(resolve "$INPUT_BASE") || { echo "::error::base ref not found"; exit 1; }
+            if [ -n "$INPUT_HEAD" ]; then
+              head=$(resolve "$INPUT_HEAD") || { echo "::error::head ref not found"; exit 1; }
+            else
+              head="$RUN_SHA"
+            fi
+          fi
+          # The instant both sides stand at: now, to the minute.
+          now=$(date -u +%Y-%m-%dT%H:%M:00Z)
+          { echo "base=$base"; echo "head=$head"; echo "now=$now"; } >> "$GITHUB_OUTPUT"
+          echo "base $base, head $head, instant $now" >> "$GITHUB_STEP_SUMMARY"
+
+  shoot:
+    name: ${{ matrix.side }} ${{ matrix.window }} text ${{ matrix.font }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [base, head]
+        # a 1280x630, b 1279x663, c 390x844, d 412x915 (scripts/pictures/settings.mjs)
+        window: [a, b, c, d]
+        font: ['1', '1.3']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.side == 'base' && needs.plan.outputs.base || needs.plan.outputs.head }}
+          persist-credentials: false
+
+      # The picture tool of the head, for both sides.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.side == 'base'
+        with:
+          ref: ${{ needs.plan.outputs.head }}
+          path: tooling
+          persist-credentials: false
+
+      - name: Take the head's picture tool
+        if: matrix.side == 'base'
+        run: |
+          rm -rf scripts/pictures
+          cp -r tooling/scripts/pictures scripts/pictures
+          cp tooling/scripts/build-bot-fixtures.mjs scripts/build-bot-fixtures.mjs
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Get the pinned LiveKit binary (checksum-checked)
+        run: node scripts/calls-binary.mjs
+
+      # The shift that puts this job's clock at the named instant when the demo site starts
+      # (scripts/pictures/clock.mjs); every later step has it.
+      - name: Set the clock
+        env:
+          SE_PICTURES_NOW: ${{ needs.plan.outputs.now }}
+        run: |
+          now_ms=$(date -u -d "$SE_PICTURES_NOW" +%s%3N)
+          shift=$((now_ms - $(date +%s%3N)))
+          if [ "$shift" -gt 0 ] || [ "$shift" -lt -3600000 ]; then
+            echo "::error::this job started $((-shift / 60000)) minutes after the named instant: run again"
+            exit 1
+          fi
+          { echo "SE_PICTURES_NOW=$SE_PICTURES_NOW"; echo "SE_PICTURES_SHIFT=$shift"; } >> "$GITHUB_ENV"
+
+      # The demo site (call server 7885, API 3801, pages 5381) runs until the job ends.
+      - name: Start the demo site
+        run: |
+          mkdir -p reports/logs
+          nohup node scripts/pictures/demo.mjs > reports/logs/pictures-demo.log 2>&1 &
+          for _ in $(seq 1 90); do
+            curl -fsS -o /dev/null http://localhost:5381/ && exit 0
+            sleep 2
+          done
+          tail -n 40 reports/logs/pictures-demo.log
+          exit 1
+
+      - name: Take the pictures
+        env:
+          SE_PICTURES_REVIEW: '1'
+          SE_PICTURES_WINDOWS: ${{ matrix.window }}
+          SE_PICTURES_THEMES: light,dark
+          SE_PICTURES_FONT: ${{ matrix.font }}
+        run: node scripts/pictures/shoot.mjs > reports/logs/pictures.log 2>&1
+
+      - name: The end of the log
+        if: always()
+        env:
+          SHARD: ${{ matrix.side }} ${{ matrix.window }} text ${{ matrix.font }}
+        run: |
+          { echo "## $SHARD"; echo '```'; tail -n 30 reports/logs/pictures.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the pictures for one day
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pictures-${{ matrix.side }}-${{ matrix.window }}-f${{ matrix.font }}
+          path: reports/pictures/
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: logs-${{ matrix.side }}-${{ matrix.window }}-f${{ matrix.font }}
+          path: reports/logs/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  compare:
+    name: the pictures that differ
+    needs: [plan, shoot]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      # To download this run's picture artifacts (gh run download).
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.head }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Download the pictures of both sides
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --pattern 'pictures-*' -D compare-in
+
+      - name: List the pictures that differ
+        run: |
+          node scripts/pictures/compare.mjs compare-in compare-out || status=$?
+          head -c 900000 compare-out/report.md >> "$GITHUB_STEP_SUMMARY"
+          exit "${status:-0}"
+
+      - name: Keep the result for seven days
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pictures-compare
+          path: compare-out/
+          retention-days: 7
+          if-no-files-found: ignore

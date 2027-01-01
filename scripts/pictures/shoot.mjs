@@ -29,7 +29,18 @@ import { carryOver, compare, readRun, report, scopeOf, writeRun } from './findin
 import { watchRequests } from './requests.mjs';
 import { joinCall } from './stage.mjs';
 import { seed } from './seed.mjs';
-import { DATA, FONT_SCALE, MEMBERS, ORIGIN, OUTPUT, VIEWER, WINDOWS } from './settings.mjs';
+import { steadyStamps } from './stamps.mjs';
+import {
+  BROWSER_AFTER,
+  DATA,
+  FONT_SCALE,
+  MEMBERS,
+  NOW,
+  ORIGIN,
+  OUTPUT,
+  VIEWER,
+  WINDOWS,
+} from './settings.mjs';
 
 /* global document, MutationObserver */
 
@@ -246,6 +257,9 @@ async function contextFor(window, state) {
   if (!contexts.has(key)) {
     const own = await browser.newContext({
       baseURL: ORIGIN,
+      // The same zone and language wherever the run happens (a time and a date read from them).
+      timezoneId: 'UTC',
+      locale: 'en-GB',
       viewport: { width: window.width, height: window.height },
       deviceScaleFactor: window.scale,
       isMobile: Boolean(window.phone),
@@ -254,6 +268,8 @@ async function contextFor(window, state) {
     });
     // A large-font setting: the root font size, as the browser's default size would give it.
     if (FONT_SCALE !== 1) await own.addInitScript(largeFont, FONT_SCALE);
+    // The named instant of the run (settings.mjs): the page's clock stands still after the data.
+    if (NOW) await own.clock.setFixedTime(new Date(NOW + BROWSER_AFTER));
     // Other projects run on this machine: the dev server can take more than the 30 s default.
     own.setDefaultTimeout(90_000);
     if (state === 'member') await logIn(own, VIEWER);
@@ -264,6 +280,7 @@ async function contextFor(window, state) {
 
 // Every given screen, per window, signed out and signed in.
 async function round(screensFor) {
+  steadyStamps();
   for (const window of WINDOWS) {
     mkdirSync(path.join(OUTPUT, window.name), { recursive: true });
     for (const state of ['guest', 'member']) {

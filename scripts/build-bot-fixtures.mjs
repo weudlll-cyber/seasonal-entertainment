@@ -32,9 +32,12 @@ export const FIXTURE_FILES = {
 if (import.meta.main) {
   if (process.env.NODE_ENV === 'production') throw new Error('bot fixtures are for development');
   mkdirSync(FIXTURE_DIR, { recursive: true });
-  buildPriceFixture(FIXTURE_FILES.PRICE_BOT_DB);
+  // The picture run on GitHub names the instant (SE_PICTURES_NOW): the same prices and sample
+  // week on both sides of a comparison, not the second the build happened to run in.
+  const now = process.env.SE_PICTURES_NOW ? Date.parse(process.env.SE_PICTURES_NOW) : Date.now();
+  buildPriceFixture(FIXTURE_FILES.PRICE_BOT_DB, { now });
   buildMiningRates(FIXTURE_FILES.PRICE_BOT_MINING_RATES);
-  buildEventFixture(FIXTURE_FILES.EVENT_BOT_DB);
+  buildEventFixture(FIXTURE_FILES.EVENT_BOT_DB, { now });
   // Beside the event database: where the development server's fixture network serves them.
   await buildEventImages(path.join(FIXTURE_DIR, 'images'));
   console.log(`Fake bot data (development only) written to ${FIXTURE_DIR}`);

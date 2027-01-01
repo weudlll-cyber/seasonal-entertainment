@@ -3,6 +3,14 @@
 One file for the website's decisions: a fact with its date. Settled ones move to `docs/archive/`.
 Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, `docs/AUTH.md` and so on).
 
+## 2027-01-01
+
+- Pictures are taken only on GitHub (`.github/workflows/pictures.yml`), never on this PC: the four
+  windows, light and dark, at 100 % and 130 % text, in parallel shards, for two refs, with a compare job
+  that lists the pictures that differ and draws a sheet of each. The clock and the data times of both sides
+  stand at one named instant (`scripts/pictures/clock.mjs`, `SE_PICTURES_NOW`); prices and the sample
+  week come from the fixture built at that instant. The demo site for the owner stays a local start.
+
 ## 2026-12-30
 
 - libsodium 0.9 refuses a `crypto_generichash` output under 16 bytes. The device hand-over code

@@ -26,7 +26,8 @@ Follow it. This file holds only what is the website's own. English everywhere.
    origin and locally (`git branch -d`, never `-D`). No force push, no history rewriting. The server
    changes only when the owner runs his update.
 6. **Screens.** A change that can alter a screen is proven by pictures of the filled state at 1280 x 630
-   at 150 %, 1279 x 663 at 150 % and 390 x 844. The picture run's own ports are 5381 (pages), 3801 (API)
+   at 150 %, 1279 x 663 at 150 % and 390 x 844, taken by the `pictures` workflow on GitHub, never on this
+   PC (`docs/HOW-TO-CHECK.md`, "Pictures"). The demo site's own ports are 5381 (pages), 3801 (API)
    and 7885 (calls); a port another session holds is never taken or stopped. The website has no
    minimum text size. Colours come from tokens, never a literal or a fallback; the season colours'
    source is the website (decided 2026-11-20).
