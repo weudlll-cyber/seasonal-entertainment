@@ -11,6 +11,11 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
   both sides stand at one named instant (`SE_PICTURES_NOW`); prices and the sample week come from the
   fixture built at that instant. The site's own clock is not shifted (the call server rejects tokens
   signed on a shifted clock). The demo site for the owner stays a local start.
+- The nightly layout sweep (`sweep.yml`) is the `pictures.yml` schedule now: master against the last green
+  night, and its findings hint list stays (a NEW finding turns the head's shards red). The live-call
+  noise (who speaks) stays in the lists. `npm run review-pictures` for the kit stays as it is.
+- The kit's `package.json` says 0.69.0 at the tag v0.69.1; the workflows' Source lines follow that field
+  (the deployment check), and the planner reports it to the kit.
 
 ## 2026-12-30
 
