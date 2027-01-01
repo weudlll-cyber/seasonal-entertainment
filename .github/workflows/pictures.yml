@@ -10,7 +10,7 @@
 #              compare.mjs). By hand (base and head: a branch, tag or commit) or by putting the
 #              label `pictures` on a pull request (its base against its head). The same ref on
 #              both sides is the control run: what differs there is noise of the run itself.
-#              The clock is the named instant on both sides (scripts/pictures/clock.mjs) and the
+#              Both sides stand at the named instant (the seed, the browser's clock) and the
 #              prices and the sample week come from the fixture built at that instant; a screen
 #              that was not taken turns its job red. The base side takes the picture scripts of
 #              the head, so both sides are photographed by the same tool. Pictures are kept one
@@ -129,19 +129,19 @@ jobs:
       - name: Get the pinned LiveKit binary (checksum-checked)
         run: node scripts/calls-binary.mjs
 
-      # The shift that puts this job's clock at the named instant when the demo site starts
-      # (scripts/pictures/clock.mjs); every later step has it.
-      - name: Set the clock
+      # The named instant: the seed, the fixtures and the browser's clock take it (settings.mjs).
+      # The site's own clock is the real one (the call server checks the tokens it signs against
+      # its own); a job that starts long after the instant would show data in the past.
+      - name: Name the instant
         env:
           SE_PICTURES_NOW: ${{ needs.plan.outputs.now }}
         run: |
-          now_ms=$(date -u -d "$SE_PICTURES_NOW" +%s%3N)
-          shift=$((now_ms - $(date +%s%3N)))
-          if [ "$shift" -gt 0 ] || [ "$shift" -lt -3600000 ]; then
-            echo "::error::this job started $((-shift / 60000)) minutes after the named instant: run again"
+          late=$(( $(date +%s) - $(date -u -d "$SE_PICTURES_NOW" +%s) ))
+          if [ "$late" -lt 0 ] || [ "$late" -gt 1800 ]; then
+            echo "::error::this job started $((late / 60)) minutes after the named instant: run again"
             exit 1
           fi
-          { echo "SE_PICTURES_NOW=$SE_PICTURES_NOW"; echo "SE_PICTURES_SHIFT=$shift"; } >> "$GITHUB_ENV"
+          echo "SE_PICTURES_NOW=$SE_PICTURES_NOW" >> "$GITHUB_ENV"
 
       # The demo site (call server 7885, API 3801, pages 5381) runs until the job ends.
       - name: Start the demo site

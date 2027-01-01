@@ -93,11 +93,11 @@ stop another program.
   (`SE_PICTURES_FONT`: an injected `html { font-size }`; the media queries do not follow it, as they
   would a real browser setting). A screen not taken turns its job red. The base side takes the head's
   picture scripts, so both sides are photographed by the same tool.
-- The instant: the run names one (`SE_PICTURES_NOW`, the plan job's time to the minute) and every job
-  shifts its clock to it when its demo site starts (`clock.mjs`, `SE_PICTURES_SHIFT`); the seed, the
+- The instant: the run names one (`SE_PICTURES_NOW`, the plan job's time to the minute); the seed, the
   price fixture and the sample week use it, message times are laid one minute apart (`stamps.mjs`), the
-  browser runs in UTC, `en-GB`, its own clock fixed five minutes after. A job that starts more than an
-  hour after the instant stops: run again.
+  browser runs in UTC, `en-GB`, its own clock fixed five minutes after. The site's own clock stays the
+  real one (the call server rejects the tokens of a shifted clock, found in the first run). A job that
+  starts more than 30 minutes after the instant stops: run again.
 - The compare job (`compare.mjs`) pairs the shards and lists every picture that differs, with the share
   of changed pixels and the box they lie in, in the run's summary; the artifact `pictures-compare`
   (seven days) holds `report.md`, `differences.txt` and a sheet of each (`sheets/<shard>/<window>/<picture>.png`:

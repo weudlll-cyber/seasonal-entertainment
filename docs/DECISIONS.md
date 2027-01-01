@@ -7,9 +7,10 @@ Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, 
 
 - Pictures are taken only on GitHub (`.github/workflows/pictures.yml`), never on this PC: the four
   windows, light and dark, at 100 % and 130 % text, in parallel shards, for two refs, with a compare job
-  that lists the pictures that differ and draws a sheet of each. The clock and the data times of both sides
-  stand at one named instant (`scripts/pictures/clock.mjs`, `SE_PICTURES_NOW`); prices and the sample
-  week come from the fixture built at that instant. The demo site for the owner stays a local start.
+  that lists the pictures that differ and draws a sheet of each. The data times and the browser's clock of
+  both sides stand at one named instant (`SE_PICTURES_NOW`); prices and the sample week come from the
+  fixture built at that instant. The site's own clock is not shifted (the call server rejects tokens
+  signed on a shifted clock). The demo site for the owner stays a local start.
 
 ## 2026-12-30
 

@@ -9,7 +9,6 @@
 // ============================================================
 
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
 export const DEMO = process.env.SE_PICTURES_DEMO ?? path.join(ROOT, 'data', 'pictures-demo');
@@ -30,16 +29,11 @@ export const BOT_DIR = path.join(DEMO, 'bots');
 export const NOW = process.env.SE_PICTURES_NOW ? Date.parse(process.env.SE_PICTURES_NOW) : null;
 // The browser reads this much after NOW: after every time the seed wrote.
 export const BROWSER_AFTER = 5 * 60_000;
-const CLOCK = pathToFileURL(path.join(import.meta.dirname, 'clock.mjs')).href;
-const withClock = (options = '') =>
-  options.includes(CLOCK) ? options : `${options} --import ${CLOCK}`.trim();
 
 // The client e2e helpers the seed reuses keep their database at SE_E2E_DIR/e2e.db.
 export function demoEnv() {
   return {
     ...process.env,
-    // The shifted clock (clock.mjs) in every Node process the demo site starts.
-    ...(process.env.SE_PICTURES_SHIFT && { NODE_OPTIONS: withClock(process.env.NODE_OPTIONS) }),
     SE_E2E_DIR: DEMO,
     DATABASE_PATH: path.join(DEMO, 'e2e.db'),
     MEDIA_DIR: path.join(DEMO, 'media'),
