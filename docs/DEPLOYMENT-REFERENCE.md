@@ -38,13 +38,13 @@ UTC, but on pushes and pull requests as well; docs/HOW-TO-CHECK.md, "CI and the 
 lists all six.) The kit-template workflows name the kit version `master` uses in their
 "Source" line (Renovate's group "seasonal-kit" moves them with the package).
 
-| Workflow            | UTC   | What                                                                                                                         |
-| ------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `nightly.yml`       | 02:23 | Type check, coverage, the production image scanned by trivy (HIGH, CRITICAL) and ZAP; report only                            |
-| `browser.yml`       | 03:11 | The whole browser suite in Chromium, Firefox, WebKit and an iPhone in WebKit; red when a test fails                          |
-| `quality-stock.yml` | 03:37 | The stock of the five code-quality gates (`sk-gate stock`: knip, jscpd, dependency-cruiser, sonarjs, stylelint), report only |
-| `static.yml`        | 04:41 | zizmor, actionlint, Semgrep, gitleaks, osv-scanner, report only                                                              |
-| `sweep.yml`         | 05:13 | The picture run at the three windows; red for a screen not taken or a NEW finding                                            |
+| Workflow            | UTC   | What                                                                                                                           |
+| ------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `nightly.yml`       | 02:23 | Type check, coverage, the production image scanned by trivy (HIGH, CRITICAL) and ZAP; report only                              |
+| `browser.yml`       | 03:11 | The whole browser suite in Chromium, Firefox, WebKit and an iPhone in WebKit; red when a test fails                            |
+| `quality-stock.yml` | 03:37 | The stock of the five code-quality gates (`sk-gate stock`: knip, jscpd, dependency-cruiser, sonarjs, stylelint), report only   |
+| `static.yml`        | 04:41 | zizmor, actionlint, Semgrep, gitleaks, osv-scanner, report only                                                                |
+| `pictures.yml`      | 05:13 | The pictures of master against the last green night, four windows, two text sizes; red for a screen not taken or a NEW finding |
 
 Trivy and ZAP run from images pinned by digest. Before the owner updates the server, start
 `nightly.yml` once by hand and read the summary: a HIGH or CRITICAL finding that a dependency

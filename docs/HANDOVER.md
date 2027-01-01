@@ -15,8 +15,8 @@ works them and reports back in a short report the owner can read. Decisions are 
 This section holds only what stays true between merges; `git log origin/master`, `gh pr list` and
 `gh run list` answer the rest.
 
-- The kit is pinned at `@seasonal/kit` v0.69.1 (`client/package.json`, `server/package.json`), on the
-  branch `feat/kit-adopt-v0.69.0` (PR #190, not merged); `master` still has v0.68.0.
+- The kit is pinned at `@seasonal/kit` v0.69.1 (`client/package.json`, `server/package.json`); the
+  adoption is merged (PR #190, 2027-01-01).
 - Pictures are taken only by the `pictures` workflow on GitHub (`docs/HOW-TO-CHECK.md`, "Pictures").
 - A TypeScript 7 update, if Renovate opens one, stays open: blocked upstream because typescript-eslint
   does not support TypeScript 7 yet.
@@ -65,9 +65,8 @@ released version.
 [BACKLOG.md](BACKLOG.md) part one has no numbers; here they are in file order. Each entry's own text has
 the detail.
 
-1. "For the next order": the kit v0.68.0 adoption (branch `chore/kit-0.68.0`, draft pull request, done and
-   checked, waiting for the owner's look and merge; the tag `v0.68.0` is set, the pin names the commit it names,
-   `994688dbe78404588ea7b9f5e21eb4cf84bfa80e`, the kit's last round, re-pinned 2026-12-30).
+1. "For the next order": the kit v0.69.0 adoption's leftovers (kit findings K-E and K-B) and the nightly
+   pictures workflow (branch `feat/pictures-nightly`, until its first night on master has been read).
 2. The nightly cross-browser suite is red on some nights, one spec each time (Firefox and WebKit; the
    Chromium run in CI passes): waits that are too short in a slower browser. Fixed at their cause by the
    kit's test-tool step (step 2 above), not as single patches, and the slow waits of
