@@ -206,6 +206,8 @@ const { desktop, phone } = embedViews(liveCall);
 // One screen's pictures in an open browser context.
 async function shoot(own, window, state, screen) {
   const label = `${window.name} ${screen.name} ${state}`;
+  // What an earlier screen posted live is on the clock of the job: its minute laid in order again.
+  steadyStamps();
   const page = await own.newPage();
   const file = path.join(OUTPUT, window.name, `${screen.name}-${state}`);
   const answered = watchRequests(page);
@@ -285,7 +287,6 @@ async function contextFor(window, state) {
 
 // Every given screen, per window, signed out and signed in.
 async function round(screensFor) {
-  steadyStamps();
   for (const window of WINDOWS) {
     mkdirSync(path.join(OUTPUT, window.name), { recursive: true });
     for (const state of ['guest', 'member']) {
