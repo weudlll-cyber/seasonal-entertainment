@@ -6,7 +6,8 @@
 //              members with the longest allowed names, a long chat with a pinned message, polls
 //              with long questions and answers, a full events list, a live and a planned call,
 //              an open game round, the Imprint and Privacy pages published (a real install seeds
-//              them as drafts). Reuses the browser tests' admin and member helpers.
+//              them as drafts), two sites allowed to embed the chat. Reuses the browser tests'
+//              admin and member helpers.
 // ============================================================
 
 import path from 'node:path';
@@ -149,6 +150,13 @@ async function publishLegalPages(admin) {
   }
 }
 
+// The sites the admin's embedding page lists (a fresh install lists none).
+async function seedEmbedOrigins(admin) {
+  for (const origin of ['https://game.example.org', 'https://play.example.net']) {
+    await send(admin, 'post', '/api/admin/embed-origins', { origin });
+  }
+}
+
 export async function seed() {
   await siteAnswers();
   await globalSetup({ projects: [{ use: { baseURL: ORIGIN } }] });
@@ -160,6 +168,7 @@ export async function seed() {
     about: long('I play on Fridays and I am usually the last to leave the call,', 300),
   });
   await publishLegalPages(admin);
+  await seedEmbedOrigins(admin);
   await seedChat(people, admin);
   await seedPolls(people, admin);
   seedEvents();
