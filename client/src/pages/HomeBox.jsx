@@ -14,7 +14,7 @@ import { Panel } from '@seasonal/kit/react';
 
 // A box's faint logo part: decoration behind its content; lazy, as on a phone most boxes start
 // below the fold.
-export const Wash = ({ src }) => (
+const Wash = ({ src }) => (
   <img className="home__wash" src={src} alt="" aria-hidden="true" loading="lazy" />
 );
 
