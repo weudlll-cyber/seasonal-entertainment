@@ -20,15 +20,24 @@ export function steadyStamps() {
   if (!NOW) return;
   const db = new Database(path.join(DEMO, 'e2e.db'));
   db.pragma('busy_timeout = 10000');
-  for (const table of ['chat_messages', 'direct_messages']) {
-    const ids = db.prepare(`SELECT id FROM ${table} ORDER BY id`).pluck().all();
-    const update = db.prepare(`UPDATE ${table} SET created_at = ? WHERE id = ?`);
-    db.transaction(() => {
+  const pairs = [
+    [
+      db.prepare('SELECT id FROM chat_messages ORDER BY id').pluck(),
+      db.prepare('UPDATE chat_messages SET created_at = ? WHERE id = ?'),
+    ],
+    [
+      db.prepare('SELECT id FROM direct_messages ORDER BY id').pluck(),
+      db.prepare('UPDATE direct_messages SET created_at = ? WHERE id = ?'),
+    ],
+  ];
+  db.transaction(() => {
+    for (const [select, update] of pairs) {
+      const ids = select.all();
       ids.forEach((id, i) => {
         update.run(new Date(NOW - (ids.length - i) * MINUTE).toISOString(), id);
       });
-    })();
-  }
+    }
+  })();
   // A live call began ten minutes before the instant: the same length on its page.
   db.prepare('UPDATE calls SET started_at = ? WHERE started_at IS NOT NULL').run(
     new Date(NOW - 10 * MINUTE).toISOString()
