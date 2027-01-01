@@ -42,6 +42,13 @@
   white-space: nowrap;
 }
 
+/* A question asked inside a table cell (the users list's role, lock, rights and delete): its text
+   sets the column's width, so a long one ran far past a phone's screen; it wraps at the screen's
+   width instead. */
+.admin-confirm {
+  max-inline-size: min(34rem, calc(100vw - 5rem));
+}
+
 /* On a phone the kit button's own side padding (1.1rem) made the games table one button too wide
    for the screen: "Delete" ran over the table's edge (11px at 390px wide, measured). The buttons
    keep the 44px height and give up side padding, the buttons their gap and the cells a little of

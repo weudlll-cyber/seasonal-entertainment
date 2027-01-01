@@ -116,7 +116,7 @@ export default function UserRow({ user, games, onChanged }) {
             </ActionMessage>
           </>
         )}
-        {confirm.element}
+        {confirm.element && <div className="admin-confirm">{confirm.element}</div>}
       </td>
       <td>
         <select
