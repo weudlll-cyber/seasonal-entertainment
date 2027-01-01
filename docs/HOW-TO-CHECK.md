@@ -102,6 +102,11 @@ stop another program.
   browser runs in UTC, `en-GB`, its own clock fixed five minutes after. The site's own clock stays the
   real one (the call server rejects the tokens of a shifted clock, found in the first run). A job that
   starts more than 30 minutes after the instant stops: run again.
+- Nightly (05:13 UTC, master; the former layout sweep): the head is master, the base the head of the last
+  successful night (the same commit the first night). The head's shards also run the findings hint list
+  (`findings.mjs`: NEW / GONE / STAYED per screen, window and kind) against the last successful night's,
+  restored from its `findings-<window>-f<text>` artifacts, and turn red on a NEW finding; a red night does
+  not become the baseline, so a NEW finding stays red until it is fixed.
 - The compare job (`compare.mjs`) pairs the shards and lists every picture that differs, with the share
   of changed pixels and the box they lie in, in the run's summary; the artifact `pictures-compare`
   (seven days) holds `report.md`, `differences.txt` and a sheet of each (`sheets/<shard>/<window>/<picture>.png`:
@@ -140,10 +145,10 @@ Where the website's parts stop shrinking or growing: the rules are in the CSS na
   `gh run view <run id>`; a failure: `gh run view <run id> --log-failed > reports/logs/ci-<run id>-failed.log 2>&1`
   and search that file for `error`, `FAIL`, `✘`. On `master` after a merge, check the run of the merge SHA.
 - Last nightly runs, at the start of every order: `gh run list --workflow <file> --event schedule --limit 3`
-  for `nightly.yml`, `browser.yml`, `sweep.yml`, `quality-stock.yml`, `static.yml`, `codeql.yml`. A finding
+  for `nightly.yml`, `browser.yml`, `pictures.yml`, `quality-stock.yml`, `static.yml`, `codeql.yml`. A finding
   is fixed, or excluded in that tool's config with a one-line reason (`.github/zap-rules.conf`,
   `.github/zizmor.yml`, `.semgrepignore`, `knip.json`, `.dependency-cruiser.cjs`, `.jscpd.json`,
-  `sk-gate.json`). The sweep's pictures: `gh run download <run id> -D reports/nightly-<run id>`.
+  `sk-gate.json`). The night's pictures and its list of differing ones: `gh run download <run id> -D reports/nightly-<run id>`.
 - The five code-quality gates (knip, jscpd, dependency-cruiser, sonarjs, stylelint) are the kit's `sk-gate`
   (K300): on a pull request the `gate` job of `ci.yml` fails on a NEW finding against the base; nightly
   `quality-stock.yml` lists the whole stock. Locally one gate: `npx sk-gate knip --base <checkout of master>`;

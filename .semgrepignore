@@ -17,8 +17,8 @@ client/e2e/
 client/src/test/
 deploy/test/
 
-# The picture run's helpers: made-up data, the repository's own commands, run by a person or the
-# layout sweep.
+# The picture run's helpers: made-up data, the repository's own commands, run by the pictures
+# workflow (pull request label or nightly).
 scripts/pictures/
 
 # Documentation and the example environment file: an insecure WebSocket address there is the text

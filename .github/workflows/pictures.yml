@@ -11,6 +11,12 @@
 #              label `pictures` on a pull request (its base against its head); the label
 #              `pictures-control` is the control run, its head on both sides: what differs there
 #              is noise of the run itself. Re-label to run again.
+#              Nightly, on master (the layout sweep, decided 2026-12-15, moved here 2027-01-01):
+#              the head is master, the base the head of the last successful nightly run (the same
+#              commit the first night); the head shards also keep the layout findings hint list
+#              of scripts/pictures/findings.mjs against the last successful night's (restored from
+#              its `findings-*` artifacts; a first night is the baseline) and turn red on a NEW
+#              finding. Red also means a screen was not taken.
 #              Both sides stand at the named instant (the seed, the browser's clock) and the
 #              prices and the sample week come from the fixture built at that instant; a screen
 #              that was not taken turns its job red. The base side takes the picture scripts of
@@ -32,6 +38,9 @@ on:
         required: false
   pull_request:
     types: [labeled]
+  schedule:
+    # Nightly, on master; the cron minute is this project's own (it was the sweep's).
+    - cron: '13 5 * * *'
 
 permissions:
   contents: read
@@ -44,10 +53,14 @@ jobs:
   plan:
     name: name the two refs and the instant
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' ||
       github.event.label.name == 'pictures' || github.event.label.name == 'pictures-control'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      # The last successful nightly run (gh run list).
+      actions: read
     outputs:
       base: ${{ steps.refs.outputs.base }}
       head: ${{ steps.refs.outputs.head }}
@@ -66,12 +79,19 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           LABEL: ${{ github.event.label.name }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.sha }}
         run: |
           resolve() {
             git rev-parse --verify --quiet "origin/$1^{commit}" || git rev-parse --verify --quiet "$1^{commit}"
           }
-          if [ "$LABEL" = pictures-control ]; then
+          if [ "$EVENT" = schedule ]; then
+            # Master against the last night that was green; the first night against itself.
+            head="$RUN_SHA"
+            last=$(gh run list -R "$GITHUB_REPOSITORY" --workflow pictures.yml --event schedule --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
+            base="${last:-$head}"
+          elif [ "$LABEL" = pictures-control ]; then
             # The control run: the pull request's head on both sides.
             base="$PR_HEAD"; head="$PR_HEAD"
           elif [ -n "$PR_BASE" ]; then
@@ -94,6 +114,10 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      # The last night's findings (gh run download).
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -163,9 +187,26 @@ jobs:
           tail -n 40 reports/logs/pictures-demo.log
           exit 1
 
+      # Only the head's nightly shards keep the layout findings: a fresh runner has none, so the
+      # last successful night's `findings-*` artifact is put back (no earlier night: a baseline).
+      - name: Restore the last night's findings
+        if: github.event_name == 'schedule' && matrix.side == 'head'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARD: ${{ matrix.window }}-f${{ matrix.font }}
+        run: |
+          id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow pictures.yml --event schedule --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$id" ]; then
+            gh run download "$id" -R "$GITHUB_REPOSITORY" -n "findings-$SHARD" -D reports/pictures-data || echo 'No previous findings: this run is the baseline.'
+          else
+            echo 'No earlier successful night: this run is the baseline.'
+          fi
+
+      # The review mode (1) takes the pictures alone; the head's nightly shards run the findings
+      # comparison as well (0) and fail on a NEW finding.
       - name: Take the pictures
         env:
-          SE_PICTURES_REVIEW: '1'
+          SE_PICTURES_REVIEW: ${{ github.event_name == 'schedule' && matrix.side == 'head' && '0' || '1' }}
           SE_PICTURES_WINDOWS: ${{ matrix.window }}
           SE_PICTURES_THEMES: light,dark
           SE_PICTURES_FONT: ${{ matrix.font }}
@@ -186,6 +227,16 @@ jobs:
           path: reports/pictures/
           retention-days: 1
           if-no-files-found: error
+
+      # The findings file only (a few kB), kept three days so a missed night still compares.
+      - name: Keep the findings for the next night
+        if: success() && github.event_name == 'schedule' && matrix.side == 'head'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: findings-${{ matrix.window }}-f${{ matrix.font }}
+          path: reports/pictures-data/
+          retention-days: 3
+          if-no-files-found: ignore
 
       - name: Keep the logs
         if: always()
