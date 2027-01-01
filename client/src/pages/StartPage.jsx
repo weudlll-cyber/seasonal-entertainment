@@ -10,6 +10,7 @@
 //              advice." Linked from the sidebar for everyone and from home for guests.
 // ============================================================
 
+import { Panel } from '@seasonal/kit/react';
 import { Link } from 'react-router';
 import PageHeader from '../brand/PageHeader.jsx';
 import { nextCallOf, useCalls } from '../calls/useCalls.js';
@@ -61,16 +62,18 @@ export default function StartPage() {
       <PageHeader quarter="chat" title="Start here" lead={LEAD} />
       <ol className="start__steps" aria-label="Steps">
         {steps(nextCallOf(calls)).map((step) => (
-          <li key={step.title} className="card start__step">
-            <h2>{step.title}</h2>
-            <p>{step.text}</p>
-            <p className="start__links">
-              {step.links.map(([to, label]) => (
-                <Link key={to} className="button" to={to} title={label}>
-                  <span className="two-lines">{label}</span>
-                </Link>
-              ))}
-            </p>
+          <li key={step.title}>
+            <Panel scroll={false} className="start__step" label={step.title}>
+              <h2>{step.title}</h2>
+              <p>{step.text}</p>
+              <p className="start__links">
+                {step.links.map(([to, label]) => (
+                  <Link key={to} className="button" to={to} title={label}>
+                    <span className="two-lines">{label}</span>
+                  </Link>
+                ))}
+              </p>
+            </Panel>
           </li>
         ))}
       </ol>

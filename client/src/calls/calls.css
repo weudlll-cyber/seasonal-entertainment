@@ -15,10 +15,6 @@
   color: var(--color-text-muted);
 }
 
-.calls-none {
-  padding: var(--space-3);
-}
-
 .calls-none p {
   margin: 0;
 }

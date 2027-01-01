@@ -60,8 +60,9 @@ a {
   padding: var(--space-3) var(--space-2);
 }
 
-/* A card on the page background (game cards, event days, account sections): translucent,
-   the page's glow shows through. */
+/* A form as a card (CallForm.jsx, AdminEmbeddingPage.jsx): the form is the element and the
+   .form rules belong to it, so it is not a Panel; every other box is the kit's Panel.
+   Translucent, the page's glow shows through. */
 .card {
   padding: var(--space-2);
   border: 1px solid var(--color-border);
