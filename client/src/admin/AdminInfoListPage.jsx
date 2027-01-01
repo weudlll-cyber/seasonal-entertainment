@@ -58,23 +58,25 @@ export default function AdminInfoListPage() {
                 <td>
                   {formatWhen(page.updatedAt)} {page.updatedBy}
                 </td>
-                <td className="admin-row-actions">
-                  <KitButton
-                    disabled={index === 0}
-                    aria-label={`Move ${page.title} up`}
-                    title={`Move ${page.title} up`}
-                    onClick={() => move(index, -1)}
-                  >
-                    ↑
-                  </KitButton>
-                  <KitButton
-                    disabled={index === pages.length - 1}
-                    aria-label={`Move ${page.title} down`}
-                    title={`Move ${page.title} down`}
-                    onClick={() => move(index, 1)}
-                  >
-                    ↓
-                  </KitButton>
+                <td>
+                  <div className="admin-row-actions">
+                    <KitButton
+                      disabled={index === 0}
+                      aria-label={`Move ${page.title} up`}
+                      title={`Move ${page.title} up`}
+                      onClick={() => move(index, -1)}
+                    >
+                      ↑
+                    </KitButton>
+                    <KitButton
+                      disabled={index === pages.length - 1}
+                      aria-label={`Move ${page.title} down`}
+                      title={`Move ${page.title} down`}
+                      onClick={() => move(index, 1)}
+                    >
+                      ↓
+                    </KitButton>
+                  </div>
                 </td>
               </tr>
             ))}

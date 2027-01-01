@@ -69,16 +69,18 @@ export default function AdminGamesPage() {
                 </td>
                 <td>{GAME_STATUS_LABELS[game.status]}</td>
                 <td>{game.visibility}</td>
-                <td className="admin-row-actions">
-                  <KitButton onClick={() => setEditing(game.id)}>Edit</KitButton>
-                  <ConfirmButton
-                    label="Delete"
-                    question={`Delete the game ${game.name}?`}
-                    confirmLabel="Delete"
-                    danger
-                    action={() => api(`/admin/games/${game.id}`, { method: 'DELETE' })}
-                    onDone={reload}
-                  />
+                <td>
+                  <div className="admin-row-actions">
+                    <KitButton onClick={() => setEditing(game.id)}>Edit</KitButton>
+                    <ConfirmButton
+                      label="Delete"
+                      question={`Delete the game ${game.name}?`}
+                      confirmLabel="Delete"
+                      danger
+                      action={() => api(`/admin/games/${game.id}`, { method: 'DELETE' })}
+                      onDone={reload}
+                    />
+                  </div>
                 </td>
               </tr>
             ))}

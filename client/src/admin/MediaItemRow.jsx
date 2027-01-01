@@ -54,19 +54,21 @@ export default function MediaItemRow({ item, onRun }) {
           onChange={(e) => set('active')(e.target.checked)}
         />
       </td>
-      <td className="admin-row-actions">
-        <KitButton tone="primary" onClick={save}>
-          Save
-        </KitButton>
-        <ConfirmButton
-          danger
-          label="Delete"
-          question={`Delete "${item.name}"? Messages with it will show "media removed".`}
-          confirmLabel="Delete"
-          action={() =>
-            onRun(() => api(`/admin/chat/media/items/${item.id}`, { method: 'DELETE' }))
-          }
-        />
+      <td>
+        <div className="admin-row-actions">
+          <KitButton tone="primary" onClick={save}>
+            Save
+          </KitButton>
+          <ConfirmButton
+            danger
+            label="Delete"
+            question={`Delete "${item.name}"? Messages with it will show "media removed".`}
+            confirmLabel="Delete"
+            action={() =>
+              onRun(() => api(`/admin/chat/media/items/${item.id}`, { method: 'DELETE' }))
+            }
+          />
+        </div>
       </td>
     </tr>
   );
