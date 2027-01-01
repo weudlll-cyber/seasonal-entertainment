@@ -72,7 +72,9 @@ try {
          VALUES (?, ?, ?, 'available', ?, 'everyone', ?, (SELECT COALESCE(MAX(position), 0) + 1 FROM games))`
       ).run(GAME.name, GAME.description, GAME.image, GAME.path, GAME.statusUrl);
     }
-    writeFileSync(file, `${JSON.stringify(fixture(Date.now()), null, 2)}\n`);
+    // The picture run on GitHub names its instant: the same start times on both sides.
+    const now = process.env.SE_PICTURES_NOW ? Date.parse(process.env.SE_PICTURES_NOW) : Date.now();
+    writeFileSync(file, `${JSON.stringify(fixture(now), null, 2)}\n`);
     console.log(
       `Fake game status on: "${GAME.name}" and ${file}. The site shows it within a minute.`
     );

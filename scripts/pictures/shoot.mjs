@@ -180,9 +180,9 @@ async function filled(page, answered) {
 
 // One picture of the window, then one per further page of the scrolling main column (4 at most).
 // look() reads the findings of what each picture shows.
-async function capture(page, file, look) {
+async function capture(page, file, look, mask) {
   await look();
-  await page.screenshot({ path: `${file}.png` });
+  await page.screenshot({ path: `${file}.png`, mask });
   for (let n = 2; n <= 5; n += 1) {
     const moved = await page.evaluate(() => {
       const main = document.querySelector('.shell__main');
@@ -192,7 +192,7 @@ async function capture(page, file, look) {
     });
     if (!moved) return;
     await look();
-    await page.screenshot({ path: `${file}-${n}.png` });
+    await page.screenshot({ path: `${file}-${n}.png`, mask });
   }
 }
 
@@ -227,14 +227,19 @@ async function shoot(own, window, state, screen) {
     }
     const where = { window: window.name, screen: screen.name, state };
     const found = [];
+    // A guest's name is made at random and a message's minute comes from the job's own clock: on
+    // GitHub (a named instant) their boxes are painted over, so a difference is the layout's.
+    const mask = NOW
+      ? [inner.getByText(/Guest-[a-z0-9]{6}/), inner.getByText(/^\d{2}:\d{2}$/)]
+      : [];
     const look = async () => {
       for (const one of await inner.evaluate(findCandidates)) found.push({ ...where, ...one });
     };
     // A layer over the page (drawer, menu) is one picture: the page behind it stays put.
     if (element || screen.single) {
       await look();
-      await (element ?? page).screenshot({ path: `${file}.png` });
-    } else await capture(page, file, look);
+      await (element ?? page).screenshot({ path: `${file}.png`, mask });
+    } else await capture(page, file, look, mask);
     // Only a screen that was taken counts in the comparison.
     for (const part of only) if (matches(screen.name, part)) asked.add(part);
     run.scopes.push(scopeOf(where));

@@ -8,8 +8,9 @@
 #              window and text size); then the compare job lists the pictures that differ between
 #              the two refs with a sheet of each (base, head, difference; scripts/pictures/
 #              compare.mjs). By hand (base and head: a branch, tag or commit) or by putting the
-#              label `pictures` on a pull request (its base against its head). The same ref on
-#              both sides is the control run: what differs there is noise of the run itself.
+#              label `pictures` on a pull request (its base against its head); the label
+#              `pictures-control` is the control run, its head on both sides: what differs there
+#              is noise of the run itself. Re-label to run again.
 #              Both sides stand at the named instant (the seed, the browser's clock) and the
 #              prices and the sample week come from the fixture built at that instant; a screen
 #              that was not taken turns its job red. The base side takes the picture scripts of
@@ -36,13 +37,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: pictures-${{ github.event.pull_request.number || github.run_id }}
+  group: pictures-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.label.name }}
   cancel-in-progress: true
 
 jobs:
   plan:
     name: name the two refs and the instant
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'pictures'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.label.name == 'pictures' || github.event.label.name == 'pictures-control'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -62,12 +65,16 @@ jobs:
           INPUT_HEAD: ${{ inputs.head }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          LABEL: ${{ github.event.label.name }}
           RUN_SHA: ${{ github.sha }}
         run: |
           resolve() {
             git rev-parse --verify --quiet "origin/$1^{commit}" || git rev-parse --verify --quiet "$1^{commit}"
           }
-          if [ -n "$PR_BASE" ]; then
+          if [ "$LABEL" = pictures-control ]; then
+            # The control run: the pull request's head on both sides.
+            base="$PR_HEAD"; head="$PR_HEAD"
+          elif [ -n "$PR_BASE" ]; then
             base="$PR_BASE"; head="$PR_HEAD"
           else
             base=$(resolve "$INPUT_BASE") || { echo "::error::base ref not found"; exit 1; }

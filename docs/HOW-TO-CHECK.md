@@ -86,8 +86,12 @@ stop another program.
 
 - The run: `.github/workflows/pictures.yml`. Put the label `pictures` on the pull request (its base
   against its head), or by hand `gh workflow run pictures.yml -f base=<ref> -f head=<ref>` once the
-  workflow is on `master` (an empty head is the ref the run starts on; the same ref twice is the control
-  run: what differs there is the run's own noise). One job per side (base, head), window and text size
+  workflow is on `master` (an empty head is the ref the run starts on). The label `pictures-control` is the
+  control run, the pull request's head on both sides: what differs there is the run's own noise (a
+  picture that differs in both runs in the same place is noise). Guest names and message minutes are
+  painted over on GitHub; left as noise: who is speaking in a live call (`call-live`,
+  `embed-call-*`), the scroll offset of a live-posted message (`chat-new`, `home-chat-new`). To run again,
+  take the label off and put it on. One job per side (base, head), window and text size
   (16 in parallel), each taking both colour schemes: windows a 1280x630@1.5,
   b 1279x663@1.5, c 390x844@1.5, d 412x915@2.625 (a phone), text 100 % and 130 %
   (`SE_PICTURES_FONT`: an injected `html { font-size }`; the media queries do not follow it, as they
