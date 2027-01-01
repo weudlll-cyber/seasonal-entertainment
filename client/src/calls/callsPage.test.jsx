@@ -117,6 +117,8 @@ it("dates are the site's English format, also in a German browser", async () => 
     .mockImplementation(function german(locale, options) {
       return realToLocale.call(this, locale ?? 'de-DE', options);
     });
+  // The site leaves the year out only inside the current one: only `Date` is pinned, to October 2026.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-01T12:00:00Z') });
   try {
     const planned = CALL(2, 'Race night', 'scheduled', { scheduledFor: '2026-10-25T12:00:00Z' });
     const ended = CALL(3, 'Launch', 'ended', { endedAt: '2026-10-18T12:00:00Z' });
@@ -141,6 +143,7 @@ it("dates are the site's English format, also in a German browser", async () => 
       /^Ended Sunday 18 October, \d\d:\d\d \S+$/
     );
   } finally {
+    vi.useRealTimers();
     format.mockRestore();
     toLocale.mockRestore();
   }
