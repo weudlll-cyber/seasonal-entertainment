@@ -89,6 +89,13 @@ a {
   overflow: auto;
 }
 
+/* The question keeps its weight: the kit's plain title look at the size a heading has (h2). */
+.modal .sk-panel-title {
+  font-size: 1.5em;
+  font-weight: var(--font-weight-heading);
+  line-height: 1.1;
+}
+
 .modal:focus {
   outline: none;
 }

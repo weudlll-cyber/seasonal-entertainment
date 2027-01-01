@@ -27,6 +27,7 @@ export default function RecordingConsent({ onConfirm, onDecline }) {
         tabIndex={-1}
         level={2}
         title="This call is being recorded"
+        titleLook="plain"
         titleId="recording-consent-title"
         onKeyDown={(event) => event.key === 'Escape' && onDecline()}
       >

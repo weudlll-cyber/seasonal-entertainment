@@ -72,6 +72,7 @@ export default function DeviceRequestPrompt() {
         tabIndex={-1}
         level={2}
         title="A new device wants access"
+        titleLook="plain"
         titleId="device-request-title"
         onKeyDown={(event) => event.key === 'Escape' && answer(false)}
       >

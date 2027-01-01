@@ -41,6 +41,7 @@ export default function RecoveryOffer() {
         tabIndex={-1}
         level={2}
         title="Protect your private messages"
+        titleLook="plain"
         titleId="recovery-offer-title"
         onKeyDown={(event) => event.key === 'Escape' && !code && keys.dismissRecoveryOffer()}
       >
