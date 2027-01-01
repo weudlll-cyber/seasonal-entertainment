@@ -121,6 +121,7 @@ jobs:
           rm -rf scripts/pictures
           cp -r tooling/scripts/pictures scripts/pictures
           cp tooling/scripts/build-bot-fixtures.mjs scripts/build-bot-fixtures.mjs
+          cp tooling/scripts/dev-game-status.mjs scripts/dev-game-status.mjs
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
