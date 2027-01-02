@@ -148,8 +148,8 @@ export function findCandidates() {
     if (['auto', 'scroll'].includes(style.overflowX) && wide > 1 && !el.matches(WANTED_SCROLL)) {
       add('scroll', 'sideways', px(wide));
     }
-    const low = el.clientHeight < 90 && !el.matches(WANTED_LOW_LIST);
-    if (['auto', 'scroll'].includes(style.overflowY) && high > 1 && low) {
+    const scrolls = ['auto', 'scroll'].includes(style.overflowY);
+    if (scrolls && high > 1 && el.clientHeight < 90 && !el.matches(WANTED_LOW_LIST)) {
       add('scroll', 'in a sliver', px(el.clientHeight));
     }
     // A control's own parts are the control.
