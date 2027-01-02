@@ -33,7 +33,13 @@ function SharedCopies({ reportId }) {
     );
   }
   return (
-    <Panel scroll={false} level={4} title={SHARED_LABEL} titleLook="plain">
+    <Panel
+      scroll={false}
+      className="report-copies"
+      level={4}
+      title={SHARED_LABEL}
+      titleLook="plain"
+    >
       <ul aria-label="Shared messages">
         {copies.map((c) => (
           <li key={c.messageId}>

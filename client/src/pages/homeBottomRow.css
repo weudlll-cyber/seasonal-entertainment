@@ -15,6 +15,13 @@
   color: var(--color-on-banner);
 }
 
+/* The Panel's 1 px border is new on this box (it had none): its padding gives the pixel back, so the
+   messages start where they did and a long name wraps where it did. */
+.home__card.home__community {
+  --sk-panel-pad: calc(var(--home-pad-y) - 1px);
+  --sk-panel-pad-x: calc(var(--home-pad-x) - 1px);
+}
+
 .home__community .home__wash {
   top: -40px;
   right: -30px;

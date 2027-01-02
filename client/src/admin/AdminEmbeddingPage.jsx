@@ -73,7 +73,7 @@ export default function AdminEmbeddingPage() {
         <ul aria-label="Sites allowed to embed the chat">
           {origins.map((origin) => (
             <li key={origin}>
-              <Panel scroll={false} label={origin}>
+              <Panel scroll={false} className="embed-site" label={origin}>
                 <code>{origin}</code>{' '}
                 <ConfirmButton
                   danger
