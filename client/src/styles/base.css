@@ -90,7 +90,7 @@ a {
 }
 
 /* The question keeps its weight: the kit's plain title look at the size a heading has (h2). */
-.modal .sk-panel-title {
+.modal .sk-panel-title[data-sk-title-look='plain'] {
   font-size: 1.5em;
   font-weight: var(--font-weight-heading);
   line-height: 1.1;
