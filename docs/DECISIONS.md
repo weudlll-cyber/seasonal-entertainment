@@ -3,6 +3,15 @@
 One file for the website's decisions: a fact with its date. Settled ones move to `docs/archive/`.
 Earlier decisions stay in the docs of the topic they belong to (`docs/CHAT.md`, `docs/AUTH.md` and so on).
 
+## 2027-01-02
+
+- The Prices page's "Fair price" and "Converter" headings stay the kit's small uppercase captions (the
+  Panel's own title look). The two forms (`CallForm.jsx`, `AdminEmbeddingPage.jsx`) stay `.card`, as the
+  kit's table says. The Source lines of the copied configs follow the pinned kit version (the kit changed
+  no template between v0.69.0 and v0.70.1).
+- The pictures workflow takes the three dialogs and the admin embedding and chat pages too, every window,
+  theme and text size (`scripts/pictures/panelViews.mjs`); a picture proof opens every differing picture.
+
 ## 2027-01-01
 
 - Pictures are taken only on GitHub (`.github/workflows/pictures.yml`), never on this PC: the four
