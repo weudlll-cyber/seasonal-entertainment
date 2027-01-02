@@ -8,7 +8,7 @@
 //              before. The gate keeps only the `sonarjs/` findings and fails on those that are
 //              new against the base branch. Tests and specs are left out: they nest `describe`s
 //              and repeat their setup on purpose.
-// Source:      seasonal-kit docs/templates/eslint-sonarjs.config.js (v0.70.1), `files` set to
+// Source:      seasonal-kit docs/templates/eslint-sonarjs.config.js (v0.70.2), `files` set to
 //              this repository's folders
 // ============================================================
 

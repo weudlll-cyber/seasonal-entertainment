@@ -8,7 +8,7 @@
 //              <dir>`) fails a pull request only on findings that are new against the base
 //              branch, so the stock the stylesheets already have never blocks it. The globs the
 //              gate reads are `stylelint` in sk-gate.json, not here.
-// Source:      seasonal-kit docs/templates/stylelint.config.js (v0.70.1); the class pattern is
+// Source:      seasonal-kit docs/templates/stylelint.config.js (v0.70.2); the class pattern is
 //              this site's BEM (block__element--modifier), which the standard kebab-case
 //              pattern refuses
 // ============================================================
