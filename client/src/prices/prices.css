@@ -300,13 +300,6 @@
     column-gap: var(--space-3);
     align-items: start;
   }
-
-  /* Side by side the table's column is as wide as the table (min-content above), so the section's
-     column must count the table's width again instead of the one-column rule below. */
-  .prices__section {
-    grid-template-columns: auto;
-    overflow-x: visible;
-  }
 }
 
 /* The Panel is a grid with one automatic column, which grows to its widest content (the table); the
@@ -316,6 +309,16 @@
   min-width: 0;
   margin-top: var(--space-4);
   overflow-x: auto;
+}
+
+/* Side by side the table's column is as wide as the table (min-content above), so the section's
+   column must count the table's width again instead of the one-column rule above. Placed after
+   that rule: the same specificity, the later one wins. */
+@container (min-width: 50rem) {
+  .prices__section {
+    grid-template-columns: auto;
+    overflow-x: visible;
+  }
 }
 
 .prices__note {
