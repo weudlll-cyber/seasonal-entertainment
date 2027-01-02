@@ -62,6 +62,15 @@ export async function frameIn(page, { src, width, height }) {
   await page.waitForLoadState('networkidle');
   await page.evaluate(
     ([url, w, h]) => {
+      // The window is the picture: a backdrop hides the page behind the frame.
+      const backdrop = document.createElement('div');
+      Object.assign(backdrop.style, {
+        position: 'fixed',
+        inset: '0',
+        zIndex: '99',
+        background: '#fff',
+      });
+      document.body.append(backdrop);
       const frame = document.createElement('iframe');
       frame.src = url;
       frame.title = 'framed';

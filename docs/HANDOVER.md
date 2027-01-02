@@ -15,8 +15,9 @@ works them and reports back in a short report the owner can read. Decisions are 
 This section holds only what stays true between merges; `git log origin/master`, `gh pr list` and
 `gh run list` answer the rest.
 
-- The kit is pinned at `@seasonal/kit` v0.70.1 (`client/package.json`, `server/package.json`; on the
-  branch `feat/kit-panel-v0.70.1`, draft PR); the v0.69 adoption is merged (PR #190, 2027-01-01).
+- The kit is pinned at `@seasonal/kit` v0.70.2 (`client/package.json`, `server/package.json`; on the
+  branch `feat/kit-review-v0.70.2`, draft PR on top of `feat/kit-panel-v0.70.1`, which holds the Panel
+  adoption at v0.70.1); the v0.69 adoption is merged (PR #190, 2027-01-01).
 - Pictures are taken only by the `pictures` workflow on GitHub (`docs/HOW-TO-CHECK.md`, "Pictures").
 - A TypeScript 7 update, if Renovate opens one, stays open: blocked upstream because typescript-eslint
   does not support TypeScript 7 yet.

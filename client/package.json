@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@seasonal-entertainment/shared": "0.1.0",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#0f1e3379b09e6838180b1a4b5fb5705fc94e7327",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#a88c0580ea6a62f478449959072d39c560c7bc19",
     "livekit-client": "2.26.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

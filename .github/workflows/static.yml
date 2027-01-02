@@ -10,7 +10,7 @@
 #              devDependency, no change to the lockfile. A finding never fails a run (it goes to
 #              the run's summary); a job is red only where its tool cannot run. No push and no
 #              pull_request trigger: never a check of a change.
-# Source:      seasonal-kit docs/templates/static.yml (v0.70.1), run with npm; the jscpd and
+# Source:      seasonal-kit docs/templates/static.yml (v0.70.2), run with npm; the jscpd and
 #              dependency-cruiser jobs of the template are the gates' (the stock report) here
 name: static analysis
 
