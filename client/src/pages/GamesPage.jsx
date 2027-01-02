@@ -21,7 +21,7 @@ import { JoinLink, OpenRoundLine } from '../games/OpenRoundHint.jsx';
 import { bandColour } from '../games/gameBand.js';
 import { GAME_IMAGE_FILES } from '../games/gameImages.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { LoadState, useLoad } from '@seasonal/kit/react';
+import { LoadState, Panel, useLoad } from '@seasonal/kit/react';
 import './GamesPage.css';
 
 export default function GamesPage() {
@@ -45,17 +45,25 @@ export default function GamesPage() {
       {games?.length === 0 && <LoadState status="empty">No games yet.</LoadState>}
       <ul className="game-grid">
         {games?.map((game, position) => (
-          <li key={game.id} className="game-card">
-            <div className={`game-card__band game-card__band--${bandColour(position, game.image)}`}>
-              <img
-                src={GAME_IMAGE_FILES[game.image]}
-                alt=""
-                width="150"
-                height="150"
-                loading="lazy"
-              />
-            </div>
-            <div className="game-card__body">
+          <li key={game.id}>
+            <Panel
+              scroll={false}
+              className="game-card"
+              label={game.name}
+              band={
+                <div
+                  className={`game-card__band game-card__band--${bandColour(position, game.image)}`}
+                >
+                  <img
+                    src={GAME_IMAGE_FILES[game.image]}
+                    alt=""
+                    width="150"
+                    height="150"
+                    loading="lazy"
+                  />
+                </div>
+              }
+            >
               <p className={`game-card__status game-card__status--${game.status}`}>
                 {GAME_STATUS_LABELS[game.status]}
               </p>
@@ -71,7 +79,7 @@ export default function GamesPage() {
               )}
               {/* Coming soon: the badge for everyone, this link for its testers, hosts, admins. */}
               <OpenComingSoon game={game} />
-            </div>
+            </Panel>
           </li>
         ))}
       </ul>

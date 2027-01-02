@@ -22,7 +22,7 @@
 #              that was not taken turns its job red. The base side takes the picture scripts of
 #              the head, so both sides are photographed by the same tool. Pictures are kept one
 #              day, the compare result seven.
-# Source:      seasonal-kit docs/templates/sweep.yml (v0.69.0), shards and compare are this
+# Source:      seasonal-kit docs/templates/sweep.yml (v0.70.1), shards and compare are this
 #              project's own
 name: pictures
 

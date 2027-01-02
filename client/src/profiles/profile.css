@@ -111,16 +111,6 @@
   list-style: none;
 }
 
-.game-results__card {
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-}
-
-.game-results__card h3 {
-  margin: 0 0 var(--space-1);
-}
-
 .game-results__card dl {
   display: flex;
   flex-wrap: wrap;

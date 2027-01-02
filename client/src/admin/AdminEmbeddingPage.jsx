@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { api } from '../api/http.js';
 import { FormField } from '../components/FormField.jsx';
 import { SubmitButton } from '../components/KitButtons.jsx';
-import { ActionMessage, ConfirmButton, useAction, useLoad } from '@seasonal/kit/react';
+import { ActionMessage, ConfirmButton, Panel, useAction, useLoad } from '@seasonal/kit/react';
 
 export default function AdminEmbeddingPage() {
   const load = useLoad(() => api('/admin/embed-origins'));
@@ -72,34 +72,36 @@ export default function AdminEmbeddingPage() {
       {origins && origins.length > 0 && (
         <ul aria-label="Sites allowed to embed the chat">
           {origins.map((origin) => (
-            <li key={origin} className="card">
-              <code>{origin}</code>{' '}
-              <ConfirmButton
-                danger
-                label="Remove"
-                question={`Remove ${origin}? It can no longer show the chat.`}
-                confirmLabel="Remove"
-                action={() => change('DELETE', origin, `${origin} removed.`)}
-              />
-              <SiteRules
-                origin={origin}
-                rules={rules[origin]}
-                globals={globals}
-                onChange={(rule, value) =>
-                  run(() =>
-                    change(
-                      'PUT',
-                      origin,
-                      `${RULE_LABELS[rule]} on ${origin}: ${value}.`,
-                      '/rules',
-                      {
-                        rule,
-                        value,
-                      }
+            <li key={origin}>
+              <Panel scroll={false} className="embed-site" label={origin}>
+                <code>{origin}</code>{' '}
+                <ConfirmButton
+                  danger
+                  label="Remove"
+                  question={`Remove ${origin}? It can no longer show the chat.`}
+                  confirmLabel="Remove"
+                  action={() => change('DELETE', origin, `${origin} removed.`)}
+                />
+                <SiteRules
+                  origin={origin}
+                  rules={rules[origin]}
+                  globals={globals}
+                  onChange={(rule, value) =>
+                    run(() =>
+                      change(
+                        'PUT',
+                        origin,
+                        `${RULE_LABELS[rule]} on ${origin}: ${value}.`,
+                        '/rules',
+                        {
+                          rule,
+                          value,
+                        }
+                      )
                     )
-                  )
-                }
-              />
+                  }
+                />
+              </Panel>
             </li>
           ))}
         </ul>

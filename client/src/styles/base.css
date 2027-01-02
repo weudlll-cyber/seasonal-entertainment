@@ -60,8 +60,9 @@ a {
   padding: var(--space-3) var(--space-2);
 }
 
-/* A card on the page background (game cards, event days, account sections): translucent,
-   the page's glow shows through. */
+/* A form as a card (CallForm.jsx, AdminEmbeddingPage.jsx): the form is the element and the
+   .form rules belong to it, so it is not a Panel; every other box is the kit's Panel.
+   Translucent, the page's glow shows through. */
 .card {
   padding: var(--space-2);
   border: 1px solid var(--color-border);
@@ -70,8 +71,8 @@ a {
 }
 
 /* A dialog over the page (the recovery-code offer, a new device asking for the key, the call
-   recording's question): a card, but solid (--color-surface), so its text never sits on the
-   page behind it. */
+   recording's question): the kit's Panel in its solid look (.modal is on it), so its text never
+   sits on the page behind it; the layer, the focus and the width are the site's. */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -84,9 +85,15 @@ a {
 
 .modal {
   width: min(32rem, 100%);
-  background: var(--color-surface);
   max-height: 100%;
   overflow: auto;
+}
+
+/* The question keeps its weight: the kit's plain title look at the size a heading has (h2). */
+.modal .sk-panel-title[data-sk-title-look='plain'] {
+  font-size: 1.5em;
+  font-weight: var(--font-weight-heading);
+  line-height: 1.1;
 }
 
 .modal:focus {

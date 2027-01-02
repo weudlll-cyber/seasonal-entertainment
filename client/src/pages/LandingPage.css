@@ -67,17 +67,20 @@
   min-height: 0;
 }
 
-/* A box: its faint logo part sits behind the content (isolation keeps it inside). */
+/* A box (HomeBox.jsx, the kit's Panel: the frame, the clip and the faint logo part behind the
+   content): its place in the grid, its padding (the Panel's own two, so the logo reaches the
+   frame) and its content, which lies in the Panel's body as in a column. */
 .home__card {
-  position: relative;
-  isolation: isolate;
-  display: flex;
+  --sk-panel-pad: var(--home-pad-y);
+  --sk-panel-pad-x: var(--home-pad-x);
+
   grid-column: span 2;
+}
+
+.home__card > .sk-panel-body {
+  display: flex;
   flex-direction: column;
   gap: var(--home-gap);
-  min-height: 0;
-  padding: var(--home-pad-y) var(--home-pad-x);
-  overflow: hidden;
 }
 
 .home__card h2,

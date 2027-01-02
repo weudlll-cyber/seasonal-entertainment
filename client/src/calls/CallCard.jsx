@@ -16,6 +16,7 @@
 //              (TeamOnly.jsx).
 // ============================================================
 
+import { Panel } from '@seasonal/kit/react';
 import { Link } from 'react-router';
 import { formatWhen } from '../app/dates.js';
 import CallActions from './CallActions.jsx';
@@ -38,66 +39,72 @@ function timeLine(call) {
 export default function CallCard(props) {
   const { call, reminded, onAction, onLink, onDelete, onShared, events } = props;
   return (
-    <li className={`call-card call-card--${call.status}`}>
-      <h3 className="call-card__title">
-        {call.title}
-        {call.status === 'live' && <LiveBadge />}
-        {call.teamOnly && <TeamOnlyBadge />}
-      </h3>
-      {call.recording && (
-        <p className="call-card__recording">
-          {recordingLabel(call.recordingState, 'Being recorded')}
-        </p>
-      )}
-      <p className="call-card__time">{timeLine(call)}</p>
-      {call.sharedWithGames && <p>Shared with the games</p>}
-      {call.description && <p>{call.description}</p>}
-      {call.createdBy && <p className="call-card__by">Created by {call.createdBy}</p>}
-      <p>
-        {call.status === 'live' ? (
-          <Link to={`/calls/${call.id}`} className="button" title={`Open ${call.title}`}>
-            <span className="two-lines">Open {call.title}</span>
-          </Link>
-        ) : (
-          <Link to={`/calls/${call.id}`}>Details of {call.title}</Link>
+    <li>
+      <Panel scroll={false} className={`call-card call-card--${call.status}`} label={call.title}>
+        <h3 className="call-card__title">
+          {call.title}
+          {call.status === 'live' && <LiveBadge />}
+          {call.teamOnly && <TeamOnlyBadge />}
+        </h3>
+        {call.recording && (
+          <p className="call-card__recording">
+            {recordingLabel(call.recordingState, 'Being recorded')}
+          </p>
         )}
-      </p>
-      <CallActions call={call} reminded={reminded} />
-      {onLink && call.status === 'scheduled' && (
-        <EventSelect
-          label={`Event of ${call.title}`}
-          // The entry holding the linked copy (a link may name any channel's copy); one no
-          // longer in the bot's list shows as "No event".
-          value={events.find((o) => o.ids.includes(call.botOccurrenceId))?.id ?? null}
-          onChange={(id) => onLink(call, id)}
-          occurrences={events}
-        />
-      )}
-      {onShared && call.status !== 'ended' && <ShareSwitch call={call} onChanged={onShared} />}
-      {onShared && <OpenToEveryone call={call} onChanged={onShared} />}
-      {onDelete && call.status === 'ended' && (
-        <div className="call-card__actions">
-          <button className="button button--secondary" type="button" onClick={() => onDelete(call)}>
-            Delete {call.title}
-          </button>
-        </div>
-      )}
-      {onAction && call.status !== 'ended' && (
-        <div className="call-card__actions">
-          {call.status === 'scheduled' && (
-            <button className="button" type="button" onClick={() => onAction(call, 'start')}>
-              Start {call.title}
-            </button>
+        <p className="call-card__time">{timeLine(call)}</p>
+        {call.sharedWithGames && <p>Shared with the games</p>}
+        {call.description && <p>{call.description}</p>}
+        {call.createdBy && <p className="call-card__by">Created by {call.createdBy}</p>}
+        <p>
+          {call.status === 'live' ? (
+            <Link to={`/calls/${call.id}`} className="button" title={`Open ${call.title}`}>
+              <span className="two-lines">Open {call.title}</span>
+            </Link>
+          ) : (
+            <Link to={`/calls/${call.id}`}>Details of {call.title}</Link>
           )}
-          <button
-            className="button button--secondary"
-            type="button"
-            onClick={() => onAction(call, 'end')}
-          >
-            {call.status === 'live' ? `End ${call.title} for everyone` : `Cancel ${call.title}`}
-          </button>
-        </div>
-      )}
+        </p>
+        <CallActions call={call} reminded={reminded} />
+        {onLink && call.status === 'scheduled' && (
+          <EventSelect
+            label={`Event of ${call.title}`}
+            // The entry holding the linked copy (a link may name any channel's copy); one no
+            // longer in the bot's list shows as "No event".
+            value={events.find((o) => o.ids.includes(call.botOccurrenceId))?.id ?? null}
+            onChange={(id) => onLink(call, id)}
+            occurrences={events}
+          />
+        )}
+        {onShared && call.status !== 'ended' && <ShareSwitch call={call} onChanged={onShared} />}
+        {onShared && <OpenToEveryone call={call} onChanged={onShared} />}
+        {onDelete && call.status === 'ended' && (
+          <div className="call-card__actions">
+            <button
+              className="button button--secondary"
+              type="button"
+              onClick={() => onDelete(call)}
+            >
+              Delete {call.title}
+            </button>
+          </div>
+        )}
+        {onAction && call.status !== 'ended' && (
+          <div className="call-card__actions">
+            {call.status === 'scheduled' && (
+              <button className="button" type="button" onClick={() => onAction(call, 'start')}>
+                Start {call.title}
+              </button>
+            )}
+            <button
+              className="button button--secondary"
+              type="button"
+              onClick={() => onAction(call, 'end')}
+            >
+              {call.status === 'live' ? `End ${call.title} for everyone` : `Cancel ${call.title}`}
+            </button>
+          </div>
+        )}
+      </Panel>
     </li>
   );
 }

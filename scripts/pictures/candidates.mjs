@@ -34,6 +34,10 @@ export function findCandidates() {
   // tabs are a strip that scrolls on a narrow screen, and the fair-price table scrolls inside its
   // own box rather than push the page wider.
   const WANTED_SCROLL = '.chat-rooms, .fair-table__scroll';
+  // Lists meant to scroll in a low box (DESIGN.md "Community", ChatLow.css): Community and a
+  // game's docked chat strip show the newest messages and scroll for the rest, however low the box
+  // is (the strip's is two or three lines). A list with no such rule in a sliver stays a finding.
+  const WANTED_LOW_LIST = '.home__messages, .chat-low-messages';
   const inSideScroller = (el) => {
     for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) {
       if (['auto', 'scroll'].includes(getComputedStyle(at).overflowX)) return true;
@@ -144,7 +148,8 @@ export function findCandidates() {
     if (['auto', 'scroll'].includes(style.overflowX) && wide > 1 && !el.matches(WANTED_SCROLL)) {
       add('scroll', 'sideways', px(wide));
     }
-    if (['auto', 'scroll'].includes(style.overflowY) && high > 1 && el.clientHeight < 90) {
+    const scrolls = ['auto', 'scroll'].includes(style.overflowY);
+    if (scrolls && high > 1 && el.clientHeight < 90 && !el.matches(WANTED_LOW_LIST)) {
       add('scroll', 'in a sliver', px(el.clientHeight));
     }
     // A control's own parts are the control.

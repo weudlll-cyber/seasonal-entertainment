@@ -96,7 +96,12 @@ stop another program.
   b 1279x663@1.5, c 390x844@1.5, d 412x915@2.625 (a phone), text 100 % and 130 %
   (`SE_PICTURES_FONT`: an injected `html { font-size }`; the media queries do not follow it, as they
   would a real browser setting). A screen not taken turns its job red. The base side takes the head's
-  picture scripts, so both sides are photographed by the same tool.
+  picture scripts, so both sides are photographed by the same tool. Besides the pages, the run takes
+  the three dialogs (`dialog-recording`: the join answered "recording_consent"; `dialog-device`: a key
+  request from another device through the server's own route; `dialog-recovery`: the first login of a
+  member made for it, `offer<window><theme>`) and two admin pages (`admin-embedding`, `admin-chat` with
+  a reported conversation and its shared copies opened), the admin in its stored session
+  (`scripts/pictures/panelViews.mjs`).
 - The instant: the run names one (`SE_PICTURES_NOW`, the plan job's time to the minute); the seed, the
   price fixture and the sample week use it, message times are laid one minute apart (`stamps.mjs`), the
   browser runs in UTC, `en-GB`, its own clock fixed five minutes after. The site's own clock stays the

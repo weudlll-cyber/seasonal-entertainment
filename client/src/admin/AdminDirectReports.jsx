@@ -14,7 +14,7 @@ import { api } from '../api/http.js';
 import { formatWhen } from '../app/dates.js';
 import { KitButton } from '../components/KitButtons.jsx';
 import { useRunAndReload } from './useRunAndReload.js';
-import { ActionButton, ActionMessage } from '@seasonal/kit/react';
+import { ActionButton, ActionMessage, Panel } from '@seasonal/kit/react';
 
 export const SHARED_LABEL =
   'Shared by the reporter from a private conversation — content as provided by the reporter';
@@ -33,8 +33,13 @@ function SharedCopies({ reportId }) {
     );
   }
   return (
-    <figure className="card">
-      <figcaption>{SHARED_LABEL}</figcaption>
+    <Panel
+      scroll={false}
+      className="report-copies"
+      level={4}
+      title={SHARED_LABEL}
+      titleLook="plain"
+    >
       <ul aria-label="Shared messages">
         {copies.map((c) => (
           <li key={c.messageId}>
@@ -49,7 +54,7 @@ function SharedCopies({ reportId }) {
           </li>
         ))}
       </ul>
-    </figure>
+    </Panel>
   );
 }
 

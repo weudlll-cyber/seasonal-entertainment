@@ -28,7 +28,7 @@ import { sendOrAskToReplace } from '../calls/shareWithGames.js';
 import PageHeader from '../brand/PageHeader.jsx';
 import { callsChanged } from '../calls/useCallsSummary.js';
 import { useSession } from '../session/SessionContext.jsx';
-import { ActionMessage, useAction, useConfirm } from '@seasonal/kit/react';
+import { ActionMessage, Panel, useAction, useConfirm } from '@seasonal/kit/react';
 import '../calls/calls.css';
 
 const LEAD = 'Community calls with speakers on stage and everyone listening.';
@@ -152,10 +152,10 @@ export default function CallsPage() {
           <section key={key} aria-label={title} className="calls-section">
             <h2>{title}</h2>
             {data.calls[key].length === 0 ? (
-              <div className="card calls-none">
+              <Panel scroll={false} className="calls-none" label={EMPTY[key][0]}>
                 <p className="calls-none__title">{EMPTY[key][0]}</p>
                 <p className="calls-section__empty">{EMPTY[key][1]}</p>
-              </div>
+              </Panel>
             ) : (
               <ul className="call-list">
                 {data.calls[key].map((call) => (

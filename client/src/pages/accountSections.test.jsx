@@ -79,8 +79,10 @@ describe('the account page', () => {
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Log out' })).toBeNull();
     expect(await openOnes()).toEqual([]);
-    // Closed means hidden: no section's content is offered.
-    expect(screen.queryByRole('region')).toBeNull();
+    // Closed means hidden: no section's content is offered (the summary is the one region).
+    expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Your account',
+    ]);
     expect(screen.queryByRole('button', { name: 'Change password' })).toBeNull();
     for (const title of SECTIONS) {
       const button = await heading(title);

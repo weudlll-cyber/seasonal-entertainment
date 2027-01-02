@@ -11,6 +11,7 @@
 //              The game's texts are written as text by React, never as markup.
 // ============================================================
 
+import { Panel } from '@seasonal/kit/react';
 import { useEffect, useState } from 'react';
 import { api } from '../api/http.js';
 import { formatDate } from '../app/dates.js';
@@ -30,28 +31,34 @@ export default function GameResults({ username }) {
 
   if (!games.length) return null;
   return (
-    <section className="game-results" aria-labelledby="game-results-title">
-      <h2 id="game-results-title">Games</h2>
+    <Panel look="plain" scroll={false} level={2} title="Games">
       <ul className="game-results__list">
         {games.map((game) => (
-          <li key={game.slug} className="game-results__card">
-            <h3>{game.name}</h3>
-            <dl>
-              {game.values.map((item) => (
-                <div key={item.label}>
-                  <dt>{item.label}</dt>
-                  <dd>{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-            {game.lastPlayedAt && (
-              <p className="game-results__last">Last played {formatDate(game.lastPlayedAt)}</p>
-            )}
-            {/* The game is its own application: a full page load, not a route of this one. */}
-            <a href={game.path}>Open {game.name}</a>
+          <li key={game.slug}>
+            <Panel
+              look="inset"
+              scroll={false}
+              className="game-results__card"
+              level={3}
+              title={game.name}
+            >
+              <dl>
+                {game.values.map((item) => (
+                  <div key={item.label}>
+                    <dt>{item.label}</dt>
+                    <dd>{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {game.lastPlayedAt && (
+                <p className="game-results__last">Last played {formatDate(game.lastPlayedAt)}</p>
+              )}
+              {/* The game is its own application: a full page load, not a route of this one. */}
+              <a href={game.path}>Open {game.name}</a>
+            </Panel>
           </li>
         ))}
       </ul>
-    </section>
+    </Panel>
   );
 }

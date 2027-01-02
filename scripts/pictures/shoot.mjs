@@ -4,7 +4,8 @@
 // Project:     Seasonal Entertainment
 // Description: Takes the pictures of the filled state (docs/HOW-TO-CHECK.md): deletes the last
 //              run's, fills the demo site (seed.mjs), puts speakers and listeners into the live
-//              call, then captures each screen signed out and signed in, in the check's windows,
+//              call, then captures each screen signed out and signed in (the admin pages as the
+//              admin, the recovery offer as a new member; panelViews.mjs), in the check's windows,
 //              page by page where the main column scrolls; then the views inside a game
 //              (embedViews.mjs), the home with only a planned call and, last, the home's Community
 //              box with three short and with three long messages. What each page holds
@@ -25,7 +26,9 @@ import { MEMBER_PASSWORD } from '../../client/e2e/members.js';
 import { findCandidates } from './candidates.mjs';
 import * as chat from './chatViews.mjs';
 import { embedViews, frameIn } from './embedViews.mjs';
+import { ADMIN_STATE } from '../../client/e2e/adminState.js';
 import { carryOver, compare, readRun, report, scopeOf, writeRun } from './findings.mjs';
+import { panelScreens, reportConversation } from './panelViews.mjs';
 import { watchRequests } from './requests.mjs';
 import { joinCall } from './stage.mjs';
 import { seed } from './seed.mjs';
@@ -108,6 +111,7 @@ async function signIn(name) {
 
 const post = await chat.posters();
 const dm = await chat.privateMessages(browser, logIn);
+await reportConversation(browser, logIn);
 const stage = await joinCall(browser, liveCall, signIn, MEMBERS);
 
 const SCREENS = [
@@ -154,6 +158,7 @@ const SCREENS = [
     open: (page) => page.getByRole('button', { name: 'Open menu' }).click(),
     single: true,
   },
+  ...panelScreens(liveCall),
 ];
 
 const run = { when: new Date().toISOString().slice(0, 16), commit, scopes: [], findings: [] };
@@ -223,7 +228,7 @@ async function shoot(own, window, state, screen) {
       await page.goto(screen.url);
       await filled(page, answered);
       if (screen.open) {
-        await screen.open(page);
+        await screen.open(page, window);
         await filled(page, answered);
       }
     }
@@ -272,6 +277,8 @@ async function contextFor(window, state) {
       isMobile: Boolean(window.phone),
       hasTouch: Boolean(window.phone),
       colorScheme: window.theme,
+      // The admin's session comes with its state file (no login: its second factor is not ours).
+      ...(state === 'admin' && { storageState: ADMIN_STATE }),
     });
     // A large-font setting: the root font size, as the browser's default size would give it.
     if (FONT_SCALE !== 1) await own.addInitScript(largeFont, FONT_SCALE);
@@ -285,16 +292,22 @@ async function contextFor(window, state) {
   return contexts.get(key);
 }
 
-// Every given screen, per window, signed out and signed in.
+// The browser a screen is taken in: the admin's, a member made for it (`fresh`), or signed in or
+// out (`member` screens need the viewer).
+function fitsState(screen, state) {
+  if (screen.admin) return state === 'admin';
+  if (screen.fresh) return state === 'fresh';
+  return !['admin', 'fresh'].includes(state) && !(screen.member && state === 'guest');
+}
+
+// Every given screen, per window, signed out, signed in, as the admin and as a new member.
 async function round(screensFor) {
   for (const window of WINDOWS) {
     mkdirSync(path.join(OUTPUT, window.name), { recursive: true });
-    for (const state of ['guest', 'member']) {
+    for (const state of ['guest', 'member', 'admin', 'fresh']) {
       const screens = screensFor(window).filter(
         (screen) =>
-          wanted(screen.name) &&
-          !(screen.member && state === 'guest') &&
-          !(screen.phone && !window.phone)
+          wanted(screen.name) && fitsState(screen, state) && !(screen.phone && !window.phone)
       );
       if (screens.length === 0) continue;
       const own = await contextFor(window, state);
