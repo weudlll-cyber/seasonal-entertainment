@@ -214,11 +214,16 @@
 /* The reporter's shared copies (AdminDirectReports.jsx): set in from both sides, as the figure they were
    (the browser's 40px), so on a phone the box ends inside the page and its text wraps. */
 .report-copies {
+  grid-template-columns: minmax(0, 1fr);
   margin: 1em 2.5rem;
 }
 
 /* An allowed site (AdminEmbeddingPage.jsx): its address wraps inside the row, where the Panel's padding
    left the monospace text too little room on a phone. */
+.embed-site {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .embed-site code {
   overflow-wrap: anywhere;
 }
