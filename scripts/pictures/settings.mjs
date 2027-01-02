@@ -64,16 +64,10 @@ export const ALL_WINDOWS = [
   { letter: 'd', name: '412x915', width: 412, height: 915, scale: 2.625, phone: true },
 ];
 const LETTERS = process.env.SE_PICTURES_WINDOWS?.split(',');
-// SE_PICTURES_THEMES (light,dark): each window once per theme, its folder named with it (the
-// browser's colour scheme, the site follows it while no choice is stored). SE_PICTURES_FONT: the
-// root font size as a factor of the browser's default (1.3 is a large-font setting).
-const THEMES = process.env.SE_PICTURES_THEMES?.split(',') ?? [null];
+// SE_PICTURES_FONT: the root font size as a factor of the browser's default (1.3 is a large-font
+// setting). Both colour schemes are taken in every window (the kit's `capture`).
 export const FONT_SCALE = Number(process.env.SE_PICTURES_FONT ?? 1);
-export const WINDOWS = ALL_WINDOWS.filter(
-  (window) => !LETTERS || LETTERS.includes(window.letter)
-).flatMap((window) =>
-  THEMES.map((theme) => (theme ? { ...window, name: `${window.name}-${theme}`, theme } : window))
-);
+export const WINDOWS = ALL_WINDOWS.filter((window) => !LETTERS || LETTERS.includes(window.letter));
 
 // Made-up members. The first is the signed-in viewer; the longest allowed name is 24 characters.
 export const VIEWER = 'Maximiliana_Quartermaine';

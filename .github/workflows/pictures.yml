@@ -3,11 +3,13 @@
 # Project:     Seasonal Entertainment
 # Description: The picture run on GitHub, the only one (no picture run on a PC any more): the demo
 #              site on made-up data (scripts/pictures/demo.mjs) at a named instant, the filled
-#              state of every screen (scripts/pictures/shoot.mjs) in the four windows, light and
-#              dark, at 100 % and 130 % text, for two refs, in parallel shards (one job per side,
-#              window and text size); then the compare job lists the pictures that differ between
-#              the two refs with a sheet of each (base, head, difference; scripts/pictures/
-#              compare.mjs). By hand (base and head: a branch, tag or commit) or by putting the
+#              state of every screen (scripts/pictures/shoot.mjs, the kit's `capture`) in the four
+#              windows, light and dark, at 100 % and 130 % text, for two refs, in parallel shards (one
+#              job per side, window and text size); then the compare job sets the two refs against
+#              each other with the kit's `sk-compare takes` (one take per side, scripts/pictures/
+#              mergeTakes.mjs) and groups the pictures that differ by screen and part (review.json,
+#              review.md, a sheet of each group); the review job runs `sk-review check` on the result.
+#              By hand (base and head: a branch, tag or commit) or by putting the
 #              label `pictures` on a pull request (its base against its head); the label
 #              `pictures-control` is the control run, its head on both sides: what differs there
 #              is noise of the run itself. Re-label to run again.
@@ -113,7 +115,8 @@ jobs:
     name: ${{ matrix.side }} ${{ matrix.window }} text ${{ matrix.font }}
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # The kit's capture waits for each page to come to rest and takes each picture twice.
+    timeout-minutes: 120
     permissions:
       contents: read
       # The last night's findings (gh run download).
@@ -208,7 +211,6 @@ jobs:
         env:
           SE_PICTURES_REVIEW: ${{ github.event_name == 'schedule' && matrix.side == 'head' && '0' || '1' }}
           SE_PICTURES_WINDOWS: ${{ matrix.window }}
-          SE_PICTURES_THEMES: light,dark
           SE_PICTURES_FONT: ${{ matrix.font }}
         run: node scripts/pictures/shoot.mjs > reports/logs/pictures.log 2>&1
 
@@ -276,11 +278,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --pattern 'pictures-*' -D compare-in
 
+      # The shards of a side (one job per window and text size) become one take.
+      - name: Put the shards of each side into one take
+        run: |
+          node scripts/pictures/mergeTakes.mjs compare-in base compare-in/base
+          node scripts/pictures/mergeTakes.mjs compare-in head compare-in/head
+
+      # The kit's compare: the pictures that differ, grouped by screen and part, with a sheet of each
+      # group (review.json, review.md, sheets/). Exit 1 means a picture differs: a list, not a failure.
       - name: List the pictures that differ
         run: |
-          node scripts/pictures/compare.mjs compare-in compare-out || status=$?
-          head -c 900000 compare-out/report.md >> "$GITHUB_STEP_SUMMARY"
-          exit "${status:-0}"
+          npx sk-compare takes master=compare-in/base branch=compare-in/head --out compare-out || status=$?
+          head -c 400000 compare-out/verdict.md >> "$GITHUB_STEP_SUMMARY"
+          [ "${status:-0}" -le 1 ] || exit "$status"
 
       - name: Keep the result for seven days
         if: always()
@@ -290,3 +300,43 @@ jobs:
           path: compare-out/
           retention-days: 7
           if-no-files-found: ignore
+
+  # A report says "pictures reviewed" only where the kit's check passes: every group of differing
+  # pictures has a verdict and a line why, none a fault. A fresh run has no verdicts (they are set on
+  # a downloaded copy, docs/HOW-TO-CHECK.md), so the job says so in the summary and does not fail.
+  review:
+    name: the review of the differing pictures
+    needs: [plan, compare]
+    if: ${{ !cancelled() && needs.compare.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.head }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Download the compare result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n pictures-compare -D compare-out
+
+      - name: Check the review
+        run: |
+          if npx sk-review check compare-out > review-check.txt 2>&1; then
+            echo '## Pictures reviewed' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '## Pictures not reviewed yet' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          { echo '```'; head -c 20000 review-check.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

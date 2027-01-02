@@ -112,12 +112,28 @@ stop another program.
   (`findings.mjs`: NEW / GONE / STAYED per screen, window and kind) against the last successful night's,
   restored from its `findings-<window>-f<text>` artifacts, and turn red on a NEW finding; a red night does
   not become the baseline, so a NEW finding stays red until it is fixed.
-- The compare job (`compare.mjs`) pairs the shards and lists every picture that differs, with the share
-  of changed pixels and the box they lie in, in the run's summary; the artifact `pictures-compare`
-  (seven days) holds `report.md`, `differences.txt` and a sheet of each (`sheets/<shard>/<window>/<picture>.png`:
-  base, head, difference). The pictures of each shard are an artifact for one day
-  (`gh run download <run id> -n pictures-<side>-<window>-f<text>`). A list for the eye, never a verdict:
-  open every picture on it at full size; a fault is fixed, a wanted change is listed.
+- The takes: `shoot.mjs` takes each screen with the kit's `capture` (`takeScreens.mjs`: the page's clock at
+  the run's instant, the root font at 16 px times the text size, the page come to rest, each picture taken
+  twice), one take folder per window (`<window>/take.json` and `<screen>__<size>__<scheme>.png`). A screen
+  is named `<screen>-<state>[-p<n>]-t<text size>`: the browser's state (`guest`, `member`, `admin`,
+  `fresh`), the page of the scrolling main column (`.shell__main`, at most five), the text size. A
+  picture that did not come to rest is listed as not comparable with its reason, never as changed; a
+  screen that did not open turns its job red. Each side's shards are one artifact for one day
+  (`gh run download <run id> -n pictures-<side>-<window>-f<text>`).
+- The compare job puts each side's shards into one take (`mergeTakes.mjs`) and runs the kit's
+  `sk-compare takes master=<base> branch=<head> --out compare-out`; the artifact `pictures-compare`
+  (seven days) holds `verdict.md`, `review.md`, `review.json`, `sheets/<group>.png` and `changed/`.
+  The differing pictures are grouped by screen, part and kind (the part is a `data-testid`,
+  `data-sk-part` or `data-sk-block` element, else the band of the picture); the review job runs
+  `sk-review check` and says "Pictures not reviewed yet" in the summary until every group has a verdict.
+- The pictures of a compare run are reviewed by groups (`review.md`, `sheets/`). Fresh helpers do the review,
+  not the author: each takes a share of the groups, opens every sheet (the base's and the head's piece of each
+  window and scheme side by side; the phone windows are in every group) and the full-size pictures it names,
+  and returns for each group one verdict, "the kit's look", "wanted change" or "fault", and one line why. The
+  author records them on a downloaded copy of `pictures-compare` with `npx sk-review set <folder> <id> <verdict> "<why>"`, fixes every fault at its cause, runs the pictures again, carries the verdicts of the groups that did
+  not change over with `npx sk-review carry <earlier folder> <folder>`, and has only the groups that changed
+  looked at again. `npx sk-review check <folder>` must pass before a report says "pictures reviewed"; until
+  then the report says how many groups are open.
 - For the kit, in a fresh clone (no `.env`) after `npm ci --ignore-scripts`:
   `npm run review-pictures -- --kit <kit folder or tarball> --screens <names|all> --windows <a,b,c> --out <folder> --port <port>`
   Windows: a 1280x630@1.5, b 1279x663@1.5, c 390x844@1.5, d 412x915@2.625. Screen names are in `shoot.mjs`
